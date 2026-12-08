@@ -108,3 +108,37 @@ Không dùng `--balance`. Lượt này ghi đè bảng "So sánh thí nghiệm G
 ### Việc tiếp theo
 
 Xem [`PLAN.md`](PLAN.md), tuần 1–2.
+
+## 09/12/2026
+
+### Kết quả lượt chạy qua đêm (bắt đầu 19:48 ngày 08/12, xong trước 05:32)
+
+Nguồn: `coco_val, coco_train, visdrone_val, visdrone_train`; 30 epoch; không `--balance`. F1 trên tập test của chính các nguồn này, mô hình float.
+
+| Lượt | Tham số | Triệu MAC | Tính (ms, cận dưới) | SPI (ms) | F1 | F1 trên cao | F1 ngang tầm mắt | MAE theo lớp |
+|---|---|---|---|---|---|---|---|---|
+| F8_96g | 15.301 | 7,3 | 11,4 | 14,7 | 0,409 | 0,436 | 0,214 | 2,67 |
+| F16_96g | 60.549 | 27,9 | 43,6 | 14,7 | **0,437** | 0,462 | 0,238 | 2,84 |
+
+Theo lớp (mọi góc camera; 19.457 xe có nhãn trên 7.647 ảnh test):
+
+| Lượt | F1 ô tô | F1 xe máy | F1 xe buýt | F1 xe tải | P | R | F1 chỉ xét vị trí (P / R) |
+|---|---|---|---|---|---|---|---|
+| F8_96g | 0,466 | 0,192 | 0,000 | 0,000 | 0,369 | 0,459 | 0,467 (0,421 / 0,525) |
+| F16_96g | 0,497 | 0,265 | 0,028 | 0,003 | 0,372 | 0,531 | 0,495 (0,420 / 0,603) |
+
+Nhận xét:
+- So với Thí nghiệm 1, F8 tăng 0,372 → 0,409 và F16 tăng 0,413 → 0,437. Hai lần chấm dùng hai tập test khác nhau (tập mới có thêm phần test của `coco_train`, `visdrone_train`), nên mức tăng chỉ để tham khảo.
+- F16 hơn F8: F1 +0,028, xe máy +0,073, recall vị trí +0,08; đổi lại tốn 3,8 lần MAC. Cột "Tính" là cận dưới lý thuyết (32 DSP chạy kín ở 20 MHz); mạch thật sẽ chậm hơn.
+- Phân loại làm mất khoảng 0,06 F1 (F1 chỉ xét vị trí 0,467–0,495, so với 0,409–0,437). Xe máy (0,19–0,27) và xe buýt, xe tải (gần 0) là điểm yếu chính. Xe máy lại là lớp quan trọng nhất của cảnh Việt Nam.
+- Precision thấp (0,37): nhiều ô sáng thừa.
+- MAE theo lớp (2,67–2,84) còn lớn hơn số xe có nhãn trung bình mỗi ảnh (19.457 / 7.647 ≈ 2,54). Chỉ số này cộng sai số của từng lớp (nhầm loại bị tính 2 lần) và đếm cả dự đoán trên xe quá nhỏ không có nhãn, nên chưa phản ánh đúng khả năng đếm. Từ 09/12, `evaluate.py` báo thêm "MAE tổng số xe" (không xét loại) cùng số xe trung bình mỗi ảnh để so sánh.
+
+**UVH-26 đã chuyển xong** (`--tile 720 --every 2 --group-by image`): 2.636 ảnh gốc → 15.816 ô vuông, 39.620 xe (ô tô 10.141, xe máy 23.322, xe buýt 1.738, xe tải 4.419). So với VisDrone train: xe máy gấp 2,2 lần, xe buýt nhiều hơn 78%, xe tải gần gấp đôi.
+
+### Quyết định
+
+- **Chưa chốt F8 hay F16.** Kết quả trên đều chấm bằng dữ liệu nước ngoài. Chốt bằng tập test Việt Nam `test_pexels_media` sau khi sửa nhãn xong. Trong lúc đó, thí nghiệm về dữ liệu chạy bằng F8 (ít phép tính hơn khoảng 4 lần).
+- **Thí nghiệm tiếp theo** (F8_96g, 30 epoch, thêm `uvh26_val`): (1) `--tag uvh`; (2) `--oversample 3 --tag uvh_os3`. So với F8_96g qua đêm trên **cùng một tập test** bằng `thi_nghiem.py --skip-train --eval-sources ...`.
+- Báo cả MAE theo lớp và MAE tổng số xe.
+

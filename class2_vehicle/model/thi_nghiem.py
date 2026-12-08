@@ -11,6 +11,8 @@ Chạy:
     python model/thi_nghiem.py --epochs 30 --only F8_96g,F8_128g
     python model/thi_nghiem.py --skip-train          # chỉ chấm lại và ghi bảng từ checkpoint đã có
     python model/thi_nghiem.py --only F8_96g --oversample 3 --tag os3   # thử bốc lại xe hiếm, lưu F8_96g_os3
+    python model/thi_nghiem.py --skip-train --only F8_96g --eval-sources visdrone_val,uvh26_val --tag uvh
+                                                     # chấm nhiều lượt trên CÙNG một tập test để so sánh công bằng
 
 Mỗi lượt gọi train.py rồi đánh giá trên tập test. Thời gian: vài chục phút đến vài giờ tùy lượng dữ liệu (CPU).
 """
@@ -44,6 +46,8 @@ def main():
     ap.add_argument("--balance", action="store_true", help="chuyển tiếp cho train.py")
     ap.add_argument("--oversample", type=float, default=None, help="chuyển tiếp cho train.py")
     ap.add_argument("--tag", default="", help="chuyển tiếp cho train.py; bảng dùng checkpoint <lượt>_<tag>")
+    ap.add_argument("--eval-sources", default=None,
+                    help="chấm trên tập test của các nguồn này (mặc định: các nguồn lúc huấn luyện của từng lượt)")
     a = ap.parse_args()
     runs = a.only.split(",") if a.only else list(VARIANTS)
 
@@ -68,7 +72,7 @@ def main():
             print(f"(bỏ qua {run}: chưa có checkpoint)")
             continue
         model, ck = evaluate.load_model(run)
-        ds = data.load_sources(ck["sources"])
+        ds = data.load_sources(a.eval_sources.split(",") if a.eval_sources else ck["sources"])
         res = evaluate.evaluate(ds, data.split(ds)["test"], evaluate.float_predictor(model), img, gray)
         f1 = evaluate.prf(*res["agg"]["all"][:, 1:].sum(1))[2]
         f1_view = {v: evaluate.prf(*res["agg"][v][:, 1:].sum(1))[2] for v in config.VIEW_VI}
@@ -76,14 +80,20 @@ def main():
         n_bytes = img * img * (1 if gray else 3)
         rows.append(f"| {run} | {img}×{img} {'xám' if gray else 'RGB'} | {net.deploy_params(arch, gray):,} | "
                     f"{macs / 1e6:.1f} | {macs / 32 / 20e6 * 1e3:.1f} | {n_bytes * 8 / SPI_MHZ / 1e3:.1f} | "
-                    f"**{f1:.3f}** | {f1_view[0]:.3f} | {f1_view[1]:.3f} | {res['mae']:.2f} |")
+                    f"**{f1:.3f}** | {f1_view[0]:.3f} | {f1_view[1]:.3f} | {res['mae']:.2f} | "
+                    f"{res['mae_total']:.2f} ({res['gt_mean']:.2f}) |")
         print(f"{run}: F1 test {f1:.3f}")
     if rows:
         body = ("> Ghi bởi `python model/thi_nghiem.py`. F1 trên tập test, mô hình float. Thời gian tính là cận "
                 f"dưới lý thuyết (32 DSP, 20 MHz); thời gian SPI giả định {SPI_MHZ:g} MHz.\n\n"
                 "| Lượt | Ảnh vào | Tham số | Triệu MAC | Tính (ms) | SPI (ms) | F1 | F1 trên cao | "
-                "F1 ngang tầm mắt | MAE |\n|---|---|---|---|---|---|---|---|---|---|\n" + "\n".join(rows))
-        report.update_section("So sánh thí nghiệm Giai đoạn 1" + (f" ({a.tag})" if a.tag else ""), body)
+                "F1 ngang tầm mắt | MAE theo lớp | MAE tổng (TB xe/ảnh) |\n|" + "---|" * 11 + "\n"
+                + "\n".join(rows))
+        if a.eval_sources:
+            body = f"> Chấm trên tập test của: {a.eval_sources}.\n" + body
+        title = ("So sánh thí nghiệm Giai đoạn 1" + (f" ({a.tag})" if a.tag else "")
+                 + (f" [test: {a.eval_sources}]" if a.eval_sources else ""))
+        report.update_section(title, body)
         print(f"✓ Đã ghi bảng vào {config.RESULTS_FILE.relative_to(config.REPO_ROOT)}")
 
 

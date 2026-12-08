@@ -1557,7 +1557,7 @@ Quy tắc bằng điểm phải ghi ra rõ, vì RTL dùng phép so sánh và ph�
 
 **File này làm gì.** Chấm điểm: ghép dự đoán với xe có nhãn, tính P/R/F1 theo lớp và theo góc camera, cùng sai số đếm. `train.py` gọi nó mỗi epoch trên tập val; `quantize.py` gọi nó để so float với số nguyên.
 
-<details><summary>Phần đầu <code>model/evaluate.py</code>: docstring và import (dòng 1–27), bấm để xem</summary>
+<details><summary>Phần đầu <code>model/evaluate.py</code>: docstring và import (dòng 1–29), bấm để xem</summary>
 
 ```python
 """Đánh giá mô hình đếm xe: Precision / Recall / F1 theo lớp và theo góc camera, sai số đếm (MAE).
@@ -1574,7 +1574,9 @@ Quy tắc chấm (giống mục "Đánh giá" của lộ trình):
   - Dự đoán thừa (FP): không ghép được với xe nào. Riêng dự đoán nằm cạnh một xe quá nhỏ thì bỏ qua.
   - Xe bị sót (FN): không có dự đoán nào ghép được.
   - P = TP/(TP+FP), R = TP/(TP+FN), F1 = 2PR/(P+R).
-  - MAE đếm: trung bình |số xe đếm được − số xe thật| mỗi ảnh (cộng cả 4 lớp).
+  - MAE theo lớp: trung bình mỗi ảnh của tổng |số xe đếm được − số xe thật| qua 4 lớp (nhầm loại bị tính 2 lần).
+  - MAE tổng: trung bình |tổng số xe đếm được − tổng số xe thật| mỗi ảnh, không xét loại xe. So với "TB xe/ảnh"
+    (số xe có nhãn trung bình mỗi ảnh): đoán 0 xe cho mọi ảnh thì MAE tổng bằng đúng con số này.
 """
 
 import argparse
@@ -1591,7 +1593,7 @@ import postprocess
 
 </details>
 
-`model/evaluate.py` – `match` (dòng 31–60):
+`model/evaluate.py` – `match` (dòng 33–62):
 
 ```python
 def match(dets, gt, ignored, radius=config.MATCH_CELLS, class_aware=True):
@@ -1630,7 +1632,7 @@ def match(dets, gt, ignored, radius=config.MATCH_CELLS, class_aware=True):
 - Dự đoán không ghép được nhưng nằm cạnh một xe quá nhỏ thì bỏ qua. Mạng thấy một chiếc xe thật mà nhãn không bắt buộc, nên không nên phạt.
 - `class_aware=False` cho F1 "chỉ xét vị trí": cho biết lỗi nằm ở **tìm** xe hay ở **phân loại** xe.
 
-`model/evaluate.py` – `prf` (dòng 63–66):
+`model/evaluate.py` – `prf` (dòng 65–68):
 
 ```python
 def prf(tp, fp, fn):
@@ -1639,7 +1641,7 @@ def prf(tp, fp, fn):
     return p, r, (2 * p * r / (p + r) if p + r else 0.0)
 ```
 
-`model/evaluate.py` – `load_model` (dòng 70–75):
+`model/evaluate.py` – `load_model` (dòng 72–77):
 
 ```python
 def load_model(run):
@@ -1650,7 +1652,7 @@ def load_model(run):
     return model, ck
 ```
 
-`model/evaluate.py` – `float_predictor` (dòng 78–84):
+`model/evaluate.py` – `float_predictor` (dòng 80–86):
 
 ```python
 def float_predictor(model):
@@ -1662,7 +1664,7 @@ def float_predictor(model):
     return run
 ```
 
-`model/evaluate.py` – `int_predictor` (dòng 87–92):
+`model/evaluate.py` – `int_predictor` (dòng 89–94):
 
 ```python
 def int_predictor(qlayers):
@@ -1675,7 +1677,7 @@ def int_predictor(qlayers):
 
 Hai hàm "predictor" có cùng giao diện (nhận danh sách ảnh uint8, trả danh sách lưới mã lớp). Vì vậy `evaluate()` chấm được cả mô hình float lẫn golden số nguyên mà không cần sửa gì.
 
-`model/evaluate.py` – `evaluate` (dòng 95–120):
+`model/evaluate.py` – `evaluate` (dòng 97–125):
 
 ```python
 def evaluate(ds, idx, predictor, size, gray, merge=False, batch=128):
@@ -1683,7 +1685,7 @@ def evaluate(ds, idx, predictor, size, gray, merge=False, batch=128):
     k = config.NUM_CLASSES
     agg = {v: np.zeros((3, k), int) for v in ("all", *config.VIEW_VI)}
     loc = np.zeros(3, int)                              # bỏ qua loại xe, chỉ xét vị trí
-    abs_err, maps = [], []
+    abs_err, abs_total, n_gt, maps = [], [], [], []
     for s in range(0, len(idx), batch):
         part = idx[s:s + batch]
         items = [data.plain(ds["images"][j], ds["objs"][j], size) for j in part]
@@ -1702,16 +1704,20 @@ def evaluate(ds, idx, predictor, size, gray, merge=False, batch=128):
             pc = postprocess.count(dets, k)[1:]
             gc = np.bincount(gt[:, 0].astype(int), minlength=k)[1:k]
             abs_err.append(np.abs(pc - gc).sum())
+            abs_total.append(abs(int(pc.sum()) - int(gc.sum())))
+            n_gt.append(int(gc.sum()))
     return {"agg": agg, "loc": loc, "mae": float(np.mean(abs_err)) if abs_err else 0.0,
-            "n": len(idx), "maps": maps}
+            "mae_total": float(np.mean(abs_total)) if abs_total else 0.0,
+            "gt_mean": float(np.mean(n_gt)) if n_gt else 0.0, "n": len(idx), "maps": maps}
 ```
 
 - Ảnh đánh giá không tăng cường (`data.plain`).
 - Toạ độ xe đổi sang đơn vị ô (chia `STRIDE`) để so với dự đoán.
 - Kết quả cộng dồn vào `"all"` và vào góc camera của ảnh.
-- MAE đếm cộng sai số của cả 4 lớp mỗi ảnh. Ví dụ đếm 3 ô tô, 5 xe máy trong khi thật là 4 ô tô, 5 xe máy thì sai số ảnh đó là 1.
+- MAE theo lớp cộng sai số của cả 4 lớp mỗi ảnh. Ví dụ đếm 3 ô tô, 5 xe máy trong khi thật là 4 ô tô, 5 xe máy thì sai số ảnh đó là 1. Nếu một ô tô bị đoán thành xe máy thì sai số là 2 (thiếu 1 ô tô, thừa 1 xe máy).
+- MAE tổng số xe bỏ qua loại: chỉ so tổng số xe đếm được với tổng số xe thật. `gt_mean` là số xe có nhãn trung bình mỗi ảnh; đoán 0 xe cho mọi ảnh thì MAE tổng bằng đúng `gt_mean`, nên đây là mốc để biết mô hình đếm có tốt hơn "không làm gì" hay không.
 
-`model/evaluate.py` – `table` (dòng 123–143):
+`model/evaluate.py` – `table` (dòng 128–149):
 
 ```python
 def table(res):
@@ -1733,11 +1739,12 @@ def table(res):
                     + f" | {p:.3f} | {r:.3f} | **{f:.3f}** |")
     p, r, f = prf(*res["loc"])
     foot = (f"\n\nChỉ xét vị trí, bỏ qua loại xe: P {p:.3f}, R {r:.3f}, "
-            f"F1 {f:.3f}. Sai số đếm MAE: {res['mae']:.2f} xe/ảnh trên {res['n']} ảnh.")
+            f"F1 {f:.3f}.\n\nSai số đếm trên {res['n']} ảnh: MAE theo lớp {res['mae']:.2f}, "
+            f"MAE tổng số xe {res['mae_total']:.2f} (trung bình {res['gt_mean']:.2f} xe có nhãn mỗi ảnh).")
     return head + "\n".join(rows) + foot
 ```
 
-`model/evaluate.py` – `main` (dòng 146–173):
+`model/evaluate.py` – `main` (dòng 152–179):
 
 ```python
 def main():
@@ -1770,7 +1777,7 @@ def main():
         print(f"✓ Đã ghi vào {config.RESULTS_FILE.relative_to(config.REPO_ROOT)}")
 ```
 
-`model/evaluate.py` – khối chạy chính (dòng 176–177):
+`model/evaluate.py` – khối chạy chính (dòng 182–183):
 
 ```python
 if __name__ == "__main__":
@@ -2039,7 +2046,7 @@ def update_section(title, body):
 
 **File này làm gì.** Chạy 4 lượt so sánh của Giai đoạn 1 (xám/màu, 96/128, F8/F16), rồi ghi một bảng gồm F1, số MAC, thời gian tính ước lượng và thời gian truyền SPI ước lượng. Đây là bảng dùng để quyết định ở cổng 21/12.
 
-<details><summary>Phần đầu <code>model/thi_nghiem.py</code>: docstring và import (dòng 1–26), bấm để xem</summary>
+<details><summary>Phần đầu <code>model/thi_nghiem.py</code>: docstring và import (dòng 1–28), bấm để xem</summary>
 
 ```python
 """Chạy loạt thí nghiệm so sánh của Giai đoạn 1 và ghi một bảng tổng hợp vào model/results.md.
@@ -2055,6 +2062,8 @@ Chạy:
     python model/thi_nghiem.py --epochs 30 --only F8_96g,F8_128g
     python model/thi_nghiem.py --skip-train          # chỉ chấm lại và ghi bảng từ checkpoint đã có
     python model/thi_nghiem.py --only F8_96g --oversample 3 --tag os3   # thử bốc lại xe hiếm, lưu F8_96g_os3
+    python model/thi_nghiem.py --skip-train --only F8_96g --eval-sources visdrone_val,uvh26_val --tag uvh
+                                                     # chấm nhiều lượt trên CÙNG một tập test để so sánh công bằng
 
 Mỗi lượt gọi train.py rồi đánh giá trên tập test. Thời gian: vài chục phút đến vài giờ tùy lượng dữ liệu (CPU).
 """
@@ -2072,7 +2081,7 @@ import report
 
 </details>
 
-`model/thi_nghiem.py` – đoạn (dòng 28–34):
+`model/thi_nghiem.py` – đoạn (dòng 30–36):
 
 ```python
 VARIANTS = {                     # tên lượt -> (arch, img, gray)
@@ -2084,7 +2093,7 @@ VARIANTS = {                     # tên lượt -> (arch, img, gray)
 SPI_MHZ = 5.0                    # giả định tốc độ SPI để ước lượng thời gian truyền (đo lại trên board)
 ```
 
-`model/thi_nghiem.py` – `main` (dòng 37–87):
+`model/thi_nghiem.py` – `main` (dòng 39–97):
 
 ```python
 def main():
@@ -2097,6 +2106,8 @@ def main():
     ap.add_argument("--balance", action="store_true", help="chuyển tiếp cho train.py")
     ap.add_argument("--oversample", type=float, default=None, help="chuyển tiếp cho train.py")
     ap.add_argument("--tag", default="", help="chuyển tiếp cho train.py; bảng dùng checkpoint <lượt>_<tag>")
+    ap.add_argument("--eval-sources", default=None,
+                    help="chấm trên tập test của các nguồn này (mặc định: các nguồn lúc huấn luyện của từng lượt)")
     a = ap.parse_args()
     runs = a.only.split(",") if a.only else list(VARIANTS)
 
@@ -2121,7 +2132,7 @@ def main():
             print(f"(bỏ qua {run}: chưa có checkpoint)")
             continue
         model, ck = evaluate.load_model(run)
-        ds = data.load_sources(ck["sources"])
+        ds = data.load_sources(a.eval_sources.split(",") if a.eval_sources else ck["sources"])
         res = evaluate.evaluate(ds, data.split(ds)["test"], evaluate.float_predictor(model), img, gray)
         f1 = evaluate.prf(*res["agg"]["all"][:, 1:].sum(1))[2]
         f1_view = {v: evaluate.prf(*res["agg"][v][:, 1:].sum(1))[2] for v in config.VIEW_VI}
@@ -2129,25 +2140,31 @@ def main():
         n_bytes = img * img * (1 if gray else 3)
         rows.append(f"| {run} | {img}×{img} {'xám' if gray else 'RGB'} | {net.deploy_params(arch, gray):,} | "
                     f"{macs / 1e6:.1f} | {macs / 32 / 20e6 * 1e3:.1f} | {n_bytes * 8 / SPI_MHZ / 1e3:.1f} | "
-                    f"**{f1:.3f}** | {f1_view[0]:.3f} | {f1_view[1]:.3f} | {res['mae']:.2f} |")
+                    f"**{f1:.3f}** | {f1_view[0]:.3f} | {f1_view[1]:.3f} | {res['mae']:.2f} | "
+                    f"{res['mae_total']:.2f} ({res['gt_mean']:.2f}) |")
         print(f"{run}: F1 test {f1:.3f}")
     if rows:
         body = ("> Ghi bởi `python model/thi_nghiem.py`. F1 trên tập test, mô hình float. Thời gian tính là cận "
                 f"dưới lý thuyết (32 DSP, 20 MHz); thời gian SPI giả định {SPI_MHZ:g} MHz.\n\n"
                 "| Lượt | Ảnh vào | Tham số | Triệu MAC | Tính (ms) | SPI (ms) | F1 | F1 trên cao | "
-                "F1 ngang tầm mắt | MAE |\n|---|---|---|---|---|---|---|---|---|---|\n" + "\n".join(rows))
-        report.update_section("So sánh thí nghiệm Giai đoạn 1" + (f" ({a.tag})" if a.tag else ""), body)
+                "F1 ngang tầm mắt | MAE theo lớp | MAE tổng (TB xe/ảnh) |\n|" + "---|" * 11 + "\n"
+                + "\n".join(rows))
+        if a.eval_sources:
+            body = f"> Chấm trên tập test của: {a.eval_sources}.\n" + body
+        title = ("So sánh thí nghiệm Giai đoạn 1" + (f" ({a.tag})" if a.tag else "")
+                 + (f" [test: {a.eval_sources}]" if a.eval_sources else ""))
+        report.update_section(title, body)
         print(f"✓ Đã ghi bảng vào {config.RESULTS_FILE.relative_to(config.REPO_ROOT)}")
 ```
 
-`model/thi_nghiem.py` – khối chạy chính (dòng 90–91):
+`model/thi_nghiem.py` – khối chạy chính (dòng 100–101):
 
 ```python
 if __name__ == "__main__":
     main()
 ```
 
-Mỗi lượt huấn luyện gọi `train.py` bằng `subprocess` (như chạy tay từng lệnh), nên log của từng lượt giống hệt khi chạy riêng. Lệnh con có thêm `-u` để tiến độ từng epoch hiện ngay cả khi log ghi ra file bằng `nohup`; thiếu `-u`, Python gom chữ lại và file log trống rất lâu (sự cố tối 08/12). `--oversample` và `--tag` được chuyển tiếp cho `train.py`; khi có `--tag`, bảng được ghi thành mục riêng `So sánh thí nghiệm Giai đoạn 1 (<tag>)`. `--skip-train` chỉ chấm lại từ checkpoint có sẵn, tiện khi muốn đổi luật chấm hoặc thêm cột.
+Mỗi lượt huấn luyện gọi `train.py` bằng `subprocess` (như chạy tay từng lệnh), nên log của từng lượt giống hệt khi chạy riêng. Lệnh con có thêm `-u` để tiến độ từng epoch hiện ngay cả khi log ghi ra file bằng `nohup`; thiếu `-u`, Python gom chữ lại và file log trống rất lâu (sự cố tối 08/12). `--oversample` và `--tag` được chuyển tiếp cho `train.py`; khi có `--tag`, bảng được ghi thành mục riêng `So sánh thí nghiệm Giai đoạn 1 (<tag>)`. `--eval-sources` chấm mọi lượt trên tập test của cùng một nhóm nguồn. Cần vậy vì mỗi lượt tự chấm trên tập test của chính các nguồn nó học; hai lượt học trên hai nhóm nguồn khác nhau thì hai tập test cũng khác nhau, so F1 trực tiếp sẽ không công bằng. Việc chia train/test theo CRC32 tên nhóm không phụ thuộc nguồn nào được nạp cùng, nên tập test của một nguồn luôn cố định. `--skip-train` chỉ chấm lại từ checkpoint có sẵn, tiện khi muốn đổi luật chấm hoặc thêm cột.
 
 ---
 

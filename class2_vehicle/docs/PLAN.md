@@ -21,7 +21,7 @@ Vai trò: **A** dữ liệu và mô hình · **B** RTL · **C** tích hợp Pi v
 - [ ] Hỏi BTC: cách dự thi (chỉ nộp báo cáo trước 31/01?), đề tài có hợp lệ cho Class 2 không, Class 2 chấm thế nào, cách demo khi thi hybrid, ý nghĩa jumper JP9/JP11 (C) – Email 2 song ngữ trong `EMAIL_MAU.md`
 - [ ] Gửi mail mượn ZERO7, Pi 5, camera, cáp JTAG (C)
 - [x] Gửi email xin bộ CCTV Đà Nẵng, thvu@ute.udn.vn (đã gửi 20:32 ngày 08/12; chưa hồi âm sau 7–10 ngày thì nhắc lại trong cùng chuỗi email) (A)
-- [ ] Tải UVH-26 phần val (khoảng 18 GB), chuyển bằng `prepare_boxes.py --format coco --tile 720 --every 2 --group-by image` (A)
+- [x] Tải UVH-26 phần val (khoảng 18 GB), chuyển bằng `prepare_boxes.py --format coco --tile 720 --every 2 --group-by image`: 15.816 ô vuông, 39.620 xe (A)
 - [x] Tải nhãn COCO, chạy `prepare_coco.py` cho val2017 và train2017 (A)
 - [x] Tải VisDrone val + train (góc trên cao), chạy `prepare_boxes.py --format visdrone --tile 320` (A)
 - [ ] Quay video từ trên cao ở 2–3 địa điểm, trích khung, gán nhãn tâm xe (A, C)
@@ -31,7 +31,9 @@ Vai trò: **A** dữ liệu và mô hình · **B** RTL · **C** tích hợp Pi v
 ## Tuần 2 (14/12 – 20/12): thí nghiệm và cổng quyết định
 
 - [x] Chạy `thi_nghiem.py`: 96/128, F8/F16, `--balance` (A) – xong tối 08/12, kết quả trong `NHAT_KY.md`
-- [ ] Huấn luyện lại với VisDrone train + COCO train (đang chạy qua đêm 08/12: F8_96g, F16_96g) và video Việt Nam đã gán nhãn (A)
+- [x] Huấn luyện lại với VisDrone train + COCO train (qua đêm 08/12): F8_96g F1 0,409, F16_96g F1 0,437, kết quả trong `NHAT_KY.md` (A)
+- [ ] Thêm UVH-26: F8_96g `--tag uvh` và `--oversample 3 --tag uvh_os3`, so trên cùng tập test (A)
+- [ ] Chốt F8 hay F16 trên tập test Việt Nam `test_pexels_media` (A)
 - [ ] Chấm trên tập test giống cảnh demo: `evaluate.py --sources test_...` (A)
 - [ ] Dò `--obj-weight`; thử `--oversample` cho xe buýt/xe tải (`--balance` đã thử, không giúp) (A)
 - [ ] Thử vùng quan sát (`--roi`) trên ảnh camera giao thông (A)

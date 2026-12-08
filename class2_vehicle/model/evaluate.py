@@ -12,7 +12,9 @@ Quy tắc chấm (giống mục "Đánh giá" của lộ trình):
   - Dự đoán thừa (FP): không ghép được với xe nào. Riêng dự đoán nằm cạnh một xe quá nhỏ thì bỏ qua.
   - Xe bị sót (FN): không có dự đoán nào ghép được.
   - P = TP/(TP+FP), R = TP/(TP+FN), F1 = 2PR/(P+R).
-  - MAE đếm: trung bình |số xe đếm được − số xe thật| mỗi ảnh (cộng cả 4 lớp).
+  - MAE theo lớp: trung bình mỗi ảnh của tổng |số xe đếm được − số xe thật| qua 4 lớp (nhầm loại bị tính 2 lần).
+  - MAE tổng: trung bình |tổng số xe đếm được − tổng số xe thật| mỗi ảnh, không xét loại xe. So với "TB xe/ảnh"
+    (số xe có nhãn trung bình mỗi ảnh): đoán 0 xe cho mọi ảnh thì MAE tổng bằng đúng con số này.
 """
 
 import argparse
@@ -97,7 +99,7 @@ def evaluate(ds, idx, predictor, size, gray, merge=False, batch=128):
     k = config.NUM_CLASSES
     agg = {v: np.zeros((3, k), int) for v in ("all", *config.VIEW_VI)}
     loc = np.zeros(3, int)                              # bỏ qua loại xe, chỉ xét vị trí
-    abs_err, maps = [], []
+    abs_err, abs_total, n_gt, maps = [], [], [], []
     for s in range(0, len(idx), batch):
         part = idx[s:s + batch]
         items = [data.plain(ds["images"][j], ds["objs"][j], size) for j in part]
@@ -116,8 +118,11 @@ def evaluate(ds, idx, predictor, size, gray, merge=False, batch=128):
             pc = postprocess.count(dets, k)[1:]
             gc = np.bincount(gt[:, 0].astype(int), minlength=k)[1:k]
             abs_err.append(np.abs(pc - gc).sum())
+            abs_total.append(abs(int(pc.sum()) - int(gc.sum())))
+            n_gt.append(int(gc.sum()))
     return {"agg": agg, "loc": loc, "mae": float(np.mean(abs_err)) if abs_err else 0.0,
-            "n": len(idx), "maps": maps}
+            "mae_total": float(np.mean(abs_total)) if abs_total else 0.0,
+            "gt_mean": float(np.mean(n_gt)) if n_gt else 0.0, "n": len(idx), "maps": maps}
 
 
 def table(res):
@@ -139,7 +144,8 @@ def table(res):
                     + f" | {p:.3f} | {r:.3f} | **{f:.3f}** |")
     p, r, f = prf(*res["loc"])
     foot = (f"\n\nChỉ xét vị trí, bỏ qua loại xe: P {p:.3f}, R {r:.3f}, "
-            f"F1 {f:.3f}. Sai số đếm MAE: {res['mae']:.2f} xe/ảnh trên {res['n']} ảnh.")
+            f"F1 {f:.3f}.\n\nSai số đếm trên {res['n']} ảnh: MAE theo lớp {res['mae']:.2f}, "
+            f"MAE tổng số xe {res['mae_total']:.2f} (trung bình {res['gt_mean']:.2f} xe có nhãn mỗi ảnh).")
     return head + "\n".join(rows) + foot
 
 
