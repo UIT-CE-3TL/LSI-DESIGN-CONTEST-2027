@@ -10,7 +10,8 @@ Mọi dữ liệu nằm ở `data/class2/` của gốc repo. Thư mục `data/` 
 |---|---|---|---|---|
 | COCO 2017 | Chủ yếu ngang tầm mắt | car, motorcycle, bus, truck | Tải file nhãn (~240 MB); script tự tải đúng những ảnh có xe | `prepare_coco.py` |
 | VisDrone2019-DET | **Trên cao** (drone), Trung Quốc | car, van, truck, bus, motor (+ người, xe đạp, xe ba bánh: bỏ) | Tải thẳng, không cần đăng ký: val 82 MB, train 1,55 GB | `prepare_boxes.py --format visdrone --tile 320` |
-| UIT-VinaDeveS22 | Camera giao thông Việt Nam | motorcycle, car, van, truck, bus, fire truck, container, bicycle | Xin quyền truy cập qua tác giả liên hệ của bài báo (Khang Nguyen, UIT) | `prepare_boxes.py` |
+| UIT-VinaDeveS22 | Camera giao thông (CCTV) Việt Nam, góc chéo; 1.364 ảnh | motorcycle, car, van, truck, bus, fire truck, container, bicycle | **Không còn link tải công khai** (mục 1.1). Chỉ còn cách xin trực tiếp: Email 1 trong `EMAIL_MAU.md`. Nguồn phụ, không chờ | `prepare_boxes.py` |
+| UIT-Drone21 | **Trên cao** (drone), Việt Nam; 23 video, khoảng 15.370 khung có hộp bao | Chưa rõ danh sách lớp | Như UIT-VinaDeveS22: link tải đã mất, xin chung Email 1 | `prepare_boxes.py` (định dạng nhãn chưa rõ) |
 | Bộ CCTV Đà Nẵng (2026), doi:10.32604/cmc.2026.078756 | Camera giao thông Việt Nam | Xem bài báo | Chưa kiểm tra cách tải | `prepare_boxes.py` |
 | **Video tự quay / video trên mạng có giấy phép** | Từ cầu vượt, tầng cao (giống cảnh demo) | Tự gán nhãn tâm xe | `extract_frames.py` trích khung, `label_points.py` gán nhãn | `prepare_boxes.py --format csv`; tập test đặt tên `test_...` |
 | Dhaka-AI (Bangladesh) | Camera giám sát đường phố, nhiều xe máy | 21 lớp, gồm car, bus, motorbike, truck, pickup, scooter... (xe ba bánh, xích lô: bỏ) | 3.953 ảnh, giấy phép CC0, khoảng 2 GB; chưa kiểm tra định dạng nhãn khi tải về | `prepare_boxes.py` (VOC hoặc COCO; tên lớp scooter, minivan... đã có trong `CLASS_MAP`) |
@@ -18,6 +19,20 @@ Mọi dữ liệu nằm ở `data/class2/` của gốc repo. Thư mục `data/` 
 | Dữ liệu giả | Cả hai | 4 lớp | Sinh bằng code | `make_synthetic.py` |
 
 Các số liệu của từng bộ (số ảnh, số đối tượng, danh sách lớp) lấy từ trang giới thiệu hoặc bài báo của bộ đó. Nhóm cần kiểm tra lại khi tải về, trước khi đưa vào báo cáo.
+
+### 1.1. Tình trạng các bộ dữ liệu của UIT (kiểm tra 08/12/2026)
+
+| Kiểm tra | Kết quả |
+|---|---|
+| Kho `github.com/nguyenvd-uit/uit-together-dataset`, nơi mọi link "tải dữ liệu" trên trang `uit-together.github.io/datasets` trỏ tới | **404**: kho đã bị xóa hoặc chuyển sang riêng tư. Tài khoản `nguyenvd-uit` vẫn còn, chỉ có 3 kho công khai, không kho nào chứa dữ liệu |
+| Trang web `uit-together.github.io` | Vẫn mở được; lần cập nhật cuối 19/09/2024 |
+| Bản sao trên Kaggle, Hugging Face, Roboflow | Tìm nhanh không thấy |
+
+**Quyết định:** UIT-VinaDeveS22 và UIT-Drone21 là **nguồn phụ**, có thì tốt; kế hoạch không phụ thuộc vào chúng. Lý do:
+- không còn đường tải công khai, chỉ có thể xin qua email và không biết bao giờ có hồi âm;
+- UIT-VinaDeveS22 nhỏ (1.364 ảnh) và là ảnh CCTV góc chéo, không phải góc từ trên xuống như cảnh demo.
+
+Nguồn chính vẫn là video nhóm tự quay và video trên mạng có giấy phép (mục 4), cùng VisDrone và COCO.
 
 ### Ảnh chụp rất cao: cắt ô nhỏ trước khi thu nhỏ (`--tile`)
 
@@ -79,5 +94,5 @@ Hướng dẫn đầy đủ (cảnh demo, nguồn video, cách quay, chia train/
 
 - COCO: nhãn theo CC BY 4.0; ảnh thuộc điều khoản Flickr của từng ảnh.
 - VisDrone: xem điều khoản sử dụng trên trang GitHub của VisDrone (github.com/VisDrone/VisDrone-Dataset) trước khi đưa vào báo cáo.
-- UIT-VinaDeveS22 và bộ Đà Nẵng: theo điều khoản của tác giả. Hỏi rõ phạm vi sử dụng khi xin dữ liệu.
+- UIT-VinaDeveS22, UIT-Drone21 và bộ Đà Nẵng: theo điều khoản của tác giả. Hỏi rõ phạm vi sử dụng khi xin dữ liệu.
 - Video demo: nên dùng video nhóm tự quay để tránh vấn đề bản quyền khi trình chiếu.

@@ -15,21 +15,21 @@ Vai trò: **A** dữ liệu và mô hình · **B** RTL · **C** tích hợp Pi v
 - [ ] Quay video ở 2–3 cầu vượt/tầng cao (cả nhóm)
 - [ ] Trích khung + gán nhãn tâm xe bằng `label_points.py`: phần huấn luyện + tập test `test_...` khoảng 150 khung (cả nhóm)
 - [ ] Trình bày lộ trình với thầy Khải
-- [ ] Hỏi BTC: đề tài có hợp lệ cho Class 2 không, Class 2 chấm thế nào, cách demo khi thi hybrid, thủ tục đổi hạng mục, ý nghĩa jumper JP9/JP11 (C) – email mẫu `EMAIL_MAU.md`
+- [ ] Hỏi BTC: cách dự thi (chỉ nộp báo cáo trước 31/01?), đề tài có hợp lệ cho Class 2 không, Class 2 chấm thế nào, cách demo khi thi hybrid, ý nghĩa jumper JP9/JP11 (C) – Email 3 song ngữ trong `EMAIL_MAU.md`
 - [ ] Gửi mail mượn ZERO7, Pi 5, camera, cáp JTAG (C)
-- [ ] Xin dữ liệu UIT-VinaDeveS22 và bộ CCTV Đà Nẵng (A) – email mẫu `EMAIL_MAU.md`
+- [ ] Xin dữ liệu (nguồn phụ, không chờ): UIT-VinaDeveS22 + UIT-Drone21 qua thầy Khải (link tải của UIT đã mất, `DU_LIEU.md` mục 1.1), bộ CCTV Đà Nẵng (A) – Email 1, 2 trong `EMAIL_MAU.md`
 - [x] Tải nhãn COCO, chạy `prepare_coco.py` cho val2017 và train2017 (A)
-- [ ] Tải VisDrone val + train (góc trên cao), chạy `prepare_boxes.py --format visdrone --tile 320` (A)
+- [x] Tải VisDrone val + train (góc trên cao), chạy `prepare_boxes.py --format visdrone --tile 320` (A)
 - [ ] Quay video từ trên cao ở 2–3 địa điểm, trích khung, gán nhãn tâm xe (A, C)
 - [x] Huấn luyện bản đầu tiên `F8_96g` trên dữ liệu thật (A)
 - [ ] Bắt đầu các khối RTL tổng quát: `line_buffer`, `requant`, `maxpool_fused` + testbench (B)
 
 ## Tuần 2 (14/12 – 20/12): thí nghiệm và cổng quyết định
 
-- [ ] Chạy `thi_nghiem.py`: 96/128, F8/F16, `--balance` (A) – đang chạy tối 08/12
-- [ ] Huấn luyện lại với VisDrone train + COCO train + video Việt Nam đã gán nhãn (A)
+- [x] Chạy `thi_nghiem.py`: 96/128, F8/F16, `--balance` (A) – xong tối 08/12, kết quả trong `NHAT_KY.md`
+- [ ] Huấn luyện lại với VisDrone train + COCO train (đang chạy qua đêm 08/12: F8_96g, F16_96g) và video Việt Nam đã gán nhãn (A)
 - [ ] Chấm trên tập test giống cảnh demo: `evaluate.py --sources test_...` (A)
-- [ ] Dò `--obj-weight`, `--balance` (A)
+- [ ] Dò `--obj-weight`; thử `--oversample` cho xe buýt/xe tải (`--balance` đã thử, không giúp) (A)
 - [ ] Thử vùng quan sát (`--roi`) trên ảnh camera giao thông (A)
 - [ ] Viết `mac_array` + testbench (B)
 - [ ] Phần mềm Pi chạy `--backend fake` với camera, nếu đã có thiết bị (C)

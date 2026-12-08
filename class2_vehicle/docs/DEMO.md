@@ -52,12 +52,13 @@ Cuối buổi chạy, `vehicle_counter.py` in số khung/giây và thời gian t
 
 ## 5. Câu hỏi cần hỏi BTC
 
-1. Đề tài đếm và định vị xe có hợp lệ cho Class 2 không? Class 2 được chấm theo tiêu chí nào (độ chính xác, tốc độ, demo, ý tưởng)?
-2. Ngày thi có yêu cầu chạy trên dữ liệu của BTC không, hay nhóm tự chọn nguồn video?
-3. Với hình thức hybrid, nhóm trình diễn hệ thống thế nào (chạy trực tiếp qua camera, hay chiếu video quay sẵn)?
-4. Ý nghĩa của jumper JP9/JP11 ("CUT") trên đường SPI của ZERO7.
+1. Nhóm chưa đăng ký class nào. Có đúng là chỉ cần nộp báo cáo cuối và báo cáo tổng hợp trước 31/01/2027 để dự thi không, hay phải báo trước cho BTC?
+2. Đề tài đếm và định vị xe có hợp lệ cho Class 2 không? Class 2 được chấm theo tiêu chí nào (độ chính xác, tốc độ, demo, ý tưởng)?
+3. Ngày thi có yêu cầu chạy trên dữ liệu của BTC không, hay nhóm tự chọn nguồn video?
+4. Với hình thức hybrid, nhóm trình diễn hệ thống thế nào (chạy trực tiếp qua camera, hay chiếu video quay sẵn)?
+5. Ý nghĩa của jumper JP9/JP11 ("CUT") trên đường SPI của ZERO7.
 
-Email mẫu: [`EMAIL_MAU.md`](EMAIL_MAU.md).
+Email mẫu (bản tiếng Anh để gửi, kèm bản tiếng Việt để đọc): [`EMAIL_MAU.md`](EMAIL_MAU.md), Email 3.
 
 ## 6. Danh sách kiểm tra trước ngày thi
 

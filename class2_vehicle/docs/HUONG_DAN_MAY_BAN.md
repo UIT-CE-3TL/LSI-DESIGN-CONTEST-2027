@@ -151,6 +151,8 @@ Vì sao có `--tile 320` và `--every 4`: xem mục 1 của [`DU_LIEU.md`](DU_LI
 
 ### UIT-VinaDeveS22 (khi xin được)
 
+Hiện bộ này không còn link tải công khai, chỉ xin được qua email (`DU_LIEU.md` mục 1.1). Các bước dưới đây dùng khi đã có dữ liệu; UIT-Drone21 làm tương tự.
+
 1. Mở thư mục dữ liệu, xem nhãn thuộc kiểu nào:
    - mỗi ảnh một file `.txt` có 5 số mỗi dòng: kiểu **yolo**;
    - mỗi ảnh một file `.xml`: kiểu **voc**;

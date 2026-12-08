@@ -7,6 +7,7 @@ Ghi theo ngày các quyết định quan trọng, kết quả thí nghiệm và 
 ### Quyết định
 
 - **Chuyển hướng chính sang Class 2:** đếm và định vị xe kiểu FOMO (lưới tâm vật thể) trên ZERO7. B3c (Class 1 Level 2) giữ làm phương án dự phòng.
+  - Nhóm **chưa đăng ký hay nộp gì** với BTC. Trang cuộc thi không có mẫu đăng ký riêng: đội dự thi bằng cách nộp báo cáo cuối và báo cáo tổng hợp trước 31/01/2027. Vì vậy chọn class nào chỉ là quyết định trong nhóm; email hỏi BTC xác nhận lại điều này (Email 3, song ngữ, trong `EMAIL_MAU.md`).
   - 4 lớp: ô tô, xe máy, xe buýt, xe tải.
   - Góc camera: trên cao (chính) và ngang tầm mắt (phụ).
 - **Tách repo:**
@@ -18,10 +19,14 @@ Ghi theo ngày các quyết định quan trọng, kết quả thí nghiệm và 
 - **Cổng quyết định 21/12:** F1 của ô tô + xe máy, góc trên cao, đạt từ 0,7 trở lên thì đi tiếp. Phải đo trên **tập test giống cảnh demo**, không đo trên ảnh drone.
 - **Đổi ô ra xe:** mặc định mỗi ô sáng là một xe; gộp ô kề nhau chuyển thành tùy chọn `--merge` (số liệu ở mục Kết quả).
 - **Kế hoạch dữ liệu:**
-  - Nguồn chính: video Việt Nam từ trên cao (tự quay, video trên mạng có giấy phép, UIT-VinaDeveS22, bộ CCTV Đà Nẵng nếu xin được).
+  - Nguồn chính: video Việt Nam từ trên cao (tự quay, video trên mạng có giấy phép).
+  - Nguồn phụ, không chờ: UIT-VinaDeveS22, UIT-Drone21, bộ CCTV Đà Nẵng (nếu xin được).
   - Nguồn bổ sung: VisDrone, COCO, có thể thêm Dhaka-AI.
   - Video tự quay chia ba phần: huấn luyện, tập test (một địa điểm riêng), đoạn chiếu demo.
   - Chi tiết: [`VIDEO_VA_GAN_NHAN.md`](VIDEO_VA_GAN_NHAN.md).
+- **Dữ liệu của UIT là nguồn phụ.** Mọi link tải trên trang UIT-Together trỏ vào kho GitHub `nguyenvd-uit/uit-together-dataset`, nay báo 404; trang web cập nhật lần cuối 19/09/2024. Chỉ còn cách xin qua email: hỏi thầy Khải ai đang giữ dữ liệu, gửi người đó và CC thầy (Email 1). Chi tiết: `DU_LIEU.md` mục 1.1.
+- **Bỏ `--balance`:** không giúp xe buýt, xe tải (vẫn F1 = 0) mà F1 chung giảm (số liệu ở mục Kết quả).
+- **Ảnh vào 96, chưa chốt F8 hay F16:** ảnh 128 chỉ hơn 96 khoảng 0,01 F1 nhưng tốn gấp 1,8 lần MAC. F16 hơn F8 khoảng 0,04 F1 nhưng tốn gấp 3,8 lần MAC. Chờ kết quả chạy qua đêm với dữ liệu train đầy đủ.
 - **Demo:** chiếu video tự quay lên màn hình, camera Pi quay màn hình, FPGA tính, Pi vẽ kết quả; có dự phòng đọc thẳng file video và ảnh trên thẻ SD. Chi tiết: [`DEMO.md`](DEMO.md).
 
 ### Kết quả
@@ -47,7 +52,36 @@ Trên VisDrone val, kích thước ô cắt ảnh hưởng mạnh đến số xe
 - Ngang tầm mắt chỉ F1 0,17–0,19, vì COCO val quá ít ảnh.
 - Gộp ô làm mất gần nửa số xe ở cảnh drone đông xe; bỏ gộp tăng Recall từ 0,33 lên 0,56.
 
-**Đang chạy (tối 08/12):** `thi_nghiem.py` với 3 lượt F8_96g, F8_128g, F16_96g (`--balance`, nguồn COCO val + VisDrone val); tải COCO train (3.000 ảnh) và VisDrone train.
+**Dữ liệu train đã chuẩn bị (tối 08/12):**
+
+| Nguồn | Ảnh gốc | Số ô ảnh | Xe |
+|---|---|---|---|
+| COCO train2017 (`coco_train`) | 2.997 | 5.939 | 15.443 |
+| VisDrone train (`visdrone_train`, `--tile 320 --every 4`) | 1.618 | 32.685 | 76.750 |
+
+VisDrone train theo lớp: ô tô 59.217, xe máy 10.610, xe buýt 2.237 (2,9%), xe tải 4.686 (6,1%).
+
+**Thí nghiệm 1 (`thi_nghiem.py`, `--balance`, nguồn COCO val + VisDrone val):**
+
+| Lượt | Ảnh vào | Triệu MAC | F1 test | F1 trên cao | F1 ngang tầm mắt | MAE số xe |
+|---|---|---|---|---|---|---|
+| F8_96g | 96 xám | 7,3 | 0,372 | 0,385 | 0,133 | 2,73 |
+| F8_128g | 128 xám | 13,0 | 0,380 | 0,394 | 0,138 | 3,68 |
+| F16_96g | 96 xám | 27,9 | **0,413** | 0,427 | 0,187 | 4,15 |
+
+- F8_96g theo lớp: ô tô 0,449, xe máy 0,211, xe buýt 0, xe tải 0.
+- F8_96g có `--balance` (0,372) thấp hơn lượt đầu không có `--balance` (0,398).
+- Xe buýt và xe tải vẫn F1 = 0: mạng **không bao giờ dự đoán** hai lớp này. Nguyên nhân khả dĩ: quá ít mẫu, và nhìn từ trên cao thì giống ô tô. Hướng xử lý: thêm dữ liệu, bốc lại ảnh có xe hiếm (`--oversample`), hoặc gộp hai lớp thành "xe lớn".
+- MAE số xe tăng dù F1 tăng (F16: 4,15 so với F8: 2,73). Cần xem lại khi có kết quả qua đêm.
+
+**Đang chạy qua đêm (bắt đầu 19:48):**
+
+```bash
+nohup python -u model/thi_nghiem.py --only F8_96g,F16_96g \
+    --sources coco_val,coco_train,visdrone_val,visdrone_train --epochs 30 > ~/thinghiem2.log 2>&1 &
+```
+
+Không dùng `--balance`. Lượt này ghi đè bảng "So sánh thí nghiệm Giai đoạn 1" trong `results.md`; số liệu Thí nghiệm 1 được giữ ở bảng trên.
 
 ### Sự cố và cách xử lý
 
@@ -59,6 +93,8 @@ Trên VisDrone val, kích thước ô cắt ảnh hưởng mạnh đến số xe
 | Tải ảnh COCO rất chậm | Máy chủ COCO ở xa | Để chạy nền; dùng ảnh đã tải bằng cách chạy `prepare_coco.py` không có `--download` |
 | `Input/output error` với cả `git` và `tail` | Ổ C: đầy, ổ ảo của WSL không ghi thêm được | `wsl --shutdown`, **chuyển WSL sang ổ D:** (còn 105 GB). Hướng dẫn trong `HUONG_DAN_MAY_BAN.md`, mục Lỗi thường gặp |
 | Tải bị đứt sau khi máy ngủ | Sleep làm treo kết nối mạng | `wget -c` tự nối lại; `prepare_coco.py` nay có giới hạn chờ 30 giây. Khi chạy dài, tắt sleep lúc cắm sạc |
+| `wget` báo `618 jwt:expired` khi tải VisDrone train | Link tải có hạn dùng, hết hạn khi tải dở | Chạy lại `wget -c` với đúng link gốc, tải tiếp phần còn thiếu |
+| Log của `thi_nghiem.py` không hiện tiến độ từng epoch | `thi_nghiem.py` gọi `train.py` không có `-u`, nên tiến trình con vẫn gom chữ khi ghi ra file | Đã sửa trong bản cập nhật `--oversample` (áp dụng sau khi lượt chạy qua đêm xong). Trong lúc chờ: `ps aux \| grep train.py` để biết đang chạy lượt nào |
 | Repo GitHub đổi địa chỉ | Repo được chuyển sang tổ chức `UIT-CE-3TL` | `git remote set-url origin https://github.com/UIT-CE-3TL/LSI-DESIGN-CONTEST-2027.git` |
 
 ### Việc tiếp theo

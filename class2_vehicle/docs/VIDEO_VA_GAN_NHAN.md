@@ -29,7 +29,7 @@ Mọi bước sau (chọn video, quay, gán nhãn, chấm điểm) đều theo �
 
 ### Thứ tự ưu tiên cho dữ liệu
 
-1. **Video Việt Nam từ trên cao, giống cảnh demo** (tự quay, video trên mạng, UIT-VinaDeveS22, bộ CCTV Đà Nẵng): nguồn **chính**.
+1. **Video Việt Nam từ trên cao, giống cảnh demo** (tự quay, video trên mạng): nguồn **chính**. UIT-VinaDeveS22, UIT-Drone21 và bộ CCTV Đà Nẵng chỉ là nguồn phụ nếu xin được (link tải của UIT đã mất, xem `DU_LIEU.md` mục 1.1).
 2. **Camera giao thông nước khác có nhiều xe máy** (ví dụ Dhaka-AI, Bangladesh): bổ sung tốt.
 3. **VisDrone** (drone, nhiều xe máy): bổ sung cho góc trên cao.
 4. **COCO** (ngang tầm mắt): chỉ bổ sung.
