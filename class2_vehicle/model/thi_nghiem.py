@@ -10,6 +10,7 @@ Chạy:
     python model/thi_nghiem.py                       # cả 4 lượt, số epoch mặc định
     python model/thi_nghiem.py --epochs 30 --only F8_96g,F8_128g
     python model/thi_nghiem.py --skip-train          # chỉ chấm lại và ghi bảng từ checkpoint đã có
+    python model/thi_nghiem.py --only F8_96g --oversample 3 --tag os3   # thử bốc lại xe hiếm, lưu F8_96g_os3
 
 Mỗi lượt gọi train.py rồi đánh giá trên tập test. Thời gian: vài chục phút đến vài giờ tùy lượng dữ liệu (CPU).
 """
@@ -41,6 +42,8 @@ def main():
     ap.add_argument("--skip-train", action="store_true")
     ap.add_argument("--obj-weight", type=float, default=None, help="chuyển tiếp cho train.py")
     ap.add_argument("--balance", action="store_true", help="chuyển tiếp cho train.py")
+    ap.add_argument("--oversample", type=float, default=None, help="chuyển tiếp cho train.py")
+    ap.add_argument("--tag", default="", help="chuyển tiếp cho train.py; bảng dùng checkpoint <lượt>_<tag>")
     a = ap.parse_args()
     runs = a.only.split(",") if a.only else list(VARIANTS)
 
@@ -48,15 +51,19 @@ def main():
         arch, img, gray = VARIANTS[run]
         if a.skip_train:
             continue
-        cmd = [sys.executable, str(config.CLASS_ROOT / "model" / "train.py"), "--arch", arch, "--img", str(img),
-               "--epochs", str(a.epochs)] + ([] if gray else ["--rgb"]) + (["--sources", a.sources] if a.sources else []) \
-            + (["--obj-weight", str(a.obj_weight)] if a.obj_weight else []) + (["--balance"] if a.balance else [])
-        print("\n$ " + " ".join(cmd[1:]))
+        # "-u": train.py in tiến độ từng epoch ngay, kể cả khi log được ghi ra file (nohup ... > x.log).
+        cmd = [sys.executable, "-u", str(config.CLASS_ROOT / "model" / "train.py"), "--arch", arch,
+               "--img", str(img), "--epochs", str(a.epochs)] + ([] if gray else ["--rgb"]) \
+            + (["--sources", a.sources] if a.sources else []) \
+            + (["--obj-weight", str(a.obj_weight)] if a.obj_weight else []) + (["--balance"] if a.balance else []) \
+            + (["--oversample", str(a.oversample)] if a.oversample else []) + (["--tag", a.tag] if a.tag else [])
+        print("\n$ " + " ".join(cmd[2:]), flush=True)
         subprocess.run(cmd, check=True)
 
     rows = []
-    for run in runs:
-        arch, img, gray = VARIANTS[run]
+    for name in runs:
+        arch, img, gray = VARIANTS[name]
+        run = f"{name}_{a.tag}" if a.tag else name
         if not (config.CKPT_DIR / f"{run}.pt").exists():
             print(f"(bỏ qua {run}: chưa có checkpoint)")
             continue
@@ -76,7 +83,7 @@ def main():
                 f"dưới lý thuyết (32 DSP, 20 MHz); thời gian SPI giả định {SPI_MHZ:g} MHz.\n\n"
                 "| Lượt | Ảnh vào | Tham số | Triệu MAC | Tính (ms) | SPI (ms) | F1 | F1 trên cao | "
                 "F1 ngang tầm mắt | MAE |\n|---|---|---|---|---|---|---|---|---|---|\n" + "\n".join(rows))
-        report.update_section("So sánh thí nghiệm Giai đoạn 1", body)
+        report.update_section("So sánh thí nghiệm Giai đoạn 1" + (f" ({a.tag})" if a.tag else ""), body)
         print(f"✓ Đã ghi bảng vào {config.RESULTS_FILE.relative_to(config.REPO_ROOT)}")
 
 

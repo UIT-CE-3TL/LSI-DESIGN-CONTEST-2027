@@ -120,7 +120,7 @@ VIEW_VI = {0: "trên cao", 1: "ngang tầm mắt"}
 - `CLASS_MAP` đổi tên lớp của mọi bộ dữ liệu nguồn về 4 lớp của mình. Ví dụ "van" của VinaDeveS22 thành ô tô, "container" thành xe tải. Tên không có trong bảng (bicycle, person...) bị bỏ.
 - `VIEWS` ghi góc camera của từng ảnh, để `evaluate.py` báo F1 riêng cho góc trên cao và góc ngang tầm mắt.
 
-`model/config.py` – đoạn (dòng 47–79):
+`model/config.py` – đoạn (dòng 47–80):
 
 ```python
 # ---- Ảnh và lưới -------------------------------------------------------------------------------
@@ -151,6 +151,7 @@ EPOCHS = 60
 LR = 2e-3                   # AdamW
 WEIGHT_DECAY = 1e-4
 OBJ_WEIGHT = 10.0           # trọng số loss của ô có xe so với ô nền (nền = 1); dò ở Giai đoạn 1
+OVERSAMPLE_CLASSES = (3, 4)  # train.py --oversample: ảnh có xe buýt hoặc xe tải được bốc nhiều lần hơn
 VAL_FRACTION = 0.1          # tỉ lệ nhóm ảnh dành cho validation
 TEST_FRACTION = 0.15        # tỉ lệ nhóm ảnh dành cho test
 
@@ -163,6 +164,7 @@ MATCH_CELLS = 1             # dự đoán đúng nếu cùng lớp và lệch kh
 - `MIN_OBJ_PX = 4`: xe nhỏ hơn 4 điểm ảnh ở ảnh vào mạng gần như không nhìn thấy. Bắt mạng học những xe này chỉ làm loss nhiễu, nên ô của chúng bị bỏ qua.
 - `ARCHS` chứa hai cấu hình để so sánh ở Giai đoạn 1. `run_name` ghép tên lượt chạy, ví dụ `F8_96g`; tên này dùng làm tên checkpoint và thư mục export.
 - `OBJ_WEIGHT = 10`: ô có xe nặng gấp 10 lần ô nền trong loss (giải thích ở mục 11).
+- `OVERSAMPLE_CLASSES = (3, 4)`: lớp xe buýt và xe tải, dùng khi chạy `train.py --oversample` (mục 11).
 - `MATCH_CELLS = 1`: luật chấm, lệch tối đa 1 ô mỗi chiều vẫn tính là đúng vị trí.
 
 ---
@@ -1750,7 +1752,7 @@ if __name__ == "__main__":
 
 **File này làm gì.** Huấn luyện mạng, lưu checkpoint tốt nhất theo F1 trên tập val, vẽ đồ thị, ghi `results.md`.
 
-<details><summary>Phần đầu <code>model/train.py</code>: docstring và import (dòng 1–29), bấm để xem</summary>
+<details><summary>Phần đầu <code>model/train.py</code>: docstring và import (dòng 1–30), bấm để xem</summary>
 
 ```python
 """Huấn luyện mạng FOMO đếm xe.
@@ -1759,12 +1761,13 @@ Chạy (trong thư mục class2_vehicle/):
     python model/train.py                                   # F8, ảnh 96 xám, mọi nguồn trong data/class2/
     python model/train.py --arch F16 --img 128 --rgb        # biến thể để so sánh
     python model/train.py --sources synthetic --epochs 5    # chạy thử nhanh trên dữ liệu giả
+    python model/train.py --oversample 3 --tag os3          # bốc ảnh có xe buýt/xe tải gấp 3 lần, lưu F8_96g_os3
 
 Kết quả:
     model/checkpoints/<run>.pt          trọng số float tốt nhất theo F1 trên tập val (không commit)
     model/figures/train_<run>.png       đồ thị loss và F1 theo epoch
     model/results.md                    mục "Huấn luyện <run>"
-với <run> = <arch>_<img><g|c>, ví dụ F8_96g.
+với <run> = <arch>_<img><g|c>, ví dụ F8_96g; thêm --tag X thì thành F8_96g_X (không ghi đè lượt gốc).
 
 Hàm mất mát: cross-entropy tính trên TỪNG Ô của lưới, có trọng số lớp. Ô nền chiếm phần lớn lưới
 (thường > 95%), nên nếu không tăng trọng số cho ô có xe, mạng sẽ học cách trả "nền" ở mọi ô.
@@ -1786,7 +1789,7 @@ import report
 
 </details>
 
-`model/train.py` – `class_weights` (dòng 32–45):
+`model/train.py` – `class_weights` (dòng 33–46):
 
 ```python
 def class_weights(ds, idx, obj_weight, balance):
@@ -1810,7 +1813,22 @@ Vì sao cần trọng số lớp:
 - Nhân loss của ô có xe với `obj_weight` (mặc định 10) cân lại điều đó.
 - `--balance` thêm hệ số căn bậc hai, chặn trên 4 lần, cho lớp hiếm (xe buýt, xe tải). Không dùng tỉ lệ thẳng vì lớp rất hiếm sẽ nhận trọng số quá lớn và làm mạng báo nhầm nhiều.
 
-`model/train.py` – `plot` (dòng 48–67):
+`model/train.py` – `sample_weights` (dòng 49–53):
+
+```python
+def sample_weights(ds, idx, factor):
+    """Trọng số bốc mẫu cho từng ảnh train: ảnh có ít nhất một xe thuộc config.OVERSAMPLE_CLASSES (xe buýt,
+    xe tải) nặng gấp `factor` lần ảnh khác. Trả về (trọng số, tỉ lệ ảnh có xe hiếm)."""
+    rare = np.array([np.isin(ds["objs"][j][:, 4].astype(int), config.OVERSAMPLE_CLASSES).any() for j in idx])
+    return torch.as_tensor(np.where(rare, factor, 1.0), dtype=torch.double), float(rare.mean())
+```
+
+`--oversample K` là cách thứ hai để giúp lớp hiếm, khác `--balance`:
+- `--balance` giữ nguyên ảnh, chỉ tăng trọng số loss của ô xe buýt, xe tải. Thử ngày 08/12: không giúp, F1 chung còn giảm.
+- `--oversample K` đổi **ảnh nào được đưa vào mỗi epoch**: ảnh có ít nhất một xe buýt hoặc xe tải được bốc nhiều gấp K lần ảnh khác (`WeightedRandomSampler`, bốc có lặp lại). Mỗi epoch vẫn bốc đúng bằng số ảnh train, nên thời gian không đổi. Ví dụ ảnh có xe hiếm chiếm 10% tập train, `--oversample 3` nâng lên khoảng 25% mỗi epoch.
+- Ảnh bốc lặp vẫn qua tăng cường dữ liệu ngẫu nhiên (cắt, lật), nên mỗi lần mạng thấy một bản hơi khác.
+
+`model/train.py` – `plot` (dòng 56–75):
 
 ```python
 def plot(history, run):
@@ -1835,7 +1853,7 @@ def plot(history, run):
     return path
 ```
 
-`model/train.py` – `main` (dòng 70–151):
+`model/train.py` – `main` (dòng 78–176):
 
 ```python
 def main():
@@ -1849,13 +1867,16 @@ def main():
     ap.add_argument("--lr", type=float, default=config.LR)
     ap.add_argument("--obj-weight", type=float, default=config.OBJ_WEIGHT)
     ap.add_argument("--balance", action="store_true", help="tăng trọng số cho lớp hiếm")
+    ap.add_argument("--oversample", type=float, default=1.0,
+                    help="ảnh có xe buýt/xe tải được bốc nhiều gấp K lần mỗi epoch (1 = tắt)")
+    ap.add_argument("--tag", default="", help="hậu tố tên lượt chạy, ví dụ os3 -> F8_96g_os3")
     ap.add_argument("--seed", type=int, default=config.SEED)
     a = ap.parse_args()
 
     torch.manual_seed(a.seed)
     np.random.seed(a.seed)
     gray = not a.rgb
-    run = config.run_name(a.arch, a.img, gray)
+    run = config.run_name(a.arch, a.img, gray) + (f"_{a.tag}" if a.tag else "")
     ds = data.load_sources(a.sources.split(",") if a.sources else None)
     sources = sorted(set(map(str, ds["source"])))
     parts = data.split(ds)
@@ -1865,7 +1886,18 @@ def main():
           f"test {len(parts['test'])} ảnh")
 
     train_set = data.GridDataset(ds, parts["train"], a.img, gray, train=True, seed=a.seed)
-    loader = torch.utils.data.DataLoader(train_set, batch_size=a.batch, shuffle=True, num_workers=0)
+    if a.oversample > 1:
+        # Mỗi epoch vẫn bốc đúng len(train_set) ảnh (có lặp lại), nên thời gian một epoch không đổi;
+        # chỉ tỉ lệ ảnh có xe buýt/xe tải trong mỗi epoch tăng lên.
+        w, frac = sample_weights(ds, parts["train"], a.oversample)
+        sampler = torch.utils.data.WeightedRandomSampler(w, num_samples=len(train_set), replacement=True,
+                                                         generator=torch.Generator().manual_seed(a.seed))
+        loader = torch.utils.data.DataLoader(train_set, batch_size=a.batch, sampler=sampler, num_workers=0)
+        share = frac * a.oversample / (frac * a.oversample + 1 - frac)
+        print(f"--oversample {a.oversample:g}: ảnh có xe buýt/xe tải chiếm {frac:.1%} tập train, "
+              f"mỗi epoch được bốc khoảng {share:.1%}")
+    else:
+        loader = torch.utils.data.DataLoader(train_set, batch_size=a.batch, shuffle=True, num_workers=0)
     model = net.build(a.arch, gray)
     weights = class_weights(ds, parts["train"], a.obj_weight, a.balance)
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=config.WEIGHT_DECAY)
@@ -1897,7 +1929,8 @@ def main():
             best, mark = f1, "  *lưu"
             torch.save({"state_dict": model.state_dict(), "arch": a.arch, "img": a.img, "gray": gray,
                         "run": run, "sources": sources, "epoch": epoch, "val_f1": f1,
-                        "obj_weight": a.obj_weight, "balance": a.balance, "seed": a.seed},
+                        "obj_weight": a.obj_weight, "balance": a.balance, "oversample": a.oversample,
+                        "seed": a.seed},
                        config.CKPT_DIR / f"{run}.pt")
         print(f"epoch {epoch:3d}  loss {tot / n:.4f}  F1 val {f1:.3f} (vị trí {f1_loc:.3f})  "
               f"MAE {res['mae']:.2f}{mark}")
@@ -1906,7 +1939,9 @@ def main():
     fig = plot(history, run)
     best_ep = max(history, key=lambda h: h["f1"])
     macs = sum(v for _, v in net.mac_per_layer(a.arch, a.img, gray))
-    body = (f"> Ghi bởi `python model/train.py --arch {a.arch} --img {a.img}{' --rgb' if a.rgb else ''}` – "
+    flags = (f"{' --rgb' if a.rgb else ''}{' --balance' if a.balance else ''}"
+             f"{f' --oversample {a.oversample:g}' if a.oversample > 1 else ''}{f' --tag {a.tag}' if a.tag else ''}")
+    body = (f"> Ghi bởi `python model/train.py --arch {a.arch} --img {a.img}{flags}` – "
             f"nguồn {', '.join(sources)}; {a.epochs} epoch, {minutes:.1f} phút; seed {a.seed}.\n\n"
             f"| Mục | Giá trị |\n|---|---|\n"
             f"| Ảnh vào | {a.img}×{a.img} {'xám' if gray else 'RGB'}, lưới {a.img // config.STRIDE}×"
@@ -1922,7 +1957,7 @@ def main():
     print(f"\n✓ Xong {run}: F1 val tốt nhất {best:.3f}. Checkpoint: model/checkpoints/{run}.pt")
 ```
 
-`model/train.py` – khối chạy chính (dòng 154–155):
+`model/train.py` – khối chạy chính (dòng 179–180):
 
 ```python
 if __name__ == "__main__":
@@ -1933,6 +1968,7 @@ if __name__ == "__main__":
 - `OneCycleLR` tăng tốc độ học trong 10% đầu rồi giảm dần, thường hội tụ nhanh và ổn định với mạng nhỏ.
 - Mỗi epoch đánh giá F1 trên val bằng chính luật chấm cuối cùng (mỗi ô sáng là một xe, ghép trong 1 ô). Checkpoint được lưu theo F1 chứ không theo loss, vì loss thấp không đảm bảo đếm đúng.
 - Checkpoint lưu kèm `arch`, `img`, `gray`, `sources`, nên các script sau tự biết dựng lại đúng mạng và dùng đúng dữ liệu.
+- `--tag X` thêm hậu tố vào tên lượt chạy (ví dụ `F8_96g_os3`), để thử một tùy chọn mới mà không ghi đè checkpoint gốc. Các script sau chỉ cần `--run F8_96g_os3`.
 
 ---
 
@@ -1972,7 +2008,7 @@ def update_section(title, body):
 
 **File này làm gì.** Chạy 4 lượt so sánh của Giai đoạn 1 (xám/màu, 96/128, F8/F16), rồi ghi một bảng gồm F1, số MAC, thời gian tính ước lượng và thời gian truyền SPI ước lượng. Đây là bảng dùng để quyết định ở cổng 21/12.
 
-<details><summary>Phần đầu <code>model/thi_nghiem.py</code>: docstring và import (dòng 1–25), bấm để xem</summary>
+<details><summary>Phần đầu <code>model/thi_nghiem.py</code>: docstring và import (dòng 1–26), bấm để xem</summary>
 
 ```python
 """Chạy loạt thí nghiệm so sánh của Giai đoạn 1 và ghi một bảng tổng hợp vào model/results.md.
@@ -1987,6 +2023,7 @@ Chạy:
     python model/thi_nghiem.py                       # cả 4 lượt, số epoch mặc định
     python model/thi_nghiem.py --epochs 30 --only F8_96g,F8_128g
     python model/thi_nghiem.py --skip-train          # chỉ chấm lại và ghi bảng từ checkpoint đã có
+    python model/thi_nghiem.py --only F8_96g --oversample 3 --tag os3   # thử bốc lại xe hiếm, lưu F8_96g_os3
 
 Mỗi lượt gọi train.py rồi đánh giá trên tập test. Thời gian: vài chục phút đến vài giờ tùy lượng dữ liệu (CPU).
 """
@@ -2004,7 +2041,7 @@ import report
 
 </details>
 
-`model/thi_nghiem.py` – đoạn (dòng 27–33):
+`model/thi_nghiem.py` – đoạn (dòng 28–34):
 
 ```python
 VARIANTS = {                     # tên lượt -> (arch, img, gray)
@@ -2016,7 +2053,7 @@ VARIANTS = {                     # tên lượt -> (arch, img, gray)
 SPI_MHZ = 5.0                    # giả định tốc độ SPI để ước lượng thời gian truyền (đo lại trên board)
 ```
 
-`model/thi_nghiem.py` – `main` (dòng 36–80):
+`model/thi_nghiem.py` – `main` (dòng 37–87):
 
 ```python
 def main():
@@ -2027,6 +2064,8 @@ def main():
     ap.add_argument("--skip-train", action="store_true")
     ap.add_argument("--obj-weight", type=float, default=None, help="chuyển tiếp cho train.py")
     ap.add_argument("--balance", action="store_true", help="chuyển tiếp cho train.py")
+    ap.add_argument("--oversample", type=float, default=None, help="chuyển tiếp cho train.py")
+    ap.add_argument("--tag", default="", help="chuyển tiếp cho train.py; bảng dùng checkpoint <lượt>_<tag>")
     a = ap.parse_args()
     runs = a.only.split(",") if a.only else list(VARIANTS)
 
@@ -2034,15 +2073,19 @@ def main():
         arch, img, gray = VARIANTS[run]
         if a.skip_train:
             continue
-        cmd = [sys.executable, str(config.CLASS_ROOT / "model" / "train.py"), "--arch", arch, "--img", str(img),
-               "--epochs", str(a.epochs)] + ([] if gray else ["--rgb"]) + (["--sources", a.sources] if a.sources else []) \
-            + (["--obj-weight", str(a.obj_weight)] if a.obj_weight else []) + (["--balance"] if a.balance else [])
-        print("\n$ " + " ".join(cmd[1:]))
+        # "-u": train.py in tiến độ từng epoch ngay, kể cả khi log được ghi ra file (nohup ... > x.log).
+        cmd = [sys.executable, "-u", str(config.CLASS_ROOT / "model" / "train.py"), "--arch", arch,
+               "--img", str(img), "--epochs", str(a.epochs)] + ([] if gray else ["--rgb"]) \
+            + (["--sources", a.sources] if a.sources else []) \
+            + (["--obj-weight", str(a.obj_weight)] if a.obj_weight else []) + (["--balance"] if a.balance else []) \
+            + (["--oversample", str(a.oversample)] if a.oversample else []) + (["--tag", a.tag] if a.tag else [])
+        print("\n$ " + " ".join(cmd[2:]), flush=True)
         subprocess.run(cmd, check=True)
 
     rows = []
-    for run in runs:
-        arch, img, gray = VARIANTS[run]
+    for name in runs:
+        arch, img, gray = VARIANTS[name]
+        run = f"{name}_{a.tag}" if a.tag else name
         if not (config.CKPT_DIR / f"{run}.pt").exists():
             print(f"(bỏ qua {run}: chưa có checkpoint)")
             continue
@@ -2062,18 +2105,18 @@ def main():
                 f"dưới lý thuyết (32 DSP, 20 MHz); thời gian SPI giả định {SPI_MHZ:g} MHz.\n\n"
                 "| Lượt | Ảnh vào | Tham số | Triệu MAC | Tính (ms) | SPI (ms) | F1 | F1 trên cao | "
                 "F1 ngang tầm mắt | MAE |\n|---|---|---|---|---|---|---|---|---|---|\n" + "\n".join(rows))
-        report.update_section("So sánh thí nghiệm Giai đoạn 1", body)
+        report.update_section("So sánh thí nghiệm Giai đoạn 1" + (f" ({a.tag})" if a.tag else ""), body)
         print(f"✓ Đã ghi bảng vào {config.RESULTS_FILE.relative_to(config.REPO_ROOT)}")
 ```
 
-`model/thi_nghiem.py` – khối chạy chính (dòng 83–84):
+`model/thi_nghiem.py` – khối chạy chính (dòng 90–91):
 
 ```python
 if __name__ == "__main__":
     main()
 ```
 
-Mỗi lượt huấn luyện gọi `train.py` bằng `subprocess` (như chạy tay từng lệnh), nên log của từng lượt giống hệt khi chạy riêng. `--skip-train` chỉ chấm lại từ checkpoint có sẵn, tiện khi muốn đổi luật chấm hoặc thêm cột.
+Mỗi lượt huấn luyện gọi `train.py` bằng `subprocess` (như chạy tay từng lệnh), nên log của từng lượt giống hệt khi chạy riêng. Lệnh con có thêm `-u` để tiến độ từng epoch hiện ngay cả khi log ghi ra file bằng `nohup`; thiếu `-u`, Python gom chữ lại và file log trống rất lâu (sự cố tối 08/12). `--oversample` và `--tag` được chuyển tiếp cho `train.py`; khi có `--tag`, bảng được ghi thành mục riêng `So sánh thí nghiệm Giai đoạn 1 (<tag>)`. `--skip-train` chỉ chấm lại từ checkpoint có sẵn, tiện khi muốn đổi luật chấm hoặc thêm cột.
 
 ---
 

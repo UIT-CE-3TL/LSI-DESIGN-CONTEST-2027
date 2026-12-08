@@ -72,6 +72,7 @@ EPOCHS = 60
 LR = 2e-3                   # AdamW
 WEIGHT_DECAY = 1e-4
 OBJ_WEIGHT = 10.0           # trọng số loss của ô có xe so với ô nền (nền = 1); dò ở Giai đoạn 1
+OVERSAMPLE_CLASSES = (3, 4)  # train.py --oversample: ảnh có xe buýt hoặc xe tải được bốc nhiều lần hơn
 VAL_FRACTION = 0.1          # tỉ lệ nhóm ảnh dành cho validation
 TEST_FRACTION = 0.15        # tỉ lệ nhóm ảnh dành cho test
 
