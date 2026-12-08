@@ -26,7 +26,7 @@ Bản đầy đủ có sơ đồ lịch và giải thích từng giai đoạn n�
 
 ## Cổng quyết định ngày 21/12
 
-Tính trên bản float, cho ô tô và xe máy ở góc trên cao:
+Tính trên bản float, cho ô tô và xe máy, đo trên **tập test giống cảnh demo** (video Việt Nam nhìn từ trên cao, nguồn `test_...`, xem `VIDEO_VA_GAN_NHAN.md`). Không dùng F1 đo trên ảnh drone VisDrone để quyết định:
 
 | F1 | Quyết định |
 |---|---|

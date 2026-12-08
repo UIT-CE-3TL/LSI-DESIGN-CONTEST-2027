@@ -30,6 +30,8 @@ Nhiều file giống hệt cách làm của Class 1 (lượng tử hóa, golden,
 | 16 | [`model/predict_image.py`](#16-modelpredict_imagepy) | Chạy trên ảnh thật, vẽ kết quả |
 | 17 | [`pi/spi_link.py`](#17-pispi_linkpy) | Giao thức SPI Pi ↔ FPGA |
 | 18 | [`pi/vehicle_counter.py`](#18-pivehicle_counterpy) | Chương trình chạy trên Pi |
+| 19 | [`model/extract_frames.py`](#19-modelextract_framespy) | Trích khung từ video |
+| 20 | [`model/label_points.py`](#20-modellabel_pointspy) | Công cụ gán nhãn tâm xe |
 | – | [Tổng kết](#tổng-kết-một-khung-hình-đi-qua-toàn-bộ-code) | Một khung hình đi qua toàn bộ code |
 
 ## Bức tranh chung
@@ -85,7 +87,7 @@ def export_dir_for(run):
 - `CLASS_ROOT` là thư mục `class2_vehicle/`, `REPO_ROOT` là gốc repo. Dữ liệu nằm ở `data/class2/` của gốc repo (dùng chung `data/` với Class 1, không commit).
 - `export_dir_for(run)` trả về thư mục chứa tham số số nguyên của một lượt chạy, ví dụ `model/export_F8_96g/`.
 
-`model/config.py` – đoạn (dòng 23–42):
+`model/config.py` – đoạn (dòng 23–45):
 
 ```python
 
@@ -100,9 +102,12 @@ IGNORE = -100                                           # nhãn ô bị bỏ qua
 # loại xe không đếm như xe đạp). So khớp không phân biệt hoa thường.
 CLASS_MAP = {
     "car": "car", "van": "car", "suv": "car", "taxi": "car", "o to": "car", "oto": "car",
+    "minivan": "car", "policecar": "car", "ambulance": "car",
     "motorcycle": "motorbike", "motorbike": "motorbike", "moto": "motorbike", "xe may": "motorbike",
+    "scooter": "motorbike",
     "bus": "bus", "minibus": "bus", "xe buyt": "bus",
     "truck": "truck", "container": "truck", "fire truck": "truck", "pickup": "truck", "xe tai": "truck",
+    "garbagevan": "truck",
 }
 
 # Góc camera của từng ảnh (để báo cáo kết quả riêng từng góc)
@@ -115,7 +120,7 @@ VIEW_VI = {0: "trên cao", 1: "ngang tầm mắt"}
 - `CLASS_MAP` đổi tên lớp của mọi bộ dữ liệu nguồn về 4 lớp của mình. Ví dụ "van" của VinaDeveS22 thành ô tô, "container" thành xe tải. Tên không có trong bảng (bicycle, person...) bị bỏ.
 - `VIEWS` ghi góc camera của từng ảnh, để `evaluate.py` báo F1 riêng cho góc trên cao và góc ngang tầm mắt.
 
-`model/config.py` – đoạn (dòng 44–76):
+`model/config.py` – đoạn (dòng 47–79):
 
 ```python
 # ---- Ảnh và lưới -------------------------------------------------------------------------------
@@ -738,7 +743,7 @@ if __name__ == "__main__":
 
 **File này làm gì.** Chọn ảnh COCO có xe, chỉ tải đúng những ảnh đó (qua `coco_url` trong file nhãn), rồi gọi `write_dataset`. Cả bộ ảnh COCO khoảng 19 GB; ảnh có xe chỉ là một phần nhỏ.
 
-<details><summary>Phần đầu <code>model/prepare_coco.py</code>: docstring và import (dòng 1–23), bấm để xem</summary>
+<details><summary>Phần đầu <code>model/prepare_coco.py</code>: docstring và import (dòng 1–24), bấm để xem</summary>
 
 ```python
 """Lấy ảnh có xe từ COCO 2017 và chuyển sang định dạng trung gian của Class 2 (góc chủ yếu ngang tầm mắt).
@@ -759,6 +764,7 @@ Chạy:
 
 import argparse
 import concurrent.futures as cf
+import socket
 import urllib.request
 from pathlib import Path
 
@@ -768,13 +774,16 @@ import prepare_boxes
 
 </details>
 
-`model/prepare_coco.py` – đoạn (dòng 25):
+`model/prepare_coco.py` – đoạn (dòng 26–27):
 
 ```python
 COCO_DIR = config.DATA_DIR / "coco"
+socket.setdefaulttimeout(30)    # kết nối treo quá 30 giây (ví dụ sau khi máy ngủ dậy) thì bỏ, thử lại
 ```
 
-`model/prepare_coco.py` – `download` (dòng 28–56):
+`socket.setdefaulttimeout(30)`: nếu một kết nối tải ảnh treo quá 30 giây (thường gặp sau khi máy ngủ dậy), nó báo lỗi để hàm `get` thử lại, thay vì treo mãi.
+
+`model/prepare_coco.py` – `download` (dòng 30–58):
 
 ```python
 def download(items, out_dir, workers=8):
@@ -812,7 +821,7 @@ def download(items, out_dir, workers=8):
 - Ghi ra file `.part` rồi mới đổi tên, để file tải dở không bị coi là ảnh hợp lệ.
 - `ThreadPoolExecutor(8)` tải 8 ảnh cùng lúc. Nút thắt là mạng chứ không phải CPU, nên dùng luồng là đủ.
 
-`model/prepare_coco.py` – `main` (dòng 59–84):
+`model/prepare_coco.py` – `main` (dòng 61–86):
 
 ```python
 def main():
@@ -843,7 +852,7 @@ def main():
     prepare_boxes.write_dataset(entries, name, config.VIEWS["eye"], a.store_size)
 ```
 
-`model/prepare_coco.py` – khối chạy chính (dòng 87–88):
+`model/prepare_coco.py` – khối chạy chính (dòng 89–90):
 
 ```python
 if __name__ == "__main__":
@@ -1083,21 +1092,31 @@ def split_of(group, seed=config.SEED):
     return "train"
 ```
 
-`model/data.py` – `split` (dòng 59–62):
+`model/data.py` – đoạn (dòng 59):
+
+```python
+TEST_ONLY_PREFIX = "test_"     # nguồn có tên bắt đầu bằng test_ chỉ dùng để chấm, không bao giờ để huấn luyện
+```
+
+`model/data.py` – `split` (dòng 62–67):
 
 ```python
 def split(ds):
-    """Trả về dict 'train'/'val'/'test' -> mảng chỉ số ảnh."""
-    tags = np.array([split_of(g) for g in ds["group"]])
+    """Trả về dict 'train'/'val'/'test' -> mảng chỉ số ảnh.
+    Ảnh của nguồn tên bắt đầu bằng "test_" (ví dụ test_cauvuot, tập test giống cảnh demo) luôn vào 'test'."""
+    tags = np.array(["test" if str(s).startswith(TEST_ONLY_PREFIX) else split_of(g)
+                     for g, s in zip(ds["group"], ds["source"])])
     return {k: np.flatnonzero(tags == k) for k in ("train", "val", "test")}
 ```
+
+**Nguồn chỉ dùng để chấm.** Nguồn có tên bắt đầu bằng `test_` (hằng `TEST_ONLY_PREFIX`) luôn vào tập test, bất kể nhóm. Đây là cách giữ tập test giống cảnh demo (video Việt Nam do nhóm gán nhãn) tách hẳn khỏi huấn luyện: dù chạy `train.py` với mọi nguồn trong `data/class2/`, ảnh của `test_...` cũng không bao giờ lọt vào train hay val.
 
 - Mỗi nhóm được băm (CRC32 của seed + tên nhóm) thành một số u trong [0, 1). u < 0,15 vào test; u < 0,25 vào val; còn lại vào train.
 - So với xáo trộn ngẫu nhiên, cách này có hai lợi ích:
   1. Kết quả **không đổi** giữa các lần chạy và giữa các máy.
   2. Thêm nguồn mới **không làm xáo trộn** nhóm cũ: ảnh test hôm nay vẫn là ảnh test tuần sau, nên so sánh giữa các lượt chạy công bằng.
 
-`model/data.py` – `crop_resize` (dòng 66–77):
+`model/data.py` – `crop_resize` (dòng 71–82):
 
 ```python
 def crop_resize(img, objs, x0, y0, c, size):
@@ -1116,7 +1135,7 @@ def crop_resize(img, objs, x0, y0, c, size):
 
 Pillow cắt và thu nhỏ trong một bước (`resize(..., box=...)`), chấp nhận toạ độ thực nên vùng cắt không bị làm tròn. Tâm và kích thước xe biến đổi theo đúng hệ số `k = size / c`. Xe có tâm rơi ra ngoài vùng cắt bị bỏ.
 
-`model/data.py` – `augment` (dòng 80–95):
+`model/data.py` – `augment` (dòng 85–100):
 
 ```python
 def augment(img, objs, size, rng):
@@ -1141,7 +1160,7 @@ def augment(img, objs, size, rng):
 - Lật ngang: toạ độ x đổi thành `size − x`. Không lật dọc, vì cảnh ngang tầm mắt lộn ngược không có ngoài đời.
 - Độ sáng, độ tương phản, nhiễu áp lên ảnh RGB **trước** khi đổi xám, nên giống thay đổi ánh sáng thật.
 
-`model/data.py` – `plain` (dòng 98–100):
+`model/data.py` – `plain` (dòng 103–105):
 
 ```python
 def plain(img, objs, size):
@@ -1149,7 +1168,7 @@ def plain(img, objs, size):
     return crop_resize(img, objs, 0, 0, img.shape[0], size)
 ```
 
-`model/data.py` – `to_tensor` (dòng 103–107):
+`model/data.py` – `to_tensor` (dòng 108–112):
 
 ```python
 def to_tensor(img_u8, gray):
@@ -1161,7 +1180,7 @@ def to_tensor(img_u8, gray):
 
 Chia 256 (không phải 255) để khớp quy ước số của golden model: ảnh vào có f = 8 bit phần lẻ, tức x = pixel/256. Mạng float và mạng số nguyên nhìn cùng một thang.
 
-`model/data.py` – `GridDataset` (dòng 110–131):
+`model/data.py` – `GridDataset` (dòng 115–136):
 
 ```python
 class GridDataset(torch.utils.data.Dataset):
@@ -1191,7 +1210,7 @@ class GridDataset(torch.utils.data.Dataset):
 - `item()` trả ảnh uint8 và danh sách xe, dùng cho cả đánh giá. `__getitem__` thêm bước tạo lưới nhãn và tensor cho huấn luyện.
 - Nhãn lưới được tạo **sau** tăng cường, từ tâm xe đã biến đổi. Vì vậy nhãn luôn khớp ảnh.
 
-`model/data.py` – `stats` (dòng 135–149):
+`model/data.py` – `stats` (dòng 140–154):
 
 ```python
 def stats(ds, idx, size):
@@ -1211,7 +1230,7 @@ def stats(ds, idx, size):
     return n_img, cls_count, n_valid, n_collide, n_small, np.array(sizes)
 ```
 
-`model/data.py` – `main` (dòng 152–173):
+`model/data.py` – `main` (dòng 157–178):
 
 ```python
 def main():
@@ -1238,7 +1257,7 @@ def main():
                 print(f"  góc {vn}: {k} ảnh")
 ```
 
-`model/data.py` – khối chạy chính (dòng 176–177):
+`model/data.py` – khối chạy chính (dòng 181–182):
 
 ```python
 if __name__ == "__main__":
@@ -1426,10 +1445,10 @@ import numpy as np
 
 </details>
 
-`model/postprocess.py` – đoạn (dòng 15):
+`model/postprocess.py` – đoạn (dòng 17):
 
 ```python
-import numpy as np
+NEIGHBORS = [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)]
 ```
 
 `model/postprocess.py` – `components` (dòng 20–42):
@@ -3047,6 +3066,245 @@ if __name__ == "__main__":
 Bảng thời gian cuối chương trình (`pre`, `infer`, `post`, `draw`) là số liệu cho mục "Đo đạc trên board" của báo cáo. Với `--backend spi`, `infer` gồm thời gian truyền SPI cộng thời gian FPGA tính; số chu kỳ FPGA tách riêng phần tính.
 
 ---
+
+## 19. `model/extract_frames.py`
+
+**File này làm gì.** Lấy khung hình từ video (tự quay hoặc tải trên mạng) để gán nhãn. Dùng OpenCV có sẵn, không cần cài ffmpeg.
+
+<details><summary>Phần đầu <code>model/extract_frames.py</code>: docstring và import (dòng 1–21), bấm để xem</summary>
+
+```python
+"""Trích khung hình từ video (tự quay hoặc tải trên mạng) để gán nhãn tâm xe.
+
+Chạy (trong class2_vehicle/):
+    python model/extract_frames.py ~/video/cau01.mp4 --out ../data/class2/video_frames/cau01
+    python model/extract_frames.py cau01.mp4 --out ... --every 2 --start 30 --end 150
+    python model/extract_frames.py cau01.mp4 --out ... --roi 600,200,720 --size 512
+
+  --every S      lấy 1 khung mỗi S giây (mặc định 1). Khung liên tiếp gần giống nhau, lấy dày không có thêm thông tin.
+  --start/--end  chỉ lấy trong khoảng giây này. Đoạn để CHIẾU LÚC DEMO thì không trích, giữ nguyên để mạng chưa từng thấy.
+  --roi x0,y0,c  cắt sẵn vùng quan sát vuông (điểm ảnh của khung gốc), giống vùng Pi sẽ cắt lúc demo.
+  --size N       thu ảnh đã cắt về N x N (mặc định giữ nguyên), cho nhẹ ổ đĩa và dễ gán nhãn.
+
+Tên file: <prefix>_<số khung>.jpg, prefix mặc định là tên video. prepare_boxes.py gom nhóm theo phần tên trước số
+khung, nên mọi khung của cùng một video rơi vào cùng train hoặc cùng test (không rò rỉ).
+Không cần ffmpeg: dùng OpenCV có sẵn trong requirements.txt.
+"""
+
+import argparse
+from pathlib import Path
+
+import cv2
+```
+
+</details>
+
+`model/extract_frames.py` – `main` (dòng 24–63):
+
+```python
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("video")
+    ap.add_argument("--out", required=True, help="thư mục ghi ảnh")
+    ap.add_argument("--every", type=float, default=1.0, help="số giây giữa hai khung lấy ra")
+    ap.add_argument("--start", type=float, default=0.0)
+    ap.add_argument("--end", type=float, default=None)
+    ap.add_argument("--roi", default=None, help="vùng vuông 'x0,y0,cạnh' theo điểm ảnh khung gốc")
+    ap.add_argument("--size", type=int, default=None, help="thu ảnh về size x size")
+    ap.add_argument("--prefix", default=None, help="tiền tố tên file (mặc định: tên video)")
+    a = ap.parse_args()
+
+    src = Path(a.video).expanduser()
+    cap = cv2.VideoCapture(str(src))
+    if not cap.isOpened():
+        raise SystemExit(f"Không mở được video {src}")
+    fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
+    total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+    out = Path(a.out).expanduser()
+    out.mkdir(parents=True, exist_ok=True)
+    prefix = a.prefix or src.stem
+    roi = tuple(int(v) for v in a.roi.split(",")) if a.roi else None
+    step = max(1, int(round(a.every * fps)))
+    first = int(a.start * fps)
+    last = int(a.end * fps) if a.end else total
+    n, shape = 0, (0, 0)
+    for idx in range(first, last, step):
+        cap.set(cv2.CAP_PROP_POS_FRAMES, idx)
+        ok, frame = cap.read()
+        if not ok:
+            break
+        if roi:
+            x0, y0, s = roi
+            frame = frame[y0:y0 + s, x0:x0 + s]
+        if a.size:
+            frame = cv2.resize(frame, (a.size, a.size), interpolation=cv2.INTER_AREA)
+        cv2.imwrite(str(out / f"{prefix}_{idx:06d}.jpg"), frame, [cv2.IMWRITE_JPEG_QUALITY, 92])
+        n, shape = n + 1, frame.shape[:2]
+    h, w = shape
+    print(f"✓ {src.name}: {total / fps:.0f} giây, {fps:.0f} khung/giây -> {n} ảnh {w}x{h} trong {out}")
+```
+
+`model/extract_frames.py` – khối chạy chính (dòng 66–67):
+
+```python
+if __name__ == "__main__":
+    main()
+```
+
+- `step = every × fps`: với video 30 khung/giây và `--every 2`, cứ 60 khung lấy 1. Khung liên tiếp gần như giống nhau, lấy dày chỉ tốn công gán nhãn mà không có thêm thông tin.
+- `cap.set(CAP_PROP_POS_FRAMES, idx)` nhảy thẳng tới khung cần lấy thay vì đọc tuần tự.
+- `--start/--end` để chừa ra đoạn dành cho demo: đoạn đó không được trích, nên mạng chưa từng thấy.
+- Tên file là `<tên video>_<số khung>`. `prepare_boxes.py` gom nhóm bằng cách bỏ số khung ở cuối, nên mọi khung của một video chung một nhóm và không rò rỉ giữa train và test.
+
+## 20. `model/label_points.py`
+
+**File này làm gì.** Công cụ gán nhãn tâm xe có cửa sổ đồ họa: mỗi xe một cú bấm chuột, chọn loại bằng phím số, lưu CSV đúng định dạng `prepare_boxes.py --format csv` đọc được.
+
+<details><summary>Phần đầu <code>model/label_points.py</code>: docstring và import (dòng 1–26), bấm để xem</summary>
+
+```python
+"""Công cụ gán nhãn TÂM XE: mở từng ảnh, bấm chuột vào giữa mỗi xe, chọn loại xe bằng phím số.
+
+Mạng FOMO chỉ cần biết tâm xe nằm ở đâu, nên mỗi xe chỉ cần MỘT cú bấm (nhanh hơn nhiều so với vẽ hộp bao).
+Kết quả là file CSV "image,x,y,class" đọc thẳng được bằng:
+    python model/prepare_boxes.py --format csv --images <thư mục ảnh> --csv <file csv> --view top --name <tên>
+
+Chạy (trong class2_vehicle/, cần cửa sổ đồ họa: WSL trên Windows 11 có sẵn WSLg):
+    python model/label_points.py ../data/class2/video_frames/cau01
+    python model/label_points.py <thư mục ảnh> --csv <file csv> --zoom 1.5
+
+Phím:
+    1 ô tô   2 xe máy   3 xe buýt   4 xe tải        (chọn loại cho các cú bấm tiếp theo)
+    chuột trái   thêm một xe tại vị trí bấm
+    chuột phải   xóa xe gần vị trí bấm nhất
+    z            hoàn tác cú bấm cuối của ảnh này
+    n / Space    ảnh tiếp theo          p   ảnh trước
+    s            lưu ngay               q / Esc   lưu và thoát
+File CSV được lưu mỗi khi chuyển ảnh; mở lại công cụ thì tiếp tục từ ảnh đầu tiên chưa có nhãn.
+Ảnh không có xe nào: cứ bấm n để qua (ảnh đó sẽ không có dòng nào trong CSV và không được dùng).
+"""
+
+import argparse
+import csv
+from pathlib import Path
+
+import cv2
+```
+
+</details>
+
+`model/label_points.py` – đoạn (dòng 28–31):
+
+```python
+CLASSES = {1: "car", 2: "motorbike", 3: "bus", 4: "truck"}
+NAMES_VI = {1: "o to", 2: "xe may", 3: "xe buyt", 4: "xe tai"}       # OpenCV không vẽ được dấu tiếng Việt
+COLORS = {1: (64, 64, 255), 2: (0, 210, 255), 3: (255, 160, 0), 4: (90, 220, 60)}   # BGR
+EXTS = {".jpg", ".jpeg", ".png", ".bmp"}
+```
+
+`model/label_points.py` – `load_csv` (dòng 34–41):
+
+```python
+def load_csv(path):
+    pts = {}
+    if path.exists():
+        with open(path, newline="", encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                k = next(k for k, v in CLASSES.items() if v == r["class"])
+                pts.setdefault(r["image"], []).append((float(r["x"]), float(r["y"]), k))
+    return pts
+```
+
+`model/label_points.py` – `save_csv` (dòng 44–50):
+
+```python
+def save_csv(path, pts):
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["image", "x", "y", "class"])
+        for name in sorted(pts):
+            for x, y, k in pts[name]:
+                w.writerow([name, f"{x:.1f}", f"{y:.1f}", CLASSES[k]])
+```
+
+`model/label_points.py` – `main` (dòng 53–114):
+
+```python
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("images", help="thư mục ảnh")
+    ap.add_argument("--csv", default=None, help="file nhãn (mặc định <thư mục ảnh>/tam_xe.csv)")
+    ap.add_argument("--zoom", type=float, default=1.0, help="phóng to ảnh khi hiển thị")
+    a = ap.parse_args()
+
+    folder = Path(a.images).expanduser()
+    files = sorted(p for p in folder.iterdir() if p.suffix.lower() in EXTS)
+    if not files:
+        raise SystemExit(f"Không có ảnh trong {folder}")
+    out = Path(a.csv).expanduser() if a.csv else folder / "tam_xe.csv"
+    pts = load_csv(out)
+    i = next((j for j, p in enumerate(files) if p.name not in pts), 0)
+    state = {"cls": 1}
+    win = "Gan nhan tam xe"
+    cv2.namedWindow(win, cv2.WINDOW_NORMAL)
+
+    def on_mouse(event, x, y, flags, param):
+        name = files[i].name
+        ox, oy = x / a.zoom, y / a.zoom                     # đổi về tọa độ ảnh gốc
+        if event == cv2.EVENT_LBUTTONDOWN:
+            pts.setdefault(name, []).append((ox, oy, state["cls"]))
+        elif event == cv2.EVENT_RBUTTONDOWN and pts.get(name):
+            d = [(px - ox) ** 2 + (py - oy) ** 2 for px, py, _ in pts[name]]
+            pts[name].pop(d.index(min(d)))
+
+    cv2.setMouseCallback(win, on_mouse)
+    while True:
+        img = cv2.imread(str(files[i]))
+        if a.zoom != 1.0:
+            img = cv2.resize(img, None, fx=a.zoom, fy=a.zoom, interpolation=cv2.INTER_LINEAR)
+        for x, y, k in pts.get(files[i].name, []):
+            cv2.circle(img, (int(x * a.zoom), int(y * a.zoom)), 5, COLORS[k], -1)
+            cv2.circle(img, (int(x * a.zoom), int(y * a.zoom)), 6, (0, 0, 0), 1)
+        n = len(pts.get(files[i].name, []))
+        info = (f"[{i + 1}/{len(files)}] {files[i].name}  xe: {n}  dang chon: {state['cls']} "
+                f"{NAMES_VI[state['cls']]}   1-4 loai, n/p anh, z hoan tac, q thoat")
+        cv2.rectangle(img, (0, 0), (img.shape[1], 22), (0, 0, 0), -1)
+        cv2.putText(img, info, (5, 16), cv2.FONT_HERSHEY_SIMPLEX, 0.45, COLORS[state["cls"]], 1)
+        cv2.imshow(win, img)
+        key = cv2.waitKey(30) & 0xFF
+        if key in (ord("1"), ord("2"), ord("3"), ord("4")):
+            state["cls"] = key - ord("0")
+        elif key == ord("z") and pts.get(files[i].name):
+            pts[files[i].name].pop()
+        elif key in (ord("n"), ord(" ")):
+            save_csv(out, pts)
+            i = min(i + 1, len(files) - 1)
+        elif key == ord("p"):
+            save_csv(out, pts)
+            i = max(i - 1, 0)
+        elif key == ord("s"):
+            save_csv(out, pts)
+        elif key in (ord("q"), 27):
+            break
+        if cv2.getWindowProperty(win, cv2.WND_PROP_VISIBLE) < 1:
+            break
+    save_csv(out, pts)
+    cv2.destroyAllWindows()
+    total = sum(len(v) for v in pts.values())
+    print(f"✓ Đã lưu {out}: {len(pts)} ảnh có nhãn, {total} xe")
+```
+
+`model/label_points.py` – khối chạy chính (dòng 117–118):
+
+```python
+if __name__ == "__main__":
+    main()
+```
+
+- `on_mouse` là hàm OpenCV gọi mỗi khi có sự kiện chuột. Tọa độ trên cửa sổ được chia cho `zoom` để đổi về điểm ảnh của ảnh gốc, nên phóng to khi gán nhãn không làm sai nhãn.
+- Vòng `while` vẽ lại ảnh khoảng 30 lần mỗi giây (`waitKey(30)`), nên chấm vừa bấm hiện ngay.
+- Tự lưu mỗi khi chuyển ảnh. Mở lại công cụ thì nhảy tới ảnh đầu tiên chưa có nhãn, nên 3 người chia nhau gán nhãn theo từng thư mục là tiện nhất.
+- Chữ trên ảnh viết không dấu vì `cv2.putText` không vẽ được tiếng Việt có dấu.
 
 ## Tổng kết: một khung hình đi qua toàn bộ code
 

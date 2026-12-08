@@ -56,9 +56,14 @@ def split_of(group, seed=config.SEED):
     return "train"
 
 
+TEST_ONLY_PREFIX = "test_"     # nguồn có tên bắt đầu bằng test_ chỉ dùng để chấm, không bao giờ để huấn luyện
+
+
 def split(ds):
-    """Trả về dict 'train'/'val'/'test' -> mảng chỉ số ảnh."""
-    tags = np.array([split_of(g) for g in ds["group"]])
+    """Trả về dict 'train'/'val'/'test' -> mảng chỉ số ảnh.
+    Ảnh của nguồn tên bắt đầu bằng "test_" (ví dụ test_cauvuot, tập test giống cảnh demo) luôn vào 'test'."""
+    tags = np.array(["test" if str(s).startswith(TEST_ONLY_PREFIX) else split_of(g)
+                     for g, s in zip(ds["group"], ds["source"])])
     return {k: np.flatnonzero(tags == k) for k in ("train", "val", "test")}
 
 

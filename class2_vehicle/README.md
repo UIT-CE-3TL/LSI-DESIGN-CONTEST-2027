@@ -25,7 +25,8 @@ Dữ liệu giả chỉ để chứng minh code chạy đúng từ đầu đến
 ## Quy trình đầy đủ
 
 ```
-prepare_coco.py / prepare_boxes.py / make_synthetic.py  ->  data/class2/<nguồn>.npz
+extract_frames.py + label_points.py  ->  ảnh + tam_xe.csv  (video tự quay / video trên mạng)
+prepare_coco.py / prepare_boxes.py / make_synthetic.py  ->  data/class2/<nguồn>.npz   (nguồn test_... chỉ để chấm)
 data.py                      thống kê dữ liệu, tỉ lệ xe trùng ô
 train.py                     ->  model/checkpoints/<run>.pt          (float)
 evaluate.py                  F1 theo lớp, theo góc camera, sai số đếm
@@ -56,6 +57,10 @@ Dữ liệu nằm ở `data/class2/` của gốc repo (không commit). Lệnh c�
 |---|---|
 | [`docs/HUONG_DAN_MAY_BAN.md`](docs/HUONG_DAN_MAY_BAN.md) | **Đọc đầu tiên**: từng bước trên WSL, Windows và Pi |
 | [`docs/LO_TRINH.md`](docs/LO_TRINH.md) | Lộ trình 8 tuần, cổng quyết định 21/12, rủi ro, phương án dự phòng |
+| [`docs/NHAT_KY.md`](docs/NHAT_KY.md) | Nhật ký quyết định, kết quả và sự cố theo ngày |
+| [`docs/VIDEO_VA_GAN_NHAN.md`](docs/VIDEO_VA_GAN_NHAN.md) | Cảnh demo, nguồn video, tự quay, chia train/test/demo, trích khung, gán nhãn tâm xe |
+| [`docs/DEMO.md`](docs/DEMO.md) | Kế hoạch demo: bố trí, 3 chế độ chạy, rủi ro, danh sách kiểm tra |
+| [`docs/EMAIL_MAU.md`](docs/EMAIL_MAU.md) | Email mẫu xin dữ liệu và hỏi BTC |
 | [`docs/PLAN.md`](docs/PLAN.md) | Danh sách việc từng tuần để đánh dấu `[x]` |
 | [`docs/model_spec.md`](docs/model_spec.md) | Đặc tả mô hình: kiến trúc, lượng tử hóa, tiêu chí đánh giá |
 | [`docs/DU_LIEU.md`](docs/DU_LIEU.md) | Nguồn dữ liệu, giấy phép, cách tự gán nhãn |

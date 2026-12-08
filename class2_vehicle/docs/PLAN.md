@@ -7,25 +7,34 @@ Vai trò: **A** dữ liệu và mô hình · **B** RTL · **C** tích hợp Pi v
 
 - [x] Tách repo: `class1_level2/` (B3c, dự phòng) và `class2_vehicle/`
 - [x] Code Python Giai đoạn 1–2 và phần mềm Pi (chạy thử trên dữ liệu giả)
-- [ ] Áp dụng bản cập nhật trên máy, dời checkpoint Class 1, chạy thử dữ liệu giả (bước 0–2 của hướng dẫn)
+- [x] Áp dụng bản cập nhật trên máy, dời checkpoint Class 1, chạy thử dữ liệu giả (bước 0–2 của hướng dẫn)
+- [x] COCO val, VisDrone val; lượt huấn luyện đầu tiên trên dữ liệu thật (F1 test 0,398) – xem `NHAT_KY.md`
+- [x] Chuyển WSL sang ổ D: (ổ C: đầy gây lỗi I/O)
+- [ ] **Chốt mô tả cảnh demo** (cả nhóm) – `VIDEO_VA_GAN_NHAN.md` mục 1
+- [ ] Chọn 5–10 video Pexels/Pixabay đúng cảnh demo, ghi vào bảng nguồn video (A)
+- [ ] Quay video ở 2–3 cầu vượt/tầng cao (cả nhóm)
+- [ ] Trích khung + gán nhãn tâm xe bằng `label_points.py`: phần huấn luyện + tập test `test_...` khoảng 150 khung (cả nhóm)
 - [ ] Trình bày lộ trình với thầy Khải
-- [ ] Hỏi BTC: đề tài có hợp lệ cho Class 2 không, Class 2 chấm thế nào, thủ tục đổi hạng mục, ý nghĩa jumper JP9/JP11 (C)
+- [ ] Hỏi BTC: đề tài có hợp lệ cho Class 2 không, Class 2 chấm thế nào, cách demo khi thi hybrid, thủ tục đổi hạng mục, ý nghĩa jumper JP9/JP11 (C) – email mẫu `EMAIL_MAU.md`
 - [ ] Gửi mail mượn ZERO7, Pi 5, camera, cáp JTAG (C)
-- [ ] Xin dữ liệu UIT-VinaDeveS22 (A)
-- [ ] Tải nhãn COCO, chạy `prepare_coco.py` cho val2017 và train2017 (A)
+- [ ] Xin dữ liệu UIT-VinaDeveS22 và bộ CCTV Đà Nẵng (A) – email mẫu `EMAIL_MAU.md`
+- [x] Tải nhãn COCO, chạy `prepare_coco.py` cho val2017 và train2017 (A)
 - [ ] Tải VisDrone val + train (góc trên cao), chạy `prepare_boxes.py --format visdrone --tile 320` (A)
 - [ ] Quay video từ trên cao ở 2–3 địa điểm, trích khung, gán nhãn tâm xe (A, C)
-- [ ] Huấn luyện bản đầu tiên `F8_96g` trên dữ liệu thật (A)
+- [x] Huấn luyện bản đầu tiên `F8_96g` trên dữ liệu thật (A)
 - [ ] Bắt đầu các khối RTL tổng quát: `line_buffer`, `requant`, `maxpool_fused` + testbench (B)
 
 ## Tuần 2 (14/12 – 20/12): thí nghiệm và cổng quyết định
 
-- [ ] Chạy `thi_nghiem.py`: xám/màu, 96/128, F8/F16 (A)
+- [ ] Chạy `thi_nghiem.py`: 96/128, F8/F16, `--balance` (A) – đang chạy tối 08/12
+- [ ] Huấn luyện lại với VisDrone train + COCO train + video Việt Nam đã gán nhãn (A)
+- [ ] Chấm trên tập test giống cảnh demo: `evaluate.py --sources test_...` (A)
 - [ ] Dò `--obj-weight`, `--balance` (A)
 - [ ] Thử vùng quan sát (`--roi`) trên ảnh camera giao thông (A)
 - [ ] Viết `mac_array` + testbench (B)
 - [ ] Phần mềm Pi chạy `--backend fake` với camera, nếu đã có thiết bị (C)
-- [ ] **21/12 – Cổng quyết định:** ghi F1 ô tô + xe máy góc trên cao vào `model/results.md`, chốt kiến trúc hoặc chuyển dự phòng
+- [ ] Thử camera Pi quay màn hình chiếu video: so số đếm với khi đọc thẳng file video (C) – `DEMO.md` mục 4
+- [ ] **21/12 – Cổng quyết định:** F1 ô tô + xe máy trên **tập test giống cảnh demo** (`test_...`), ghi vào `model/results.md` và `NHAT_KY.md`; chốt kiến trúc hoặc chuyển dự phòng
 
 ## Tuần 3 (21/12 – 27/12): lượng tử hóa và golden
 

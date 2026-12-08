@@ -16,6 +16,14 @@ Tài liệu này liệt kê theo thứ tự những việc bạn tự làm trên
 
 ---
 
+## Làm việc với nhiều tab terminal
+
+- Mở tab Ubuntu mới: bấm **mũi tên ˅** cạnh dấu `+`, chọn **Ubuntu**. Bấm thẳng dấu `+` có thể mở PowerShell; khi đó gõ `wsl` rồi Enter để vào Ubuntu.
+- Ở tab mới, bật môi trường trước: `source ~/eda-venv/bin/activate`.
+- Việc chạy lâu (tải dữ liệu, huấn luyện) chạy nền bằng `nohup python -u ... > ~/ten.log 2>&1 &`, xem tiến độ bằng `tail -f ~/ten.log`. `Ctrl+C` chỉ dừng việc xem; việc chạy nền vẫn tiếp tục.
+- Không đóng cửa sổ terminal khi còn việc chạy nền; thu nhỏ xuống là được.
+- Khi máy ngủ (sleep), mọi việc chạy nền tạm dừng. Muốn máy chạy trong lúc vắng: cắm sạc; Settings → System → Power & battery → khi cắm sạc, "Make my device sleep after" chọn **Never**; nếu muốn gập máy, Control Panel → Power Options → "Choose what closing the lid does", Plugged in chọn **Do nothing**.
+
 ## Bước 0 – Áp dụng bản cập nhật
 
 Bản cập nhật gồm 2 commit trong một file patch: (1) dời phần B3c vào `class1_level2/`, (2) thêm `class2_vehicle/`.
@@ -158,9 +166,15 @@ Vì sao có `--tile 320` và `--every 4`: xem mục 1 của [`DU_LIEU.md`](DU_LI
 
 3. Đọc dòng cuối của lệnh: số ô vuông, số xe mỗi lớp, số nhóm. Nếu số nhóm chỉ là 1–2 thì cách gom nhóm theo tên file không hợp với bộ này. Khi đó thử `--group-by folder`, hoặc hỏi Claude.
 
-### Ảnh tự chụp
+### Video tự quay và video trên mạng (nguồn quan trọng nhất)
 
-Làm theo mục 4 của [`DU_LIEU.md`](DU_LIEU.md): quay video từ trên cao, trích khung bằng `ffmpeg`, đánh dấu tâm xe, rồi chạy `prepare_boxes.py --format csv`.
+Làm theo [`VIDEO_VA_GAN_NHAN.md`](VIDEO_VA_GAN_NHAN.md):
+1. Chốt mô tả cảnh demo.
+2. Quay hoặc chọn video.
+3. Chia video ra 3 phần: huấn luyện, test, demo.
+4. Trích khung: `python model/extract_frames.py <video> --out ../data/class2/video_frames/<tên> --every 2`.
+5. Gán nhãn tâm xe: `python model/label_points.py ../data/class2/video_frames/<tên>`.
+6. Chuyển dữ liệu: `python model/prepare_boxes.py --format csv ...`. Tập test đặt tên bắt đầu bằng `test_`.
 
 ## Bước 5 – Huấn luyện, đánh giá, thí nghiệm
 
@@ -236,7 +250,7 @@ $ git push
 6. Lấy repo và chạy thử:
 
    ```bash
-   $ git clone https://github.com/LSI-DESIGN-CONTEST-2027/LSI-DESIGN-CONTEST-2027.git
+   $ git clone https://github.com/UIT-CE-3TL/LSI-DESIGN-CONTEST-2027.git
    $ cd LSI-DESIGN-CONTEST-2027/class2_vehicle
    $ python3 pi/vehicle_counter.py --source camera --backend fake --show                 # thử camera + màn hình
    $ python3 pi/vehicle_counter.py --source camera --backend golden --run F8_96g --show  # mô hình thật trên CPU Pi
@@ -270,3 +284,7 @@ Báo cáo nằm trong `reports/` (utilization, timing summary). Đây là báo c
 | `OSError: [Errno 90] Message too long` trên Pi | Chưa tăng `spidev.bufsiz` (bước 8.5) |
 | `ModuleNotFoundError: picamera2` | Đang chạy trong venv; dùng `python3` hệ thống |
 | `TimeoutError: FPGA không báo xong` | Kiểm tra bitstream, dây nối, jumper JP9/JP11, tốc độ SPI |
+| `Input/output error` với cả `git`, `tail` | Ổ đĩa chứa WSL đã đầy. Đóng mọi tab Ubuntu, mở PowerShell chạy `wsl --shutdown`, giải phóng ổ hoặc chuyển WSL sang ổ khác (nhóm đã chuyển sang ổ D: ngày 08/12), mở lại Ubuntu và kiểm tra `df -h / /mnt/c /mnt/d`, `git status`, `git fsck --no-dangling` |
+| `unzip: command not found` | `sudo apt install -y unzip` |
+| `cv2.error ... can't open display` khi chạy `label_points.py` | Cần cửa sổ đồ họa: Windows 11 có sẵn WSLg (chạy `wsl --update` trong PowerShell nếu chưa có) |
+| `git push` báo "This repository moved" | `git remote set-url origin https://github.com/UIT-CE-3TL/LSI-DESIGN-CONTEST-2027.git` |

@@ -4,13 +4,17 @@ Mọi dữ liệu nằm ở `data/class2/` của gốc repo. Thư mục `data/` 
 
 ## 1. Các nguồn dự kiến
 
+**Nguyên tắc chọn dữ liệu:** ảnh càng giống **cảnh demo** (camera cố định nhìn chếch xuống đường phố Việt Nam, nhiều xe máy) thì càng có giá trị. Không bắt buộc dữ liệu huấn luyện là ảnh Việt Nam, nhưng tập test dùng cho cổng 21/12 nên là video Việt Nam. Giải thích và cách thu video: [`VIDEO_VA_GAN_NHAN.md`](VIDEO_VA_GAN_NHAN.md).
+
 | Nguồn | Góc camera | Lớp có sẵn | Cách lấy | Script |
 |---|---|---|---|---|
 | COCO 2017 | Chủ yếu ngang tầm mắt | car, motorcycle, bus, truck | Tải file nhãn (~240 MB); script tự tải đúng những ảnh có xe | `prepare_coco.py` |
 | VisDrone2019-DET | **Trên cao** (drone), Trung Quốc | car, van, truck, bus, motor (+ người, xe đạp, xe ba bánh: bỏ) | Tải thẳng, không cần đăng ký: val 82 MB, train 1,55 GB | `prepare_boxes.py --format visdrone --tile 320` |
 | UIT-VinaDeveS22 | Camera giao thông Việt Nam | motorcycle, car, van, truck, bus, fire truck, container, bicycle | Xin quyền truy cập qua tác giả liên hệ của bài báo (Khang Nguyen, UIT) | `prepare_boxes.py` |
 | Bộ CCTV Đà Nẵng (2026), doi:10.32604/cmc.2026.078756 | Camera giao thông Việt Nam | Xem bài báo | Chưa kiểm tra cách tải | `prepare_boxes.py` |
-| Ảnh nhóm tự chụp | Từ cầu vượt, tầng cao | Tự gán nhãn | Chụp hoặc quay video rồi trích khung | `prepare_boxes.py --format csv/yolo` |
+| **Video tự quay / video trên mạng có giấy phép** | Từ cầu vượt, tầng cao (giống cảnh demo) | Tự gán nhãn tâm xe | `extract_frames.py` trích khung, `label_points.py` gán nhãn | `prepare_boxes.py --format csv`; tập test đặt tên `test_...` |
+| Dhaka-AI (Bangladesh) | Camera giám sát đường phố, nhiều xe máy | 21 lớp, gồm car, bus, motorbike, truck, pickup, scooter... (xe ba bánh, xích lô: bỏ) | 3.953 ảnh, giấy phép CC0, khoảng 2 GB; chưa kiểm tra định dạng nhãn khi tải về | `prepare_boxes.py` (VOC hoặc COCO; tên lớp scooter, minivan... đã có trong `CLASS_MAP`) |
+| MIO-TCD localization (Canada, Mỹ) | Camera giao thông | car, bus, truck các loại, motorcycle (ít) | 137.743 khung; nhãn dạng CSV riêng, cần viết thêm hàm đọc | Chưa hỗ trợ |
 | Dữ liệu giả | Cả hai | 4 lớp | Sinh bằng code | `make_synthetic.py` |
 
 Các số liệu của từng bộ (số ảnh, số đối tượng, danh sách lớp) lấy từ trang giới thiệu hoặc bài báo của bộ đó. Nhóm cần kiểm tra lại khi tải về, trước khi đưa vào báo cáo.
@@ -56,26 +60,20 @@ Cách gom nhóm mặc định của `prepare_boxes.py`: lấy tên file và bỏ
 
 ## 4. Tự gán nhãn ảnh tự chụp
 
-Chỉ cần đánh dấu **tâm xe** (một điểm mỗi xe), nhanh hơn nhiều so với vẽ hộp bao.
+Hướng dẫn đầy đủ (cảnh demo, nguồn video, cách quay, chia train/test/demo): [`VIDEO_VA_GAN_NHAN.md`](VIDEO_VA_GAN_NHAN.md). Tóm tắt:
 
-1. Quay video từ trên cao: cầu vượt, tầng 3 trở lên, hướng xuống đường. Quay nhiều chỗ khác nhau và vào nhiều giờ khác nhau.
-2. Trích khung, mỗi giây một khung là đủ (khung liên tiếp gần giống nhau, lấy nhiều cũng không có thêm thông tin):
-
-   ```bash
-   ffmpeg -i cau_vuot_01.mp4 -vf fps=1 anh_tu_chup/cau01_%04d.jpg
-   ```
-
-3. Gán nhãn bằng một công cụ có kiểu nhãn điểm (ví dụ CVAT hoặc Label Studio), rồi xuất ra:
-   - một file CSV có cột `image,x,y,class` (tên lớp `car`, `motorbike`, `bus`, `truck`), dùng `--format csv`;
-   - hoặc YOLO / COCO nếu vẽ hộp bao, dùng `--format yolo` hoặc `--format coco`.
-4. Chuyển dữ liệu:
+1. Trích khung, không cần ffmpeg: `python model/extract_frames.py <video> --out ../data/class2/video_frames/<tên> --every 2`.
+2. Gán nhãn **tâm xe** (một cú bấm mỗi xe) bằng `python model/label_points.py ../data/class2/video_frames/<tên>`. Kết quả là `tam_xe.csv` (cột `image,x,y,class`).
+   - Cũng dùng được CVAT hoặc Label Studio, xuất ra CSV cùng định dạng, hoặc YOLO / COCO nếu vẽ hộp bao.
+3. Chuyển dữ liệu:
 
    ```bash
-   python model/prepare_boxes.py --format csv --images ~/anh_tu_chup --csv ~/anh_tu_chup/tam_xe.csv \
-       --view top --name tu_chup --point-size 40
+   python model/prepare_boxes.py --format csv --images ../data/class2/video_frames/<tên> \
+       --csv ../data/class2/video_frames/<tên>/tam_xe.csv --view top --name vn_<tên> --point-size 60
    ```
 
-   `--point-size` là cạnh xe giả định (điểm ảnh của ảnh gốc) khi nhãn chỉ có điểm. Giá trị này chỉ dùng để quyết định xe có "quá nhỏ" hay không. Đặt gần cỡ một chiếc xe máy trong ảnh của bạn.
+   - `--point-size` là cạnh xe giả định (điểm ảnh của khung đã trích), chỉ dùng để quyết định xe có "quá nhỏ" hay không.
+   - Tập test giống cảnh demo đặt tên **bắt đầu bằng `test_`** (ví dụ `--name test_ngaba`): `data.py` luôn đưa toàn bộ nguồn này vào tập test, không bao giờ dùng để huấn luyện.
 
 ## 5. Giấy phép (cần kiểm tra trước khi dùng trong báo cáo)
 

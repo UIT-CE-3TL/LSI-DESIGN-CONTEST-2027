@@ -32,9 +32,12 @@ IGNORE = -100                                           # nhãn ô bị bỏ qua
 # loại xe không đếm như xe đạp). So khớp không phân biệt hoa thường.
 CLASS_MAP = {
     "car": "car", "van": "car", "suv": "car", "taxi": "car", "o to": "car", "oto": "car",
+    "minivan": "car", "policecar": "car", "ambulance": "car",
     "motorcycle": "motorbike", "motorbike": "motorbike", "moto": "motorbike", "xe may": "motorbike",
+    "scooter": "motorbike",
     "bus": "bus", "minibus": "bus", "xe buyt": "bus",
     "truck": "truck", "container": "truck", "fire truck": "truck", "pickup": "truck", "xe tai": "truck",
+    "garbagevan": "truck",
 }
 
 # Góc camera của từng ảnh (để báo cáo kết quả riêng từng góc)

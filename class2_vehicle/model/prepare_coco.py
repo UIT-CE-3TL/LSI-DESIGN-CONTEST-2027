@@ -16,6 +16,7 @@ Chạy:
 
 import argparse
 import concurrent.futures as cf
+import socket
 import urllib.request
 from pathlib import Path
 
@@ -23,6 +24,7 @@ import config
 import prepare_boxes
 
 COCO_DIR = config.DATA_DIR / "coco"
+socket.setdefaulttimeout(30)    # kết nối treo quá 30 giây (ví dụ sau khi máy ngủ dậy) thì bỏ, thử lại
 
 
 def download(items, out_dir, workers=8):

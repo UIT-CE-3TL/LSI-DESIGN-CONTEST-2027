@@ -18,7 +18,8 @@ Dự án thi LSI Design Contest in Hokkaido 2027 trên board ZERO7 (FPGA Spartan
 - Mạng F8: 4 conv 3×3 (8-16-32-32 kênh, 3 MaxPool) + head conv 1×1 → 5 kênh; 15.301 tham số, 7.322.112 MAC. Pi đổi ô sáng thành xe (mặc định mỗi ô một xe, `--merge` để gộp ô kề nhau).
 - Tên lượt chạy `<arch>_<img><g|c>`, ví dụ `F8_96g`. Tham số cho RTL ở `class2_vehicle/model/export_<run>/`.
 - Cổng quyết định 21/12/2026: F1 float ô tô + xe máy, góc trên cao ≥ 0,7 thì đi tiếp (xem `class2_vehicle/docs/LO_TRINH.md`).
-- Tài liệu: `docs/LO_TRINH.md`, `docs/PLAN.md` (đánh dấu `[x]`), `docs/model_spec.md`, `docs/DU_LIEU.md`, `docs/HUONG_DAN_MAY_BAN.md`, `docs/GIAI_THICH_CODE.md` (tự sinh), giao thức SPI ở `pi/spi_link.py`.
+- Tài liệu: `docs/LO_TRINH.md`, `docs/PLAN.md` (đánh dấu `[x]`), `docs/NHAT_KY.md` (ghi quyết định/kết quả theo ngày), `docs/model_spec.md`, `docs/DU_LIEU.md`, `docs/VIDEO_VA_GAN_NHAN.md`, `docs/DEMO.md`, `docs/EMAIL_MAU.md`, `docs/HUONG_DAN_MAY_BAN.md`, `docs/GIAI_THICH_CODE.md` (tự sinh), giao thức SPI ở `pi/spi_link.py`.
+- Dữ liệu: nguồn chính là video Việt Nam nhìn từ trên cao giống cảnh demo; nguồn tên `test_...` chỉ dùng để chấm (tập test cho cổng 21/12).
 
 ## Class 1 – `class1_level2/`
 - Đầu vào ảnh 32×32 RGB; 4 lớp theo thứ tự chỉ số: 0 cat, 1 dog, 2 deer, 3 horse.
@@ -32,7 +33,8 @@ Dự án thi LSI Design Contest in Hokkaido 2027 trên board ZERO7 (FPGA Spartan
 - `docs/README.md`: link tài liệu cuộc thi.
 
 ## Môi trường
-- Ubuntu WSL2, user `ngoc_thang`, repo ở `~/projects/lsi-design-contest-2027`, venv `~/eda-venv` (PyTorch bản CPU).
+- Ubuntu WSL2 (ổ ảo đặt trên ổ D: từ 08/12/2026), user `ngoc_thang`, repo ở `~/projects/lsi-design-contest-2027`, venv `~/eda-venv` (PyTorch bản CPU).
+- GitHub: `https://github.com/UIT-CE-3TL/LSI-DESIGN-CONTEST-2027`.
 - Dữ liệu ở `data/` của gốc repo, dùng chung (`data/cifar4.npz`, `data/cinic4_extra.npz` cho Class 1; `data/class2/*.npz` cho Class 2). Không commit.
 
 ## Quy ước code

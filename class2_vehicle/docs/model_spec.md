@@ -48,7 +48,7 @@ Các số liệu trong tài liệu này tính bằng `python model/net.py`. Riê
   - F1 chỉ xét vị trí (bỏ qua loại xe);
   - Sai số đếm MAE (xe/ảnh).
 - Dự đoán nằm cạnh một xe quá nhỏ (bị bỏ qua khi huấn luyện) không tính là dự đoán thừa.
-- **Cổng quyết định 21/12** (F1 float, ô tô + xe máy, góc trên cao):
+- **Cổng quyết định 21/12** (F1 float, ô tô + xe máy, đo trên tập test giống cảnh demo `test_...`):
   - Từ 0,7 trở lên: đi tiếp.
   - Từ 0,5 đến dưới 0,7: thu hẹp phạm vi.
   - Dưới 0,5: chuyển sang phương án dự phòng B3c Class 1 Level 2.
