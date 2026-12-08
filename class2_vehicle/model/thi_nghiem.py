@@ -1,0 +1,81 @@
+"""Chạy loạt thí nghiệm so sánh của Giai đoạn 1 và ghi một bảng tổng hợp vào model/results.md.
+
+Bốn câu hỏi của lộ trình:
+  1. Ảnh xám hay RGB?            F8_96g  so với F8_96c
+  2. Ảnh 96 hay 128?             F8_96g  so với F8_128g
+  3. Mạng rộng hơn có đáng không? F8_96g  so với F16_96g
+  4. (Vùng quan sát: làm ở bước chuẩn bị dữ liệu và predict_image.py --roi, không nằm trong script này.)
+
+Chạy:
+    python model/thi_nghiem.py                       # cả 4 lượt, số epoch mặc định
+    python model/thi_nghiem.py --epochs 30 --only F8_96g,F8_128g
+    python model/thi_nghiem.py --skip-train          # chỉ chấm lại và ghi bảng từ checkpoint đã có
+
+Mỗi lượt gọi train.py rồi đánh giá trên tập test. Thời gian: vài chục phút đến vài giờ tùy lượng dữ liệu (CPU).
+"""
+
+import argparse
+import subprocess
+import sys
+
+import config
+import data
+import evaluate
+import net
+import report
+
+VARIANTS = {                     # tên lượt -> (arch, img, gray)
+    "F8_96g": ("F8", 96, True),
+    "F8_96c": ("F8", 96, False),
+    "F8_128g": ("F8", 128, True),
+    "F16_96g": ("F16", 96, True),
+}
+SPI_MHZ = 5.0                    # giả định tốc độ SPI để ước lượng thời gian truyền (đo lại trên board)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--epochs", type=int, default=config.EPOCHS)
+    ap.add_argument("--sources", default=None)
+    ap.add_argument("--only", default=None, help="chỉ chạy các lượt này, cách nhau dấu phẩy")
+    ap.add_argument("--skip-train", action="store_true")
+    a = ap.parse_args()
+    runs = a.only.split(",") if a.only else list(VARIANTS)
+
+    for run in runs:
+        arch, img, gray = VARIANTS[run]
+        if a.skip_train:
+            continue
+        cmd = [sys.executable, str(config.CLASS_ROOT / "model" / "train.py"), "--arch", arch, "--img", str(img),
+               "--epochs", str(a.epochs)] + ([] if gray else ["--rgb"]) + (["--sources", a.sources] if a.sources else [])
+        print("\n$ " + " ".join(cmd[1:]))
+        subprocess.run(cmd, check=True)
+
+    rows = []
+    for run in runs:
+        arch, img, gray = VARIANTS[run]
+        if not (config.CKPT_DIR / f"{run}.pt").exists():
+            print(f"(bỏ qua {run}: chưa có checkpoint)")
+            continue
+        model, ck = evaluate.load_model(run)
+        ds = data.load_sources(ck["sources"])
+        res = evaluate.evaluate(ds, data.split(ds)["test"], evaluate.float_predictor(model), img, gray)
+        f1 = evaluate.prf(*res["agg"]["all"][:, 1:].sum(1))[2]
+        f1_view = {v: evaluate.prf(*res["agg"][v][:, 1:].sum(1))[2] for v in config.VIEW_VI}
+        macs = sum(v for _, v in net.mac_per_layer(arch, img, gray))
+        n_bytes = img * img * (1 if gray else 3)
+        rows.append(f"| {run} | {img}×{img} {'xám' if gray else 'RGB'} | {net.deploy_params(arch, gray):,} | "
+                    f"{macs / 1e6:.1f} | {macs / 32 / 20e6 * 1e3:.1f} | {n_bytes * 8 / SPI_MHZ / 1e3:.1f} | "
+                    f"**{f1:.3f}** | {f1_view[0]:.3f} | {f1_view[1]:.3f} | {res['mae']:.2f} |")
+        print(f"{run}: F1 test {f1:.3f}")
+    if rows:
+        body = ("> Ghi bởi `python model/thi_nghiem.py`. F1 trên tập test, mô hình float. Thời gian tính là cận "
+                f"dưới lý thuyết (32 DSP, 20 MHz); thời gian SPI giả định {SPI_MHZ:g} MHz.\n\n"
+                "| Lượt | Ảnh vào | Tham số | Triệu MAC | Tính (ms) | SPI (ms) | F1 | F1 trên cao | "
+                "F1 ngang tầm mắt | MAE |\n|---|---|---|---|---|---|---|---|---|---|\n" + "\n".join(rows))
+        report.update_section("So sánh thí nghiệm Giai đoạn 1", body)
+        print(f"✓ Đã ghi bảng vào {config.RESULTS_FILE.relative_to(config.REPO_ROOT)}")
+
+
+if __name__ == "__main__":
+    main()

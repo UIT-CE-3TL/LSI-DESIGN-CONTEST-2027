@@ -1,15 +1,23 @@
-# LSI Design Contest in Hokkaido 2027 — CNN on ZERO7
+# LSI Design Contest in Hokkaido 2027 — ZERO7 (Spartan-7 XC7S25)
 
-Hardware implementation of a CNN image classifier (4 classes: **cat, dog, deer, horse**, 32×32 input) for the
-30th LSI Design Contest in Hokkaido, targeting **AMD Spartan-7 XC7S25CSGA225-1** on the Gigafirm **ZERO7** board
-(Raspberry Pi 5 HAT).
+Hardware CNN designs for the 30th LSI Design Contest in Hokkaido, targeting **AMD Spartan-7 XC7S25CSGA225-1** on the Gigafirm **ZERO7** board (Raspberry Pi 5 HAT).
 
-> Thiết kế phần cứng CNN phân loại ảnh 4 lớp cho LSI Design Contest 2027. Chip mục tiêu: XC7S25CSGA225-1 trên board ZERO7.
+> Thiết kế phần cứng CNN cho LSI Design Contest 2027 trên board ZERO7. Repo có hai hướng: hướng chính là **Class 2: đếm và định vị xe**; hướng dự phòng là **Class 1 Level 2: phân loại ảnh 32×32**.
+
+## Hai hướng
+
+| | [Class 2 – đếm và định vị xe](class2_vehicle/README.md) (hướng chính) | [Class 1 Level 2 – phân loại ảnh](class1_level2/README.md) (dự phòng) |
+|---|---|---|
+| Bài toán | Ảnh xám 96×96 → lưới 12×12 ô, mỗi ô: nền / ô tô / xe máy / xe buýt / xe tải; Pi gộp ô và đếm | Ảnh 32×32 RGB → 4 lớp cat, dog, deer, horse |
+| Mạng | F8: 4 conv 3×3 + head conv 1×1, 15.301 tham số, 7,3 triệu MAC | B3c: 4 conv + FC, 105.636 tham số, 4,0 triệu MAC |
+| Trạng thái | Code Python Giai đoạn 1–2 và phần mềm Pi đã có; đang thu dữ liệu thật | Xong phần Python (số nguyên 87,60%) và báo cáo giai đoạn 1 |
+| Bắt đầu | [`class2_vehicle/docs/HUONG_DAN_MAY_BAN.md`](class2_vehicle/docs/HUONG_DAN_MAY_BAN.md) | [`class1_level2/docs/GIAI_THICH_CODE_PYTHON.md`](class1_level2/docs/GIAI_THICH_CODE_PYTHON.md) |
 
 ## Mốc thời gian
 
 | Việc | Hạn |
 |---|---|
+| Cổng quyết định Class 2 (đi tiếp hay quay về Class 1) | 21/12/2026 |
 | Nộp báo cáo cuối + báo cáo tổng hợp (synthesis report) XC7S25CSGA225-1 | **CN 31/01/2027** |
 | Thuyết trình (hybrid, 10 phút / tối đa 10 slide + 5 phút Q&A) | **T6 05/03/2027** |
 
@@ -17,13 +25,12 @@ Hardware implementation of a CNN image classifier (4 classes: **cat, dog, deer, 
 
 | Thư mục | Nội dung |
 |---|---|
-| `docs/` | Đường dẫn tài liệu cuộc thi, ghi chú thiết kế |
-| `model/` | Huấn luyện CNN (PyTorch), lượng tử hóa, xuất trọng số |
-| `rtl/` | Mã Verilog của bộ tăng tốc CNN |
-| `tb/` | Testbench (cocotb / Icarus / Verilator) |
-| `vivado/` | Script tổng hợp, file ràng buộc (`.xdc`) |
-| `pi/` | Chương trình Python trên Raspberry Pi (camera, giao tiếp FPGA) |
+| `class2_vehicle/` | Class 2: `model/` (Python), `pi/` (Raspberry Pi), `rtl/`, `tb/`, `docs/` |
+| `class1_level2/` | Class 1: `model/`, `documentation/`, `docs/`, `rtl/`, `tb/`, `pi/` |
+| `docs/` | Tài liệu chung: chip và board, CNN lần 23, môi trường cài đặt, link tài liệu cuộc thi |
+| `vivado/` | Script tổng hợp cho XC7S25, file ràng buộc (`.xdc`) |
 | `reports/` | Báo cáo tổng hợp xuất từ Vivado (dùng để nộp) |
+| `data/` | Dữ liệu dùng chung cho hai hướng (không commit) |
 
 ## Môi trường
 
@@ -36,28 +43,20 @@ Hardware implementation of a CNN image classifier (4 classes: **cat, dog, deer, 
 source ~/eda-venv/bin/activate
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
-python model/prepare_cifar4.py          # tải CIFAR-10, tách 4 lớp
+cd class2_vehicle && python model/make_synthetic.py && python model/train.py --sources synthetic --epochs 10
 ```
 
 ## Tạo báo cáo tổng hợp bắt buộc
 
 ```bat
-:: Trong thư mục repo, trên Windows (Vivado 2025.2)
-vivado -mode batch -source vivado/scripts/synth_xc7s25.tcl -tclargs <ten_module_top>
+:: Tại thư mục gốc repo, trên Windows (Vivado 2025.2)
+vivado -mode batch -source vivado/scripts/synth_xc7s25.tcl -tclargs <ten_module_top> <class>/rtl
 ```
 
 Kết quả nằm trong `reports/` (utilization, timing summary).
 
-## Tài liệu
+## Tài liệu chung
 
-- **★ Mô hình chọn đi thi: `B3c_c4x4_128+cinic_ft`** – 87,1% ± 0,5 (số nguyên, 3 seed), ảnh thật 91,7%, 4,0 triệu MAC/ảnh; tham số cho RTL ở `model/export_B3c_c4x4_128+cinic_ft/`. Chi tiết: [`docs/model_spec.md`](class1_level2/docs/model_spec.md)
-
-- **Hướng dẫn A–Z mô hình Python (Word):** [`docs/HuongDan_MoHinh_CNN_Python.docx`](class1_level2/docs/HuongDan_MoHinh_CNN_Python.docx)
-- **Giải thích toàn bộ code Python từ A đến Z** (từng file, từng đoạn code kèm phân tích): [`docs/GIAI_THICH_CODE_PYTHON.md`](class1_level2/docs/GIAI_THICH_CODE_PYTHON.md)
-- Kết quả thí nghiệm: [`model/results.md`](class1_level2/model/results.md)
-- **5 mô hình chính – đã chạy thật trên laptop** (B 80,00% · B3c 87,60% · E 90,65% · E2 89,60% · E3d 90,25%, số nguyên): [`docs/so_sanh_5_mo_hinh.md`](class1_level2/docs/so_sanh_5_mo_hinh.md) – cách kiểm chứng: [`docs/KIEM_CHUNG.md`](class1_level2/docs/KIEM_CHUNG.md)
-- Kế hoạch mô hình Python (2 tuần): [`docs/PLAN.md`](class1_level2/docs/PLAN.md)
-- Đặc tả mô hình: [`docs/model_spec.md`](class1_level2/docs/model_spec.md)
 - Chip XC7S25 và board ZERO7: [`docs/hardware.md`](docs/hardware.md)
 - Tham khảo CNN lần 23: [`docs/cnn23_reference.md`](docs/cnn23_reference.md)
 - Tài liệu cuộc thi: [`docs/README.md`](docs/README.md)
