@@ -97,7 +97,7 @@ def get_loaders(batch_size=config.BATCH_SIZE, strong_aug=False, extra=False, cif
     x_tr, y_tr, x_te, y_te = load_arrays()
     x_tr, y_tr, x_va, y_va = split_train_val(x_tr, y_tr)
     if extra:
-        d = np.load(config.REPO_ROOT / "data" / "cinic4_extra.npz")
+        d = np.load(config.DATA_DIR / "cinic4_extra.npz")
         x_tr = np.concatenate([x_tr] * cifar_repeat + [d["x"]])
         y_tr = np.concatenate([y_tr] * cifar_repeat + [d["y"]])
     g = torch.Generator().manual_seed(seed)     # thứ tự xáo theo --seed; tập val luôn tách theo config.SEED

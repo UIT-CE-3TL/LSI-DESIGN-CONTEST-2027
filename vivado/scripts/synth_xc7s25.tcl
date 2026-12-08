@@ -2,9 +2,11 @@
 #
 # Cách chạy (từ thư mục gốc repo, Vivado 2025.2):
 #   vivado -mode batch -source vivado/scripts/synth_xc7s25.tcl -tclargs <top> [rtl_dir] [xdc_file]
+#   Ví dụ: ... -tclargs vehicle_top class2_vehicle/rtl
+#          ... -tclargs cnn_top     class1_level2/rtl
 #
 #   <top>      tên module top (bắt buộc)
-#   [rtl_dir]  thư mục chứa .v/.sv, mặc định: rtl   (tìm cả thư mục con)
+#   [rtl_dir]  thư mục chứa .v/.sv, mặc định: class2_vehicle/rtl (tìm cả thư mục con)
 #   [xdc_file] file ràng buộc, mặc định: vivado/constraints/top.xdc (bỏ qua nếu không có)
 #
 # Kết quả: reports/<top>_utilization.rpt, reports/<top>_timing_summary.rpt,
@@ -17,7 +19,7 @@ if {[llength $argv] < 1} {
     exit 1
 }
 set top      [lindex $argv 0]
-set rtl_dir  [expr {[llength $argv] > 1 ? [lindex $argv 1] : "rtl"}]
+set rtl_dir  [expr {[llength $argv] > 1 ? [lindex $argv 1] : "class2_vehicle/rtl"}]
 set xdc_file [expr {[llength $argv] > 2 ? [lindex $argv 2] : "vivado/constraints/top.xdc"}]
 
 proc find_files {dir patterns} {

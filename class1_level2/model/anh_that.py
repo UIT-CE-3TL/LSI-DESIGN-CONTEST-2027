@@ -27,7 +27,7 @@ import golden_int
 from kiem_chung import MODELS, ORDER, fmt, machine, now
 from predict_image import EXTS, load_32x32
 
-DEFAULT_DIR = config.REPO_ROOT / "model" / "real_images"
+DEFAULT_DIR = config.CLASS_ROOT / "model" / "real_images"
 TITLE = "Ảnh thật (model/real_images)"
 
 

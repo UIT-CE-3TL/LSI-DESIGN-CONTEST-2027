@@ -32,10 +32,11 @@ from pathlib import Path
 
 import config
 
-REPO = config.REPO_ROOT
-LOG_FILE = REPO / "model" / "kiem_chung_log.json"
-DOC_FILE = REPO / "docs" / "so_sanh_5_mo_hinh.md"
-RESULTS_FILE = REPO / "model" / "results.md"
+REPO = config.REPO_ROOT          # gốc repo (chứa data/)
+CLS = config.CLASS_ROOT          # class1_level2/
+LOG_FILE = CLS / "model" / "kiem_chung_log.json"
+DOC_FILE = CLS / "docs" / "so_sanh_5_mo_hinh.md"
+RESULTS_FILE = CLS / "model" / "results.md"
 FIG_FILE = config.FIG_DIR / "so_sanh_5_mo_hinh.png"
 CINIC_NPZ = REPO / "data" / "cinic4_extra.npz"
 PY = sys.executable
@@ -126,7 +127,7 @@ def run_step(cmd, logf, smoke):
             cmd[cmd.index("--epochs") + 1] = "1"
         else:
             cmd += ["--epochs", "1"]
-    full = [PY, str(REPO / "model" / cmd[0]), *cmd[1:]]
+    full = [PY, str(CLS / "model" / cmd[0]), *cmd[1:]]
     line = "$ python model/" + " ".join(f'"{c}"' if "+" in c else c for c in cmd)
     print("\n" + line, flush=True)
     with open(logf, "a", encoding="utf-8") as lf:
@@ -158,7 +159,7 @@ def ensure_cinic(smoke):
                  "  2. Chạy lại đúng lệnh này – script tự tìm file và chuẩn bị dữ liệu.\n"
                  "  Xem chi tiết: docs/KIEM_CHUNG.md")
     print(f"Tìm thấy {tar} -> chuẩn bị dữ liệu CINIC (vài phút)...")
-    subprocess.run([PY, str(REPO / "model" / "prepare_cinic4.py"), "--tar", str(tar)], cwd=REPO, check=True)
+    subprocess.run([PY, str(CLS / "model" / "prepare_cinic4.py"), "--tar", str(tar)], cwd=REPO, check=True)
 
 
 # ---- Git ------------------------------------------------------------------------------------------------
@@ -167,7 +168,7 @@ def git(*args, check=False):
 
 
 def commit_push(message, runs, push):
-    paths = ["model/results.md", "model/figures", "model/kiem_chung_log.json", str(DOC_FILE.relative_to(REPO))]
+    paths = [str(x.relative_to(REPO)) for x in (RESULTS_FILE, config.FIG_DIR, LOG_FILE, DOC_FILE)]
     for r in runs:
         d = config.export_dir_for(r)
         if d.exists():
@@ -572,7 +573,7 @@ def main():
     args = ap.parse_args()
     log = load_log()
     if not config.DATA_FILE.exists():
-        sys.exit("✗ Chưa có data/cifar4.npz – chạy: python model/prepare_cifar4.py")
+        sys.exit("✗ Chưa có ../data/cifar4.npz – chạy: python model/prepare_cifar4.py")
 
     if args.viec in (["nhanh"], ["bang"]):
         quick = args.viec == ["nhanh"]

@@ -91,7 +91,7 @@ def main():
     if config.SEED in args.seeds:
         sys.exit(f"✗ Seed {config.SEED} là lượt chính đã có – chọn seed khác.")
     if not config.DATA_FILE.exists():
-        sys.exit("✗ Chưa có data/cifar4.npz – chạy: python model/prepare_cifar4.py")
+        sys.exit("✗ Chưa có ../data/cifar4.npz – chạy: python model/prepare_cifar4.py")
     if m["needs_teacher"] and not (config.CKPT_DIR / f"{kc.TEACHER}.pt").exists():
         sys.exit(f"✗ {key} học từ mạng thầy {kc.TEACHER} nhưng máy chưa có checkpoint của nó.\n"
                  f"  Chạy trước: python model/kiem_chung.py E")

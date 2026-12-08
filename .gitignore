@@ -3,7 +3,6 @@
 *.hw/
 *.ip_user_files/
 *.runs/
-model/checkpoints/
 *.sim/
 *.gen/
 *.srcs/
@@ -41,7 +40,10 @@ datasets/
 *.pth
 *.onnx
 runs/
-model/checkpoints/
+**/model/checkpoints/
+# Class 2: ảnh demo/khung hình tạm và kết quả vẽ (không commit)
+class2_vehicle/model/out/
+class2_vehicle/pi/captures/
 
 # ---- OS / editor ----
 .DS_Store

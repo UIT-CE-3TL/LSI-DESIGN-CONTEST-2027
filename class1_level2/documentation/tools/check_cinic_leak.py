@@ -19,7 +19,8 @@ from pathlib import Path
 import numpy as np
 import torch
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).resolve().parents[2]      # class1_level2/
+DATA = REPO.parent / "data"                       # data/ dùng chung ở gốc repo
 OUT_FIG = REPO / "documentation" / "assets" / "other_visualizations" / "cinic_near_duplicates.png"
 CLASSES = ["cat", "dog", "deer", "horse"]
 THRESHOLDS = (0.99, 0.98, 0.97, 0.95, 0.90)
@@ -84,8 +85,8 @@ def save_pairs(x_te, y_te, x_tr, y_tr, idx, corr, flip, n=24):
 
 
 def main():
-    d = np.load(REPO / "data" / "cifar4.npz")
-    c = np.load(REPO / "data" / "cinic4_extra.npz")
+    d = np.load(DATA / "cifar4.npz")
+    c = np.load(DATA / "cinic4_extra.npz")
     x_tr, y_tr, x_te, y_te = d["x_train"], d["y_train"], d["x_test"], d["y_test"]
     torch.set_grad_enabled(False)
 

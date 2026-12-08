@@ -50,14 +50,14 @@ Kết quả nằm trong `reports/` (utilization, timing summary).
 
 ## Tài liệu
 
-- **★ Mô hình chọn đi thi: `B3c_c4x4_128+cinic_ft`** – 87,1% ± 0,5 (số nguyên, 3 seed), ảnh thật 91,7%, 4,0 triệu MAC/ảnh; tham số cho RTL ở `model/export_B3c_c4x4_128+cinic_ft/`. Chi tiết: [`docs/model_spec.md`](docs/model_spec.md)
+- **★ Mô hình chọn đi thi: `B3c_c4x4_128+cinic_ft`** – 87,1% ± 0,5 (số nguyên, 3 seed), ảnh thật 91,7%, 4,0 triệu MAC/ảnh; tham số cho RTL ở `model/export_B3c_c4x4_128+cinic_ft/`. Chi tiết: [`docs/model_spec.md`](class1_level2/docs/model_spec.md)
 
-- **Hướng dẫn A–Z mô hình Python (Word):** [`docs/HuongDan_MoHinh_CNN_Python.docx`](docs/HuongDan_MoHinh_CNN_Python.docx)
-- **Giải thích toàn bộ code Python từ A đến Z** (từng file, từng đoạn code kèm phân tích): [`docs/GIAI_THICH_CODE_PYTHON.md`](docs/GIAI_THICH_CODE_PYTHON.md)
-- Kết quả thí nghiệm: [`model/results.md`](model/results.md)
-- **5 mô hình chính – đã chạy thật trên laptop** (B 80,00% · B3c 87,60% · E 90,65% · E2 89,60% · E3d 90,25%, số nguyên): [`docs/so_sanh_5_mo_hinh.md`](docs/so_sanh_5_mo_hinh.md) – cách kiểm chứng: [`docs/KIEM_CHUNG.md`](docs/KIEM_CHUNG.md)
-- Kế hoạch mô hình Python (2 tuần): [`docs/PLAN.md`](docs/PLAN.md)
-- Đặc tả mô hình: [`docs/model_spec.md`](docs/model_spec.md)
+- **Hướng dẫn A–Z mô hình Python (Word):** [`docs/HuongDan_MoHinh_CNN_Python.docx`](class1_level2/docs/HuongDan_MoHinh_CNN_Python.docx)
+- **Giải thích toàn bộ code Python từ A đến Z** (từng file, từng đoạn code kèm phân tích): [`docs/GIAI_THICH_CODE_PYTHON.md`](class1_level2/docs/GIAI_THICH_CODE_PYTHON.md)
+- Kết quả thí nghiệm: [`model/results.md`](class1_level2/model/results.md)
+- **5 mô hình chính – đã chạy thật trên laptop** (B 80,00% · B3c 87,60% · E 90,65% · E2 89,60% · E3d 90,25%, số nguyên): [`docs/so_sanh_5_mo_hinh.md`](class1_level2/docs/so_sanh_5_mo_hinh.md) – cách kiểm chứng: [`docs/KIEM_CHUNG.md`](class1_level2/docs/KIEM_CHUNG.md)
+- Kế hoạch mô hình Python (2 tuần): [`docs/PLAN.md`](class1_level2/docs/PLAN.md)
+- Đặc tả mô hình: [`docs/model_spec.md`](class1_level2/docs/model_spec.md)
 - Chip XC7S25 và board ZERO7: [`docs/hardware.md`](docs/hardware.md)
 - Tham khảo CNN lần 23: [`docs/cnn23_reference.md`](docs/cnn23_reference.md)
 - Tài liệu cuộc thi: [`docs/README.md`](docs/README.md)

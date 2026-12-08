@@ -24,7 +24,7 @@ from PIL import Image
 
 import config
 
-OUT_FILE = config.REPO_ROOT / "data" / "cinic4_extra.npz"
+OUT_FILE = config.DATA_DIR / "cinic4_extra.npz"
 
 
 def main():

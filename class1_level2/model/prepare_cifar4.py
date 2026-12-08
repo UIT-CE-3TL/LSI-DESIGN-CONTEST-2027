@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 from torchvision.datasets import CIFAR10
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[2]   # gốc repo (file này ở class1_level2/model/)
 DATA_DIR = REPO_ROOT / "data"
 
 CLASSES = ["cat", "dog", "deer", "horse"]

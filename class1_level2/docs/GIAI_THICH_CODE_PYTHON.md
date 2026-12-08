@@ -2882,8 +2882,8 @@ def write_results_summary(info, log):
                     f"{fmt(I['hw']['w_kb'], 1)} KB | {status_text(k, log)} |")
     body = (f"{SUMMARY_HEAD}\n\n"
             "> Mục này **tự sinh** bởi `python model/kiem_chung.py` (cập nhật " + now() + "). "
-            "Bảng đầy đủ: [`docs/so_sanh_5_mo_hinh.md`](../docs/so_sanh_5_mo_hinh.md); "
-            "cách kiểm chứng: [`docs/KIEM_CHUNG.md`](../docs/KIEM_CHUNG.md).\n"
+            "Bảng đầy đủ: [`docs/so_sanh_5_mo_hinh.md`](so_sanh_5_mo_hinh.md); "
+            "cách kiểm chứng: [`docs/KIEM_CHUNG.md`](KIEM_CHUNG.md).\n"
             "> Các bảng và mục bên dưới là nhật ký mọi thí nghiệm (kể cả mô hình không dùng).\n\n"
             "| Mã | Vai trò | Lượt chạy (tên mục chi tiết bên dưới) | Test float | Test số nguyên (FPGA) | "
             "MAC/ảnh | Trọng số | Trạng thái |\n|---|---|---|---|---|---|---|---|\n"

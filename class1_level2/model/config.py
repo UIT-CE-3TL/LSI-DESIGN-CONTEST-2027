@@ -1,17 +1,20 @@
 """Cấu hình chung cho toàn bộ mô hình (đường dẫn, lớp, siêu tham số).
 
 Mọi script trong model/ import file này, nên muốn đổi gì chung thì sửa ở đây.
+Repo có hai hướng: thư mục này nằm trong class1_level2/; dữ liệu (data/) dùng chung ở gốc repo.
 """
 
 from pathlib import Path
 
 # ---- Đường dẫn -------------------------------------------------------------
-REPO_ROOT = Path(__file__).resolve().parents[1]
-DATA_FILE = REPO_ROOT / "data" / "cifar4.npz"          # tạo bởi prepare_cifar4.py
-CKPT_DIR = REPO_ROOT / "model" / "checkpoints"          # trọng số float (không commit)
-EXPORT_DIR = REPO_ROOT / "model" / "export"             # tham số số nguyên + file .mem (commit)
-FIG_DIR = REPO_ROOT / "model" / "figures"               # hình cho báo cáo (commit)
-RESULTS_FILE = REPO_ROOT / "model" / "results.md"       # bảng kết quả thí nghiệm
+CLASS_ROOT = Path(__file__).resolve().parents[1]        # class1_level2/
+REPO_ROOT = CLASS_ROOT.parent                           # thư mục gốc repo
+DATA_DIR = REPO_ROOT / "data"                           # dữ liệu dùng chung (không commit)
+DATA_FILE = DATA_DIR / "cifar4.npz"                     # tạo bởi prepare_cifar4.py
+CKPT_DIR = CLASS_ROOT / "model" / "checkpoints"         # trọng số float (không commit)
+EXPORT_DIR = CLASS_ROOT / "model" / "export"            # tham số số nguyên + file .mem (commit)
+FIG_DIR = CLASS_ROOT / "model" / "figures"              # hình cho báo cáo (commit)
+RESULTS_FILE = CLASS_ROOT / "model" / "results.md"      # bảng kết quả thí nghiệm
 
 # ---- Bài toán ----------------------------------------------------------------
 CLASSES = ["cat", "dog", "deer", "horse"]               # chỉ số 0, 1, 2, 3
@@ -55,4 +58,4 @@ BASELINE_ARCHS = ("A_8_16_32", "B_16_32_64", "C_32_64_128", "D_16_32_64_noBN")
 
 
 def export_dir_for(arch):
-    return EXPORT_DIR if arch in BASELINE_ARCHS else REPO_ROOT / "model" / f"export_{arch}"
+    return EXPORT_DIR if arch in BASELINE_ARCHS else CLASS_ROOT / "model" / f"export_{arch}"
