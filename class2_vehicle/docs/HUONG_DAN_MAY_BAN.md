@@ -8,7 +8,7 @@ Tài liệu này liệt kê theo thứ tự những việc bạn tự làm trên
 | 1 | Dời checkpoint Class 1, kiểm tra Class 1 còn chạy | 5 phút |
 | 2 | Chạy thử Class 2 trên dữ liệu giả | 5–10 phút |
 | 3 | Tải COCO, tạo dữ liệu thật đầu tiên | 30–60 phút (phụ thuộc mạng) |
-| 4 | Thêm dữ liệu góc trên cao: VisDrone (tải ngay), UIT-VinaDeveS22 / ảnh tự chụp khi có | 30 phút – vài giờ |
+| 4 | Thêm dữ liệu góc trên cao: VisDrone, UVH-26 (tải ngay), bộ Đà Nẵng / ảnh tự chụp khi có | 30 phút – vài giờ |
 | 5 | Huấn luyện, đánh giá, chạy loạt thí nghiệm | vài giờ (chạy nền được) |
 | 6 | Lượng tử hóa, golden, xuất `.mem`, thử trên ảnh thật | 10 phút |
 | 7 | Commit kết quả | 5 phút |
@@ -149,24 +149,37 @@ $ python model/prepare_boxes.py --format visdrone --images $D/VisDrone2019-DET-t
 
 Vì sao có `--tile 320` và `--every 4`: xem mục 1 của [`DU_LIEU.md`](DU_LIEU.md).
 
-### UIT-VinaDeveS22 (khi xin được)
+### UVH-26 (camera giao thông cố định, Ấn Độ)
 
-Hiện bộ này không còn link tải công khai, chỉ xin được qua email (`DU_LIEU.md` mục 1.1). Các bước dưới đây dùng khi đã có dữ liệu; UIT-Drone21 làm tương tự.
+Phần val khoảng 18 GB (5.297 ảnh PNG 1920×1080). Kiểm tra chỗ trống trước: `df -h /mnt/d`, cần còn trên 30 GB.
 
-1. Mở thư mục dữ liệu, xem nhãn thuộc kiểu nào:
-   - mỗi ảnh một file `.txt` có 5 số mỗi dòng: kiểu **yolo**;
-   - mỗi ảnh một file `.xml`: kiểu **voc**;
-   - một file `.json` lớn: kiểu **coco**.
-2. Chạy lệnh tương ứng. Ví dụ với kiểu yolo, thứ tự tên lớp lấy theo file `classes.txt` hoặc `data.yaml` đi kèm:
+1. Tải (chạy nền, có thể mất vài giờ):
 
    ```bash
-   $ python model/prepare_boxes.py --format yolo --images ~/datasets/vinadeves/images \
-         --labels ~/datasets/vinadeves/labels \
-         --names bicycle,motorcycle,car,van,truck,bus,fire_truck,container \
-         --view top --name vinadeves
+   $ source ~/eda-venv/bin/activate
+   $ pip install -U huggingface_hub
+   $ cd ~/projects/lsi-design-contest-2027/data/class2
+   $ nohup hf download iisc-aim/UVH-26 --repo-type dataset --include "UVH-26-Val/*" --local-dir uvh26 > ~/uvh26.log 2>&1 &
+   $ du -sh uvh26                   # xem đã tải bao nhiêu
    ```
 
-3. Đọc dòng cuối của lệnh: số ô vuông, số xe mỗi lớp, số nhóm. Nếu số nhóm chỉ là 1–2 thì cách gom nhóm theo tên file không hợp với bộ này. Khi đó thử `--group-by folder`, hoặc hỏi Claude.
+2. Chuyển sang `.npz` (khoảng 15–30 phút, trong thư mục `class2_vehicle/`):
+
+   ```bash
+   $ U=../data/class2/uvh26/UVH-26-Val
+   $ python model/prepare_boxes.py --format coco --images $U/data --ann $U/UVH-26-MV-Val.json \
+         --view top --tile 720 --every 2 --group-by image --name uvh26_val
+   ```
+
+   - `UVH-26-MV-Val.json` là nhãn lấy theo đa số người gán (Majority Voting).
+   - Ảnh nằm trong `data/000/` và `data/001/`; `prepare_boxes.py` tự tìm theo tên file. Ảnh chưa tải xong thì bị bỏ qua.
+   - Vì sao `--tile 720`, `--every 2`, `--group-by image`: xem `DU_LIEU.md` mục 1.1.
+
+3. Đọc dòng cuối: số ô vuông, số xe mỗi lớp. Nếu "xe quá nhỏ" trên 20% thì chạy lại với `--tile 540`.
+
+### Bộ CCTV Đà Nẵng (khi xin được)
+
+Xem nhãn thuộc kiểu nào (mỗi ảnh một `.txt` 5 số: **yolo**; mỗi ảnh một `.xml`: **voc**; một `.json` lớn: **coco**), rồi chạy `prepare_boxes.py` với `--format` tương ứng và `--view top`. Nếu số nhóm ở dòng cuối chỉ là 1–2 thì thử `--group-by folder`, hoặc hỏi Claude.
 
 ### Video tự quay và video trên mạng (nguồn quan trọng nhất)
 

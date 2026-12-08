@@ -87,7 +87,7 @@ def export_dir_for(run):
 - `CLASS_ROOT` là thư mục `class2_vehicle/`, `REPO_ROOT` là gốc repo. Dữ liệu nằm ở `data/class2/` của gốc repo (dùng chung `data/` với Class 1, không commit).
 - `export_dir_for(run)` trả về thư mục chứa tham số số nguyên của một lượt chạy, ví dụ `model/export_F8_96g/`.
 
-`model/config.py` – đoạn (dòng 23–45):
+`model/config.py` – đoạn (dòng 23–48):
 
 ```python
 
@@ -108,6 +108,9 @@ CLASS_MAP = {
     "bus": "bus", "minibus": "bus", "xe buyt": "bus",
     "truck": "truck", "container": "truck", "fire truck": "truck", "pickup": "truck", "xe tai": "truck",
     "garbagevan": "truck",
+    # UVH-26 / BMD-45 (camera Safe-City, Ấn Độ); three-wheeler, bicycle, others: bỏ
+    "hatchback": "car", "sedan": "car", "muv": "car", "two wheeler": "motorbike", "mini bus": "bus",
+    "tempo traveller": "bus", "lcv": "truck",
 }
 
 # Góc camera của từng ảnh (để báo cáo kết quả riêng từng góc)
@@ -117,10 +120,10 @@ VIEW_VI = {0: "trên cao", 1: "ngang tầm mắt"}
 
 - `CLASSES`: thứ tự chỉ số là **quy ước với phần cứng**. FPGA trả mã 0..4, Pi dịch mã sang tên theo đúng danh sách này. Chỉ số 0 là nền, nên số kênh của head là 5.
 - `IGNORE = -100` là giá trị `ignore_index` mặc định của `F.cross_entropy` trong PyTorch: ô mang nhãn này không đóng góp vào loss.
-- `CLASS_MAP` đổi tên lớp của mọi bộ dữ liệu nguồn về 4 lớp của mình. Ví dụ "van" của VinaDeveS22 thành ô tô, "container" thành xe tải. Tên không có trong bảng (bicycle, person...) bị bỏ.
+- `CLASS_MAP` đổi tên lớp của mọi bộ dữ liệu nguồn về 4 lớp của mình. Ví dụ "van" thành ô tô, "container" thành xe tải, "Two-wheeler" của UVH-26 thành xe máy. Tên không có trong bảng (bicycle, person...) bị bỏ.
 - `VIEWS` ghi góc camera của từng ảnh, để `evaluate.py` báo F1 riêng cho góc trên cao và góc ngang tầm mắt.
 
-`model/config.py` – đoạn (dòng 47–80):
+`model/config.py` – đoạn (dòng 50–83):
 
 ```python
 # ---- Ảnh và lưới -------------------------------------------------------------------------------
@@ -433,14 +436,14 @@ Dùng khi đánh giá: xe quá nhỏ không tính vào số xe cần tìm. Dự 
 
 ## 4. `model/prepare_boxes.py`
 
-**File này làm gì.** Đọc 5 kiểu nhãn (YOLO, Pascal VOC, COCO, CSV điểm, VisDrone), đổi tên lớp, cắt ảnh rồi ghi `.npz`. Đây là cửa vào cho UIT-VinaDeveS22, bộ Đà Nẵng và ảnh nhóm tự gán nhãn.
+**File này làm gì.** Đọc 5 kiểu nhãn (YOLO, Pascal VOC, COCO, CSV điểm, VisDrone), đổi tên lớp, cắt ảnh rồi ghi `.npz`. Đây là cửa vào cho UVH-26, bộ Đà Nẵng và ảnh nhóm tự gán nhãn.
 
-<details><summary>Phần đầu <code>model/prepare_boxes.py</code>: docstring và import (dòng 1–41), bấm để xem</summary>
+<details><summary>Phần đầu <code>model/prepare_boxes.py</code>: docstring và import (dòng 1–43), bấm để xem</summary>
 
 ```python
 """Chuyển một bộ dữ liệu có nhãn hộp bao (hoặc nhãn điểm) sang định dạng trung gian của Class 2.
 
-Dùng cho UIT-VinaDeveS22, bộ CCTV Đà Nẵng, ảnh nhóm tự chụp rồi gán nhãn bằng CVAT / Label Studio...
+Dùng cho UVH-26 (camera giao thông Ấn Độ), bộ CCTV Đà Nẵng, ảnh nhóm tự chụp rồi gán nhãn bằng CVAT / Label Studio...
 Hỗ trợ 5 kiểu nhãn:
 
   --format yolo   mỗi ảnh một file .txt cùng tên: "lớp cx cy w h" (chuẩn hóa 0..1); tên lớp lấy từ --names
@@ -451,9 +454,11 @@ Hỗ trợ 5 kiểu nhãn:
                   "trái,trên,rộng,cao,điểm,lớp,bị_cắt,bị_che"; lớp 4 car, 5 van, 6 truck, 9 bus, 10 motor
 
 Ví dụ:
-  python model/prepare_boxes.py --format yolo --images ~/datasets/vinadeves/images \\
-      --labels ~/datasets/vinadeves/labels --names bicycle,motorcycle,car,van,truck,bus,fire_truck,container \\
-      --view top --name vinadeves
+  python model/prepare_boxes.py --format coco --images ../data/class2/uvh26/UVH-26-Val/data \\
+      --ann ../data/class2/uvh26/UVH-26-Val/UVH-26-MV-Val.json --view top --tile 720 --every 2 \\
+      --group-by image --name uvh26_val
+  python model/prepare_boxes.py --format yolo --images ~/datasets/xyz/images --labels ~/datasets/xyz/labels \\
+      --names bicycle,motorcycle,car,van,truck,bus --view top --name xyz
   python model/prepare_boxes.py --format csv --images ~/anh_tu_chup --csv ~/anh_tu_chup/tam_xe.csv \\
       --view top --name tu_chup
   python model/prepare_boxes.py --format visdrone --images ~/datasets/VisDrone2019-DET-val/images \\
@@ -483,13 +488,13 @@ import labels
 
 </details>
 
-`model/prepare_boxes.py` – đoạn (dòng 43):
+`model/prepare_boxes.py` – đoạn (dòng 45):
 
 ```python
 EXTS = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
 ```
 
-`model/prepare_boxes.py` – `default_group` (dòng 46–50):
+`model/prepare_boxes.py` – `default_group` (dòng 48–52):
 
 ```python
 def default_group(path):
@@ -501,7 +506,7 @@ def default_group(path):
 
 Nhóm quyết định cách chia train/test. Khung thứ 123 và 124 của cùng một video gần như giống nhau. Nếu một khung ở train, khung kia ở test, mạng "đã thấy" ảnh test và điểm bị đẹp giả. Regex `[_\-\s]*\d+$` bỏ số khung ở cuối tên: `cam03_000123` → `cam03`, nên mọi khung của camera 03 chung một nhóm.
 
-`model/prepare_boxes.py` – `write_dataset` (dòng 53–95):
+`model/prepare_boxes.py` – `write_dataset` (dòng 55–97):
 
 ```python
 def write_dataset(entries, name, view, store_size=config.STORE_SIZE, max_images=None, tile=None):
@@ -553,14 +558,14 @@ def write_dataset(entries, name, view, store_size=config.STORE_SIZE, max_images=
 - Đối tượng không thuộc 4 lớp được đếm vào `skipped` và in ra cuối. Nhờ đó bạn biết bộ dữ liệu có lớp nào bị bỏ (ví dụ bicycle), và có thể thêm ánh xạ bằng `--map` nếu cần.
 - Dòng tổng kết in số xe mỗi lớp và số nhóm. Số nhóm quá ít (1–2) là dấu hiệu cách gom nhóm không hợp với bộ dữ liệu.
 
-`model/prepare_boxes.py` – `list_images` (dòng 99–100):
+`model/prepare_boxes.py` – `list_images` (dòng 101–102):
 
 ```python
 def list_images(folder):
     return sorted(p for p in Path(folder).expanduser().rglob("*") if p.suffix.lower() in EXTS)
 ```
 
-`model/prepare_boxes.py` – `read_yolo` (dòng 103–116):
+`model/prepare_boxes.py` – `read_yolo` (dòng 105–118):
 
 ```python
 def read_yolo(images_dir, labels_dir, names):
@@ -581,7 +586,7 @@ def read_yolo(images_dir, labels_dir, names):
 
 YOLO lưu tâm và kích thước **chuẩn hóa** về 0..1 theo kích thước ảnh, nên phải nhân với `w`, `h` thật. Chỉ số lớp đổi sang tên qua `names`, vì mỗi bộ dữ liệu đánh số lớp khác nhau.
 
-`model/prepare_boxes.py` – `read_voc` (dòng 119–130):
+`model/prepare_boxes.py` – `read_voc` (dòng 121–132):
 
 ```python
 def read_voc(images_dir, labels_dir):
@@ -600,7 +605,7 @@ def read_voc(images_dir, labels_dir):
 
 VOC lưu hai góc `xmin ymin xmax ymax`. Tâm là trung bình hai góc, kích thước là hiệu của chúng.
 
-`model/prepare_boxes.py` – `read_coco` (dòng 133–152):
+`model/prepare_boxes.py` – `read_coco` (dòng 135–163):
 
 ```python
 def read_coco(ann_file, images_dir, skip_crowd=True):
@@ -619,23 +624,33 @@ def read_coco(ann_file, images_dir, skip_crowd=True):
         x, y, w, h = a["bbox"]
         per.setdefault(a["image_id"], []).append((x + w / 2, y + h / 2, w, h, name))
     info = {im["id"]: im for im in d["images"]}
+    root = Path(images_dir).expanduser()
+    by_name = None          # ảnh có thể nằm trong thư mục con (UVH-26: data/000/, data/001/): tìm theo tên file
     for iid in sorted(per):
         if skip_crowd and iid in crowd:
             continue
-        yield Path(images_dir).expanduser() / info[iid]["file_name"], per[iid], info[iid]
+        path = root / info[iid]["file_name"]
+        if not path.exists():
+            if by_name is None:
+                by_name = {q.name: q for q in list_images(root)}
+            path = by_name.get(Path(info[iid]["file_name"]).name)
+            if path is None:
+                continue    # ảnh chưa tải về: bỏ qua
+        yield path, per[iid], info[iid]
 ```
 
 - COCO lưu `bbox = [x, y, w, h]` với `(x, y)` là góc trên trái.
 - Ảnh có đối tượng `iscrowd` (một vùng đánh dấu cả đám xe, không tách từng chiếc) bị bỏ, vì không biết chính xác có bao nhiêu xe để làm nhãn đếm.
 - Hàm trả thêm `info` (có `coco_url`) để `prepare_coco.py` tự tải ảnh.
+- Nếu không thấy ảnh ở `images_dir/file_name`, hàm tìm theo tên file trong mọi thư mục con (UVH-26 chia ảnh vào `data/000/`, `data/001/`). Ảnh chưa tải về thì bỏ qua, nên chuyển được cả khi mới tải một phần.
 
-`model/prepare_boxes.py` – đoạn (dòng 155):
+`model/prepare_boxes.py` – đoạn (dòng 166):
 
 ```python
 VISDRONE_NAMES = {4: "car", 5: "van", 6: "truck", 9: "bus", 10: "motorcycle"}   # các lớp khác bị bỏ
 ```
 
-`model/prepare_boxes.py` – `read_visdrone` (dòng 158–174):
+`model/prepare_boxes.py` – `read_visdrone` (dòng 169–185):
 
 ```python
 def read_visdrone(images_dir, labels_dir):
@@ -659,7 +674,7 @@ def read_visdrone(images_dir, labels_dir):
 
 VisDrone ghi mỗi đối tượng một dòng gồm góc trên trái, kích thước, điểm, lớp, mức bị cắt, mức bị che. Chỉ giữ 5 lớp xe; "van" sau đó thành ô tô qua `CLASS_MAP`. Lớp 0 ("vùng bỏ qua", nơi có quá nhiều vật thể nên không gán nhãn từng cái) bị bỏ. Vì vậy trong những vùng đó có thể còn xe không có nhãn, một nguồn nhiễu nhỏ cần biết khi đọc kết quả.
 
-`model/prepare_boxes.py` – `read_csv` (dòng 177–185):
+`model/prepare_boxes.py` – `read_csv` (dòng 188–196):
 
 ```python
 def read_csv(csv_file, images_dir, point_size):
@@ -675,7 +690,7 @@ def read_csv(csv_file, images_dir, point_size):
 
 Nhãn điểm không có kích thước, nên lấy `--point-size` làm cạnh giả định. Giá trị này chỉ dùng để quyết định xe có "quá nhỏ" hay không.
 
-`model/prepare_boxes.py` – `main` (dòng 188–234):
+`model/prepare_boxes.py` – `main` (dòng 199–245):
 
 ```python
 def main():
@@ -727,7 +742,7 @@ def main():
     write_dataset(entries, a.name, config.VIEWS[a.view], a.store_size, a.max_images, a.tile)
 ```
 
-`model/prepare_boxes.py` – khối chạy chính (dòng 237–238):
+`model/prepare_boxes.py` – khối chạy chính (dòng 248–249):
 
 ```python
 if __name__ == "__main__":

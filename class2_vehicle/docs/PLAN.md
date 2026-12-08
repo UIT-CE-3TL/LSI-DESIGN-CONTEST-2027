@@ -11,13 +11,16 @@ Vai trò: **A** dữ liệu và mô hình · **B** RTL · **C** tích hợp Pi v
 - [x] COCO val, VisDrone val; lượt huấn luyện đầu tiên trên dữ liệu thật (F1 test 0,398) – xem `NHAT_KY.md`
 - [x] Chuyển WSL sang ổ D: (ổ C: đầy gây lỗi I/O)
 - [ ] **Chốt mô tả cảnh demo** (cả nhóm) – `VIDEO_VA_GAN_NHAN.md` mục 1
-- [ ] Chọn 5–10 video Pexels/Pixabay đúng cảnh demo, ghi vào bảng nguồn video (A)
+- [x] Chọn video Pexels quay từ trên cao: 21 video, danh sách trong `VIDEO_VA_GAN_NHAN.md` mục 7 và `video_pexels.txt` (A)
 - [ ] Quay video ở 2–3 cầu vượt/tầng cao (cả nhóm)
+- [x] Tải 21 video Pexels (`VIDEO_VA_GAN_NHAN.md` mục 7) về `data/class2/videos_web/` (A)
+- [ ] Công cụ gán nhãn sơ bộ: mạng YOLO có sẵn tự đánh dấu tâm xe, người chỉ sửa lại bằng `label_points.py` (Claude viết 09/12); cảnh đông có 50–100 xe mỗi khung nên bấm tay từ đầu quá lâu (A)
 - [ ] Trích khung + gán nhãn tâm xe bằng `label_points.py`: phần huấn luyện + tập test `test_...` khoảng 150 khung (cả nhóm)
 - [ ] Trình bày lộ trình với thầy Khải
-- [ ] Hỏi BTC: cách dự thi (chỉ nộp báo cáo trước 31/01?), đề tài có hợp lệ cho Class 2 không, Class 2 chấm thế nào, cách demo khi thi hybrid, ý nghĩa jumper JP9/JP11 (C) – Email 3 song ngữ trong `EMAIL_MAU.md`
+- [ ] Hỏi BTC: cách dự thi (chỉ nộp báo cáo trước 31/01?), đề tài có hợp lệ cho Class 2 không, Class 2 chấm thế nào, cách demo khi thi hybrid, ý nghĩa jumper JP9/JP11 (C) – Email 2 song ngữ trong `EMAIL_MAU.md`
 - [ ] Gửi mail mượn ZERO7, Pi 5, camera, cáp JTAG (C)
-- [ ] Xin dữ liệu (nguồn phụ, không chờ): UIT-VinaDeveS22 + UIT-Drone21 qua thầy Khải (link tải của UIT đã mất, `DU_LIEU.md` mục 1.1), bộ CCTV Đà Nẵng (A) – Email 1, 2 trong `EMAIL_MAU.md`
+- [x] Gửi email xin bộ CCTV Đà Nẵng, thvu@ute.udn.vn (đã gửi 20:32 ngày 08/12; chưa hồi âm sau 7–10 ngày thì nhắc lại trong cùng chuỗi email) (A)
+- [ ] Tải UVH-26 phần val (khoảng 18 GB), chuyển bằng `prepare_boxes.py --format coco --tile 720 --every 2 --group-by image` (A)
 - [x] Tải nhãn COCO, chạy `prepare_coco.py` cho val2017 và train2017 (A)
 - [x] Tải VisDrone val + train (góc trên cao), chạy `prepare_boxes.py --format visdrone --tile 320` (A)
 - [ ] Quay video từ trên cao ở 2–3 địa điểm, trích khung, gán nhãn tâm xe (A, C)

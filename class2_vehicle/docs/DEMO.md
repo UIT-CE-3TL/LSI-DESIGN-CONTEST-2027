@@ -58,7 +58,7 @@ Cuối buổi chạy, `vehicle_counter.py` in số khung/giây và thời gian t
 4. Với hình thức hybrid, nhóm trình diễn hệ thống thế nào (chạy trực tiếp qua camera, hay chiếu video quay sẵn)?
 5. Ý nghĩa của jumper JP9/JP11 ("CUT") trên đường SPI của ZERO7.
 
-Email mẫu (bản tiếng Anh để gửi, kèm bản tiếng Việt để đọc): [`EMAIL_MAU.md`](EMAIL_MAU.md), Email 3.
+Email mẫu (bản tiếng Anh để gửi, kèm bản tiếng Việt để đọc): [`EMAIL_MAU.md`](EMAIL_MAU.md), Email 2.
 
 ## 6. Danh sách kiểm tra trước ngày thi
 

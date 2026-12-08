@@ -38,6 +38,9 @@ CLASS_MAP = {
     "bus": "bus", "minibus": "bus", "xe buyt": "bus",
     "truck": "truck", "container": "truck", "fire truck": "truck", "pickup": "truck", "xe tai": "truck",
     "garbagevan": "truck",
+    # UVH-26 / BMD-45 (camera Safe-City, Ấn Độ); three-wheeler, bicycle, others: bỏ
+    "hatchback": "car", "sedan": "car", "muv": "car", "two wheeler": "motorbike", "mini bus": "bus",
+    "tempo traveller": "bus", "lcv": "truck",
 }
 
 # Góc camera của từng ảnh (để báo cáo kết quả riêng từng góc)

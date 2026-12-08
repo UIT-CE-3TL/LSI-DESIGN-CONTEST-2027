@@ -10,9 +10,9 @@ Mọi dữ liệu nằm ở `data/class2/` của gốc repo. Thư mục `data/` 
 |---|---|---|---|---|
 | COCO 2017 | Chủ yếu ngang tầm mắt | car, motorcycle, bus, truck | Tải file nhãn (~240 MB); script tự tải đúng những ảnh có xe | `prepare_coco.py` |
 | VisDrone2019-DET | **Trên cao** (drone), Trung Quốc | car, van, truck, bus, motor (+ người, xe đạp, xe ba bánh: bỏ) | Tải thẳng, không cần đăng ký: val 82 MB, train 1,55 GB | `prepare_boxes.py --format visdrone --tile 320` |
-| UIT-VinaDeveS22 | Camera giao thông (CCTV) Việt Nam, góc chéo; 1.364 ảnh | motorcycle, car, van, truck, bus, fire truck, container, bicycle | **Không còn link tải công khai** (mục 1.1). Chỉ còn cách xin trực tiếp: Email 1 trong `EMAIL_MAU.md`. Nguồn phụ, không chờ | `prepare_boxes.py` |
-| UIT-Drone21 | **Trên cao** (drone), Việt Nam; 23 video, khoảng 15.370 khung có hộp bao | Chưa rõ danh sách lớp | Như UIT-VinaDeveS22: link tải đã mất, xin chung Email 1 | `prepare_boxes.py` (định dạng nhãn chưa rõ) |
-| Bộ CCTV Đà Nẵng (2026), doi:10.32604/cmc.2026.078756 | Camera giao thông Việt Nam | Xem bài báo | Chưa kiểm tra cách tải | `prepare_boxes.py` |
+| **Bộ CCTV Đà Nẵng** (2026), doi:10.32604/cmc.2026.078756 | Camera CCTV cố định ở các nút giao, cao 6–10 m, nhìn chếch 30–45°; 23.364 ảnh | pedestrian, bicycle, motorcycle, car, bus, truck, traffic light | Theo bài báo: cấp cho nghiên cứu phi thương mại **khi gửi yêu cầu** tới tác giả liên hệ (thvu@ute.udn.vn). Email mẫu trong `EMAIL_MAU.md` | `prepare_boxes.py` (định dạng nhãn xem khi nhận) |
+| **UVH-26** (Ấn Độ, 2025) | Camera Safe-City cố định ở Bengaluru, ảnh 1920×1080; nhiều xe hai bánh | 14 lớp: Hatchback, Sedan, SUV, MUV, Van → ô tô; Two-wheeler → xe máy; Bus, Mini-bus, Tempo-traveller → xe buýt; Truck, LCV → xe tải; Three-wheeler, Bicycle, Others: bỏ | **Công khai**, CC BY 4.0, Hugging Face `iisc-aim/UVH-26`, nhãn COCO JSON. Phần val: 5.297 ảnh, khoảng 18 GB; phần train lớn hơn nhiều | `prepare_boxes.py --format coco --tile 720 --every 2 --group-by image` |
+| BMD-45 (Ấn Độ, 2026) | Camera Safe-City cố định, nhìn chếch, mật độ cao | Cùng 14 lớp như UVH-26 | Công khai, CC BY 4.0, Hugging Face `iisc-aim/BMD-45`, nhãn COCO JSON; tổng 153 GB, quá nặng cho laptop, để sau | Như UVH-26 |
 | **Video tự quay / video trên mạng có giấy phép** | Từ cầu vượt, tầng cao (giống cảnh demo) | Tự gán nhãn tâm xe | `extract_frames.py` trích khung, `label_points.py` gán nhãn | `prepare_boxes.py --format csv`; tập test đặt tên `test_...` |
 | Dhaka-AI (Bangladesh) | Camera giám sát đường phố, nhiều xe máy | 21 lớp, gồm car, bus, motorbike, truck, pickup, scooter... (xe ba bánh, xích lô: bỏ) | 3.953 ảnh, giấy phép CC0, khoảng 2 GB; chưa kiểm tra định dạng nhãn khi tải về | `prepare_boxes.py` (VOC hoặc COCO; tên lớp scooter, minivan... đã có trong `CLASS_MAP`) |
 | MIO-TCD localization (Canada, Mỹ) | Camera giao thông | car, bus, truck các loại, motorcycle (ít) | 137.743 khung; nhãn dạng CSV riêng, cần viết thêm hàm đọc | Chưa hỗ trợ |
@@ -20,19 +20,16 @@ Mọi dữ liệu nằm ở `data/class2/` của gốc repo. Thư mục `data/` 
 
 Các số liệu của từng bộ (số ảnh, số đối tượng, danh sách lớp) lấy từ trang giới thiệu hoặc bài báo của bộ đó. Nhóm cần kiểm tra lại khi tải về, trước khi đưa vào báo cáo.
 
-### 1.1. Tình trạng các bộ dữ liệu của UIT (kiểm tra 08/12/2026)
+### 1.1. Vì sao chọn các nguồn trên (cập nhật 08/12/2026)
 
-| Kiểm tra | Kết quả |
-|---|---|
-| Kho `github.com/nguyenvd-uit/uit-together-dataset`, nơi mọi link "tải dữ liệu" trên trang `uit-together.github.io/datasets` trỏ tới | **404**: kho đã bị xóa hoặc chuyển sang riêng tư. Tài khoản `nguyenvd-uit` vẫn còn, chỉ có 3 kho công khai, không kho nào chứa dữ liệu |
-| Trang web `uit-together.github.io` | Vẫn mở được; lần cập nhật cuối 19/09/2024 |
-| Bản sao trên Kaggle, Hugging Face, Roboflow | Tìm nhanh không thấy |
+- **Camera cố định đặt cao, nhiều xe hai bánh** là kiểu ảnh giống cảnh demo nhất mà COCO (ngang tầm mắt) và VisDrone (drone, rất cao) đều thiếu. UVH-26 lấp đúng chỗ này và tải được ngay. Hạn chế: đường phố Ấn Độ có xe ba bánh, cảnh không giống hẳn Việt Nam; vì vậy tập test vẫn phải là video Việt Nam.
+- **Bộ Đà Nẵng** giống cảnh demo nhất (Việt Nam, camera 6–10 m, nhìn chếch 30–45°). Gửi email xin; nếu không được thì UVH-26 thay thế.
+- **Bỏ UIT-VinaDeveS22 và UIT-Drone21.** Mọi link tải trên trang UIT-Together trỏ vào kho GitHub `nguyenvd-uit/uit-together-dataset`, nay báo 404 (kiểm tra 08/12/2026); trang cập nhật lần cuối 19/09/2024. UIT-VinaDeveS22 cũng nhỏ (1.364 ảnh).
+- Các bộ "Vietnam vehicle" trên Roboflow Universe nhỏ (vài trăm đến khoảng 1.600 ảnh) và không ghi góc camera: không ưu tiên.
 
-**Quyết định:** UIT-VinaDeveS22 và UIT-Drone21 là **nguồn phụ**, có thì tốt; kế hoạch không phụ thuộc vào chúng. Lý do:
-- không còn đường tải công khai, chỉ có thể xin qua email và không biết bao giờ có hồi âm;
-- UIT-VinaDeveS22 nhỏ (1.364 ảnh) và là ảnh CCTV góc chéo, không phải góc từ trên xuống như cảnh demo.
+### UVH-26: chọn ô cắt `--tile 720`
 
-Nguồn chính vẫn là video nhóm tự quay và video trên mạng có giấy phép (mục 4), cùng VisDrone và COCO.
+Ảnh 1920×1080, xe ở xa chỉ vài chục điểm ảnh. `--tile 720` cắt lưới 3×2 ô vuông (chồng nhau một phần) rồi thu về 128, nên xe xa vẫn đủ lớn. Đọc dòng thống kê cuối lệnh: nếu "xe quá nhỏ" trên 20% thì thử `--tile 540`. Ảnh không có mã camera, nên chia train/val/test theo **từng ảnh** (`--group-by image`): các ảnh của cùng một camera có thể rơi vào cả train lẫn test, nên F1 test trên UVH-26 hơi lạc quan. Không sao, vì cổng 21/12 chấm trên video Việt Nam.
 
 ### Ảnh chụp rất cao: cắt ô nhỏ trước khi thu nhỏ (`--tile`)
 
@@ -54,11 +51,11 @@ Mọi script dùng chung bảng `CLASS_MAP` trong `model/config.py`. So khớp k
 
 | Lớp của mình | Tên nguồn được nhận |
 |---|---|
-| ô tô (`car`) | car, van, suv, taxi |
-| xe máy (`motorbike`) | motorcycle, motorbike, moto |
-| xe buýt (`bus`) | bus, minibus |
-| xe tải (`truck`) | truck, container, fire truck, pickup |
-| (bỏ) | mọi tên khác, ví dụ bicycle, person |
+| ô tô (`car`) | car, van, suv, taxi, minivan; hatchback, sedan, muv (UVH-26) |
+| xe máy (`motorbike`) | motorcycle, motorbike, moto, scooter; two-wheeler (UVH-26) |
+| xe buýt (`bus`) | bus, minibus; mini-bus, tempo-traveller (UVH-26) |
+| xe tải (`truck`) | truck, container, fire truck, pickup; lcv (UVH-26) |
+| (bỏ) | mọi tên khác, ví dụ bicycle, person, three-wheeler |
 
 Thêm ánh xạ khi chạy: `--map "tricycle=truck,sedan=car"`.
 
@@ -94,5 +91,6 @@ Hướng dẫn đầy đủ (cảnh demo, nguồn video, cách quay, chia train/
 
 - COCO: nhãn theo CC BY 4.0; ảnh thuộc điều khoản Flickr của từng ảnh.
 - VisDrone: xem điều khoản sử dụng trên trang GitHub của VisDrone (github.com/VisDrone/VisDrone-Dataset) trước khi đưa vào báo cáo.
-- UIT-VinaDeveS22, UIT-Drone21 và bộ Đà Nẵng: theo điều khoản của tác giả. Hỏi rõ phạm vi sử dụng khi xin dữ liệu.
+- UVH-26, BMD-45: CC BY 4.0, ghi nguồn khi dùng trong báo cáo.
+- Bộ Đà Nẵng: theo điều khoản của tác giả (nghiên cứu phi thương mại). Hỏi rõ phạm vi sử dụng khi xin dữ liệu.
 - Video demo: nên dùng video nhóm tự quay để tránh vấn đề bản quyền khi trình chiếu.

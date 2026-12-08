@@ -1,83 +1,39 @@
 # Email mẫu – Class 2
 
-Ba email soạn sẵn. Trước khi gửi, sửa các chỗ trong ngoặc vuông `[...]`. **Không đoán địa chỉ email, học hàm hay học vị của người nhận**: tra trên trang khoa hoặc bài báo, hoặc hỏi thầy Khải.
+Hai email soạn sẵn. Trước khi gửi, sửa các chỗ trong ngoặc vuông `[...]`.
 
-| # | Gửi tới | Mục đích | Có chờ kết quả không |
-|---|---|---|---|
-| 1 | Nhóm nghiên cứu UIT-Together (người giữ kho dữ liệu, xem ghi chú). Gửi qua thầy Lâm Đức Khải hoặc CC thầy | Xin UIT-VinaDeveS22 và UIT-Drone21 | **Không.** Nguồn phụ, có thì tốt |
-| 2 | Tác giả liên hệ của bộ CCTV Đà Nẵng (Hoang Vu Tran, ĐH Sư phạm Kỹ thuật – ĐH Đà Nẵng), doi:10.32604/cmc.2026.078756 | Xin dữ liệu camera giao thông Việt Nam | Không. Nguồn phụ |
-| 3 | BTC LSI Design Contest, support@LSI-contest.com | Hỏi về Class 2, cách dự thi, chấm điểm, demo, jumper JP9/JP11 | Nên gửi sớm, tuần đầu |
+| # | Gửi tới | Mục đích |
+|---|---|---|
+| 1 | Thầy Trần Hoàng Vũ (Hoang Vu Tran), ĐH Sư phạm Kỹ thuật – ĐH Đà Nẵng, **thvu@ute.udn.vn** (tác giả liên hệ, doi:10.32604/cmc.2026.078756) | Xin bộ dữ liệu CCTV Đà Nẵng. Không chờ hồi âm; nếu không được thì dùng UVH-26 |
+| 2 | BTC LSI Design Contest, support@LSI-contest.com | Hỏi về Class 2, cách dự thi, chấm điểm, demo, jumper JP9/JP11 |
 
----
-
-## Email 1 – Xin bộ UIT-VinaDeveS22 và UIT-Drone21
-
-**Tình trạng (kiểm tra ngày 08/12/2026):**
-
-- Trang `uit-together.github.io/datasets` vẫn giới thiệu cả hai bộ. Tuy nhiên mọi đường dẫn "tải dữ liệu" trên trang đều trỏ vào kho GitHub `nguyenvd-uit/uit-together-dataset`, và kho này báo **404** (đã xóa hoặc chuyển sang riêng tư).
-- Trang web của nhóm được cập nhật lần cuối ngày 19/09/2024.
-- Tài khoản `nguyenvd-uit` vẫn tồn tại, tên hiển thị gợi ý là thầy **Võ Duy Nguyên** ("Nguyen D. Vo", đồng tác giả các bài của nhóm). **Cần kiểm chứng** trước khi gửi: thầy còn công tác ở UIT không, email là gì.
-- Tác giả liên hệ của bài báo UIT-VinaDeveS22 (CTUJS) là PGS.TS. Nguyễn Tấn Trần Minh Khang (khangnttm@uit.edu.vn), nay là Hiệu trưởng UIT. Vì vậy nên hỏi người giữ dữ liệu trước, và nhờ thầy Khải giới thiệu.
-
-**Cách gửi:**
-
-1. Hỏi thầy Khải: thầy có biết ai đang giữ dữ liệu của nhóm UIT-Together không, và thầy có thể chuyển giúp email không.
-2. Gửi email dưới đây cho người thầy Khải chỉ, CC thầy Khải.
-3. Gửi xong thì làm tiếp với video tự quay và video trên mạng. Không chờ hồi âm.
-
-**Tiêu đề:** Xin phép sử dụng bộ dữ liệu UIT-VinaDeveS22 và UIT-Drone21 cho cuộc thi LSI Design Contest 2027
-
-Kính gửi [Thầy Võ Duy Nguyên – kiểm tra học hàm, học vị; nếu gửi tác giả liên hệ thì: PGS.TS. Nguyễn Tấn Trần Minh Khang],
-
-Em là Huỳnh Phạm Ngọc Thắng, sinh viên năm 2 Khoa Kỹ thuật Máy tính, Trường ĐH Công nghệ Thông tin – ĐHQG-HCM. Nhóm em (Huỳnh Phạm Ngọc Thắng, Dương Gia Thịnh, Tống Tuấn Thịnh), dưới sự hướng dẫn của PGS.TS. Lâm Đức Khải, đang chuẩn bị dự thi LSI Design Contest in Hokkaido 2027. Đề tài của nhóm là hệ thống đếm và định vị xe theo thời gian thực, chạy trên FPGA Spartan-7 của board ZERO7.
-
-Trên trang của nhóm nghiên cứu UIT-Together, nhóm em thấy hai bộ dữ liệu rất phù hợp với đề tài:
-- **UIT-VinaDeveS22:** ảnh camera giao thông Việt Nam, nhiều loại xe (xe máy, ô tô, xe buýt, xe tải...);
-- **UIT-Drone21:** video drone quay ở Việt Nam, có hộp bao cho bài toán phát hiện vật thể.
-
-Tuy nhiên đường dẫn tải trên trang hiện không truy cập được. Nhóm em kính mong Thầy cho phép nhóm sử dụng hai bộ dữ liệu này (hoặc một trong hai) để huấn luyện và đánh giá mô hình.
-
-Nhóm em xin cam kết:
-- chỉ dùng cho mục đích học tập và dự thi, phi thương mại;
-- không chia sẻ lại dữ liệu cho bên thứ ba, không đưa lên kho mã nguồn công khai;
-- trích dẫn các bài báo tương ứng trong báo cáo và phần thuyết trình.
-
-Nếu cần ký thỏa thuận sử dụng hoặc cần giấy xác nhận của giảng viên hướng dẫn, nhóm em xin bổ sung ngay.
-
-Em xin chân thành cảm ơn Thầy.
-
-Trân trọng,
-Huỳnh Phạm Ngọc Thắng
-Khoa Kỹ thuật Máy tính, Trường ĐH Công nghệ Thông tin – ĐHQG-HCM
-[Email trường] – [Số điện thoại]
+Đã bỏ email xin dữ liệu UIT-VinaDeveS22 / UIT-Drone21: link tải của UIT đã mất (`DU_LIEU.md` mục 1.1).
 
 ---
 
-## Email 2 – Xin bộ CCTV Đà Nẵng
+## Email 1 – Xin bộ CCTV Đà Nẵng
 
-**Tiêu đề:** Xin phép sử dụng bộ dữ liệu "A Large-Scale Dataset for Real-Time Vehicle Detection in Vietnamese Urban Traffic Scenes"
+Bài báo ghi dữ liệu được cấp cho **nghiên cứu phi thương mại** khi gửi yêu cầu tới tác giả liên hệ, nên email nói rõ điều này.
 
-Kính gửi Thầy Trần Hoàng Vũ [kiểm tra lại cách viết tên trong bài báo],
+**Gửi:** thvu@ute.udn.vn
+**Tiêu đề:** Xin phép sử dụng bộ dữ liệu camera giao thông Đà Nẵng cho cuộc thi LSI Design Contest 2027
 
-Em là Huỳnh Phạm Ngọc Thắng, sinh viên năm 2 Khoa Kỹ thuật Máy tính, Trường ĐH Công nghệ Thông tin – ĐHQG-HCM. Nhóm em đang chuẩn bị dự thi LSI Design Contest in Hokkaido 2027 với đề tài đếm và định vị xe theo thời gian thực trên FPGA, dưới sự hướng dẫn của PGS.TS. Lâm Đức Khải.
+Kính gửi Thầy Trần Hoàng Vũ,
 
-Nhóm em đọc được bài báo của Thầy và các cộng sự trên tạp chí Computers, Materials & Continua (2026, doi:10.32604/cmc.2026.078756). Bộ dữ liệu camera giao thông cố định tại Đà Nẵng rất gần với cảnh mà hệ thống của nhóm cần nhận diện, nhất là mật độ xe máy cao. Nhóm em kính mong Thầy cho phép nhóm sử dụng bộ dữ liệu (toàn bộ, hoặc một phần nếu dữ liệu quá lớn) để huấn luyện và đánh giá mô hình.
+Em là Huỳnh Phạm Ngọc Thắng, sinh viên Khoa Kỹ thuật Máy tính, Trường ĐH Công nghệ Thông tin – ĐHQG-HCM. Nhóm em đang chuẩn bị dự thi LSI Design Contest in Hokkaido 2027 (https://www.lsi-contest.com/index_e.html) với đề tài đếm xe theo thời gian thực trên FPGA.
 
-Nhóm em xin cam kết:
-- chỉ dùng cho học tập và dự thi, phi thương mại;
-- không phân phối lại dữ liệu;
-- trích dẫn bài báo của Thầy trong báo cáo.
+Nhóm em rất quan tâm đến bộ dữ liệu camera giao thông Đà Nẵng trong bài báo của Thầy trên tạp chí CMC (doi:10.32604/cmc.2026.078756). Thầy có thể cho nhóm em xin dữ liệu để dùng cho mục đích nghiên cứu phi thương mại (học tập và dự thi) được không ạ? Nhóm em cam kết không chia sẻ lại dữ liệu và sẽ trích dẫn bài báo của Thầy.
 
-Em xin chân thành cảm ơn Thầy.
+Em cảm ơn Thầy ạ.
 
 Trân trọng,
 Huỳnh Phạm Ngọc Thắng
 Trường ĐH Công nghệ Thông tin – ĐHQG-HCM
-[Email trường] – [Số điện thoại]
+[Số điện thoại]
 
 ---
 
-## Email 3 – Hỏi BTC (song ngữ)
+## Email 2 – Hỏi BTC (song ngữ)
 
 **Gửi bản tiếng Anh.** Bản tiếng Việt bên dưới dùng để cả nhóm và thầy Khải đọc, kiểm tra nội dung trước khi gửi; không gửi kèm.
 

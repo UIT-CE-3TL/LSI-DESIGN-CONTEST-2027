@@ -1,6 +1,6 @@
 """Chuyển một bộ dữ liệu có nhãn hộp bao (hoặc nhãn điểm) sang định dạng trung gian của Class 2.
 
-Dùng cho UIT-VinaDeveS22, bộ CCTV Đà Nẵng, ảnh nhóm tự chụp rồi gán nhãn bằng CVAT / Label Studio...
+Dùng cho UVH-26 (camera giao thông Ấn Độ), bộ CCTV Đà Nẵng, ảnh nhóm tự chụp rồi gán nhãn bằng CVAT / Label Studio...
 Hỗ trợ 5 kiểu nhãn:
 
   --format yolo   mỗi ảnh một file .txt cùng tên: "lớp cx cy w h" (chuẩn hóa 0..1); tên lớp lấy từ --names
@@ -11,9 +11,11 @@ Hỗ trợ 5 kiểu nhãn:
                   "trái,trên,rộng,cao,điểm,lớp,bị_cắt,bị_che"; lớp 4 car, 5 van, 6 truck, 9 bus, 10 motor
 
 Ví dụ:
-  python model/prepare_boxes.py --format yolo --images ~/datasets/vinadeves/images \\
-      --labels ~/datasets/vinadeves/labels --names bicycle,motorcycle,car,van,truck,bus,fire_truck,container \\
-      --view top --name vinadeves
+  python model/prepare_boxes.py --format coco --images ../data/class2/uvh26/UVH-26-Val/data \\
+      --ann ../data/class2/uvh26/UVH-26-Val/UVH-26-MV-Val.json --view top --tile 720 --every 2 \\
+      --group-by image --name uvh26_val
+  python model/prepare_boxes.py --format yolo --images ~/datasets/xyz/images --labels ~/datasets/xyz/labels \\
+      --names bicycle,motorcycle,car,van,truck,bus --view top --name xyz
   python model/prepare_boxes.py --format csv --images ~/anh_tu_chup --csv ~/anh_tu_chup/tam_xe.csv \\
       --view top --name tu_chup
   python model/prepare_boxes.py --format visdrone --images ~/datasets/VisDrone2019-DET-val/images \\
@@ -146,10 +148,19 @@ def read_coco(ann_file, images_dir, skip_crowd=True):
         x, y, w, h = a["bbox"]
         per.setdefault(a["image_id"], []).append((x + w / 2, y + h / 2, w, h, name))
     info = {im["id"]: im for im in d["images"]}
+    root = Path(images_dir).expanduser()
+    by_name = None          # ảnh có thể nằm trong thư mục con (UVH-26: data/000/, data/001/): tìm theo tên file
     for iid in sorted(per):
         if skip_crowd and iid in crowd:
             continue
-        yield Path(images_dir).expanduser() / info[iid]["file_name"], per[iid], info[iid]
+        path = root / info[iid]["file_name"]
+        if not path.exists():
+            if by_name is None:
+                by_name = {q.name: q for q in list_images(root)}
+            path = by_name.get(Path(info[iid]["file_name"]).name)
+            if path is None:
+                continue    # ảnh chưa tải về: bỏ qua
+        yield path, per[iid], info[iid]
 
 
 VISDRONE_NAMES = {4: "car", 5: "van", 6: "truck", 9: "bus", 10: "motorcycle"}   # các lớp khác bị bỏ

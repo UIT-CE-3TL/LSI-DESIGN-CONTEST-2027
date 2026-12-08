@@ -7,7 +7,7 @@ Ghi theo ngày các quyết định quan trọng, kết quả thí nghiệm và 
 ### Quyết định
 
 - **Chuyển hướng chính sang Class 2:** đếm và định vị xe kiểu FOMO (lưới tâm vật thể) trên ZERO7. B3c (Class 1 Level 2) giữ làm phương án dự phòng.
-  - Nhóm **chưa đăng ký hay nộp gì** với BTC. Trang cuộc thi không có mẫu đăng ký riêng: đội dự thi bằng cách nộp báo cáo cuối và báo cáo tổng hợp trước 31/01/2027. Vì vậy chọn class nào chỉ là quyết định trong nhóm; email hỏi BTC xác nhận lại điều này (Email 3, song ngữ, trong `EMAIL_MAU.md`).
+  - Nhóm **chưa đăng ký hay nộp gì** với BTC. Trang cuộc thi không có mẫu đăng ký riêng: đội dự thi bằng cách nộp báo cáo cuối và báo cáo tổng hợp trước 31/01/2027. Vì vậy chọn class nào chỉ là quyết định trong nhóm; email hỏi BTC xác nhận lại điều này (Email 2, song ngữ, trong `EMAIL_MAU.md`).
   - 4 lớp: ô tô, xe máy, xe buýt, xe tải.
   - Góc camera: trên cao (chính) và ngang tầm mắt (phụ).
 - **Tách repo:**
@@ -20,11 +20,16 @@ Ghi theo ngày các quyết định quan trọng, kết quả thí nghiệm và 
 - **Đổi ô ra xe:** mặc định mỗi ô sáng là một xe; gộp ô kề nhau chuyển thành tùy chọn `--merge` (số liệu ở mục Kết quả).
 - **Kế hoạch dữ liệu:**
   - Nguồn chính: video Việt Nam từ trên cao (tự quay, video trên mạng có giấy phép).
-  - Nguồn phụ, không chờ: UIT-VinaDeveS22, UIT-Drone21, bộ CCTV Đà Nẵng (nếu xin được).
+  - Camera cố định đặt cao, công khai: **UVH-26** (Ấn Độ, CC BY 4.0), tải phần val tối 08/12.
+  - Xin thêm (không chờ): bộ CCTV Đà Nẵng.
   - Nguồn bổ sung: VisDrone, COCO, có thể thêm Dhaka-AI.
   - Video tự quay chia ba phần: huấn luyện, tập test (một địa điểm riêng), đoạn chiếu demo.
   - Chi tiết: [`VIDEO_VA_GAN_NHAN.md`](VIDEO_VA_GAN_NHAN.md).
-- **Dữ liệu của UIT là nguồn phụ.** Mọi link tải trên trang UIT-Together trỏ vào kho GitHub `nguyenvd-uit/uit-together-dataset`, nay báo 404; trang web cập nhật lần cuối 19/09/2024. Chỉ còn cách xin qua email: hỏi thầy Khải ai đang giữ dữ liệu, gửi người đó và CC thầy (Email 1). Chi tiết: `DU_LIEU.md` mục 1.1.
+- **Bỏ dữ liệu UIT (UIT-VinaDeveS22, UIT-Drone21).** Mọi link tải trên trang UIT-Together trỏ vào kho GitHub `nguyenvd-uit/uit-together-dataset`, nay báo 404; trang web cập nhật lần cuối 19/09/2024.
+- **Chỉ xin bộ CCTV Đà Nẵng** (bài báo ghi cấp cho nghiên cứu phi thương mại khi gửi yêu cầu; email thvu@ute.udn.vn). Nếu không xin được thì ảnh hưởng không lớn: tập test là video tự quay, và UVH-26 công khai cũng là camera cố định đặt cao, nhiều xe hai bánh.
+- **Đã gửi email xin bộ Đà Nẵng** lúc 20:32 ngày 08/12 (từ email trường, tới thvu@ute.udn.vn). Chưa có hồi âm sau 7–10 ngày thì trả lời một câu nhắc trong cùng chuỗi email.
+- **Chọn 21 video Pexels quay từ trên cao** (khoảng 8 phút 24 giây), danh sách trong `VIDEO_VA_GAN_NHAN.md` mục 7. Đề xuất 3 video của tác giả "Media" làm tập test tạm thời `test_pexels_media` cho tới khi có video tự quay.
+- **Thêm UVH-26** (Hugging Face `iisc-aim/UVH-26`): 14 lớp ánh xạ về 4 lớp trong `config.CLASS_MAP`. BMD-45 (cùng nhóm tác giả, 153 GB) để sau. Chi tiết: `DU_LIEU.md` mục 1.1.
 - **Bỏ `--balance`:** không giúp xe buýt, xe tải (vẫn F1 = 0) mà F1 chung giảm (số liệu ở mục Kết quả).
 - **Ảnh vào 96, chưa chốt F8 hay F16:** ảnh 128 chỉ hơn 96 khoảng 0,01 F1 nhưng tốn gấp 1,8 lần MAC. F16 hơn F8 khoảng 0,04 F1 nhưng tốn gấp 3,8 lần MAC. Chờ kết quả chạy qua đêm với dữ liệu train đầy đủ.
 - **Demo:** chiếu video tự quay lên màn hình, camera Pi quay màn hình, FPGA tính, Pi vẽ kết quả; có dự phòng đọc thẳng file video và ảnh trên thẻ SD. Chi tiết: [`DEMO.md`](DEMO.md).
@@ -81,6 +86,8 @@ nohup python -u model/thi_nghiem.py --only F8_96g,F16_96g \
     --sources coco_val,coco_train,visdrone_val,visdrone_train --epochs 30 > ~/thinghiem2.log 2>&1 &
 ```
 
+Cùng lúc tải nền: UVH-26 phần val (5.297 ảnh, khoảng 18 GB, dự kiến xong khoảng 22:30) và 21 video Pexels (đã xong 20:59). Ổ D còn trống 101 GB.
+
 Không dùng `--balance`. Lượt này ghi đè bảng "So sánh thí nghiệm Giai đoạn 1" trong `results.md`; số liệu Thí nghiệm 1 được giữ ở bảng trên.
 
 ### Sự cố và cách xử lý
@@ -95,6 +102,7 @@ Không dùng `--balance`. Lượt này ghi đè bảng "So sánh thí nghiệm G
 | Tải bị đứt sau khi máy ngủ | Sleep làm treo kết nối mạng | `wget -c` tự nối lại; `prepare_coco.py` nay có giới hạn chờ 30 giây. Khi chạy dài, tắt sleep lúc cắm sạc |
 | `wget` báo `618 jwt:expired` khi tải VisDrone train | Link tải có hạn dùng, hết hạn khi tải dở | Chạy lại `wget -c` với đúng link gốc, tải tiếp phần còn thiếu |
 | Log của `thi_nghiem.py` không hiện tiến độ từng epoch | `thi_nghiem.py` gọi `train.py` không có `-u`, nên tiến trình con vẫn gom chữ khi ghi ra file | Đã sửa trong bản cập nhật `--oversample` (áp dụng sau khi lượt chạy qua đêm xong). Trong lúc chờ: `ps aux \| grep train.py` để biết đang chạy lượt nào |
+| Ước lượng sai dung lượng phần val của UVH-26 (báo 4,4 GB, thực tế khoảng 18 GB) | API liệt kê file của Hugging Face chỉ trả 1.000 file mỗi trang; thư mục `data/000` có 5.000 ảnh | Kiểm tra chỗ trống bằng `df -h /mnt/d` trước khi tải bộ lớn |
 | Repo GitHub đổi địa chỉ | Repo được chuyển sang tổ chức `UIT-CE-3TL` | `git remote set-url origin https://github.com/UIT-CE-3TL/LSI-DESIGN-CONTEST-2027.git` |
 
 ### Việc tiếp theo
