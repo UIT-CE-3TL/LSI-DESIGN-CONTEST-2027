@@ -4,7 +4,7 @@ Hướng chính của nhóm từ 12/2026, thi **Class 2 (ZERO7, Level 3)** của
 
 - Ảnh từ camera đi vào một mạng CNN nhỏ chạy trên FPGA XC7S25. Mạng trả về một **lưới 12×12 ô**.
 - Ô nào chứa tâm một chiếc xe thì "sáng" theo loại xe: **ô tô, xe máy, xe buýt, xe tải**.
-- Raspberry Pi gộp các ô sáng liền nhau thành một xe, rồi đếm và vẽ vị trí lên màn hình.
+- Raspberry Pi đổi các ô sáng thành xe (mặc định mỗi ô sáng là một xe; `--merge` gộp các ô kề nhau), rồi đếm và vẽ vị trí lên màn hình.
 - Cách làm theo kiểu FOMO (phát hiện tâm vật thể), không dùng YOLO. Lý do: vừa chip không có DDR, mỗi ảnh chỉ khoảng 7,3 triệu MAC.
 
 > **Trạng thái:** đã có code Python đầy đủ cho Giai đoạn 1–2 (đã chạy thử trên dữ liệu giả) và phần mềm Pi với 3 chế độ suy luận. Chưa huấn luyện trên dữ liệu thật; RTL làm sau cổng quyết định 21/12/2026.

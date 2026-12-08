@@ -8,7 +8,7 @@ Hardware CNN designs for the 30th LSI Design Contest in Hokkaido, targeting **AM
 
 | | [Class 2 – đếm và định vị xe](class2_vehicle/README.md) (hướng chính) | [Class 1 Level 2 – phân loại ảnh](class1_level2/README.md) (dự phòng) |
 |---|---|---|
-| Bài toán | Ảnh xám 96×96 → lưới 12×12 ô, mỗi ô: nền / ô tô / xe máy / xe buýt / xe tải; Pi gộp ô và đếm | Ảnh 32×32 RGB → 4 lớp cat, dog, deer, horse |
+| Bài toán | Ảnh xám 96×96 → lưới 12×12 ô, mỗi ô: nền / ô tô / xe máy / xe buýt / xe tải; Pi đổi ô ra xe và đếm | Ảnh 32×32 RGB → 4 lớp cat, dog, deer, horse |
 | Mạng | F8: 4 conv 3×3 + head conv 1×1, 15.301 tham số, 7,3 triệu MAC | B3c: 4 conv + FC, 105.636 tham số, 4,0 triệu MAC |
 | Trạng thái | Code Python Giai đoạn 1–2 và phần mềm Pi đã có; đang thu dữ liệu thật | Xong phần Python (số nguyên 87,60%) và báo cáo giai đoạn 1 |
 | Bắt đầu | [`class2_vehicle/docs/HUONG_DAN_MAY_BAN.md`](class2_vehicle/docs/HUONG_DAN_MAY_BAN.md) | [`class1_level2/docs/GIAI_THICH_CODE_PYTHON.md`](class1_level2/docs/GIAI_THICH_CODE_PYTHON.md) |

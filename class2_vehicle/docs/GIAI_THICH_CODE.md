@@ -1404,19 +1404,21 @@ if __name__ == "__main__":
 
 **File này làm gì.** Từ lưới mã lớp ra danh sách xe và số xe. Pi dùng y hệt file này, nên con số đếm trên màn hình demo trùng với con số khi đánh giá.
 
-<details><summary>Phần đầu <code>model/postprocess.py</code>: docstring và import (dòng 1–13), bấm để xem</summary>
+<details><summary>Phần đầu <code>model/postprocess.py</code>: docstring và import (dòng 1–15), bấm để xem</summary>
 
 ```python
 """Hậu xử lý: từ lưới mã lớp (FPGA hoặc mô hình trả về) ra danh sách xe và số xe theo lớp.
 
 Dùng chung cho đánh giá trên máy tính và chương trình trên Raspberry Pi, nên chỉ dùng NumPy.
 
-Cách làm:
-  1. Mỗi ô có một mã lớp (0 nền, 1..4 loại xe), là argmax của 5 điểm ở ô đó.
-  2. Các ô CÙNG LỚP nằm kề nhau (8 hướng, kể cả chéo) được gộp thành một cụm = một xe.
-     Lý do: xe to (xe buýt) hoặc xe nằm sát biên ô có thể làm sáng 2–3 ô liền nhau.
-  3. Vị trí xe = trọng tâm của cụm (đơn vị: ô; nhân với STRIDE ra điểm ảnh của ảnh vào mạng).
-Hạn chế vốn có: hai xe cùng lớp đứng sát nhau (ô kề nhau) bị gộp thành một xe -> đếm thiếu.
+Mỗi ô có một mã lớp (0 nền, 1..4 loại xe), là argmax của 5 điểm ở ô đó. Có hai cách đổi lưới ra xe:
+  - Mặc định (merge=False): mỗi ô sáng là một xe, vị trí = tâm ô. Mạng được huấn luyện để chỉ sáng ở ô
+    chứa TÂM xe, nên đây là cách đọc khớp với nhãn.
+  - merge=True: các ô CÙNG LỚP nằm kề nhau (8 hướng) gộp thành một cụm = một xe, vị trí = trọng tâm cụm.
+    Sửa được lỗi xe to sáng 2–3 ô, nhưng gộp nhầm các xe đứng sát nhau thành một.
+Thử trên dữ liệu thật (COCO val + VisDrone val, 08/12/2026): bỏ gộp tăng F1 test từ 0,362 lên 0,398 (Recall
+0,33 -> 0,56), vì ở cảnh đông xe các xe sát nhau bị gộp rất nhiều. Vì vậy mặc định là không gộp; nên thử lại
+với dữ liệu camera giao thông giống cảnh demo bằng --merge.
 """
 
 import numpy as np
@@ -1427,10 +1429,10 @@ import numpy as np
 `model/postprocess.py` – đoạn (dòng 15):
 
 ```python
-NEIGHBORS = [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)]
+import numpy as np
 ```
 
-`model/postprocess.py` – `components` (dòng 18–40):
+`model/postprocess.py` – `components` (dòng 20–42):
 
 ```python
 def components(class_map):
@@ -1462,12 +1464,12 @@ def components(class_map):
 - Dùng ngăn xếp thay cho đệ quy để không lo tràn ngăn xếp.
 - Trọng tâm cụm = trung bình chỉ số ô + 0,5 (tâm của ô). Lưới 12×12 nhỏ, nên vòng lặp Python vẫn nhanh: khoảng 0,2 ms mỗi khung khi chạy thử.
 
-`model/postprocess.py` – `detect` (dòng 43–51):
+`model/postprocess.py` – `detect` (dòng 45–53):
 
 ```python
-def detect(class_map, merge=True):
+def detect(class_map, merge=False):
     """Lưới mã lớp -> mảng (n, 3) [lớp, cx, cy] với cx, cy tính bằng ô (tâm ô (i, j) là (j+0.5, i+0.5)).
-    merge=False: mỗi ô sáng là một xe (dùng để so sánh ảnh hưởng của bước gộp)."""
+    merge=False (mặc định): mỗi ô sáng là một xe. merge=True: gộp các ô cùng lớp kề nhau thành một xe."""
     if merge:
         dets = [(k, cx, cy) for k, cy, cx, _ in components(class_map)]
     else:
@@ -1476,9 +1478,9 @@ def detect(class_map, merge=True):
     return np.array(dets, dtype=np.float32).reshape(-1, 3)
 ```
 
-`merge=False` coi mỗi ô sáng là một xe. Dùng cờ này để đo xem bước gộp giúp hay hại: gộp sửa được lỗi xe to sáng nhiều ô, nhưng gộp nhầm hai xe sát nhau.
+Mặc định (`merge=False`) mỗi ô sáng là một xe. `merge=True` gộp các ô cùng lớp kề nhau: sửa được lỗi xe to sáng nhiều ô, nhưng gộp nhầm các xe đứng sát nhau. Lần thử đầu trên dữ liệu thật (COCO val + VisDrone val), bỏ gộp cho F1 test 0,398 so với 0,362 khi gộp: Recall tăng từ 0,33 lên 0,56, vì ở cảnh drone đông xe, cả hàng xe đỗ sát nhau bị gộp thành một. Vì vậy mặc định là không gộp. Hàm `components` vẫn giữ lại để thử với `--merge` trên dữ liệu camera giao thông giống cảnh demo.
 
-`model/postprocess.py` – `count` (dòng 54–56):
+`model/postprocess.py` – `count` (dòng 56–58):
 
 ```python
 def count(dets, num_classes=5):
@@ -1486,7 +1488,7 @@ def count(dets, num_classes=5):
     return np.bincount(dets[:, 0].astype(int), minlength=num_classes)[:num_classes]
 ```
 
-`model/postprocess.py` – `argmax_map` (dòng 59–62):
+`model/postprocess.py` – `argmax_map` (dòng 61–64):
 
 ```python
 def argmax_map(logits):
@@ -1514,7 +1516,7 @@ Chạy:
     python model/evaluate.py --run F8_96g --write         # ghi bảng vào model/results.md
 
 Quy tắc chấm (giống mục "Đánh giá" của lộ trình):
-  - Dự đoán = các cụm ô cùng lớp (postprocess.detect). Nhãn = tâm xe đủ lớn.
+  - Dự đoán = các ô sáng (postprocess.detect; --merge: gộp ô kề nhau thành cụm). Nhãn = tâm xe đủ lớn.
   - Một dự đoán ĐÚNG (TP) khi cùng lớp với một xe và ô của hai bên lệch không quá MATCH_CELLS ô theo
     mỗi chiều. Mỗi xe chỉ ghép với một dự đoán (ghép tham lam theo khoảng cách gần nhất).
   - Dự đoán thừa (FP): không ghép được với xe nào. Riêng dự đoán nằm cạnh một xe quá nhỏ thì bỏ qua.
@@ -1624,7 +1626,7 @@ Hai hàm "predictor" có cùng giao diện (nhận danh sách ảnh uint8, trả
 `model/evaluate.py` – `evaluate` (dòng 95–120):
 
 ```python
-def evaluate(ds, idx, predictor, size, gray, merge=True, batch=128):
+def evaluate(ds, idx, predictor, size, gray, merge=False, batch=128):
     """Chấm trên các ảnh idx. Trả về dict kết quả tổng, theo lớp, theo góc camera, MAE và danh sách lưới."""
     k = config.NUM_CLASSES
     agg = {v: np.zeros((3, k), int) for v in ("all", *config.VIEW_VI)}
@@ -1692,7 +1694,7 @@ def main():
     ap.add_argument("--int", action="store_true", help="dùng mô hình số nguyên (golden_int)")
     ap.add_argument("--split", default="test", choices=["train", "val", "test"])
     ap.add_argument("--sources", default=None, help="mặc định: các nguồn đã dùng khi huấn luyện")
-    ap.add_argument("--no-merge", action="store_true", help="không gộp ô kề nhau (mỗi ô sáng là một xe)")
+    ap.add_argument("--merge", action="store_true", help="gộp các ô cùng lớp kề nhau thành một xe")
     ap.add_argument("--write", action="store_true", help="ghi bảng vào model/results.md")
     a = ap.parse_args()
 
@@ -1705,8 +1707,8 @@ def main():
         predictor = int_predictor(golden_int.load_qparams(config.export_dir_for(a.run) / "qparams.npz"))
     else:
         predictor = float_predictor(model)
-    res = evaluate(ds, idx, predictor, ck["img"], ck["gray"], merge=not a.no_merge)
-    kind = "số nguyên" if a.int else "float"
+    res = evaluate(ds, idx, predictor, ck["img"], ck["gray"], merge=a.merge)
+    kind = ("số nguyên" if a.int else "float") + (", gộp ô" if a.merge else "")
     title = f"Đánh giá {a.run} ({kind}, tập {a.split}, nguồn {','.join(sources)})"
     print(title)
     print(table(res))
@@ -1910,7 +1912,7 @@ if __name__ == "__main__":
 
 - `F.cross_entropy(logits, y, ...)` nhận logit (N, 5, G, G) và nhãn (N, G, G): PyTorch tự hiểu đây là phân loại **từng ô**. `ignore_index` bỏ các ô xe quá nhỏ.
 - `OneCycleLR` tăng tốc độ học trong 10% đầu rồi giảm dần, thường hội tụ nhanh và ổn định với mạng nhỏ.
-- Mỗi epoch đánh giá F1 trên val bằng chính luật chấm cuối cùng (gộp ô, ghép trong 1 ô). Checkpoint được lưu theo F1 chứ không theo loss, vì loss thấp không đảm bảo đếm đúng.
+- Mỗi epoch đánh giá F1 trên val bằng chính luật chấm cuối cùng (mỗi ô sáng là một xe, ghép trong 1 ô). Checkpoint được lưu theo F1 chứ không theo loss, vì loss thấp không đảm bảo đếm đúng.
 - Checkpoint lưu kèm `arch`, `img`, `gray`, `sources`, nên các script sau tự biết dựng lại đúng mạng và dùng đúng dữ liệu.
 
 ---
@@ -1995,7 +1997,7 @@ VARIANTS = {                     # tên lượt -> (arch, img, gray)
 SPI_MHZ = 5.0                    # giả định tốc độ SPI để ước lượng thời gian truyền (đo lại trên board)
 ```
 
-`model/thi_nghiem.py` – `main` (dòng 36–77):
+`model/thi_nghiem.py` – `main` (dòng 36–80):
 
 ```python
 def main():
@@ -2004,6 +2006,8 @@ def main():
     ap.add_argument("--sources", default=None)
     ap.add_argument("--only", default=None, help="chỉ chạy các lượt này, cách nhau dấu phẩy")
     ap.add_argument("--skip-train", action="store_true")
+    ap.add_argument("--obj-weight", type=float, default=None, help="chuyển tiếp cho train.py")
+    ap.add_argument("--balance", action="store_true", help="chuyển tiếp cho train.py")
     a = ap.parse_args()
     runs = a.only.split(",") if a.only else list(VARIANTS)
 
@@ -2012,7 +2016,8 @@ def main():
         if a.skip_train:
             continue
         cmd = [sys.executable, str(config.CLASS_ROOT / "model" / "train.py"), "--arch", arch, "--img", str(img),
-               "--epochs", str(a.epochs)] + ([] if gray else ["--rgb"]) + (["--sources", a.sources] if a.sources else [])
+               "--epochs", str(a.epochs)] + ([] if gray else ["--rgb"]) + (["--sources", a.sources] if a.sources else []) \
+            + (["--obj-weight", str(a.obj_weight)] if a.obj_weight else []) + (["--balance"] if a.balance else [])
         print("\n$ " + " ".join(cmd[1:]))
         subprocess.run(cmd, check=True)
 
@@ -2042,7 +2047,7 @@ def main():
         print(f"✓ Đã ghi bảng vào {config.RESULTS_FILE.relative_to(config.REPO_ROOT)}")
 ```
 
-`model/thi_nghiem.py` – khối chạy chính (dòng 80–81):
+`model/thi_nghiem.py` – khối chạy chính (dòng 83–84):
 
 ```python
 if __name__ == "__main__":
@@ -2605,7 +2610,7 @@ def main():
     lines += ["", "Công thức mỗi tầng conv: `y = clamp((acc + 2^(shift-1)) >> shift, 0, 255)`, rồi MaxPool 2×2 "
               "nếu cột Pool là \"có\". Head: `logit = Σ W·x + b` (int32).", "",
               f"Vector kiểm thử: {len(idx)} ảnh test trong `testvec/`; `labels.csv` ghi số xe thật và số xe "
-              "golden đếm được (sau khi gộp ô kề nhau)."]
+              "golden đếm được (mỗi ô sáng là một xe, như mặc định của postprocess.py)."]
     (out_dir / "README.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     n_w = sum(L["w"].size for L in layers)
     print(f"✓ Đã xuất {len(layers)} tầng ({n_w:,} trọng số) và {len(idx)} ảnh kiểm thử vào "
@@ -2684,7 +2689,7 @@ def draw(frame, roi, dets, counts, img_size, label):
 
 Hệ số `k = s / img_size × STRIDE` đổi một ô lưới ra điểm ảnh của khung gốc. Ví dụ vùng quan sát 720 điểm ảnh, ảnh vào mạng 96: một ô = 720 / 96 × 8 = 60 điểm ảnh.
 
-`model/predict_image.py` – `main` (dòng 43–81):
+`model/predict_image.py` – `main` (dòng 43–82):
 
 ```python
 def main():
@@ -2693,6 +2698,7 @@ def main():
     ap.add_argument("--run", required=True)
     ap.add_argument("--int", action="store_true", help="dùng golden model số nguyên")
     ap.add_argument("--roi", default=None, help="vùng quan sát vuông 'x0,y0,cạnh' theo điểm ảnh khung gốc")
+    ap.add_argument("--merge", action="store_true", help="gộp các ô cùng lớp kề nhau thành một xe")
     a = ap.parse_args()
 
     target = Path(a.path)
@@ -2720,7 +2726,7 @@ def main():
     for f in files:
         frame = np.asarray(Image.open(f).convert("RGB"))
         x, used_roi = preprocess.prepare_input(frame, size, gray, roi)
-        dets = postprocess.detect(predict(x))
+        dets = postprocess.detect(predict(x), a.merge)
         counts = postprocess.count(dets, config.NUM_CLASSES)
         out = config.OUT_DIR / f"{f.stem}_{a.run}{'_int' if a.int else ''}.png"
         draw(frame, used_roi, dets, counts, size, label).save(out)
@@ -2728,7 +2734,7 @@ def main():
         print(f"{f.name}: {summary}  -> {out.relative_to(config.CLASS_ROOT).as_posix()}")
 ```
 
-`model/predict_image.py` – khối chạy chính (dòng 84–85):
+`model/predict_image.py` – khối chạy chính (dòng 85–86):
 
 ```python
 if __name__ == "__main__":
@@ -2836,7 +2842,7 @@ class SpiLink:
 <details><summary>Phần đầu <code>pi/vehicle_counter.py</code>: docstring và import (dòng 1–26), bấm để xem</summary>
 
 ```python
-"""Chương trình chạy trên Raspberry Pi 5: lấy khung hình -> tiền xử lý -> suy luận -> gộp ô, đếm -> hiển thị.
+"""Chương trình chạy trên Raspberry Pi 5: lấy khung hình -> tiền xử lý -> suy luận -> đổi ô ra xe, đếm -> hiển thị.
 
 Ba chế độ suy luận (--backend), để phần mềm Pi làm được TRƯỚC khi có RTL:
     fake    lưới ngẫu nhiên vài xe: chỉ để thử camera, hiển thị, đo thời gian
@@ -2960,7 +2966,7 @@ def draw(frame_rgb, roi, dets, counts, img_size, info):
     return img
 ```
 
-`pi/vehicle_counter.py` – `main` (dòng 101–165):
+`pi/vehicle_counter.py` – `main` (dòng 101–166):
 
 ```python
 def main():
@@ -2974,6 +2980,7 @@ def main():
     ap.add_argument("--save", default=None, help="thư mục ghi ảnh kết quả")
     ap.add_argument("--frames", type=int, default=0, help="dừng sau N khung (0 = không giới hạn)")
     ap.add_argument("--spi-mhz", type=float, default=5.0)
+    ap.add_argument("--merge", action="store_true", help="gộp các ô cùng lớp kề nhau thành một xe")
     a = ap.parse_args()
 
     size, gray = a.img, True
@@ -3000,7 +3007,7 @@ def main():
         t1 = time.perf_counter()
         cmap, cycles = infer(x)
         t2 = time.perf_counter()
-        dets = postprocess.detect(cmap)
+        dets = postprocess.detect(cmap, a.merge)
         counts = postprocess.count(dets, config.NUM_CLASSES)
         t3 = time.perf_counter()
         fpga = f", FPGA {cycles / 20e3:.1f} ms" if cycles else ""
@@ -3030,7 +3037,7 @@ def main():
             print(f"  {key:5s} trung bình {np.mean(v):6.1f} ms")
 ```
 
-`pi/vehicle_counter.py` – khối chạy chính (dòng 168–169):
+`pi/vehicle_counter.py` – khối chạy chính (dòng 169–170):
 
 ```python
 if __name__ == "__main__":
@@ -3049,7 +3056,7 @@ Bảng thời gian cuối chương trình (`pre`, `infer`, `post`, `draw`) là s
 4. Trên **FPGA**, mạch tính đúng các bước của `golden_int.infer`, giống hệt từng bit:
    - Ảnh qua conv1 → requant → pool → … → conv4.
    - Head cho 5 logit int32 mỗi ô; argmax từng ô (bằng điểm lấy chỉ số nhỏ hơn).
-5. `postprocess.detect` gộp ô cùng lớp kề nhau thành xe, `postprocess.count` đếm theo lớp.
+5. `postprocess.detect` đổi mỗi ô sáng thành một xe (hoặc gộp ô kề nhau nếu chạy với `--merge`), `postprocess.count` đếm theo lớp.
 6. `vehicle_counter.draw` vẽ chấm tại tâm từng xe, dòng đếm và thời gian lên màn hình.
 
 Những con số mạch FPGA dùng đến từ đâu:

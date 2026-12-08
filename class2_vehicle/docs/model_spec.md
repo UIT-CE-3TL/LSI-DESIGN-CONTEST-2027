@@ -10,7 +10,7 @@ Các số liệu trong tài liệu này tính bằng `python model/net.py`. Riê
 | Đầu ra | Lưới 12×12 ô (16×16 nếu ảnh 128), mỗi ô một mã lớp |
 | Mã lớp | 0 nền, 1 ô tô, 2 xe máy, 3 xe buýt, 4 xe tải |
 | Góc camera | Trên cao kiểu camera giao thông (chính), ngang tầm mắt (phụ); báo cáo riêng từng góc |
-| Hậu xử lý (trên Pi) | Gộp các ô cùng lớp nằm kề nhau (8 hướng) thành một xe, đếm theo lớp |
+| Hậu xử lý (trên Pi) | Mỗi ô sáng là một xe (mặc định); tùy chọn `--merge` gộp các ô cùng lớp kề nhau. Bỏ gộp tăng F1 test từ 0,362 lên 0,398 trên COCO val + VisDrone val |
 
 ## 2. Kiến trúc F8 (đề xuất)
 

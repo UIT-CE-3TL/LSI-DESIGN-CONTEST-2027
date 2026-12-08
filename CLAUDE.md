@@ -15,7 +15,7 @@ Dự án thi LSI Design Contest in Hokkaido 2027 trên board ZERO7 (FPGA Spartan
 
 ## Class 2 – `class2_vehicle/`
 - Ảnh xám 96×96 (thử 128 và RGB ở Giai đoạn 1) đi vào mạng, ra lưới 12×12 ô. Mã lớp: 0 nền, 1 ô tô, 2 xe máy, 3 xe buýt, 4 xe tải.
-- Mạng F8: 4 conv 3×3 (8-16-32-32 kênh, 3 MaxPool) + head conv 1×1 → 5 kênh; 15.301 tham số, 7.322.112 MAC. Pi gộp ô cùng lớp kề nhau thành một xe.
+- Mạng F8: 4 conv 3×3 (8-16-32-32 kênh, 3 MaxPool) + head conv 1×1 → 5 kênh; 15.301 tham số, 7.322.112 MAC. Pi đổi ô sáng thành xe (mặc định mỗi ô một xe, `--merge` để gộp ô kề nhau).
 - Tên lượt chạy `<arch>_<img><g|c>`, ví dụ `F8_96g`. Tham số cho RTL ở `class2_vehicle/model/export_<run>/`.
 - Cổng quyết định 21/12/2026: F1 float ô tô + xe máy, góc trên cao ≥ 0,7 thì đi tiếp (xem `class2_vehicle/docs/LO_TRINH.md`).
 - Tài liệu: `docs/LO_TRINH.md`, `docs/PLAN.md` (đánh dấu `[x]`), `docs/model_spec.md`, `docs/DU_LIEU.md`, `docs/HUONG_DAN_MAY_BAN.md`, `docs/GIAI_THICH_CODE.md` (tự sinh), giao thức SPI ở `pi/spi_link.py`.

@@ -2,12 +2,14 @@
 
 Dùng chung cho đánh giá trên máy tính và chương trình trên Raspberry Pi, nên chỉ dùng NumPy.
 
-Cách làm:
-  1. Mỗi ô có một mã lớp (0 nền, 1..4 loại xe), là argmax của 5 điểm ở ô đó.
-  2. Các ô CÙNG LỚP nằm kề nhau (8 hướng, kể cả chéo) được gộp thành một cụm = một xe.
-     Lý do: xe to (xe buýt) hoặc xe nằm sát biên ô có thể làm sáng 2–3 ô liền nhau.
-  3. Vị trí xe = trọng tâm của cụm (đơn vị: ô; nhân với STRIDE ra điểm ảnh của ảnh vào mạng).
-Hạn chế vốn có: hai xe cùng lớp đứng sát nhau (ô kề nhau) bị gộp thành một xe -> đếm thiếu.
+Mỗi ô có một mã lớp (0 nền, 1..4 loại xe), là argmax của 5 điểm ở ô đó. Có hai cách đổi lưới ra xe:
+  - Mặc định (merge=False): mỗi ô sáng là một xe, vị trí = tâm ô. Mạng được huấn luyện để chỉ sáng ở ô
+    chứa TÂM xe, nên đây là cách đọc khớp với nhãn.
+  - merge=True: các ô CÙNG LỚP nằm kề nhau (8 hướng) gộp thành một cụm = một xe, vị trí = trọng tâm cụm.
+    Sửa được lỗi xe to sáng 2–3 ô, nhưng gộp nhầm các xe đứng sát nhau thành một.
+Thử trên dữ liệu thật (COCO val + VisDrone val, 08/12/2026): bỏ gộp tăng F1 test từ 0,362 lên 0,398 (Recall
+0,33 -> 0,56), vì ở cảnh đông xe các xe sát nhau bị gộp rất nhiều. Vì vậy mặc định là không gộp; nên thử lại
+với dữ liệu camera giao thông giống cảnh demo bằng --merge.
 """
 
 import numpy as np
@@ -40,9 +42,9 @@ def components(class_map):
     return out
 
 
-def detect(class_map, merge=True):
+def detect(class_map, merge=False):
     """Lưới mã lớp -> mảng (n, 3) [lớp, cx, cy] với cx, cy tính bằng ô (tâm ô (i, j) là (j+0.5, i+0.5)).
-    merge=False: mỗi ô sáng là một xe (dùng để so sánh ảnh hưởng của bước gộp)."""
+    merge=False (mặc định): mỗi ô sáng là một xe. merge=True: gộp các ô cùng lớp kề nhau thành một xe."""
     if merge:
         dets = [(k, cx, cy) for k, cy, cx, _ in components(class_map)]
     else:

@@ -46,6 +46,7 @@ def main():
     ap.add_argument("--run", required=True)
     ap.add_argument("--int", action="store_true", help="dùng golden model số nguyên")
     ap.add_argument("--roi", default=None, help="vùng quan sát vuông 'x0,y0,cạnh' theo điểm ảnh khung gốc")
+    ap.add_argument("--merge", action="store_true", help="gộp các ô cùng lớp kề nhau thành một xe")
     a = ap.parse_args()
 
     target = Path(a.path)
@@ -73,7 +74,7 @@ def main():
     for f in files:
         frame = np.asarray(Image.open(f).convert("RGB"))
         x, used_roi = preprocess.prepare_input(frame, size, gray, roi)
-        dets = postprocess.detect(predict(x))
+        dets = postprocess.detect(predict(x), a.merge)
         counts = postprocess.count(dets, config.NUM_CLASSES)
         out = config.OUT_DIR / f"{f.stem}_{a.run}{'_int' if a.int else ''}.png"
         draw(frame, used_roi, dets, counts, size, label).save(out)

@@ -6,7 +6,7 @@ Chạy:
     python model/evaluate.py --run F8_96g --write         # ghi bảng vào model/results.md
 
 Quy tắc chấm (giống mục "Đánh giá" của lộ trình):
-  - Dự đoán = các cụm ô cùng lớp (postprocess.detect). Nhãn = tâm xe đủ lớn.
+  - Dự đoán = các ô sáng (postprocess.detect; --merge: gộp ô kề nhau thành cụm). Nhãn = tâm xe đủ lớn.
   - Một dự đoán ĐÚNG (TP) khi cùng lớp với một xe và ô của hai bên lệch không quá MATCH_CELLS ô theo
     mỗi chiều. Mỗi xe chỉ ghép với một dự đoán (ghép tham lam theo khoảng cách gần nhất).
   - Dự đoán thừa (FP): không ghép được với xe nào. Riêng dự đoán nằm cạnh một xe quá nhỏ thì bỏ qua.
@@ -92,7 +92,7 @@ def int_predictor(qlayers):
     return run
 
 
-def evaluate(ds, idx, predictor, size, gray, merge=True, batch=128):
+def evaluate(ds, idx, predictor, size, gray, merge=False, batch=128):
     """Chấm trên các ảnh idx. Trả về dict kết quả tổng, theo lớp, theo góc camera, MAE và danh sách lưới."""
     k = config.NUM_CLASSES
     agg = {v: np.zeros((3, k), int) for v in ("all", *config.VIEW_VI)}
@@ -149,7 +149,7 @@ def main():
     ap.add_argument("--int", action="store_true", help="dùng mô hình số nguyên (golden_int)")
     ap.add_argument("--split", default="test", choices=["train", "val", "test"])
     ap.add_argument("--sources", default=None, help="mặc định: các nguồn đã dùng khi huấn luyện")
-    ap.add_argument("--no-merge", action="store_true", help="không gộp ô kề nhau (mỗi ô sáng là một xe)")
+    ap.add_argument("--merge", action="store_true", help="gộp các ô cùng lớp kề nhau thành một xe")
     ap.add_argument("--write", action="store_true", help="ghi bảng vào model/results.md")
     a = ap.parse_args()
 
@@ -162,8 +162,8 @@ def main():
         predictor = int_predictor(golden_int.load_qparams(config.export_dir_for(a.run) / "qparams.npz"))
     else:
         predictor = float_predictor(model)
-    res = evaluate(ds, idx, predictor, ck["img"], ck["gray"], merge=not a.no_merge)
-    kind = "số nguyên" if a.int else "float"
+    res = evaluate(ds, idx, predictor, ck["img"], ck["gray"], merge=a.merge)
+    kind = ("số nguyên" if a.int else "float") + (", gộp ô" if a.merge else "")
     title = f"Đánh giá {a.run} ({kind}, tập {a.split}, nguồn {','.join(sources)})"
     print(title)
     print(table(res))

@@ -69,7 +69,7 @@ $ python model/make_synthetic.py                         # data/class2/synthetic
 $ python model/data.py --sources synthetic               # thống kê: số xe mỗi lớp, kích thước, tỉ lệ trùng ô
 $ python model/net.py                                     # 15.301 tham số, 7.322.112 MAC
 $ python model/train.py --sources synthetic --epochs 10   # F1 val tăng dần, khoảng 0,8 sau 10 epoch
-$ python model/evaluate.py --run F8_96g                   # bảng F1 theo lớp và theo góc camera
+$ python model/evaluate.py --run F8_96g                   # bảng F1 theo lớp và theo góc camera (thêm --merge để thử gộp ô)
 $ python model/quantize.py --run F8_96g                   # F1 số nguyên ≈ float; "khớp từng bit: CÓ"
 $ python model/export.py --run F8_96g                     # weights/*.mem, testvec/*.mem
 $ python pi/vehicle_counter.py --source ../data/class2/synthetic_png --backend golden --run F8_96g --save pi/captures
@@ -172,7 +172,7 @@ $ python model/thi_nghiem.py --sources coco_val,coco_train,visdrone_val,visdrone
 ```
 
 - Bỏ `--sources` thì script dùng **mọi** file `.npz` trong `data/class2/`, kể cả `synthetic`. Vì vậy nên ghi rõ nguồn, hoặc dời `synthetic.npz` đi chỗ khác.
-- Chạy lâu thì để chạy nền và ghi log: `nohup python model/thi_nghiem.py ... > thi_nghiem.log 2>&1 &`, rồi xem tiến độ bằng `tail -f thi_nghiem.log`.
+- Chạy lâu thì để chạy nền và ghi log: `nohup python -u model/thi_nghiem.py ... > ~/thi_nghiem.log 2>&1 &`, rồi xem tiến độ bằng `tail -f ~/thi_nghiem.log`. Phải có `-u`, nếu không Python gom chữ lại rồi mới ghi, log sẽ trống rất lâu.
 - Kết quả tự ghi vào `model/results.md`; đồ thị ở `model/figures/`.
 - **Cổng quyết định 21/12:** xem F1 của ô tô + xe máy ở góc trên cao trong bảng của `evaluate.py`, rồi đối chiếu ngưỡng trong [`LO_TRINH.md`](LO_TRINH.md).
 
@@ -184,6 +184,7 @@ Nếu F1 thấp, có thể thử:
 | Precision thấp (báo xe thừa) | Giảm `--obj-weight 5`; thêm dữ liệu góc trên cao |
 | F1 xe buýt / xe tải thấp, ít mẫu | `--balance` |
 | Nhiều xe máy bị gộp | So sánh lượt `F8_128g` với `F8_96g` |
+| Muốn biết gộp ô kề nhau giúp hay hại | So `evaluate.py --run <run>` với `evaluate.py --run <run> --merge` |
 
 ## Bước 6 – Lượng tử hóa, golden, xuất `.mem`, thử ảnh thật
 

@@ -39,6 +39,8 @@ def main():
     ap.add_argument("--sources", default=None)
     ap.add_argument("--only", default=None, help="chỉ chạy các lượt này, cách nhau dấu phẩy")
     ap.add_argument("--skip-train", action="store_true")
+    ap.add_argument("--obj-weight", type=float, default=None, help="chuyển tiếp cho train.py")
+    ap.add_argument("--balance", action="store_true", help="chuyển tiếp cho train.py")
     a = ap.parse_args()
     runs = a.only.split(",") if a.only else list(VARIANTS)
 
@@ -47,7 +49,8 @@ def main():
         if a.skip_train:
             continue
         cmd = [sys.executable, str(config.CLASS_ROOT / "model" / "train.py"), "--arch", arch, "--img", str(img),
-               "--epochs", str(a.epochs)] + ([] if gray else ["--rgb"]) + (["--sources", a.sources] if a.sources else [])
+               "--epochs", str(a.epochs)] + ([] if gray else ["--rgb"]) + (["--sources", a.sources] if a.sources else []) \
+            + (["--obj-weight", str(a.obj_weight)] if a.obj_weight else []) + (["--balance"] if a.balance else [])
         print("\n$ " + " ".join(cmd[1:]))
         subprocess.run(cmd, check=True)
 

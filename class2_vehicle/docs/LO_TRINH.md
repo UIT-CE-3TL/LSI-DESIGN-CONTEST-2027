@@ -5,7 +5,7 @@ Bản đầy đủ có sơ đồ lịch và giải thích từng giai đoạn n�
 ## Mục tiêu
 
 - Đếm và định vị 4 loại xe (ô tô, xe máy, xe buýt, xe tải) theo thời gian thực trên ZERO7. Kịch bản chính là camera từ trên cao, kịch bản phụ là camera ngang tầm mắt.
-- Mạng chạy hoàn toàn trên FPGA XC7S25. Pi lo camera, gộp ô, đếm và hiển thị.
+- Mạng chạy hoàn toàn trên FPGA XC7S25. Pi lo camera, đổi ô ra xe, đếm và hiển thị.
 
 | Tiêu chí (đề xuất, chốt sau Giai đoạn 1) | Mục tiêu |
 |---|---|

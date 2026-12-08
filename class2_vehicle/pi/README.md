@@ -1,6 +1,6 @@
 # Raspberry Pi 5 – chương trình đếm xe
 
-Pi lo phần quanh FPGA: lấy khung hình, cắt vùng quan sát, đổi sang ảnh xám 96×96, gửi sang FPGA, nhận lưới mã lớp, gộp ô thành xe, đếm và hiển thị. Pi dùng chung file tiền xử lý và hậu xử lý với phần huấn luyện (`../model/preprocess.py`, `../model/postprocess.py`). Nhờ vậy ảnh gửi sang FPGA xử lý giống hệt ảnh mô hình đã học.
+Pi lo phần quanh FPGA: lấy khung hình, cắt vùng quan sát, đổi sang ảnh xám 96×96, gửi sang FPGA, nhận lưới mã lớp, đổi ô sáng thành xe, đếm và hiển thị. Pi dùng chung file tiền xử lý và hậu xử lý với phần huấn luyện (`../model/preprocess.py`, `../model/postprocess.py`). Nhờ vậy ảnh gửi sang FPGA xử lý giống hệt ảnh mô hình đã học.
 
 | File | Nội dung |
 |---|---|

@@ -1,4 +1,4 @@
-"""Chương trình chạy trên Raspberry Pi 5: lấy khung hình -> tiền xử lý -> suy luận -> gộp ô, đếm -> hiển thị.
+"""Chương trình chạy trên Raspberry Pi 5: lấy khung hình -> tiền xử lý -> suy luận -> đổi ô ra xe, đếm -> hiển thị.
 
 Ba chế độ suy luận (--backend), để phần mềm Pi làm được TRƯỚC khi có RTL:
     fake    lưới ngẫu nhiên vài xe: chỉ để thử camera, hiển thị, đo thời gian
@@ -109,6 +109,7 @@ def main():
     ap.add_argument("--save", default=None, help="thư mục ghi ảnh kết quả")
     ap.add_argument("--frames", type=int, default=0, help="dừng sau N khung (0 = không giới hạn)")
     ap.add_argument("--spi-mhz", type=float, default=5.0)
+    ap.add_argument("--merge", action="store_true", help="gộp các ô cùng lớp kề nhau thành một xe")
     a = ap.parse_args()
 
     size, gray = a.img, True
@@ -135,7 +136,7 @@ def main():
         t1 = time.perf_counter()
         cmap, cycles = infer(x)
         t2 = time.perf_counter()
-        dets = postprocess.detect(cmap)
+        dets = postprocess.detect(cmap, a.merge)
         counts = postprocess.count(dets, config.NUM_CLASSES)
         t3 = time.perf_counter()
         fpga = f", FPGA {cycles / 20e3:.1f} ms" if cycles else ""

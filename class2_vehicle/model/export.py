@@ -94,7 +94,7 @@ def main():
     lines += ["", "Công thức mỗi tầng conv: `y = clamp((acc + 2^(shift-1)) >> shift, 0, 255)`, rồi MaxPool 2×2 "
               "nếu cột Pool là \"có\". Head: `logit = Σ W·x + b` (int32).", "",
               f"Vector kiểm thử: {len(idx)} ảnh test trong `testvec/`; `labels.csv` ghi số xe thật và số xe "
-              "golden đếm được (sau khi gộp ô kề nhau)."]
+              "golden đếm được (mỗi ô sáng là một xe, như mặc định của postprocess.py)."]
     (out_dir / "README.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     n_w = sum(L["w"].size for L in layers)
     print(f"✓ Đã xuất {len(layers)} tầng ({n_w:,} trọng số) và {len(idx)} ảnh kiểm thử vào "
