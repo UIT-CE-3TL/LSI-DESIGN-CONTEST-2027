@@ -32,6 +32,7 @@ Nhiều file giống hệt cách làm của Class 1 (lượng tử hóa, golden,
 | 18 | [`pi/vehicle_counter.py`](#18-pivehicle_counterpy) | Chương trình chạy trên Pi |
 | 19 | [`model/extract_frames.py`](#19-modelextract_framespy) | Trích khung từ video |
 | 20 | [`model/label_points.py`](#20-modellabel_pointspy) | Công cụ gán nhãn tâm xe |
+| 21 | [`model/prelabel.py`](#21-modelprelabelpy) | Gán nhãn sơ bộ bằng YOLO có sẵn |
 | – | [Tổng kết](#tổng-kết-một-khung-hình-đi-qua-toàn-bộ-code) | Một khung hình đi qua toàn bộ code |
 
 ## Bức tranh chung
@@ -674,23 +675,34 @@ def read_visdrone(images_dir, labels_dir):
 
 VisDrone ghi mỗi đối tượng một dòng gồm góc trên trái, kích thước, điểm, lớp, mức bị cắt, mức bị che. Chỉ giữ 5 lớp xe; "van" sau đó thành ô tô qua `CLASS_MAP`. Lớp 0 ("vùng bỏ qua", nơi có quá nhiều vật thể nên không gán nhãn từng cái) bị bỏ. Vì vậy trong những vùng đó có thể còn xe không có nhãn, một nguồn nhiễu nhỏ cần biết khi đọc kết quả.
 
-`model/prepare_boxes.py` – `read_csv` (dòng 188–196):
+`model/prepare_boxes.py` – `read_csv` (dòng 188–206):
 
 ```python
-def read_csv(csv_file, images_dir, point_size):
+def read_csv(csv_file, images_dir, point_size, include_unreviewed=False):
+    csv_file = Path(csv_file).expanduser()
     rows = {}
-    with open(Path(csv_file).expanduser(), newline="", encoding="utf-8") as f:
+    with open(csv_file, newline="", encoding="utf-8") as f:
         for r in csv.DictReader(f):
             w = float(r.get("w") or point_size)
             h = float(r.get("h") or point_size)
             rows.setdefault(r["image"], []).append((float(r["x"]), float(r["y"]), w, h, r["class"]))
+    # label_points.py ghi danh sách ảnh người đã xem vào <csv>_da_xem.txt. Nếu có file này, chỉ dùng ảnh đã xem,
+    # để nhãn sơ bộ của prelabel.py chưa được sửa không lọt vào dữ liệu.
+    seen_file = csv_file.with_name(csv_file.stem + "_da_xem.txt")
+    if seen_file.exists() and not include_unreviewed:
+        seen = set(seen_file.read_text(encoding="utf-8").split())
+        skipped = [n for n in rows if n not in seen]
+        if skipped:
+            print(f"Bỏ {len(skipped)} ảnh chưa xem trong label_points.py (thêm --include-unreviewed để vẫn dùng)")
+        rows = {n: b for n, b in rows.items() if n in seen}
     for name, boxes in rows.items():
         yield Path(images_dir).expanduser() / name, boxes
 ```
 
-Nhãn điểm không có kích thước, nên lấy `--point-size` làm cạnh giả định. Giá trị này chỉ dùng để quyết định xe có "quá nhỏ" hay không.
+- Điểm bấm tay không có kích thước, nên lấy `--point-size` làm cạnh giả định. Điểm do `prelabel.py` tạo thì có sẵn cột `w`, `h` (kích thước hộp YOLO). Kích thước chỉ dùng để quyết định xe có "quá nhỏ" hay không.
+- Nếu cạnh file CSV có `<tên>_da_xem.txt` (do `label_points.py` hoặc `prelabel.py` tạo), chỉ giữ ảnh có tên trong danh sách đó, tức ảnh người đã xem lại. Nhờ vậy nhãn sơ bộ chưa sửa không lọt vào dữ liệu. `--include-unreviewed` bỏ bộ lọc này, nhưng `main` từ chối dùng nó cho tập `test_`.
 
-`model/prepare_boxes.py` – `main` (dòng 199–245):
+`model/prepare_boxes.py` – `main` (dòng 209–259):
 
 ```python
 def main():
@@ -702,6 +714,8 @@ def main():
     ap.add_argument("--csv", help="file .csv nhãn điểm (csv)")
     ap.add_argument("--names", help="tên lớp theo chỉ số (yolo), cách nhau dấu phẩy, hoặc đường dẫn classes.txt")
     ap.add_argument("--point-size", type=float, default=24, help="cạnh xe giả định khi nhãn chỉ có điểm (px gốc)")
+    ap.add_argument("--include-unreviewed", action="store_true",
+                    help="csv: dùng cả ảnh chưa xem lại trong label_points.py (nhãn sơ bộ); không dùng cho tập test_")
     ap.add_argument("--view", required=True, choices=list(config.VIEWS), help="top: trên cao, eye: ngang tầm mắt")
     ap.add_argument("--name", required=True, help="tên nguồn -> data/class2/<name>.npz")
     ap.add_argument("--group-by", default=None, choices=["name", "prefix", "folder", "image"],
@@ -733,8 +747,10 @@ def main():
     elif a.format == "visdrone":
         pairs = read_visdrone(a.images, a.labels)
     else:
-        pairs = read_csv(a.csv, a.images, a.point_size)
+        pairs = read_csv(a.csv, a.images, a.point_size, a.include_unreviewed)
 
+    if a.include_unreviewed and a.name.startswith("test_"):
+        raise SystemExit("Tập test_ phải được người xem lại hết: bỏ --include-unreviewed")
     group_by = a.group_by or ("prefix" if a.format == "visdrone" else "name")
     grouper = {"name": default_group, "prefix": lambda q: q.stem.split("_")[0],
                "folder": lambda q: q.parent.name, "image": lambda q: q.stem}[group_by]
@@ -742,7 +758,7 @@ def main():
     write_dataset(entries, a.name, config.VIEWS[a.view], a.store_size, a.max_images, a.tile)
 ```
 
-`model/prepare_boxes.py` – khối chạy chính (dòng 248–249):
+`model/prepare_boxes.py` – khối chạy chính (dòng 262–263):
 
 ```python
 if __name__ == "__main__":
@@ -3218,13 +3234,13 @@ if __name__ == "__main__":
 
 **File này làm gì.** Công cụ gán nhãn tâm xe có cửa sổ đồ họa: mỗi xe một cú bấm chuột, chọn loại bằng phím số, lưu CSV đúng định dạng `prepare_boxes.py --format csv` đọc được.
 
-<details><summary>Phần đầu <code>model/label_points.py</code>: docstring và import (dòng 1–26), bấm để xem</summary>
+<details><summary>Phần đầu <code>model/label_points.py</code>: docstring và import (dòng 1–29), bấm để xem</summary>
 
 ```python
 """Công cụ gán nhãn TÂM XE: mở từng ảnh, bấm chuột vào giữa mỗi xe, chọn loại xe bằng phím số.
 
 Mạng FOMO chỉ cần biết tâm xe nằm ở đâu, nên mỗi xe chỉ cần MỘT cú bấm (nhanh hơn nhiều so với vẽ hộp bao).
-Kết quả là file CSV "image,x,y,class" đọc thẳng được bằng:
+Kết quả là file CSV "image,x,y,class,w,h" (w, h để trống nếu bấm tay) đọc thẳng được bằng:
     python model/prepare_boxes.py --format csv --images <thư mục ảnh> --csv <file csv> --view top --name <tên>
 
 Chạy (trong class2_vehicle/, cần cửa sổ đồ họa: WSL trên Windows 11 có sẵn WSLg):
@@ -3235,11 +3251,14 @@ Phím:
     1 ô tô   2 xe máy   3 xe buýt   4 xe tải        (chọn loại cho các cú bấm tiếp theo)
     chuột trái   thêm một xe tại vị trí bấm
     chuột phải   xóa xe gần vị trí bấm nhất
+    Shift + chuột trái (hoặc chuột giữa)   đổi xe gần nhất sang loại đang chọn (sửa nhãn sơ bộ sai loại)
     z            hoàn tác cú bấm cuối của ảnh này
-    n / Space    ảnh tiếp theo          p   ảnh trước
-    s            lưu ngay               q / Esc   lưu và thoát
-File CSV được lưu mỗi khi chuyển ảnh; mở lại công cụ thì tiếp tục từ ảnh đầu tiên chưa có nhãn.
-Ảnh không có xe nào: cứ bấm n để qua (ảnh đó sẽ không có dòng nào trong CSV và không được dùng).
+    n / Space    xong ảnh này (đánh dấu ĐÃ XEM), sang ảnh tiếp theo
+    p            ảnh trước              s   lưu ngay               q / Esc   lưu và thoát
+File CSV được lưu mỗi khi chuyển ảnh. Danh sách ảnh đã xem lưu riêng trong <tên csv>_da_xem.txt; mở lại công cụ thì
+tiếp tục từ ảnh đầu tiên CHƯA XEM. prepare_boxes.py chỉ dùng ảnh đã xem, nên nhãn sơ bộ của prelabel.py chưa sửa
+sẽ không lọt vào dữ liệu.
+Ảnh không có xe nào: cứ bấm n để qua (ảnh đó không có dòng nào trong CSV và không được dùng).
 """
 
 import argparse
@@ -3251,41 +3270,79 @@ import cv2
 
 </details>
 
-`model/label_points.py` – đoạn (dòng 28–31):
+`model/label_points.py` – đoạn (dòng 29–34):
 
 ```python
+import cv2
+
 CLASSES = {1: "car", 2: "motorbike", 3: "bus", 4: "truck"}
 NAMES_VI = {1: "o to", 2: "xe may", 3: "xe buyt", 4: "xe tai"}       # OpenCV không vẽ được dấu tiếng Việt
 COLORS = {1: (64, 64, 255), 2: (0, 210, 255), 3: (255, 160, 0), 4: (90, 220, 60)}   # BGR
 EXTS = {".jpg", ".jpeg", ".png", ".bmp"}
 ```
 
-`model/label_points.py` – `load_csv` (dòng 34–41):
+`model/label_points.py` – `load_csv` (dòng 37–47):
 
 ```python
 def load_csv(path):
+    """{tên ảnh: [(x, y, mã lớp 1..4, w, h), ...]}; w, h là None khi điểm được bấm tay."""
     pts = {}
     if path.exists():
         with open(path, newline="", encoding="utf-8") as f:
             for r in csv.DictReader(f):
                 k = next(k for k, v in CLASSES.items() if v == r["class"])
-                pts.setdefault(r["image"], []).append((float(r["x"]), float(r["y"]), k))
+                w, h = r.get("w") or None, r.get("h") or None
+                pts.setdefault(r["image"], []).append((float(r["x"]), float(r["y"]), k,
+                                                       float(w) if w else None, float(h) if h else None))
     return pts
 ```
 
-`model/label_points.py` – `save_csv` (dòng 44–50):
+`model/label_points.py` – `save_csv` (dòng 50–57):
 
 ```python
 def save_csv(path, pts):
     with open(path, "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow(["image", "x", "y", "class"])
+        wr = csv.writer(f)
+        wr.writerow(["image", "x", "y", "class", "w", "h"])
         for name in sorted(pts):
-            for x, y, k in pts[name]:
-                w.writerow([name, f"{x:.1f}", f"{y:.1f}", CLASSES[k]])
+            for x, y, k, w, h in pts[name]:
+                wr.writerow([name, f"{x:.1f}", f"{y:.1f}", CLASSES[k],
+                             f"{w:.1f}" if w else "", f"{h:.1f}" if h else ""])
 ```
 
-`model/label_points.py` – `main` (dòng 53–114):
+`model/label_points.py` – `reviewed_path` (dòng 60–63):
+
+```python
+def reviewed_path(csv_path):
+    """File ghi danh sách ảnh người đã xem xong, nằm cạnh file CSV: tam_xe.csv -> tam_xe_da_xem.txt."""
+    csv_path = Path(csv_path)
+    return csv_path.with_name(csv_path.stem + "_da_xem.txt")
+```
+
+`model/label_points.py` – `load_reviewed` (dòng 66–68):
+
+```python
+def load_reviewed(csv_path):
+    p = reviewed_path(csv_path)
+    return set(p.read_text(encoding="utf-8").split()) if p.exists() else set()
+```
+
+`model/label_points.py` – `save_reviewed` (dòng 71–72):
+
+```python
+def save_reviewed(csv_path, names):
+    reviewed_path(csv_path).write_text("".join(f"{n}\n" for n in sorted(names)), encoding="utf-8")
+```
+
+`model/label_points.py` – `nearest` (dòng 75–77):
+
+```python
+def nearest(points, ox, oy):
+    d = [(px - ox) ** 2 + (py - oy) ** 2 for px, py, *_ in points]
+    return d.index(min(d))
+```
+
+`model/label_points.py` – `main` (dòng 80–157):
 
 ```python
 def main():
@@ -3301,31 +3358,42 @@ def main():
         raise SystemExit(f"Không có ảnh trong {folder}")
     out = Path(a.csv).expanduser() if a.csv else folder / "tam_xe.csv"
     pts = load_csv(out)
-    i = next((j for j, p in enumerate(files) if p.name not in pts), 0)
+    seen = load_reviewed(out)
+    i = next((j for j, p in enumerate(files) if p.name not in seen), len(files) - 1)
     state = {"cls": 1}
     win = "Gan nhan tam xe"
-    cv2.namedWindow(win, cv2.WINDOW_NORMAL)
+    try:
+        cv2.namedWindow(win, cv2.WINDOW_NORMAL)
+    except cv2.error:
+        raise SystemExit("OpenCV đang là bản không có cửa sổ (opencv-python-headless). Cài bản có cửa sổ:\n"
+                         "  pip uninstall -y opencv-python-headless\n"
+                         "  pip install --force-reinstall --no-deps opencv-python")
 
     def on_mouse(event, x, y, flags, param):
         name = files[i].name
         ox, oy = x / a.zoom, y / a.zoom                     # đổi về tọa độ ảnh gốc
-        if event == cv2.EVENT_LBUTTONDOWN:
-            pts.setdefault(name, []).append((ox, oy, state["cls"]))
+        change = event == cv2.EVENT_MBUTTONDOWN or (event == cv2.EVENT_LBUTTONDOWN and flags & cv2.EVENT_FLAG_SHIFTKEY)
+        if change and pts.get(name):
+            j = nearest(pts[name], ox, oy)
+            px, py, _, w, h = pts[name][j]
+            pts[name][j] = (px, py, state["cls"], w, h)
+        elif event == cv2.EVENT_LBUTTONDOWN:
+            pts.setdefault(name, []).append((ox, oy, state["cls"], None, None))
         elif event == cv2.EVENT_RBUTTONDOWN and pts.get(name):
-            d = [(px - ox) ** 2 + (py - oy) ** 2 for px, py, _ in pts[name]]
-            pts[name].pop(d.index(min(d)))
+            pts[name].pop(nearest(pts[name], ox, oy))
 
     cv2.setMouseCallback(win, on_mouse)
     while True:
         img = cv2.imread(str(files[i]))
         if a.zoom != 1.0:
             img = cv2.resize(img, None, fx=a.zoom, fy=a.zoom, interpolation=cv2.INTER_LINEAR)
-        for x, y, k in pts.get(files[i].name, []):
+        for x, y, k, *_ in pts.get(files[i].name, []):
             cv2.circle(img, (int(x * a.zoom), int(y * a.zoom)), 5, COLORS[k], -1)
             cv2.circle(img, (int(x * a.zoom), int(y * a.zoom)), 6, (0, 0, 0), 1)
         n = len(pts.get(files[i].name, []))
-        info = (f"[{i + 1}/{len(files)}] {files[i].name}  xe: {n}  dang chon: {state['cls']} "
-                f"{NAMES_VI[state['cls']]}   1-4 loai, n/p anh, z hoan tac, q thoat")
+        tt = "DA XEM" if files[i].name in seen else "CHUA XEM"
+        info = (f"[{i + 1}/{len(files)}] {files[i].name} {tt}  xe: {n}  dang chon: {state['cls']} "
+                f"{NAMES_VI[state['cls']]}   1-4 loai, n xong anh, p lui, z hoan tac, q thoat")
         cv2.rectangle(img, (0, 0), (img.shape[1], 22), (0, 0, 0), -1)
         cv2.putText(img, info, (5, 16), cv2.FONT_HERSHEY_SIMPLEX, 0.45, COLORS[state["cls"]], 1)
         cv2.imshow(win, img)
@@ -3335,24 +3403,29 @@ def main():
         elif key == ord("z") and pts.get(files[i].name):
             pts[files[i].name].pop()
         elif key in (ord("n"), ord(" ")):
+            seen.add(files[i].name)
             save_csv(out, pts)
+            save_reviewed(out, seen)
             i = min(i + 1, len(files) - 1)
         elif key == ord("p"):
             save_csv(out, pts)
             i = max(i - 1, 0)
         elif key == ord("s"):
             save_csv(out, pts)
+            save_reviewed(out, seen)
         elif key in (ord("q"), 27):
             break
         if cv2.getWindowProperty(win, cv2.WND_PROP_VISIBLE) < 1:
             break
     save_csv(out, pts)
+    save_reviewed(out, seen)
     cv2.destroyAllWindows()
-    total = sum(len(v) for v in pts.values())
-    print(f"✓ Đã lưu {out}: {len(pts)} ảnh có nhãn, {total} xe")
+    done = [n for n in pts if n in seen]
+    total = sum(len(pts[n]) for n in done)
+    print(f"✓ Đã lưu {out}: đã xem {len(seen)}/{len(files)} ảnh; {len(done)} ảnh đã xem có xe, tổng {total} xe")
 ```
 
-`model/label_points.py` – khối chạy chính (dòng 117–118):
+`model/label_points.py` – khối chạy chính (dòng 160–161):
 
 ```python
 if __name__ == "__main__":
@@ -3361,8 +3434,139 @@ if __name__ == "__main__":
 
 - `on_mouse` là hàm OpenCV gọi mỗi khi có sự kiện chuột. Tọa độ trên cửa sổ được chia cho `zoom` để đổi về điểm ảnh của ảnh gốc, nên phóng to khi gán nhãn không làm sai nhãn.
 - Vòng `while` vẽ lại ảnh khoảng 30 lần mỗi giây (`waitKey(30)`), nên chấm vừa bấm hiện ngay.
-- Tự lưu mỗi khi chuyển ảnh. Mở lại công cụ thì nhảy tới ảnh đầu tiên chưa có nhãn, nên 3 người chia nhau gán nhãn theo từng thư mục là tiện nhất.
+- Mỗi điểm lưu là `(x, y, mã lớp, w, h)`. Điểm bấm tay có `w = h = None`; điểm do YOLO đánh dấu giữ kích thước hộp.
+- Shift + chuột trái (hoặc chuột giữa) đổi điểm gần nhất sang loại đang chọn: cách nhanh nhất để sửa nhãn sơ bộ bị nhầm loại.
+- Bấm `n` nghĩa là "xong ảnh này": tên ảnh được thêm vào `seen` và ghi ra `tam_xe_da_xem.txt`. Mở lại công cụ thì nhảy tới ảnh đầu tiên **chưa xem**, nên 3 người chia nhau gán nhãn theo từng thư mục là tiện nhất. `p` (lùi lại) không đánh dấu đã xem.
+- `cv2.namedWindow` báo lỗi nếu OpenCV là bản không có cửa sổ (`opencv-python-headless`); khi đó script in lệnh cài bản có cửa sổ.
 - Chữ trên ảnh viết không dấu vì `cv2.putText` không vẽ được tiếng Việt có dấu.
+
+## 21. `model/prelabel.py`
+
+**File này làm gì.** Chạy một mạng YOLO đã huấn luyện sẵn trên COCO để đánh dấu trước tâm xe trên từng khung, ghi vào `tam_xe.csv` đúng định dạng của `label_points.py`. Người chỉ cần sửa lại thay vì bấm từ đầu.
+
+<details><summary>Phần đầu <code>model/prelabel.py</code>: docstring và import (dòng 1–23), bấm để xem</summary>
+
+```python
+"""Gán nhãn SƠ BỘ tâm xe bằng mạng YOLO có sẵn (huấn luyện trên COCO), để người chỉ cần SỬA LẠI bằng label_points.py.
+
+Cảnh đông có 50–100 xe mỗi khung; bấm tay từng xe từ đầu rất lâu. Ở đây YOLO đánh dấu trước, người chỉ thêm xe bị
+sót, xóa chỗ sai và đổi loại xe. Cách bán tự động này cũng là cách nhiều bộ dữ liệu giao thông được làm.
+
+Cài một lần (trong venv):
+    pip install ultralytics
+Chạy (trong class2_vehicle/):
+    python model/prelabel.py ../data/class2/video_frames/pexels
+    python model/prelabel.py <thư mục ảnh> --model yolo11s.pt --conf 0.3 --imgsz 1280
+
+Kết quả: <thư mục ảnh>/tam_xe.csv, cùng định dạng với label_points.py (thêm cột w, h là kích thước hộp YOLO thấy).
+- Chỉ gán cho ảnh CHƯA có dòng nào trong CSV, nên không ghi đè nhãn đã sửa tay (trừ khi --overwrite).
+- Trọng số YOLO tự tải ở lần chạy đầu, lưu trong model/checkpoints/ (thư mục này không commit).
+- Nhãn sơ bộ CHƯA được tính là "đã xem": script tạo file <tên csv>_da_xem.txt rỗng, và prepare_boxes.py chỉ dùng
+  ảnh đã được người xem lại (bấm n) trong label_points.py.
+"""
+
+import argparse
+from pathlib import Path
+
+import config
+from label_points import CLASSES, EXTS, load_csv, reviewed_path, save_csv, save_reviewed
+```
+
+</details>
+
+`model/prelabel.py` – đoạn (dòng 25–26):
+
+```python
+COCO_TO_OURS = {2: "car", 3: "motorbike", 5: "bus", 7: "truck"}   # chỉ số lớp COCO trong YOLO -> lớp của mình
+OURS_TO_KEY = {v: k for k, v in CLASSES.items()}                  # "car" -> 1 (mã dùng trong label_points.py)
+```
+
+`model/prelabel.py` – `detect` (dòng 29–43):
+
+```python
+def detect(model, paths, imgsz, conf, batch):
+    """Chạy YOLO trên danh sách ảnh; trả về {tên ảnh: [(x, y, mã lớp, w, h), ...]} theo điểm ảnh gốc."""
+    out = {}
+    for s in range(0, len(paths), batch):
+        chunk = paths[s:s + batch]
+        results = model.predict([str(p) for p in chunk], imgsz=imgsz, conf=conf, classes=list(COCO_TO_OURS),
+                                device="cpu", verbose=False)
+        for p, r in zip(chunk, results):
+            boxes = r.boxes
+            xywh = boxes.xywh.cpu().numpy() if len(boxes) else []
+            cls = boxes.cls.cpu().numpy().astype(int) if len(boxes) else []
+            out[p.name] = [(float(x), float(y), OURS_TO_KEY[COCO_TO_OURS[c]], float(w), float(h))
+                           for (x, y, w, h), c in zip(xywh, cls)]
+        print(f"  {min(s + batch, len(paths))}/{len(paths)} ảnh", flush=True)
+    return out
+```
+
+- COCO có 80 lớp; trong YOLO, chỉ số 2, 3, 5, 7 là car, motorcycle, bus, truck. `classes=list(COCO_TO_OURS)` bảo YOLO chỉ trả 4 lớp này.
+- `boxes.xywh` cho tâm và kích thước hộp theo điểm ảnh gốc, nên ghi thẳng vào CSV, không cần đổi tọa độ.
+- Chạy theo lô 4 ảnh để in tiến độ đều đặn; trên CPU, mỗi khung 1080p mất vài giây với `yolo11m.pt`.
+
+`model/prelabel.py` – `main` (dòng 46–91):
+
+```python
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("images", help="thư mục ảnh (khung trích từ video)")
+    ap.add_argument("--csv", default=None, help="file nhãn (mặc định <thư mục ảnh>/tam_xe.csv)")
+    ap.add_argument("--model", default="yolo11m.pt", help="trọng số YOLO: yolo11s.pt nhanh hơn, yolo11m.pt bắt xe nhỏ tốt hơn")
+    ap.add_argument("--imgsz", type=int, default=1280, help="cạnh ảnh đưa vào YOLO; lớn hơn thì bắt xe nhỏ tốt hơn nhưng chậm")
+    ap.add_argument("--conf", type=float, default=0.25, help="ngưỡng tin cậy; thấp hơn thì ít sót nhưng nhiều chỗ sai")
+    ap.add_argument("--batch", type=int, default=4)
+    ap.add_argument("--overwrite", action="store_true", help="gán lại cả ảnh đã có nhãn (mất phần đã sửa tay)")
+    a = ap.parse_args()
+
+    try:
+        from ultralytics import YOLO
+    except ImportError:
+        raise SystemExit("Chưa cài ultralytics. Chạy: pip install ultralytics")
+
+    folder = Path(a.images).expanduser()
+    files = sorted(p for p in folder.iterdir() if p.suffix.lower() in EXTS)
+    if not files:
+        raise SystemExit(f"Không có ảnh trong {folder}")
+    out = Path(a.csv).expanduser() if a.csv else folder / "tam_xe.csv"
+    pts = load_csv(out)
+    todo = files if a.overwrite else [p for p in files if p.name not in pts]
+    print(f"{len(files)} ảnh, {len(files) - len(todo)} ảnh đã có nhãn (giữ nguyên), gán sơ bộ {len(todo)} ảnh")
+    if not todo:
+        return
+
+    weights = Path(a.model)
+    if weights.parent == Path("."):                # tên trơn -> tải/lưu trong model/checkpoints/ (không commit)
+        config.CKPT_DIR.mkdir(parents=True, exist_ok=True)
+        weights = config.CKPT_DIR / weights.name
+    model = YOLO(str(weights))
+    found = detect(model, todo, a.imgsz, a.conf, a.batch)
+    pts.update({k: v for k, v in found.items() if v})
+    save_csv(out, pts)
+    if not reviewed_path(out).exists():           # file rỗng: chưa ảnh nào được xem, prepare_boxes.py bỏ hết nhãn sơ bộ
+        save_reviewed(out, set())
+
+    counts = {CLASSES[k]: 0 for k in CLASSES}
+    for name in found:
+        for p in found[name]:
+            counts[CLASSES[p[2]]] += 1
+    n_xe = sum(counts.values())
+    print(f"✓ {out}: thêm {n_xe} xe sơ bộ trên {sum(1 for v in found.values() if v)} ảnh "
+          f"({', '.join(f'{k} {v}' for k, v in counts.items())})")
+    print(f"  Bước tiếp: python model/label_points.py {folder}   (sửa lại từng ảnh, bấm n khi xong ảnh đó)")
+```
+
+`model/prelabel.py` – khối chạy chính (dòng 94–95):
+
+```python
+if __name__ == "__main__":
+    main()
+```
+
+- Chỉ gán cho ảnh chưa có dòng nào trong CSV (`todo`), nên chạy lại không làm mất phần đã sửa tay.
+- Tên trọng số trơn (`yolo11m.pt`) được đổi thành đường dẫn trong `model/checkpoints/`. Ultralytics tự tải file vào đúng chỗ đó, và thư mục này không commit.
+- Nếu chưa có `tam_xe_da_xem.txt`, script tạo file rỗng. Từ đó `prepare_boxes.py` chỉ dùng ảnh người đã bấm `n` trong `label_points.py`.
+- Vì sao không dùng thẳng YOLO làm nhãn: YOLO huấn luyện trên ảnh ngang tầm mắt, hay sót xe máy nhỏ nhìn từ trên cao và nhầm xe tải nhỏ với ô tô. Nhãn chưa sửa sẽ dạy mạng FOMO đúng những lỗi đó, nhất là trên tập test.
 
 ## Tổng kết: một khung hình đi qua toàn bộ code
 

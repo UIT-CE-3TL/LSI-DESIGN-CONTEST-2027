@@ -100,7 +100,7 @@ python -c "import torch, torchvision, sklearn, matplotlib, PIL; print(torch.__ve
 | `matplotlib` | `train.py`, `evaluate.py`, `kiem_chung.py` | vẽ đường học, ma trận nhầm lẫn, hình so sánh |
 | `scikit-learn` | `evaluate.py` | `confusion_matrix` |
 | `pillow` | `prepare_cinic4.py`, `predict_image.py` | đọc ảnh PNG/JPG |
-| `opencv-python-headless`, `jupyterlab`, `tqdm`, `cocotb` | **không** file nào trong `model/` import | có trong `requirements.txt` cho việc khác (`cocotb` cho testbench RTL) |
+| `opencv-python`, `jupyterlab`, `tqdm`, `cocotb` | **không** file nào trong `model/` của Class 1 import | có trong `requirements.txt` cho việc khác (`opencv-python` cho công cụ gán nhãn của Class 2, `cocotb` cho testbench RTL) |
 
 ---
 

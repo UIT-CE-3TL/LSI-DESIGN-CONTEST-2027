@@ -69,7 +69,7 @@ Từ giờ, lệnh của Class 1 chạy trong `class1_level2/`, lệnh của Cla
 
 ## Bước 2 – Chạy thử Class 2 trên dữ liệu giả
 
-Không cần cài thêm gì, vì `requirements.txt` đã có đủ (numpy, pillow, matplotlib, opencv, PyTorch).
+Không cần cài thêm gì, vì `requirements.txt` đã có đủ (numpy, pillow, matplotlib, opencv, PyTorch). Riêng bước gán nhãn video cần thêm `ultralytics` và OpenCV bản có cửa sổ: xem `VIDEO_VA_GAN_NHAN.md` mục 4.
 
 ```bash
 $ cd ~/projects/lsi-design-contest-2027/class2_vehicle

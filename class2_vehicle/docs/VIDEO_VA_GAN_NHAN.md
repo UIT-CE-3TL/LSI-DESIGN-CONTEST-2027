@@ -71,6 +71,18 @@ Chia **theo video hoặc theo địa điểm, ngay từ đầu**. Không chia ng
 
 ## 4. Từ video đến dữ liệu có nhãn
 
+Quy trình: **trích khung → gán nhãn sơ bộ bằng YOLO → người sửa lại → chuyển sang `.npz`**. Cảnh đông có 50–100 xe mỗi khung, nên bấm tay từ đầu rất lâu. YOLO (mạng phát hiện vật thể có sẵn, huấn luyện trên COCO) đánh dấu trước; người chỉ thêm xe bị sót, xóa chỗ sai và đổi loại xe.
+
+**Cài một lần** (trong venv):
+
+```bash
+pip install ultralytics
+pip uninstall -y opencv-python-headless
+pip install --force-reinstall --no-deps opencv-python
+```
+
+Dòng 2–3 thay OpenCV bản không có cửa sổ bằng bản có cửa sổ, vì `label_points.py` cần mở cửa sổ ảnh (WSL trên Windows 11 hiện được cửa sổ Linux nhờ WSLg).
+
 **Bước 1 – Trích khung** (không cần ffmpeg). Đoạn để demo thì loại ra bằng `--start/--end`:
 
 ```bash
@@ -81,7 +93,19 @@ python model/extract_frames.py ~/video/cauvuot_hangxanh_1212_0800.mp4 \
 
 Có thể cắt sẵn vùng quan sát bằng `--roi x0,y0,cạnh` (giống vùng Pi sẽ cắt) và thu nhỏ bằng `--size 512` cho nhẹ.
 
-**Bước 2 – Gán nhãn tâm xe** bằng công cụ của repo (cửa sổ đồ họa chạy thẳng trong WSL trên Windows 11):
+**Bước 2 – Gán nhãn sơ bộ:**
+
+```bash
+python model/prelabel.py ../data/class2/video_frames/hangxanh
+```
+
+- Lần chạy đầu tự tải trọng số `yolo11m.pt` (khoảng 39 MB) vào `model/checkpoints/` (thư mục không commit).
+- Kết quả ghi vào `tam_xe.csv` trong thư mục ảnh, kèm kích thước hộp YOLO thấy (cột `w`, `h`).
+- Script chỉ gán cho ảnh chưa có nhãn, nên chạy lại không ghi đè phần đã sửa tay.
+- YOLO hay sót xe máy nhỏ ở xa và hay nhầm xe tải nhỏ với ô tô. Đó là việc của bước 3.
+- Chậm quá thì thêm `--model yolo11s.pt` (nhanh hơn, sót nhiều hơn).
+
+**Bước 3 – Người sửa lại** bằng công cụ của repo:
 
 ```bash
 python model/label_points.py ../data/class2/video_frames/hangxanh
@@ -90,17 +114,19 @@ python model/label_points.py ../data/class2/video_frames/hangxanh
 | Thao tác | Phím / chuột |
 |---|---|
 | Chọn loại xe | `1` ô tô, `2` xe máy, `3` xe buýt, `4` xe tải |
-| Thêm xe | Chuột trái vào **giữa** xe |
-| Xóa xe | Chuột phải gần xe đó |
+| Thêm xe bị sót | Chuột trái vào **giữa** xe |
+| Xóa chỗ sai | Chuột phải gần điểm đó |
+| Đổi loại xe | Chọn loại bằng phím số, rồi **Shift + chuột trái** (hoặc chuột giữa) gần điểm đó |
 | Hoàn tác | `z` |
-| Ảnh sau / trước | `n` hoặc Space / `p` |
+| Xong ảnh này, sang ảnh sau | `n` hoặc Space (ảnh được đánh dấu **ĐÃ XEM**) |
+| Ảnh trước | `p` |
 | Lưu và thoát | `q` |
 
-- Nhãn lưu ở `tam_xe.csv` trong thư mục ảnh, tự lưu mỗi khi chuyển ảnh. Mở lại công cụ thì tiếp tục từ ảnh chưa có nhãn.
-- Ước lượng công sức: 150 khung × khoảng 20 xe ≈ 3.000 lần bấm. Chia cho 3 người, mỗi người khoảng 30–40 phút.
+- Nhãn lưu ở `tam_xe.csv`, danh sách ảnh đã xem ở `tam_xe_da_xem.txt`, tự lưu mỗi khi chuyển ảnh. Mở lại công cụ thì tiếp tục từ ảnh **chưa xem** đầu tiên.
+- `prepare_boxes.py` **chỉ dùng ảnh đã xem**. Nhãn sơ bộ chưa sửa không lọt vào dữ liệu; tập `test_` thì bắt buộc như vậy.
 - Quy ước: chấm vào giữa thân xe. Xe bị khuất quá nửa hoặc quá nhỏ để nhận ra thì bỏ qua. Xe máy chở hàng cồng kềnh vẫn tính là xe máy.
 
-**Bước 3 – Chuyển sang định dạng của repo:**
+**Bước 4 – Chuyển sang định dạng của repo:**
 
 ```bash
 # phần dùng để huấn luyện
@@ -111,7 +137,32 @@ python model/prepare_boxes.py --format csv --images ../data/class2/video_frames/
     --csv ../data/class2/video_frames/ngaba/tam_xe.csv --view top --name test_ngaba --point-size 60
 ```
 
-`--point-size` là cạnh xe giả định (điểm ảnh của khung đã trích), chỉ dùng để quyết định xe có quá nhỏ hay không. Đặt gần cỡ một chiếc xe máy trong ảnh.
+- `--point-size` là cạnh xe giả định (điểm ảnh của khung đã trích) cho các điểm bấm tay. Điểm do YOLO đánh dấu thì dùng luôn kích thước hộp YOLO. Kích thước chỉ dùng để quyết định xe có quá nhỏ hay không. Đặt gần cỡ một chiếc xe máy trong ảnh.
+- Khung 1920×1080 quay từ trên cao: thêm `--tile 720` (giống UVH-26), để xe ở xa không bị thu nhỏ quá mức.
+
+### Làm với 21 video Pexels (mục 7)
+
+```bash
+cd ~/projects/lsi-design-contest-2027/class2_vehicle
+V=../data/class2/videos_web
+F=../data/class2/video_frames
+# tập test tạm thời: 3 video của tác giả "Media"
+for id in 20617306 18276038 18109497; do
+  python model/extract_frames.py $V/$id/*.mp4 --out $F/test_pexels_media --every 3 --prefix pexels$id
+done
+# phần huấn luyện: 18 video còn lại
+for d in $V/*/; do
+  id=$(basename $d)
+  case $id in 20617306|18276038|18109497) continue;; esac
+  python model/extract_frames.py $d*.mp4 --out $F/pexels --every 2 --prefix pexels$id
+done
+python model/prelabel.py $F/test_pexels_media
+python model/prelabel.py $F/pexels
+```
+
+- Khoảng 37 khung test và 200 khung huấn luyện. `prelabel.py` chạy trên CPU, mỗi khung vài giây.
+- Sửa **tập test trước và sửa kỹ**, vì điểm test quyết định cổng 21/12: `python model/label_points.py $F/test_pexels_media`. Phần huấn luyện chia cho cả nhóm.
+- Chuyển: `--name test_pexels_media` cho tập test, `--name pexels_web` cho phần huấn luyện, cả hai thêm `--view top --tile 720`.
 
 ## 5. Huấn luyện và đo trên tập test giống cảnh demo
 

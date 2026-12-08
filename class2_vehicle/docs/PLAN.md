@@ -14,7 +14,8 @@ Vai trò: **A** dữ liệu và mô hình · **B** RTL · **C** tích hợp Pi v
 - [x] Chọn video Pexels quay từ trên cao: 21 video, danh sách trong `VIDEO_VA_GAN_NHAN.md` mục 7 và `video_pexels.txt` (A)
 - [ ] Quay video ở 2–3 cầu vượt/tầng cao (cả nhóm)
 - [x] Tải 21 video Pexels (`VIDEO_VA_GAN_NHAN.md` mục 7) về `data/class2/videos_web/` (A)
-- [ ] Công cụ gán nhãn sơ bộ: mạng YOLO có sẵn tự đánh dấu tâm xe, người chỉ sửa lại bằng `label_points.py` (Claude viết 09/12); cảnh đông có 50–100 xe mỗi khung nên bấm tay từ đầu quá lâu (A)
+- [x] Công cụ gán nhãn sơ bộ `prelabel.py`: YOLO có sẵn tự đánh dấu tâm xe, người sửa lại bằng `label_points.py` (thêm đổi loại xe, đánh dấu ảnh đã xem) (A)
+- [ ] Trích khung 21 video Pexels, gán sơ bộ, sửa tập test `test_pexels_media` trước (`VIDEO_VA_GAN_NHAN.md` mục 4) (cả nhóm)
 - [ ] Trích khung + gán nhãn tâm xe bằng `label_points.py`: phần huấn luyện + tập test `test_...` khoảng 150 khung (cả nhóm)
 - [ ] Trình bày lộ trình với thầy Khải
 - [ ] Hỏi BTC: cách dự thi (chỉ nộp báo cáo trước 31/01?), đề tài có hợp lệ cho Class 2 không, Class 2 chấm thế nào, cách demo khi thi hybrid, ý nghĩa jumper JP9/JP11 (C) – Email 2 song ngữ trong `EMAIL_MAU.md`

@@ -185,13 +185,23 @@ def read_visdrone(images_dir, labels_dir):
         yield p, boxes
 
 
-def read_csv(csv_file, images_dir, point_size):
+def read_csv(csv_file, images_dir, point_size, include_unreviewed=False):
+    csv_file = Path(csv_file).expanduser()
     rows = {}
-    with open(Path(csv_file).expanduser(), newline="", encoding="utf-8") as f:
+    with open(csv_file, newline="", encoding="utf-8") as f:
         for r in csv.DictReader(f):
             w = float(r.get("w") or point_size)
             h = float(r.get("h") or point_size)
             rows.setdefault(r["image"], []).append((float(r["x"]), float(r["y"]), w, h, r["class"]))
+    # label_points.py ghi danh sách ảnh người đã xem vào <csv>_da_xem.txt. Nếu có file này, chỉ dùng ảnh đã xem,
+    # để nhãn sơ bộ của prelabel.py chưa được sửa không lọt vào dữ liệu.
+    seen_file = csv_file.with_name(csv_file.stem + "_da_xem.txt")
+    if seen_file.exists() and not include_unreviewed:
+        seen = set(seen_file.read_text(encoding="utf-8").split())
+        skipped = [n for n in rows if n not in seen]
+        if skipped:
+            print(f"Bỏ {len(skipped)} ảnh chưa xem trong label_points.py (thêm --include-unreviewed để vẫn dùng)")
+        rows = {n: b for n, b in rows.items() if n in seen}
     for name, boxes in rows.items():
         yield Path(images_dir).expanduser() / name, boxes
 
@@ -205,6 +215,8 @@ def main():
     ap.add_argument("--csv", help="file .csv nhãn điểm (csv)")
     ap.add_argument("--names", help="tên lớp theo chỉ số (yolo), cách nhau dấu phẩy, hoặc đường dẫn classes.txt")
     ap.add_argument("--point-size", type=float, default=24, help="cạnh xe giả định khi nhãn chỉ có điểm (px gốc)")
+    ap.add_argument("--include-unreviewed", action="store_true",
+                    help="csv: dùng cả ảnh chưa xem lại trong label_points.py (nhãn sơ bộ); không dùng cho tập test_")
     ap.add_argument("--view", required=True, choices=list(config.VIEWS), help="top: trên cao, eye: ngang tầm mắt")
     ap.add_argument("--name", required=True, help="tên nguồn -> data/class2/<name>.npz")
     ap.add_argument("--group-by", default=None, choices=["name", "prefix", "folder", "image"],
@@ -236,8 +248,10 @@ def main():
     elif a.format == "visdrone":
         pairs = read_visdrone(a.images, a.labels)
     else:
-        pairs = read_csv(a.csv, a.images, a.point_size)
+        pairs = read_csv(a.csv, a.images, a.point_size, a.include_unreviewed)
 
+    if a.include_unreviewed and a.name.startswith("test_"):
+        raise SystemExit("Tập test_ phải được người xem lại hết: bỏ --include-unreviewed")
     group_by = a.group_by or ("prefix" if a.format == "visdrone" else "name")
     grouper = {"name": default_group, "prefix": lambda q: q.stem.split("_")[0],
                "folder": lambda q: q.parent.name, "image": lambda q: q.stem}[group_by]
