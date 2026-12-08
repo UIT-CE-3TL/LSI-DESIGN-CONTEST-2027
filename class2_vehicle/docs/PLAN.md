@@ -13,6 +13,7 @@ Vai trò: **A** dữ liệu và mô hình · **B** RTL · **C** tích hợp Pi v
 - [ ] Gửi mail mượn ZERO7, Pi 5, camera, cáp JTAG (C)
 - [ ] Xin dữ liệu UIT-VinaDeveS22 (A)
 - [ ] Tải nhãn COCO, chạy `prepare_coco.py` cho val2017 và train2017 (A)
+- [ ] Tải VisDrone val + train (góc trên cao), chạy `prepare_boxes.py --format visdrone --tile 320` (A)
 - [ ] Quay video từ trên cao ở 2–3 địa điểm, trích khung, gán nhãn tâm xe (A, C)
 - [ ] Huấn luyện bản đầu tiên `F8_96g` trên dữ liệu thật (A)
 - [ ] Bắt đầu các khối RTL tổng quát: `line_buffer`, `requant`, `maxpool_fused` + testbench (B)

@@ -38,6 +38,21 @@ def square_tiles(w, h):
     return [(0, int(round(i * step)), s) for i in range(n)]
 
 
+def grid_tiles(w, h, side):
+    """Chia khung w x h thành lưới ô vuông cạnh `side` (điểm ảnh gốc) phủ hết khung, các ô chồng nhau đều.
+    Dùng cho ảnh chụp rất cao (drone, camera trên tòa nhà) có xe rất nhỏ: cắt ô nhỏ rồi mới thu về 128,
+    để xe không bị thu nhỏ quá mức. Trả về list (x0, y0, cạnh)."""
+    side = min(side, w, h)
+
+    def starts(length):
+        n = int(np.ceil(length / side - 1e-9))
+        if n <= 1:
+            return [(length - side) // 2]
+        step = (length - side) / (n - 1)
+        return [int(round(i * step)) for i in range(n)]
+    return [(x, y, side) for y in starts(h) for x in starts(w)]
+
+
 def crop_roi(frame, roi=None):
     """Cắt vùng quan sát từ khung hình RGB (H, W, 3).
     roi = (x0, y0, cạnh) theo điểm ảnh của khung gốc; None -> ô vuông ở giữa khung.

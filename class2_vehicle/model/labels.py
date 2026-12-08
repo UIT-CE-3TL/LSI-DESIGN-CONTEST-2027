@@ -25,15 +25,18 @@ def class_index(name):
     return config.CLASSES.index(mapped) if mapped else None
 
 
-def tile_and_resize(img, boxes, store_size=config.STORE_SIZE):
-    """Cắt một ảnh gốc thành các ô vuông (preprocess.square_tiles) và thu về store_size x store_size.
+def tile_and_resize(img, boxes, store_size=config.STORE_SIZE, tile=None):
+    """Cắt một ảnh gốc thành các ô vuông và thu về store_size x store_size.
 
+    tile=None: ô vuông cạnh bằng cạnh ngắn của ảnh, phủ hết chiều dài (preprocess.square_tiles).
+    tile=N:    lưới ô vuông cạnh N điểm ảnh gốc (preprocess.grid_tiles), cho ảnh chụp rất cao có xe nhỏ.
     img: RGB uint8 (H, W, 3); boxes: list (cx, cy, w, h, lớp) theo điểm ảnh của ảnh gốc.
     Xe được giữ cho ô vuông nào chứa TÂM của nó. Trả về list (ảnh vuông, mảng (k, 5))."""
     h, w = img.shape[:2]
     out = []
     boxes = np.asarray(boxes, dtype=np.float32).reshape(-1, 5)
-    for x0, y0, s in preprocess.square_tiles(w, h):
+    tiles = preprocess.square_tiles(w, h) if tile is None else preprocess.grid_tiles(w, h, tile)
+    for x0, y0, s in tiles:
         k = store_size / s
         inside = ((boxes[:, 0] >= x0) & (boxes[:, 0] < x0 + s) &
                   (boxes[:, 1] >= y0) & (boxes[:, 1] < y0 + s))

@@ -8,7 +8,7 @@ Tài liệu này liệt kê theo thứ tự những việc bạn tự làm trên
 | 1 | Dời checkpoint Class 1, kiểm tra Class 1 còn chạy | 5 phút |
 | 2 | Chạy thử Class 2 trên dữ liệu giả | 5–10 phút |
 | 3 | Tải COCO, tạo dữ liệu thật đầu tiên | 30–60 phút (phụ thuộc mạng) |
-| 4 | Thêm UIT-VinaDeveS22 / ảnh tự chụp khi có | tùy |
+| 4 | Thêm dữ liệu góc trên cao: VisDrone (tải ngay), UIT-VinaDeveS22 / ảnh tự chụp khi có | 30 phút – vài giờ |
 | 5 | Huấn luyện, đánh giá, chạy loạt thí nghiệm | vài giờ (chạy nền được) |
 | 6 | Lượng tử hóa, golden, xuất `.mem`, thử trên ảnh thật | 10 phút |
 | 7 | Commit kết quả | 5 phút |
@@ -107,7 +107,39 @@ $ python model/data.py
   - Hoặc tạm chỉ dùng `val2017`.
 - Xem kết quả của `data.py`: dòng "xe quá nhỏ" và "trùng ô". Nếu nhiều xe quá nhỏ ở ảnh 96, thử `python model/data.py --img 128` để so sánh.
 
-## Bước 4 – Thêm dữ liệu camera giao thông
+## Bước 4 – Thêm dữ liệu góc trên cao
+
+COCO toàn ảnh ngang tầm mắt, trong khi cổng quyết định 21/12 chấm theo góc trên cao. Vì vậy cần thêm dữ liệu góc trên cao càng sớm càng tốt.
+
+### VisDrone (tải được ngay, không cần xin)
+
+Ảnh drone nhìn từ trên cao, có ô tô, xe máy, xe buýt, xe tải. Tải bộ val (82 MB) trước để chạy thử; bộ train (1,55 GB) cho chạy nền.
+
+```bash
+$ mkdir -p ~/projects/lsi-design-contest-2027/data/class2/visdrone
+$ cd ~/projects/lsi-design-contest-2027/data/class2/visdrone
+$ wget -c https://github.com/ultralytics/yolov5/releases/download/v1.0/VisDrone2019-DET-val.zip
+$ unzip -q VisDrone2019-DET-val.zip
+$ cd ~/projects/lsi-design-contest-2027/class2_vehicle
+$ D=../data/class2/visdrone
+$ python model/prepare_boxes.py --format visdrone --images $D/VisDrone2019-DET-val/images \
+      --labels $D/VisDrone2019-DET-val/annotations --view top --tile 320 --name visdrone_val
+$ python model/data.py --sources visdrone_val
+```
+
+Bộ train làm tương tự, thêm `--every 4` để giảm RAM:
+
+```bash
+$ cd ~/projects/lsi-design-contest-2027/data/class2/visdrone
+$ wget -c https://github.com/ultralytics/yolov5/releases/download/v1.0/VisDrone2019-DET-train.zip
+$ unzip -q VisDrone2019-DET-train.zip
+$ cd ~/projects/lsi-design-contest-2027/class2_vehicle
+$ D=../data/class2/visdrone
+$ python model/prepare_boxes.py --format visdrone --images $D/VisDrone2019-DET-train/images \
+      --labels $D/VisDrone2019-DET-train/annotations --view top --tile 320 --every 4 --name visdrone_train
+```
+
+Vì sao có `--tile 320` và `--every 4`: xem mục 1 của [`DU_LIEU.md`](DU_LIEU.md).
 
 ### UIT-VinaDeveS22 (khi xin được)
 
@@ -134,9 +166,9 @@ Làm theo mục 4 của [`DU_LIEU.md`](DU_LIEU.md): quay video từ trên cao, t
 
 ```bash
 $ cd ~/projects/lsi-design-contest-2027/class2_vehicle
-$ python model/train.py --sources coco_val,coco_train,vinadeves     # ghi rõ các nguồn dùng để huấn luyện
+$ python model/train.py --sources coco_val,coco_train,visdrone_val,visdrone_train   # ghi rõ các nguồn
 $ python model/evaluate.py --run F8_96g --write
-$ python model/thi_nghiem.py --sources coco_val,coco_train,vinadeves   # 4 lượt: xám/màu, 96/128, F8/F16
+$ python model/thi_nghiem.py --sources coco_val,coco_train,visdrone_val,visdrone_train   # 4 lượt
 ```
 
 - Bỏ `--sources` thì script dùng **mọi** file `.npz` trong `data/class2/`, kể cả `synthetic`. Vì vậy nên ghi rõ nguồn, hoặc dời `synthetic.npz` đi chỗ khác.
@@ -203,8 +235,8 @@ $ git push
 6. Lấy repo và chạy thử:
 
    ```bash
-   $ git clone https://github.com/hpnt1912/lsi-design-contest-2027.git
-   $ cd lsi-design-contest-2027/class2_vehicle
+   $ git clone https://github.com/LSI-DESIGN-CONTEST-2027/LSI-DESIGN-CONTEST-2027.git
+   $ cd LSI-DESIGN-CONTEST-2027/class2_vehicle
    $ python3 pi/vehicle_counter.py --source camera --backend fake --show                 # thử camera + màn hình
    $ python3 pi/vehicle_counter.py --source camera --backend golden --run F8_96g --show  # mô hình thật trên CPU Pi
    ```

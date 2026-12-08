@@ -7,12 +7,27 @@ Mọi dữ liệu nằm ở `data/class2/` của gốc repo. Thư mục `data/` 
 | Nguồn | Góc camera | Lớp có sẵn | Cách lấy | Script |
 |---|---|---|---|---|
 | COCO 2017 | Chủ yếu ngang tầm mắt | car, motorcycle, bus, truck | Tải file nhãn (~240 MB); script tự tải đúng những ảnh có xe | `prepare_coco.py` |
+| VisDrone2019-DET | **Trên cao** (drone), Trung Quốc | car, van, truck, bus, motor (+ người, xe đạp, xe ba bánh: bỏ) | Tải thẳng, không cần đăng ký: val 82 MB, train 1,55 GB | `prepare_boxes.py --format visdrone --tile 320` |
 | UIT-VinaDeveS22 | Camera giao thông Việt Nam | motorcycle, car, van, truck, bus, fire truck, container, bicycle | Xin quyền truy cập qua tác giả liên hệ của bài báo (Khang Nguyen, UIT) | `prepare_boxes.py` |
 | Bộ CCTV Đà Nẵng (2026), doi:10.32604/cmc.2026.078756 | Camera giao thông Việt Nam | Xem bài báo | Chưa kiểm tra cách tải | `prepare_boxes.py` |
 | Ảnh nhóm tự chụp | Từ cầu vượt, tầng cao | Tự gán nhãn | Chụp hoặc quay video rồi trích khung | `prepare_boxes.py --format csv/yolo` |
 | Dữ liệu giả | Cả hai | 4 lớp | Sinh bằng code | `make_synthetic.py` |
 
 Các số liệu của từng bộ (số ảnh, số đối tượng, danh sách lớp) lấy từ trang giới thiệu hoặc bài báo của bộ đó. Nhóm cần kiểm tra lại khi tải về, trước khi đưa vào báo cáo.
+
+### Ảnh chụp rất cao: cắt ô nhỏ trước khi thu nhỏ (`--tile`)
+
+Ảnh drone của VisDrone rộng 1.360–2.000 điểm ảnh, mỗi ô tô chỉ vài chục điểm ảnh. Nếu thu cả khung về 128 thì hầu hết xe nhỏ hơn 4 điểm ảnh và bị bỏ qua. `--tile N` cắt ảnh thành lưới ô vuông cạnh N điểm ảnh gốc rồi mới thu nhỏ, giống việc Pi cắt vùng quan sát trước khi gửi ảnh. Thử trên VisDrone val (548 ảnh), số liệu ở ảnh vào 96:
+
+| `--tile` | Số ô vuông | Xe quá nhỏ, bị bỏ qua | Xe trùng ô |
+|---|---|---|---|
+| 640 | 2.804 | 33,1% | 14,5% |
+| 400 | 4.275 | 19,9% | 10,1% |
+| 320 | 7.302 | 10,5% | 7,4% |
+
+Đề xuất `--tile 320`. Với bộ train (6.471 ảnh), mỗi ảnh ra khoảng 13 ô vuông, nên thêm `--every 4` (lấy 1 trong 4 ảnh, rải đều các video) để file `.npz` và RAM khi huấn luyện vừa laptop.
+
+VisDrone gom nhóm theo mã video (phần tên file trước dấu `_` đầu tiên), nên các khung của cùng một video không rơi vào cả train lẫn test.
 
 ## 2. Ánh xạ lớp
 
@@ -65,5 +80,6 @@ Chỉ cần đánh dấu **tâm xe** (một điểm mỗi xe), nhanh hơn nhiề
 ## 5. Giấy phép (cần kiểm tra trước khi dùng trong báo cáo)
 
 - COCO: nhãn theo CC BY 4.0; ảnh thuộc điều khoản Flickr của từng ảnh.
+- VisDrone: xem điều khoản sử dụng trên trang GitHub của VisDrone (github.com/VisDrone/VisDrone-Dataset) trước khi đưa vào báo cáo.
 - UIT-VinaDeveS22 và bộ Đà Nẵng: theo điều khoản của tác giả. Hỏi rõ phạm vi sử dụng khi xin dữ liệu.
 - Video demo: nên dùng video nhóm tự quay để tránh vấn đề bản quyền khi trình chiếu.
