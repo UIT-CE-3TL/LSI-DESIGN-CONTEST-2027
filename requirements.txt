@@ -3,9 +3,10 @@
 numpy
 matplotlib
 pillow
-opencv-python-headless
+opencv-python  # bản có cửa sổ: class2_vehicle/model/label_points.py cần cv2.imshow
 jupyterlab
 scikit-learn   # confusion matrix
 tqdm           # thanh tiến trình khi huấn luyện
 # brevitas     # (tuỳ chọn) huấn luyện có lượng tử hóa
 cocotb
+# ultralytics  # chỉ cho class2_vehicle/model/prelabel.py (gán nhãn sơ bộ bằng YOLO): pip install ultralytics

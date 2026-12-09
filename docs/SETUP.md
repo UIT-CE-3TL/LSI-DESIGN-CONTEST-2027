@@ -1,6 +1,6 @@
 # Môi trường làm việc & checklist cài đặt
 
-Cập nhật: 21/11/2026
+Cập nhật: 08/12/2026 (repo chia thành `class1_level2/` và `class2_vehicle/`)
 
 ## 1. Phần mềm nằm ở đâu trên laptop
 
@@ -14,7 +14,7 @@ Cập nhật: 21/11/2026
 | **Ubuntu (WSL2)** | File ổ ảo `ext4.vhdx` trong ổ C | Không mở trực tiếp file này |
 | Repo này (bản làm việc) | Trong Ubuntu: `~/projects/lsi-design-contest-2027` | Từ Windows: `\\wsl.localhost\Ubuntu\home\<user>\projects\lsi-design-contest-2027` |
 | Python venv | Trong Ubuntu: `~/eda-venv` | Tự bật mỗi lần mở Ubuntu |
-| Bộ ảnh CIFAR-10 | Trong repo: `data/` | Không commit (có trong `.gitignore`) |
+| Dữ liệu (CIFAR-10, CINIC, COCO, ảnh xe) | Trong repo: `data/` ở gốc, dùng chung cho hai hướng | Không commit (có trong `.gitignore`) |
 
 Máy có thêm Ubuntu dual boot từ trước; không dùng cho dự án này, khi khởi động chọn **Windows**.
 
@@ -87,8 +87,8 @@ explorer.exe docs
 - Tạo project mới: đặt trong `D:\LSI2027\...` (không dấu, không cách), Part: `xc7s25csga225-1`.
 - Xem tài nguyên: sau **Run Synthesis** → **Open Synthesized Design** → **Reports → Report Utilization**.
 - Báo cáo tổng hợp dạng file `.rpt` nằm trong `<project>.runs/synth_1/` (ví dụ `counter_utilization_synth.rpt`).
-- Tạo báo cáo bằng script của repo: `vivado -mode batch -source vivado/scripts/synth_xc7s25.tcl -tclargs <top>`
-  (chạy trong **Vivado 2025.2 Tcl Shell** trên Windows, tại thư mục repo).
+- Tạo báo cáo bằng script của repo: `vivado -mode batch -source vivado/scripts/synth_xc7s25.tcl -tclargs <top> <thư mục rtl>`
+  (chạy trong **Vivado 2025.2 Tcl Shell** trên Windows, tại thư mục gốc repo; ví dụ `<thư mục rtl>` = `class2_vehicle/rtl`).
 
 ## 3. Checklist cài đặt
 
@@ -101,7 +101,7 @@ explorer.exe docs
 - [x] Vivado 2025.2 vào `D:\fpga`
 - [x] Kiểm tra Vivado: project thử ở `D:\LSI2027\vivado_test\test_counter`, part `xc7s25csga225-1`,
       Run Synthesis → 4 register
-- [x] PyTorch CPU + `requirements.txt` + `python model/prepare_cifar4.py`
+- [x] PyTorch CPU + `requirements.txt` + `python model/prepare_cifar4.py` (nay chạy trong `class1_level2/`)
       → `data/cifar4.npz`: 5000 train / 1000 test mỗi lớp (tổng 20000 / 4000)
 
 ### Còn lại
@@ -109,6 +109,9 @@ explorer.exe docs
 - [ ] Gửi mail mượn ZERO7 (khaild@uit.edu.vn, tiêu đề `Zero7 board <Trường> <Họ tên>`)
 - [x] Tải tài liệu PDF ZERO7 vào `docs/` của repo (xem mục 2.3)
 - [ ] Copy PDF sang `D:\LSI2027\docs` (không bắt buộc)
+
+### Class 2 (đếm xe)
+- [ ] Làm theo [`class2_vehicle/docs/HUONG_DAN_MAY_BAN.md`](../class2_vehicle/docs/HUONG_DAN_MAY_BAN.md): cài thêm gói, tải COCO, tạo dữ liệu lưới, chạy thử pipeline
 
 ### Khi có phần cứng
 - [ ] Raspberry Pi Imager → Raspberry Pi OS 64-bit, bật SSH + Wi-Fi
