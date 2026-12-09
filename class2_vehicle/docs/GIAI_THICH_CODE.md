@@ -3361,7 +3361,7 @@ def nearest(points, ox, oy):
     return d.index(min(d))
 ```
 
-`model/label_points.py` – `main` (dòng 82–168):
+`model/label_points.py` – `main` (dòng 82–172):
 
 ```python
 def main():
@@ -3443,7 +3443,11 @@ def main():
             save_reviewed(out, seen)
         elif key in (ord("q"), 27):
             break
-        if cv2.getWindowProperty(win, cv2.WND_PROP_VISIBLE) < 1:
+        try:                                    # bấm nút X đóng cửa sổ: OpenCV bản Qt báo lỗi thay vì trả về 0
+            closed = cv2.getWindowProperty(win, cv2.WND_PROP_VISIBLE) < 1
+        except cv2.error:
+            closed = True
+        if closed:
             break
     save_csv(out, pts)
     save_reviewed(out, seen)
@@ -3453,7 +3457,7 @@ def main():
     print(f"✓ Đã lưu {out}: đã xem {len(seen)}/{len(files)} ảnh; {len(done)} ảnh đã xem có xe, tổng {total} xe")
 ```
 
-`model/label_points.py` – khối chạy chính (dòng 171–172):
+`model/label_points.py` – khối chạy chính (dòng 175–176):
 
 ```python
 if __name__ == "__main__":

@@ -158,7 +158,11 @@ def main():
             save_reviewed(out, seen)
         elif key in (ord("q"), 27):
             break
-        if cv2.getWindowProperty(win, cv2.WND_PROP_VISIBLE) < 1:
+        try:                                    # bấm nút X đóng cửa sổ: OpenCV bản Qt báo lỗi thay vì trả về 0
+            closed = cv2.getWindowProperty(win, cv2.WND_PROP_VISIBLE) < 1
+        except cv2.error:
+            closed = True
+        if closed:
             break
     save_csv(out, pts)
     save_reviewed(out, seen)

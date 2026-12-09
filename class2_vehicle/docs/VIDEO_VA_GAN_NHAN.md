@@ -124,7 +124,21 @@ python model/label_points.py ../data/class2/video_frames/hangxanh
 
 - Nhãn lưu ở `tam_xe.csv`, danh sách ảnh đã xem ở `tam_xe_da_xem.txt`, tự lưu mỗi khi chuyển ảnh. Mở lại công cụ thì tiếp tục từ ảnh **chưa xem** đầu tiên.
 - `prepare_boxes.py` **chỉ dùng ảnh đã xem**. Nhãn sơ bộ chưa sửa không lọt vào dữ liệu; tập `test_` thì bắt buộc như vậy.
-- Quy ước: chấm vào giữa thân xe. Xe bị khuất quá nửa hoặc quá nhỏ để nhận ra thì bỏ qua. Xe máy chở hàng cồng kềnh vẫn tính là xe máy.
+- Quy ước chung:
+  - chấm vào giữa thân xe;
+  - xe bị khuất quá nửa, hoặc quá nhỏ để nhận ra, thì bỏ qua;
+  - đánh dấu cả xe đang đỗ, vì từ một khung hình mạng không phân biệt được xe đỗ hay xe chạy;
+  - xe máy chở hàng cồng kềnh vẫn tính là xe máy.
+- Xe nhỏ hơn khoảng 30 điểm ảnh trong khung 1920×1080 bị coi là quá nhỏ khi chuyển với `--tile 720`, nên không cần thêm hay xóa chấm cho những xe này (chỉ xóa chấm đặt vào chỗ không phải xe).
+- Quy ước loại xe (khớp với cách repo ánh xạ nhãn COCO, VisDrone, UVH-26):
+
+  | Loại | Gồm những xe nào |
+  |---|---|
+  | Ô tô (`1`) | Sedan, hatchback, SUV, xe 7 chỗ, taxi, xe van chở người cỡ nhỏ (dưới 16 chỗ) |
+  | Xe buýt (`3`) | Xe buýt, xe khách 16 chỗ trở lên (kể cả loại Ford Transit 16 chỗ), xe đưa đón |
+  | Xe tải (`4`) | Xe có **thùng chở hàng**: xe tải mọi cỡ, xe ben, container, xe bồn, xe bán tải (pickup) |
+
+  Mẹo: có thùng chở hàng là xe tải; chở nhiều người là xe buýt; còn lại là ô tô. YOLO hay gọi nhầm SUV, xe 7 chỗ là xe tải: đổi lại thành ô tô bằng phím `c`. Không chắc thì để nguyên.
 
 **Bước 4 – Chuyển sang định dạng của repo:**
 

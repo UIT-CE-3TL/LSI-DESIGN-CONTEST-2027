@@ -142,3 +142,22 @@ Nhận xét:
 - **Thí nghiệm tiếp theo** (F8_96g, 30 epoch, thêm `uvh26_val`): (1) `--tag uvh`; (2) `--oversample 3 --tag uvh_os3`. So với F8_96g qua đêm trên **cùng một tập test** bằng `thi_nghiem.py --skip-train --eval-sources ...`.
 - Báo cả MAE theo lớp và MAE tổng số xe.
 
+### Tập test Việt Nam `test_pexels_media` (sửa nhãn xong 09:21)
+
+- 38 khung từ 3 video Pexels của tác giả "Media" (tòa nhà cao nhìn chếch xuống đường phố TP.HCM, ban ngày). YOLO gán sơ bộ 1.320 xe; người sửa lại trong khoảng 1 giờ.
+- Chuyển với `--tile 720 --point-size 60`: 228 ô vuông, 3.437 xe (ô tô 1.763, xe máy 1.566, xe buýt 32, xe tải 76); 3.033 xe đủ lớn để chấm, trung bình 13,3 xe mỗi ô.
+- Khi sửa nhãn: YOLO hay gọi nhầm SUV, xe 7 chỗ là xe tải; quy ước loại xe ghi trong `VIDEO_VA_GAN_NHAN.md` mục 4.
+
+| Lượt (huấn luyện qua đêm 08/12) | F1 ô tô | F1 xe máy | F1 xe buýt | F1 xe tải | P | R | F1 | F1 chỉ xét vị trí (P / R) | MAE tổng (TB 13,3 xe/ô) |
+|---|---|---|---|---|---|---|---|---|---|
+| F8_96g | 0,638 | 0,066 | 0,000 | 0,000 | 0,567 | 0,377 | 0,453 | 0,595 (0,723 / 0,506) | 5,52 |
+| F16_96g | 0,656 | 0,234 | 0,061 | 0,000 | 0,600 | 0,437 | **0,506** | 0,661 (0,763 / 0,583) | 4,81 |
+
+Nhận xét:
+- Trên ảnh Việt Nam, F16 hơn F8 rõ hơn so với trên dữ liệu nước ngoài: F1 +0,053 (so với +0,028), F1 chỉ xét vị trí +0,066, MAE tổng thấp hơn 0,71.
+- Khác biệt lớn nhất là **xe máy: F8 gần như không nhận ra (0,066), F16 đạt 0,234**. Đây là lớp đông nhất trên đường phố Việt Nam.
+- Ô tô khá tốt ở cả hai (0,64–0,66). Recall còn thấp (0,38–0,44): mô hình bỏ sót nhiều xe, chủ yếu xe máy.
+- Hạn chế của tập test: chỉ 1 địa điểm, 1 tác giả; xe buýt (32) và xe tải (76) quá ít nên F1 của hai lớp này chưa tin cậy được. Cần thêm tập test từ video tự quay ở địa điểm khác.
+
+Quyết định tạm thời: **nghiêng về F16**. Chốt sau khi chấm `F8_96g_uvh` và `F8_96g_uvh_os3` trên `test_pexels_media`: nếu thêm UVH-26 (23.322 xe máy) vẫn không kéo F1 xe máy của F8 lên gần F16, thì chọn F16 và huấn luyện F16 với UVH-26 qua đêm.
+
