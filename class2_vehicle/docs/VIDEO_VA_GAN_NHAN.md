@@ -115,8 +115,8 @@ python model/label_points.py ../data/class2/video_frames/hangxanh
 |---|---|
 | Chọn loại xe | `1` ô tô, `2` xe máy, `3` xe buýt, `4` xe tải |
 | Thêm xe bị sót | Chuột trái vào **giữa** xe |
-| Xóa chỗ sai | Chuột phải gần điểm đó |
-| Đổi loại xe | Chọn loại bằng phím số, rồi **Shift + chuột trái** (hoặc chuột giữa) gần điểm đó |
+| Xóa chỗ sai | Chuột phải gần điểm đó, hoặc rê chuột tới gần rồi bấm `x` |
+| Đổi loại xe | Chọn loại bằng phím số, rồi **Shift + chuột trái** (hoặc chuột giữa) gần điểm đó; hoặc rê chuột tới gần rồi bấm `c` |
 | Hoàn tác | `z` |
 | Xong ảnh này, sang ảnh sau | `n` hoặc Space (ảnh được đánh dấu **ĐÃ XEM**) |
 | Ảnh trước | `p` |

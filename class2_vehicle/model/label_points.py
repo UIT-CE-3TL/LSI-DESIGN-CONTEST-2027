@@ -13,6 +13,8 @@ Phím:
     chuột trái   thêm một xe tại vị trí bấm
     chuột phải   xóa xe gần vị trí bấm nhất
     Shift + chuột trái (hoặc chuột giữa)   đổi xe gần nhất sang loại đang chọn (sửa nhãn sơ bộ sai loại)
+    x            xóa chấm gần CON TRỎ CHUỘT nhất (dùng khi chuột phải không xóa được)
+    c            đổi chấm gần con trỏ chuột nhất sang loại đang chọn (dùng khi Shift + chuột trái không được)
     z            hoàn tác cú bấm cuối của ảnh này
     n / Space    xong ảnh này (đánh dấu ĐÃ XEM), sang ảnh tiếp theo
     p            ảnh trước              s   lưu ngay               q / Esc   lưu và thoát
@@ -95,7 +97,8 @@ def main():
     state = {"cls": 1}
     win = "Gan nhan tam xe"
     try:
-        cv2.namedWindow(win, cv2.WINDOW_NORMAL)
+        # WINDOW_GUI_NORMAL: bỏ thanh công cụ và menu chuột phải của bản OpenCV dùng Qt, để chuột phải xóa được chấm
+        cv2.namedWindow(win, cv2.WINDOW_NORMAL | getattr(cv2, "WINDOW_GUI_NORMAL", 0))
     except cv2.error:
         raise SystemExit("OpenCV đang là bản không có cửa sổ (opencv-python-headless). Cài bản có cửa sổ:\n"
                          "  pip uninstall -y opencv-python-headless\n"
@@ -104,6 +107,7 @@ def main():
     def on_mouse(event, x, y, flags, param):
         name = files[i].name
         ox, oy = x / a.zoom, y / a.zoom                     # đổi về tọa độ ảnh gốc
+        state["mouse"] = (ox, oy)                          # nhớ vị trí con trỏ cho phím x, c
         change = event == cv2.EVENT_MBUTTONDOWN or (event == cv2.EVENT_LBUTTONDOWN and flags & cv2.EVENT_FLAG_SHIFTKEY)
         if change and pts.get(name):
             j = nearest(pts[name], ox, oy)
@@ -125,13 +129,20 @@ def main():
         n = len(pts.get(files[i].name, []))
         tt = "DA XEM" if files[i].name in seen else "CHUA XEM"
         info = (f"[{i + 1}/{len(files)}] {files[i].name} {tt}  xe: {n}  dang chon: {state['cls']} "
-                f"{NAMES_VI[state['cls']]}   1-4 loai, n xong anh, p lui, z hoan tac, q thoat")
+                f"{NAMES_VI[state['cls']]}   1-4 loai, x xoa, c doi loai (cham gan chuot), n xong, p lui, z hoan tac, q thoat")
         cv2.rectangle(img, (0, 0), (img.shape[1], 22), (0, 0, 0), -1)
         cv2.putText(img, info, (5, 16), cv2.FONT_HERSHEY_SIMPLEX, 0.45, COLORS[state["cls"]], 1)
         cv2.imshow(win, img)
         key = cv2.waitKey(30) & 0xFF
         if key in (ord("1"), ord("2"), ord("3"), ord("4")):
             state["cls"] = key - ord("0")
+        elif key in (ord("x"), ord("c")) and pts.get(files[i].name) and "mouse" in state:
+            j = nearest(pts[files[i].name], *state["mouse"])
+            if key == ord("x"):
+                pts[files[i].name].pop(j)
+            else:
+                px, py, _, w, h = pts[files[i].name][j]
+                pts[files[i].name][j] = (px, py, state["cls"], w, h)
         elif key == ord("z") and pts.get(files[i].name):
             pts[files[i].name].pop()
         elif key in (ord("n"), ord(" ")):

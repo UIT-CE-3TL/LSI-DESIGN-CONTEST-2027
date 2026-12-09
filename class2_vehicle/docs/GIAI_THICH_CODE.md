@@ -3251,7 +3251,7 @@ if __name__ == "__main__":
 
 **File này làm gì.** Công cụ gán nhãn tâm xe có cửa sổ đồ họa: mỗi xe một cú bấm chuột, chọn loại bằng phím số, lưu CSV đúng định dạng `prepare_boxes.py --format csv` đọc được.
 
-<details><summary>Phần đầu <code>model/label_points.py</code>: docstring và import (dòng 1–29), bấm để xem</summary>
+<details><summary>Phần đầu <code>model/label_points.py</code>: docstring và import (dòng 1–31), bấm để xem</summary>
 
 ```python
 """Công cụ gán nhãn TÂM XE: mở từng ảnh, bấm chuột vào giữa mỗi xe, chọn loại xe bằng phím số.
@@ -3269,6 +3269,8 @@ Phím:
     chuột trái   thêm một xe tại vị trí bấm
     chuột phải   xóa xe gần vị trí bấm nhất
     Shift + chuột trái (hoặc chuột giữa)   đổi xe gần nhất sang loại đang chọn (sửa nhãn sơ bộ sai loại)
+    x            xóa chấm gần CON TRỎ CHUỘT nhất (dùng khi chuột phải không xóa được)
+    c            đổi chấm gần con trỏ chuột nhất sang loại đang chọn (dùng khi Shift + chuột trái không được)
     z            hoàn tác cú bấm cuối của ảnh này
     n / Space    xong ảnh này (đánh dấu ĐÃ XEM), sang ảnh tiếp theo
     p            ảnh trước              s   lưu ngay               q / Esc   lưu và thoát
@@ -3287,7 +3289,7 @@ import cv2
 
 </details>
 
-`model/label_points.py` – đoạn (dòng 29–34):
+`model/label_points.py` – đoạn (dòng 31–36):
 
 ```python
 import cv2
@@ -3298,7 +3300,7 @@ COLORS = {1: (64, 64, 255), 2: (0, 210, 255), 3: (255, 160, 0), 4: (90, 220, 60)
 EXTS = {".jpg", ".jpeg", ".png", ".bmp"}
 ```
 
-`model/label_points.py` – `load_csv` (dòng 37–47):
+`model/label_points.py` – `load_csv` (dòng 39–49):
 
 ```python
 def load_csv(path):
@@ -3314,7 +3316,7 @@ def load_csv(path):
     return pts
 ```
 
-`model/label_points.py` – `save_csv` (dòng 50–57):
+`model/label_points.py` – `save_csv` (dòng 52–59):
 
 ```python
 def save_csv(path, pts):
@@ -3327,7 +3329,7 @@ def save_csv(path, pts):
                              f"{w:.1f}" if w else "", f"{h:.1f}" if h else ""])
 ```
 
-`model/label_points.py` – `reviewed_path` (dòng 60–63):
+`model/label_points.py` – `reviewed_path` (dòng 62–65):
 
 ```python
 def reviewed_path(csv_path):
@@ -3336,7 +3338,7 @@ def reviewed_path(csv_path):
     return csv_path.with_name(csv_path.stem + "_da_xem.txt")
 ```
 
-`model/label_points.py` – `load_reviewed` (dòng 66–68):
+`model/label_points.py` – `load_reviewed` (dòng 68–70):
 
 ```python
 def load_reviewed(csv_path):
@@ -3344,14 +3346,14 @@ def load_reviewed(csv_path):
     return set(p.read_text(encoding="utf-8").split()) if p.exists() else set()
 ```
 
-`model/label_points.py` – `save_reviewed` (dòng 71–72):
+`model/label_points.py` – `save_reviewed` (dòng 73–74):
 
 ```python
 def save_reviewed(csv_path, names):
     reviewed_path(csv_path).write_text("".join(f"{n}\n" for n in sorted(names)), encoding="utf-8")
 ```
 
-`model/label_points.py` – `nearest` (dòng 75–77):
+`model/label_points.py` – `nearest` (dòng 77–79):
 
 ```python
 def nearest(points, ox, oy):
@@ -3359,7 +3361,7 @@ def nearest(points, ox, oy):
     return d.index(min(d))
 ```
 
-`model/label_points.py` – `main` (dòng 80–157):
+`model/label_points.py` – `main` (dòng 82–168):
 
 ```python
 def main():
@@ -3380,7 +3382,8 @@ def main():
     state = {"cls": 1}
     win = "Gan nhan tam xe"
     try:
-        cv2.namedWindow(win, cv2.WINDOW_NORMAL)
+        # WINDOW_GUI_NORMAL: bỏ thanh công cụ và menu chuột phải của bản OpenCV dùng Qt, để chuột phải xóa được chấm
+        cv2.namedWindow(win, cv2.WINDOW_NORMAL | getattr(cv2, "WINDOW_GUI_NORMAL", 0))
     except cv2.error:
         raise SystemExit("OpenCV đang là bản không có cửa sổ (opencv-python-headless). Cài bản có cửa sổ:\n"
                          "  pip uninstall -y opencv-python-headless\n"
@@ -3389,6 +3392,7 @@ def main():
     def on_mouse(event, x, y, flags, param):
         name = files[i].name
         ox, oy = x / a.zoom, y / a.zoom                     # đổi về tọa độ ảnh gốc
+        state["mouse"] = (ox, oy)                          # nhớ vị trí con trỏ cho phím x, c
         change = event == cv2.EVENT_MBUTTONDOWN or (event == cv2.EVENT_LBUTTONDOWN and flags & cv2.EVENT_FLAG_SHIFTKEY)
         if change and pts.get(name):
             j = nearest(pts[name], ox, oy)
@@ -3410,13 +3414,20 @@ def main():
         n = len(pts.get(files[i].name, []))
         tt = "DA XEM" if files[i].name in seen else "CHUA XEM"
         info = (f"[{i + 1}/{len(files)}] {files[i].name} {tt}  xe: {n}  dang chon: {state['cls']} "
-                f"{NAMES_VI[state['cls']]}   1-4 loai, n xong anh, p lui, z hoan tac, q thoat")
+                f"{NAMES_VI[state['cls']]}   1-4 loai, x xoa, c doi loai (cham gan chuot), n xong, p lui, z hoan tac, q thoat")
         cv2.rectangle(img, (0, 0), (img.shape[1], 22), (0, 0, 0), -1)
         cv2.putText(img, info, (5, 16), cv2.FONT_HERSHEY_SIMPLEX, 0.45, COLORS[state["cls"]], 1)
         cv2.imshow(win, img)
         key = cv2.waitKey(30) & 0xFF
         if key in (ord("1"), ord("2"), ord("3"), ord("4")):
             state["cls"] = key - ord("0")
+        elif key in (ord("x"), ord("c")) and pts.get(files[i].name) and "mouse" in state:
+            j = nearest(pts[files[i].name], *state["mouse"])
+            if key == ord("x"):
+                pts[files[i].name].pop(j)
+            else:
+                px, py, _, w, h = pts[files[i].name][j]
+                pts[files[i].name][j] = (px, py, state["cls"], w, h)
         elif key == ord("z") and pts.get(files[i].name):
             pts[files[i].name].pop()
         elif key in (ord("n"), ord(" ")):
@@ -3442,7 +3453,7 @@ def main():
     print(f"✓ Đã lưu {out}: đã xem {len(seen)}/{len(files)} ảnh; {len(done)} ảnh đã xem có xe, tổng {total} xe")
 ```
 
-`model/label_points.py` – khối chạy chính (dòng 160–161):
+`model/label_points.py` – khối chạy chính (dòng 171–172):
 
 ```python
 if __name__ == "__main__":
@@ -3453,6 +3464,8 @@ if __name__ == "__main__":
 - Vòng `while` vẽ lại ảnh khoảng 30 lần mỗi giây (`waitKey(30)`), nên chấm vừa bấm hiện ngay.
 - Mỗi điểm lưu là `(x, y, mã lớp, w, h)`. Điểm bấm tay có `w = h = None`; điểm do YOLO đánh dấu giữ kích thước hộp.
 - Shift + chuột trái (hoặc chuột giữa) đổi điểm gần nhất sang loại đang chọn: cách nhanh nhất để sửa nhãn sơ bộ bị nhầm loại.
+- `state["mouse"]` nhớ vị trí con trỏ ở mọi sự kiện chuột, để phím `x` (xóa) và `c` (đổi loại) tác động lên chấm gần con trỏ nhất. Hai phím này là đường dự phòng khi chuột phải hoặc Shift + chuột trái không tới được hàm `on_mouse`.
+- `WINDOW_GUI_NORMAL` bỏ thanh công cụ và menu chuột phải mà bản OpenCV dùng Qt tự thêm vào cửa sổ; nếu không, chuột phải có thể mở menu thay vì xóa chấm.
 - Bấm `n` nghĩa là "xong ảnh này": tên ảnh được thêm vào `seen` và ghi ra `tam_xe_da_xem.txt`. Mở lại công cụ thì nhảy tới ảnh đầu tiên **chưa xem**, nên 3 người chia nhau gán nhãn theo từng thư mục là tiện nhất. `p` (lùi lại) không đánh dấu đã xem.
 - `cv2.namedWindow` báo lỗi nếu OpenCV là bản không có cửa sổ (`opencv-python-headless`); khi đó script in lệnh cài bản có cửa sổ.
 - Chữ trên ảnh viết không dấu vì `cv2.putText` không vẽ được tiếng Việt có dấu.
