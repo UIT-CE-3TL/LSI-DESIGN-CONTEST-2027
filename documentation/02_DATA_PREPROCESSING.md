@@ -31,7 +31,18 @@ CIFAR-10 gồm ảnh màu 32×32 thuộc 10 lớp: 50.000 ảnh train, 10.000 �
 | 24 | `CIFAR10(root=data/, train=..., download=True)` | `torchvision` tự tải `cifar-10-python.tar.gz` (~170 MB) về `data/` |
 | 25–26 | Tra chỉ số gốc của 4 lớp theo **tên** | Trong CIFAR-10: cat = 3, deer = 4, dog = 5, horse = 7. Tra theo tên nên không phụ thuộc thứ tự |
 | 29 | `mask = np.isin(targets, cifar_ids)` | Giữ đúng các ảnh thuộc 4 lớp, giữ nguyên thứ tự gốc |
-| 30–31 | `remap = {3: 0, 5: 1, 4: 2, 7: 3}` | Đánh lại nhãn theo thứ tự cat, dog, deer, horse |
+| 30–31 | `remap = {3: 0, 5: 1, 4: 2, 7: 3}` | Đánh lại nhãn theo thứ tự cat, dog, deer, horse || Vòng | Đọc | Mục tiêu | trạng thái |
+| --- | --- | --- | --- |
+| 1 | Cẩm nang: Tóm tắt + Phần 1. Repo: `README.md`, `docs/model_spec.md` | Đề bài, ràng buộc chip, trạng thái dự án | ok |
+| 2 | Cẩm nang mục 2.1–2.3, hình pipeline. Repo: `documentation/01_PROJECT_STRUCTURE.md` | File nào làm gì, dữ liệu chạy qua đâu |  |
+| 3 | `documentation/02_DATA_PREPROCESSING.md` + `model/data.py`, `config.py` | Dữ liệu, chia 256, tăng cường, CINIC |  |
+| 4 | Cẩm nang Phần 3 + `model/net.py` + `documentation/12_ARCHITECTURE_COMPARISON.md` | 5 kiến trúc, tính tham số/MAC bằng tay, lý do chọn B3c |  |
+| 5 | `documentation/09_TRAINING_PROCESS.md` + `model/train.py` | Hai công thức huấn luyện, fine-tune, KD |  |
+| 6 | `documentation/10_QUANTIZATION_AND_HARDWARE.md` + `model/golden_int.py`, `quantize.py` | Gộp BN, f/shift, int16 conv1, bit-exact |  |
+| 7 | `05_ARCHITECTURE_2_B3c_v2.md` mục 7–9 + `export.py` + thư mục `export_B3c…/` | Tính tay 1 ảnh qua B3c, file `.mem`, testvec |  |
+| 8 | `11_EVALUATION…md`, `15_CODE_REVIEW_NOTES.md` + Cẩm nang Phần 5 | Đánh giá, giới hạn thí nghiệm, tập dượt phản biện như buổi gặp thầy |  |
+
+!image.png
 | 41–42 | `np.savez_compressed(data/cifar4.npz, ...)` | Lưu `x_train, y_train, x_test, y_test, classes` |
 
 **Kết quả (đếm trên file `data/cifar4.npz`):**
