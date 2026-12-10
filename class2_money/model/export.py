@@ -1,6 +1,6 @@
 """Xuất tham số số nguyên, bảng mô tả tầng và vector kiểm thử cho RTL (Verilog) của bộ phân loại tờ tiền.
 
-Chạy:  python model/export.py --run M8_64c [--n 20] [--split test]
+Chạy:  python model/export.py --run M8_64c [--n 20] [--split val]
 
 Dựa trên class2_vehicle/model/export.py. Định dạng .mem: mỗi dòng một số hệ 16 (hex), dạng bù 2, đọc bằng
 $readmemh trong Verilog.
@@ -63,7 +63,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True)
     ap.add_argument("--n", type=int, default=20, help="số ảnh làm vector kiểm thử")
-    ap.add_argument("--split", default="test", choices=["val", "test"])
+    ap.add_argument("--split", default="val", choices=["val", "test"], help="lấy ảnh kiểm thử từ tập nào (mặc định val để không đụng tập test trước cổng quyết định)")
     a = ap.parse_args()
     out_dir = config.export_dir_for(a.run)
     qfile = out_dir / "qparams.npz"

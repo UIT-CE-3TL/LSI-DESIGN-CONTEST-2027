@@ -146,3 +146,23 @@ Câu nói gợi ý khi thuyết trình: "Pi trong demo là bộ nguyên mẫu. P
 | Quyền riêng tư khi camera đeo trên áo? | Ảnh chỉ nằm trong RAM để tính, không lưu, không gửi đi đâu |
 | Khác gì nghiên cứu nhận dạng tiền đã có? | Chạy hoàn toàn trên FPGA rất nhỏ, có tiêu chí an toàn và chế độ nhiều tờ có tổng; dẫn chứng các nghiên cứu đã có (cần tìm, kiểm chứng) |
 | Thiết bị bao nhiêu tiền? | Chưa tính được giá sản phẩm thật; chỉ nêu linh kiện của nguyên mẫu nếu đã có hóa đơn hoặc báo giá |
+
+## 10. Tiến độ
+
+Đánh dấu `[x]` khi xong. Chi tiết theo tuần: [`PLAN.md`](PLAN.md); quyết định và kết quả theo ngày: [`NHAT_KY.md`](NHAT_KY.md).
+
+| | Hạng mục | Trạng thái |
+|---|---|---|
+| [x] | Tài liệu thiết kế `docs/` | 10/12 |
+| [x] | Nhóm đồng ý đề tài, cho viết code | 10/12 |
+| [x] | Code Python chế độ 1 (`model/`) và phần mềm Pi (`pi/`) | 10/12, trên nhánh `class2-money` |
+| [x] | Tài liệu học `documentation/` (11 chương, chạy từ A đến Z) | 10/12 |
+| [x] | Chạy thử phần chỉ cần NumPy (golden, xuất `.mem`, chọn ngưỡng, Pi `fake`/`golden`) | 10/12 |
+| [ ] | Chạy phần cần PyTorch trên dữ liệu giả (Claude chạy trước, nhóm chạy lại để so) | |
+| [ ] | Chốt các điểm ở mục 8 | |
+| [ ] | Quay video đợt 1, ghi âm giọng đọc | |
+| [ ] | Huấn luyện trên dữ liệu thật, chọn ngưỡng, QAT INT8/INT4 | cổng 27/12 |
+| [ ] | Code chế độ 2 (`L8`, ảnh ghép, gán nhãn nhiều tờ) | cổng 10/01 |
+| [ ] | RTL `M8`, mô phỏng khớp từng bit, tổng hợp XC7S25 | |
+| [ ] | Chạy trên board, đo tốc độ, diện tích, công suất | 24/01 |
+| [ ] | Nộp báo cáo cuối + báo cáo tổng hợp | 31/01 |

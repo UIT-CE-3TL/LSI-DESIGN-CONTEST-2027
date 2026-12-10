@@ -6,7 +6,7 @@ Chỉ dùng thư viện chuẩn (chạy trên Pi không cần gì thêm).
 Quy tắc đọc số (giọng phổ thông):
     21 -> "hai mươi mốt", 25 -> "hai mươi lăm", 15 -> "mười lăm", 24 -> "hai mươi tư", 14 -> "mười bốn",
     105 -> "một trăm lẻ năm", 110 -> "một trăm mười", 10 -> "mười", 1_200_000 -> "một triệu hai trăm nghìn".
-Mỗi từ là một file âm thanh ghi sẵn (am_thanh.py): "hai mươi mốt" = hai.wav + muoi.wav + mot_s.wav ...
+Mỗi từ là một file âm thanh ghi sẵn (am_thanh.py): "hai mươi mốt" = hai.wav + muoi.wav + mot_sac.wav ...
 """
 
 DIGITS = ["không", "một", "hai", "ba", "bốn", "năm", "sáu", "bảy", "tám", "chín"]

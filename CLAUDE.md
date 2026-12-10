@@ -6,7 +6,7 @@ Dự án thi LSI Design Contest in Hokkaido 2027 trên board ZERO7 (FPGA Spartan
 |---|---|---|
 | `class2_vehicle/` | **Hướng chính.** Class 2: đếm và định vị xe kiểu FOMO (lưới tâm vật thể) | Có code Python Giai đoạn 1–2 và phần mềm Pi; chưa có RTL |
 | `class1_level2/` | **Dự phòng.** Class 1 Level 2: CNN phân loại ảnh 32×32, 4 lớp (B3c) | Xong phần Python và báo cáo giai đoạn 1 |
-| `class2_money/` | **Đề xuất mới (10/12/2026).** Class 2: thiết bị đọc tiền Việt Nam cho người khiếm thị | Chỉ có tài liệu; chờ nhóm chốt rồi mới viết code |
+| `class2_money/` | **Đề xuất mới (10/12/2026).** Class 2: thiết bị đọc tiền Việt Nam cho người khiếm thị | Nhóm đồng ý 10/12. Có code Python chế độ 1 + phần mềm Pi + `documentation/`; chưa huấn luyện, chưa có dữ liệu thật, chưa có RTL |
 
 ## Ràng buộc cứng (chung)
 - Chip mục tiêu: **AMD Spartan-7 XC7S25CSGA225-1** (part `xc7s25csga225-1`). Mọi thiết kế phải tổng hợp vừa chip này; báo cáo tổng hợp là bắt buộc.
@@ -29,9 +29,10 @@ Dự án thi LSI Design Contest in Hokkaido 2027 trên board ZERO7 (FPGA Spartan
 - An toàn: đọc sai nguy hiểm hơn không đọc; ngưỡng margin (logit nhất − nhì) + bỏ phiếu K/N khung; chế độ 2 chỉ đọc tổng khi mọi tờ đều chắc.
 - Lượng tử hóa: INT8 như cả repo; thử INT4 (trọng số −7..7, QAT), chỉ dùng nếu giảm ≤ 1 điểm % và không tăng tỉ lệ đọc sai.
 - Dữ liệu tự quay ở `data/class2_money/` (không commit). Chia train/val/test **theo từng tờ và từng buổi quay**; tập test chỉ là ảnh thật.
-- Tên lượt chạy `<arch>_<img><g|c>[_w4]`, ví dụ `M8_64c`, `M8_64c_w4`, `L8_96g`. Lệnh chạy trong `class2_money/`.
+- Tên lượt chạy `<arch>_<img><g|c>[_tag]`, ví dụ `M8_64c`; QAT: `M8_64c_q8`, `M8_64c_w4`, `M8_64c_w4f8` (conv1, fc int8); PTQ int4 ghi vào `export_M8_64c_ptq4/`; chế độ 2: `L8_96g`. Lệnh chạy trong `class2_money/`.
+- Chạy thử nhanh: `python model/make_synthetic.py && python model/train.py --sources synthetic --epochs 10`. Dữ liệu giả `synthetic.npz` tự bị bỏ qua khi đã có nguồn thật. Ngưỡng bỏ phiếu chọn trên val bằng `model/chon_nguong.py` → `export_<run>/nguong.json`.
 - Không sửa `class1_level2/`, `class2_vehicle/` khi làm đề tài này: script cần sửa thì chép sang `class2_money/model/` (ghi "dựa trên ..."); script dùng nguyên được thì gọi thẳng (ví dụ `../class2_vehicle/model/extract_frames.py`).
-- Tài liệu: `docs/TONG_QUAN.md` (đọc đầu tiên, có điểm cần chốt và câu hỏi giám khảo), `docs/DU_LIEU.md`, `docs/model_spec.md`, `docs/PHAN_CUNG.md`, `docs/HUAN_LUYEN_DANH_GIA.md`, `docs/CAU_TRUC_CODE.md`, `docs/HUONG_DAN_MAY_BAN.md`, `docs/DEMO.md`, `docs/PLAN.md`, `docs/NHAT_KY.md`.
+- Tài liệu học kiểu class1: `documentation/` (README mục lục, 01–11; `08_CHAY_TU_A_DEN_Z.md` là hướng dẫn chạy). Tài liệu thiết kế: `docs/TONG_QUAN.md` (đọc đầu tiên, có điểm cần chốt, câu hỏi giám khảo, mục 10 tiến độ), `docs/DU_LIEU.md`, `docs/model_spec.md`, `docs/PHAN_CUNG.md`, `docs/HUAN_LUYEN_DANH_GIA.md`, `docs/CAU_TRUC_CODE.md`, `docs/HUONG_DAN_MAY_BAN.md`, `docs/DEMO.md`, `docs/PLAN.md`, `docs/NHAT_KY.md`.
 
 ## Class 1 – `class1_level2/`
 - Đầu vào ảnh 32×32 RGB; 4 lớp theo thứ tự chỉ số: 0 cat, 1 dog, 2 deer, 3 horse.

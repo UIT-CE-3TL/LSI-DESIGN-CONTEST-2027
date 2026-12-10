@@ -22,3 +22,28 @@ Xem bảng `TONG_QUAN.md` mục 8. Tóm tắt:
 ### Việc tiếp theo
 
 Xem [`PLAN.md`](PLAN.md), tuần 0.
+
+### Chiều 10/12: nhóm đồng ý, viết code chế độ 1
+
+**Quyết định:** Ngọc Thắng đọc tài liệu và đồng ý; yêu cầu viết luôn code Python và hướng dẫn chạy từ A đến Z, trình bày giống
+`class1_level2/documentation/`, cập nhật nhánh `class2-money` liên tục, đánh dấu tiến độ trong `PLAN.md` và `TONG_QUAN.md` mục 10.
+Các điểm ở `TONG_QUAN.md` mục 8 **chưa chốt riêng từng điểm**; code dùng các giá trị đề xuất (10 lớp, `M8` ảnh màu 64×64, INT8 và thử INT4).
+
+**Đã làm (Claude):**
+- `model/`: `config`, `preprocess`, `make_synthetic` (dữ liệu giả), `xem_khung`, `prepare_single`, `data`, `net`, `qat`, `train`
+  (float + QAT INT8/INT4), `bo_phieu`, `evaluate`, `chon_nguong`, `thi_nghiem`, `quantize`, `golden_int`, `export`, `predict_image`, `report`.
+- `pi/`: `money_reader` (máy trạng thái, backend fake/golden/spi), `chuyen_dong`, `doc_so`, `am_thanh`, `spi_link`.
+- `documentation/`: 11 chương kiểu `class1_level2/documentation/`, chương 08 là hướng dẫn chạy từ A đến Z.
+- Sửa `docs/CAU_TRUC_CODE.md`, `docs/HUONG_DAN_MAY_BAN.md` cho khớp tên lệnh thật (bảng khác biệt: `documentation/10` mục 4).
+
+**Đã chạy (máy của Claude):**
+- `net.py`: `M8_64c` 20.410 tham số, 3.838.976 MAC, đúng như `model_spec.md`.
+- `make_synthetic.py` + `data.py`: 3.552 khung, 222 video; train/val/test 2.560 / 496 / 496 khung; kiểm tra rò rỉ: không có.
+- `pi/doc_so.py`: mọi trường hợp đúng. `money_reader.py --backend fake` trên ảnh giả: chạy đúng máy trạng thái, đọc 9 mệnh giá.
+- `golden_int`, `evaluate --int`, `chon_nguong`, `export`, `predict_image --int`, `money_reader --backend golden`: chạy không lỗi với
+  **tham số ngẫu nhiên** dựng tạm (chỉ để thử đường code; số in ra vô nghĩa, không ghi; đã xóa).
+- Trong lúc thử đã sửa: `export.py` lỗi khi thiếu trường `w_shape`; ảnh kiểm thử RTL đổi sang lấy từ val; dữ liệu giả không bị trộn vào
+  dữ liệu thật; bỏ phiếu xóa cửa sổ phiếu khi tờ rời khung.
+
+**Chưa chạy được:** huấn luyện, QAT, `quantize.py` (cần PyTorch; máy của Claude bị chặn tải PyTorch hôm nay). Sẽ chạy trong một phiên mới
+có PyTorch; nhóm chạy lại trên laptop theo `documentation/08_CHAY_TU_A_DEN_Z.md` Phần A để so.

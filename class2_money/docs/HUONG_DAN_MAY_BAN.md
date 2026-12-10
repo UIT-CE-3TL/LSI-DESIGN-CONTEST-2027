@@ -2,16 +2,17 @@
 
 Lệnh bắt đầu bằng `$` chạy trong terminal Ubuntu (WSL2), không gõ dấu `$`. Cách mở tab, chạy nền bằng `nohup`, chống máy ngủ: xem phần đầu `class2_vehicle/docs/HUONG_DAN_MAY_BAN.md` (giống hệt).
 
-> Các bước có lệnh `python model/...` của `class2_money/` chỉ chạy được **sau khi code được viết** (nhóm đồng ý đề tài trước). Các bước 1–2 làm ngay được.
+> **Cập nhật 10/12/2026:** code chế độ 1 đã có. Bản hướng dẫn chi tiết, có giải thích từng lệnh và phần chạy thử trên **dữ liệu giả** (không cần quay video): [`../documentation/08_CHAY_TU_A_DEN_Z.md`](../documentation/08_CHAY_TU_A_DEN_Z.md). File này giữ bản tóm tắt.
 
 | Bước | Việc | Làm được khi nào |
 |---|---|---|
 | 1 | Lấy nhánh `class2-money`, đọc tài liệu, chốt các điểm | Ngay |
 | 2 | Chuẩn bị tiền mẫu, quay video đợt 1, ghi âm giọng đọc | Ngay |
-| 3 | Trích khung, đánh dấu khung, tạo `single.npz` | Sau khi có code |
-| 4 | Huấn luyện `M8`, chạy thí nghiệm, chọn ngưỡng | Sau khi có code |
-| 5 | QAT INT8/INT4, golden, xuất `.mem` | Sau khi có code |
-| 6 | Chế độ 2: ảnh ghép, ảnh thật, `L8` | Sau chế độ 1 |
+| 2b | Chạy thử toàn bộ trên dữ liệu giả (`documentation/08` Phần A) | Ngay |
+| 3 | Trích khung, đánh dấu khung, tạo `single.npz` | Khi có video |
+| 4 | Huấn luyện `M8`, chạy thí nghiệm, chọn ngưỡng | Khi có video |
+| 5 | QAT INT8/INT4, golden, xuất `.mem` | Khi có video |
+| 6 | Chế độ 2: ảnh ghép, ảnh thật, `L8` | Sau chế độ 1 (code chưa viết) |
 | 7 | Raspberry Pi: cài đặt, âm thanh, chạy `fake` rồi `golden` | Khi mượn được Pi |
 | 8 | Vivado và board | Khi có RTL |
 
@@ -42,6 +43,15 @@ Nếu nhận bản cập nhật dạng file patch thay vì nhánh trên GitHub: 
 
 4. Ghi âm từng từ (`DU_LIEU.md` mục 6) bằng điện thoại hoặc Audacity, xuất `.wav` mono 16 kHz vào `data/class2_money/am_thanh/`.
 
+## Bước 2b – Chạy thử trên dữ liệu giả
+
+```bash
+$ cd ~/projects/lsi-design-contest-2027/class2_money
+$ python model/make_synthetic.py && python model/train.py --sources synthetic --epochs 10
+```
+
+Các bước tiếp theo trên dữ liệu giả: `../documentation/08_CHAY_TU_A_DEN_Z.md` Phần A.
+
 ## Bước 3 – Từ video ra dữ liệu chế độ 1
 
 ```bash
@@ -51,7 +61,7 @@ $ for v in $D/videos/b01/*.mp4; do
 >   python ../class2_vehicle/model/extract_frames.py $v --out $D/frames/b01 --every 0.25 --roi 420,0,1080 --size 256
 > done
 $ python model/xem_khung.py $D/frames/b01            # đánh dấu khung không thấy tờ
-$ python model/prepare_single.py --frames $D/frames --split $D/split.csv
+$ python model/prepare_single.py                     # đọc $D/split.csv; chưa có thì tự tạo từ danh_sach_to.csv, danh_sach_buoi.csv
 $ python model/data.py                                # thống kê: số khung mỗi lớp, mỗi tập, mỗi điều kiện
 ```
 
@@ -81,17 +91,19 @@ $ python model/chon_nguong.py --run M8_64c                     # chọn T, K/N t
 ## Bước 5 – QAT, golden, xuất `.mem`
 
 ```bash
-$ python model/train.py --arch M8 --img 64 --qat --wbits 8 --from M8_64c            # M8_64c_w8q (tên cụ thể chốt khi viết code)
-$ python model/train.py --arch M8 --img 64 --qat --wbits 4 --from M8_64c --tag w4   # M8_64c_w4
-$ python model/quantize.py --run M8_64c_w4 --wbits 4          # phải in "khớp từng bit: CÓ"
+$ python model/quantize.py --run M8_64c                      # PTQ int8 -> export_M8_64c/
+$ python model/train.py --qat --wbits 8 --from M8_64c          # M8_64c_q8
+$ python model/train.py --qat --wbits 4 --from M8_64c          # M8_64c_w4
+$ python model/quantize.py --run M8_64c_w4                   # phải in "khớp từng bit trên 64 ảnh: CÓ"
+$ python model/chon_nguong.py --run M8_64c_w4                 # chọn lại ngưỡng trên số nguyên
 $ python model/golden_int.py --run M8_64c_w4
 $ python model/export.py --run M8_64c_w4
 $ python model/predict_image.py --run M8_64c_w4 --int ~/anh_tien/
 ```
 
-Điền bảng float / PTQ / QAT INT8 / QAT INT4 (`model_spec.md` mục 5), áp dụng luật chọn INT4.
+Thêm `--first-last 8` để giữ conv1 và fc ở int8 (`M8_64c_w4f8`); `quantize.py --run M8_64c --wbits 4` cho PTQ int4 (`export_M8_64c_ptq4/`). Điền bảng float / PTQ / QAT INT8 / QAT INT4 (`model_spec.md` mục 5), áp dụng luật chọn INT4.
 
-## Bước 6 – Chế độ 2
+## Bước 6 – Chế độ 2 (code chưa viết, lệnh dự kiến)
 
 ```bash
 $ python model/tach_to.py $D/anh_to_phang                     # tách tờ khỏi nền trơn, kiểm tra bằng mắt
@@ -112,8 +124,9 @@ Cài hệ điều hành, SSH, gói `numpy/pillow/opencv/picamera2/spidev`, bật
    ```bash
    $ cd LSI-DESIGN-CONTEST-2027/class2_money
    $ python3 pi/doc_so.py                                     # tự kiểm tra hàm đọc số
-   $ python3 pi/money_reader.py --source camera --backend fake --speak
-   $ python3 pi/money_reader.py --source camera --backend golden --run M8_64c --speak
+   $ python3 pi/am_thanh.py --kiem-tra                         # liệt kê file âm thanh còn thiếu
+   $ python3 pi/money_reader.py --source camera --backend fake
+   $ python3 pi/money_reader.py --source camera --backend golden --run M8_64c   # cần model/export_M8_64c/ chép từ laptop
    ```
 
 4. Đo điện: đồng hồ USB-C giữa nguồn và Pi, ghi số watt ở 3 tình huống (chương trình chưa chạy, Chờ, Đọc) vào `NHAT_KY.md`.
@@ -134,4 +147,4 @@ Nạp bitstream qua JTAG (3 MHz) như `docs/hardware.md`. Hỏi trạng thái ju
 | Code, tài liệu, `model/results.md`, `model/figures/*.png` | `data/` (video, ảnh, `.npz`, âm thanh), `model/checkpoints/` |
 | `model/export_<run>/` của mô hình được chọn | Ảnh chụp tiền, log có ảnh, `.vcd`, thư mục build Vivado |
 
-Thư mục `data/` và `**/model/checkpoints/` đã có trong `.gitignore` của repo. Khi viết code, thêm `class2_money/model/out/` và `class2_money/pi/captures/` vào `.gitignore` (giống dòng của `class2_vehicle/`).
+Thư mục `data/`, `**/model/checkpoints/`, `class2_money/model/out/`, `class2_money/pi/captures/`, `class2_money/pi/log*.csv` đã có trong `.gitignore`.

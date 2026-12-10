@@ -25,7 +25,10 @@ Vai trò (giống `class2_vehicle/`): **A** dữ liệu và mô hình · **B** R
 - [ ] Sửa Email 2 trong `class2_vehicle/docs/EMAIL_MAU.md` cho đề tài mới, gửi BTC hỏi đề tài có hợp Class 2, cách demo hybrid, jumper JP9/JP11 (C)
 - [ ] Gửi mail mượn ZERO7, Pi 5, camera, cáp JTAG nếu chưa gửi (C)
 - [ ] Tìm và đọc 3–5 công trình liên quan (nhận dạng tiền Việt bằng CNN, thiết bị đọc tiền cho người khiếm thị); ghi nguồn đã kiểm chứng (C)
-- [ ] Sau khi nhóm đồng ý: Claude viết code Python chế độ 1 (`config`, `preprocess`, `xem_khung`, `prepare_single`, `data`, `net`, `train`, `evaluate`, `bo_phieu`)
+- [x] Sau khi nhóm đồng ý: Claude viết code Python chế độ 1 (`config`, `preprocess`, `xem_khung`, `prepare_single`, `data`, `net`, `train`, `evaluate`, `bo_phieu`, cùng `qat`, `quantize`, `golden_int`, `export`, `chon_nguong`, `thi_nghiem`, `predict_image`) – 10/12
+- [x] Dữ liệu giả `make_synthetic.py` và tài liệu học `documentation/` (11 chương, hướng dẫn A–Z) – 10/12
+- [x] Chạy thử phần chỉ cần NumPy (golden, xuất `.mem`, chọn ngưỡng, Pi `fake`/`golden`) – 10/12
+- [ ] Chạy phần cần PyTorch trên dữ liệu giả (huấn luyện, QAT, `quantize.py` khớp từng bit): Claude chạy trước, nhóm chạy lại trên laptop để so (`documentation/08` Phần A)
 
 ## Tuần 1 (14/12 – 20/12): chế độ 1 bản float
 
@@ -33,8 +36,10 @@ Vai trò (giống `class2_vehicle/`): **A** dữ liệu và mô hình · **B** R
 - [ ] Quay đợt 2 và 3 ở **địa điểm, ánh sáng khác** cho val và test (cả nhóm)
 - [ ] Huấn luyện `M8_64c` float; ma trận nhầm lẫn trên val (A)
 - [ ] `thi_nghiem.py`: `M8_64c`, `M8_64g`, `M8_48c`, `M16_64c` (A)
-- [ ] Ghi âm giọng đọc; viết và kiểm tra `doc_so.py`, `am_thanh.py` trên laptop (C)
-- [ ] `bo_phieu.py` + mô phỏng bỏ phiếu trên video val (A, C)
+- [x] Viết và kiểm tra `doc_so.py`, viết `am_thanh.py` (Claude, 10/12; `doc_so.py` tự kiểm tra đúng hết)
+- [ ] Ghi âm giọng đọc, thử `am_thanh.py` phát loa trên laptop (C)
+- [x] `bo_phieu.py` + mô phỏng bỏ phiếu theo video trong `evaluate.py` (code, 10/12)
+- [ ] Chạy mô phỏng bỏ phiếu trên video val thật (A, C)
 - [ ] RTL khối tổng quát: `line_buffer` (độ rộng hàng chọn lúc chạy), `requant`, `maxpool_fused` + testbench (B)
 
 ## Tuần 2 (21/12 – 27/12): lượng tử hóa, INT4, cổng chế độ 1
@@ -51,7 +56,8 @@ Vai trò (giống `class2_vehicle/`): **A** dữ liệu và mô hình · **B** R
 
 - [ ] `mac_array` (P làn, chế độ trọng số đã chốt), `layer_ctrl` đọc bảng mô tả tầng (B)
 - [ ] Ghép `M8`, so từng tầng với `testvec` (B)
-- [ ] `money_reader.py`: máy trạng thái, phát hiện chuyển động, backend `fake` và `golden`, phát âm thanh (C)
+- [x] `money_reader.py`: máy trạng thái, phát hiện chuyển động, backend `fake` và `golden`, phát âm thanh (code xong 10/12, đã chạy trên laptop với ảnh giả)
+- [ ] Thử `money_reader.py` trên Pi thật: camera, loa USB, đo thời gian (C)
 - [ ] Chế độ 2, phương án B (xử lý ảnh cổ điển trên Pi + `M8`) làm mốc so sánh (A)
 - [ ] Chụp tờ phẳng trên nền trơn, `tach_to.py`, `make_composite.py` (A)
 - [ ] Chụp ảnh nhiều tờ thật bằng tờ test, gán nhãn bằng `label_notes.py` (cả nhóm)

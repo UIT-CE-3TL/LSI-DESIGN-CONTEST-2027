@@ -38,7 +38,11 @@ FIELDS = ("label", "note", "session", "video", "frame", "cond", "split")
 
 # ---- Đọc và chia dữ liệu -----------------------------------------------------------------------
 def available_sources():
-    return sorted(p.stem for p in config.DATA_DIR.glob("*.npz"))
+    """Mọi file .npz trong data/class2_money/. Dữ liệu GIẢ (synthetic) chỉ được dùng khi chưa có nguồn nào khác,
+    để không vô tình trộn tờ tiền vẽ bằng hình khối vào dữ liệu thật. Muốn dùng thì ghi rõ --sources synthetic."""
+    names = sorted(p.stem for p in config.DATA_DIR.glob("*.npz"))
+    real = [n for n in names if n != "synthetic"]
+    return real or names
 
 
 def load_sources(names=None):

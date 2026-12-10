@@ -47,8 +47,9 @@ class BoPhieu:
 
         if vote == 0:                       # nền: đếm để biết tờ đã rời khung chưa
             self.bg_run += 1
-            if self.bg_run >= self.leave:
+            if self.bg_run >= self.leave:      # tờ đã rời khung: quên hết phiếu của tờ cũ
                 self.spoken, self.money_run, self.said_unsure = None, 0, False
+                self.window.clear()
             return None
         self.bg_run = 0
 

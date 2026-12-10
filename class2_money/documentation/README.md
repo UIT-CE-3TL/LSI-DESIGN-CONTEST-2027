@@ -1,0 +1,58 @@
+# Tài liệu học: bộ đọc tiền Việt Nam trên ZERO7 (Class 2)
+
+Bộ tài liệu này giải thích **code thật** trong `class2_money/model/` và `class2_money/pi/` (nhánh `class2-money`): dữ liệu đi vào
+thế nào, mạng `M8` tính gì, huấn luyện và lượng tử hóa ra sao, vì sao phải bỏ phiếu nhiều khung, cách đưa mô hình xuống FPGA bằng
+số nguyên, và chương trình trên Raspberry Pi chạy thế nào. Cách trình bày giống `class1_level2/documentation/`.
+
+- Viết cho sinh viên năm 2; thuật ngữ tiếng Anh để trong ngoặc.
+- Chỉ nói về **chế độ 1** (giơ một tờ). Chế độ 2 (nhiều tờ) chưa có code, xem `../docs/TONG_QUAN.md` mục 5.
+- **Chưa có kết quả thật.** Code mới viết xong ngày 10/12/2026; nhóm chưa quay video. Chỗ nào cần số liệu thì ghi "chưa có",
+  không đoán.
+- Tài liệu thiết kế (vì sao chọn như vậy) nằm ở `../docs/`; tài liệu này nói **code làm gì và chạy thế nào**.
+
+## Bắt đầu từ đâu?
+
+| Bạn muốn… | Đọc |
+|---|---|
+| **Chỉ cần chạy được** từ đầu đến cuối | **[08_CHAY_TU_A_DEN_Z.md](08_CHAY_TU_A_DEN_Z.md)** |
+| Biết file nào làm gì trước khi mở code | [01_CAU_TRUC_CODE.md](01_CAU_TRUC_CODE.md) |
+| Hiểu từng file, từng hàm | [11_GIAI_THICH_CODE.md](11_GIAI_THICH_CODE.md) |
+| Hiểu vì sao thiết bị "im lặng" khi không chắc | [05_BO_PHIEU_AN_TOAN.md](05_BO_PHIEU_AN_TOAN.md) |
+| Chuẩn bị cho phần RTL | [06_LUONG_TU_HOA_PHAN_CUNG.md](06_LUONG_TU_HOA_PHAN_CUNG.md) |
+
+## Thứ tự đọc khuyến nghị
+
+| # | File | Nội dung |
+|---|---|---|
+| 1 | [01_CAU_TRUC_CODE.md](01_CAU_TRUC_CODE.md) | Cây thư mục, bảng **công đoạn → file Python**, đồ thị import, tên lượt chạy, file nào commit |
+| 2 | [02_DU_LIEU.md](02_DU_LIEU.md) | Dữ liệu giả lập, quy ước tên video thật, chia tập theo tờ và buổi, tăng cường dữ liệu |
+| 3 | [03_MO_HINH_M8.md](03_MO_HINH_M8.md) | Mạng `M8` từng tầng: kích thước, tham số, MAC, tính tay |
+| 4 | [04_HUAN_LUYEN.md](04_HUAN_LUYEN.md) | Huấn luyện float, QAT INT8/INT4, bốc mẫu cân bằng, checkpoint |
+| 5 | [05_BO_PHIEU_AN_TOAN.md](05_BO_PHIEU_AN_TOAN.md) | Margin, bỏ phiếu K/N, chống đọc lặp, "chưa rõ" |
+| 6 | [06_LUONG_TU_HOA_PHAN_CUNG.md](06_LUONG_TU_HOA_PHAN_CUNG.md) | Gộp BN, số fixed-point lũy thừa 2, golden model, file `.mem`, bảng mô tả tầng |
+| 7 | [07_DANH_GIA.md](07_DANH_GIA.md) | Chỉ số theo khung và theo video, chọn ngưỡng trên val, đường risk–coverage |
+| 8 | [**08_CHAY_TU_A_DEN_Z.md**](08_CHAY_TU_A_DEN_Z.md) | **Lệnh thật, từng bước**: cài đặt → dữ liệu giả → huấn luyện → QAT → xuất → Pi; rồi dữ liệu thật |
+| 9 | [09_PHAN_MEM_PI.md](09_PHAN_MEM_PI.md) | `money_reader.py`: máy trạng thái, 3 backend, đọc số tiếng Việt, âm thanh |
+| 10 | [10_GIOI_HAN_VA_VIEC_TIEP.md](10_GIOI_HAN_VA_VIEC_TIEP.md) | Đã kiểm tra gì, chưa kiểm tra gì, giới hạn, việc tiếp theo |
+| 11 | [11_GIAI_THICH_CODE.md](11_GIAI_THICH_CODE.md) | Giải thích từng file, từng khối code |
+
+Mỗi file có thanh điều hướng `← trước · Mục lục · sau →` ở đầu và cuối.
+
+## Mô hình trong một bảng
+
+| Mục | Giá trị | Nguồn |
+|---|---|---|
+| Đầu vào | ảnh màu 64×64, uint8, x = pixel/256 | `model/config.py` |
+| Đầu ra | 10 logit: 0 nền, 1..9 = 1.000 … 500.000 đồng | `config.DENOMS` |
+| Mạng `M8` | conv 3×3 8-16-32-32, mỗi conv có MaxPool 2×2, Linear 512→10 | `model/net.py` |
+| Tham số / MAC | 20.410 / 3.838.976 mỗi lần nhìn | `python model/net.py` |
+| Số học | int8 (hoặc int4) trọng số, uint8 activation, int32 bias, thang lũy thừa 2 | `model/qat.py`, `golden_int.py` |
+| Quyết định nói | margin ≥ T trong ít nhất K/N khung gần nhất | `model/bo_phieu.py` |
+
+## Quy ước trong tài liệu
+
+- Số viết kiểu Việt Nam: `20.410` (dấu chấm ngăn nghìn), `0,5%` (dấu phẩy thập phân). Trong lệnh và code giữ kiểu Python (`2e-3`).
+- Lệnh bắt đầu bằng `$` gõ trong terminal Ubuntu (WSL2), không gõ dấu `$`. Mọi lệnh `python model/...` chạy **trong thư mục
+  `class2_money/`**.
+- "Golden" = `model/golden_int.py`, tính chỉ bằng số nguyên, cho đúng kết quả FPGA sẽ cho.
+- **[Lý thuyết]**: kiến thức chung. **[Dự án]**: cách code này làm.

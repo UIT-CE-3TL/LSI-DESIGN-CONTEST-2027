@@ -15,7 +15,7 @@ Hardware CNN designs for the 30th LSI Design Contest in Hokkaido, targeting **AM
 
 ## Đề tài mới đang đề xuất: đọc tiền Việt Nam cho người khiếm thị (`class2_money/`)
 
-Từ 10/12/2026, nhóm đang cân nhắc một đề tài Class 2 mới: [**thiết bị đọc tiền Việt Nam cho người khiếm thị**](class2_money/README.md). Camera gắn trên áo; giơ một tờ thì thiết bị đọc to mệnh giá, trải nhiều tờ thì đọc từng loại và tổng. CNN nhỏ (`M8`: ảnh màu 64×64 → nền + 9 mệnh giá, 20.410 tham số, 3,8 triệu MAC) chạy trên XC7S25; thử lượng tử hóa INT4 bằng QAT; Pi lo camera, bỏ phiếu nhiều khung và phát âm thanh. Hiện **chỉ có tài liệu, chưa có code**; bắt đầu đọc ở [`class2_money/docs/TONG_QUAN.md`](class2_money/docs/TONG_QUAN.md).
+Từ 10/12/2026, nhóm đang cân nhắc một đề tài Class 2 mới: [**thiết bị đọc tiền Việt Nam cho người khiếm thị**](class2_money/README.md). Camera gắn trên áo; giơ một tờ thì thiết bị đọc to mệnh giá, trải nhiều tờ thì đọc từng loại và tổng. CNN nhỏ (`M8`: ảnh màu 64×64 → nền + 9 mệnh giá, 20.410 tham số, 3,8 triệu MAC) chạy trên XC7S25; thử lượng tử hóa INT4 bằng QAT; Pi lo camera, bỏ phiếu nhiều khung và phát âm thanh. Nhóm đồng ý đề tài ngày 10/12; đã có **code Python chế độ 1, phần mềm Pi** và tài liệu học [`class2_money/documentation/`](class2_money/documentation/README.md) (chưa huấn luyện trên dữ liệu thật). Bắt đầu đọc ở [`class2_money/docs/TONG_QUAN.md`](class2_money/docs/TONG_QUAN.md); chạy theo [`class2_money/documentation/08_CHAY_TU_A_DEN_Z.md`](class2_money/documentation/08_CHAY_TU_A_DEN_Z.md).
 
 ## Mốc thời gian
 
@@ -31,7 +31,7 @@ Từ 10/12/2026, nhóm đang cân nhắc một đề tài Class 2 mới: [**thi�
 |---|---|
 | `class2_vehicle/` | Class 2: `model/` (Python), `pi/` (Raspberry Pi), `rtl/`, `tb/`, `docs/` |
 | `class1_level2/` | Class 1: `model/`, `documentation/`, `docs/`, `rtl/`, `tb/`, `pi/` |
-| `class2_money/` | Đề tài đề xuất: đọc tiền Việt Nam cho người khiếm thị; hiện chỉ có `docs/` và README các thư mục |
+| `class2_money/` | Đề tài mới: đọc tiền Việt Nam cho người khiếm thị; `docs/` (thiết kế), `documentation/` (tài liệu học), `model/` và `pi/` (code chế độ 1) |
 | `docs/` | Tài liệu chung: chip và board, CNN lần 23, môi trường cài đặt, link tài liệu cuộc thi |
 | `vivado/` | Script tổng hợp cho XC7S25, file ràng buộc (`.xdc`) |
 | `reports/` | Báo cáo tổng hợp xuất từ Vivado (dùng để nộp) |
