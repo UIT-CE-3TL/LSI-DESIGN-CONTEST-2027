@@ -1,0 +1,137 @@
+# Hướng dẫn từng bước trên máy – Đọc tiền Việt Nam
+
+Lệnh bắt đầu bằng `$` chạy trong terminal Ubuntu (WSL2), không gõ dấu `$`. Cách mở tab, chạy nền bằng `nohup`, chống máy ngủ: xem phần đầu `class2_vehicle/docs/HUONG_DAN_MAY_BAN.md` (giống hệt).
+
+> Các bước có lệnh `python model/...` của `class2_money/` chỉ chạy được **sau khi code được viết** (nhóm đồng ý đề tài trước). Các bước 1–2 làm ngay được.
+
+| Bước | Việc | Làm được khi nào |
+|---|---|---|
+| 1 | Lấy nhánh `class2-money`, đọc tài liệu, chốt các điểm | Ngay |
+| 2 | Chuẩn bị tiền mẫu, quay video đợt 1, ghi âm giọng đọc | Ngay |
+| 3 | Trích khung, đánh dấu khung, tạo `single.npz` | Sau khi có code |
+| 4 | Huấn luyện `M8`, chạy thí nghiệm, chọn ngưỡng | Sau khi có code |
+| 5 | QAT INT8/INT4, golden, xuất `.mem` | Sau khi có code |
+| 6 | Chế độ 2: ảnh ghép, ảnh thật, `L8` | Sau chế độ 1 |
+| 7 | Raspberry Pi: cài đặt, âm thanh, chạy `fake` rồi `golden` | Khi mượn được Pi |
+| 8 | Vivado và board | Khi có RTL |
+
+## Bước 1 – Lấy nhánh và đọc tài liệu
+
+```bash
+$ cd ~/projects/lsi-design-contest-2027
+$ git status                       # phải sạch
+$ git fetch origin
+$ git switch class2-money          # nhánh chứa class2_money/
+$ ls class2_money/docs
+```
+
+Nếu nhận bản cập nhật dạng file patch thay vì nhánh trên GitHub: chép file vào Ubuntu rồi chạy `git switch -c class2-money` và `git am <file>.patch` (giống bước 0 của Class 2 cũ; lỗi thì `git am --abort`).
+
+Đọc `TONG_QUAN.md`, họp nhóm chốt bảng ở mục 8, ghi quyết định vào `NHAT_KY.md`.
+
+## Bước 2 – Tiền mẫu, quay video, ghi âm
+
+1. Lập `data/class2_money/danh_sach_to.csv` (mẫu ở `DU_LIEU.md` mục 2), dán nhãn giấy nhỏ ghi mã tờ lên bao đựng từng tờ (không dán lên tờ tiền).
+2. Phân tờ train/val/test **trước khi quay**.
+3. Quay theo `DU_LIEU.md` mục 3, đặt tên đúng quy ước, chép về:
+
+   ```bash
+   $ mkdir -p ~/projects/lsi-design-contest-2027/data/class2_money/videos/b01
+   $ cp /mnt/d/<thư mục video trên Windows>/*.mp4 ~/projects/lsi-design-contest-2027/data/class2_money/videos/b01/
+   ```
+
+4. Ghi âm từng từ (`DU_LIEU.md` mục 6) bằng điện thoại hoặc Audacity, xuất `.wav` mono 16 kHz vào `data/class2_money/am_thanh/`.
+
+## Bước 3 – Từ video ra dữ liệu chế độ 1
+
+```bash
+$ cd ~/projects/lsi-design-contest-2027/class2_money
+$ D=../data/class2_money
+$ for v in $D/videos/b01/*.mp4; do
+>   python ../class2_vehicle/model/extract_frames.py $v --out $D/frames/b01 --every 0.25 --roi 420,0,1080 --size 256
+> done
+$ python model/xem_khung.py $D/frames/b01            # đánh dấu khung không thấy tờ
+$ python model/prepare_single.py --frames $D/frames --split $D/split.csv
+$ python model/data.py                                # thống kê: số khung mỗi lớp, mỗi tập, mỗi điều kiện
+```
+
+Kiểm tra trong thống kê: mỗi mệnh giá đều có khung ở cả train, val và test; không có mã tờ nào xuất hiện ở hai tập.
+
+## Bước 4 – Huấn luyện và chọn ngưỡng
+
+```bash
+$ python model/net.py --arch M8 --img 64                       # 20.410 tham số, 3.838.976 MAC
+$ python model/train.py --arch M8 --img 64                     # lượt M8_64c
+$ python model/evaluate.py --run M8_64c --split val --write
+$ nohup python -u model/thi_nghiem.py --only M8_64c,M8_64g,M8_48c,M16_64c > ~/money_tn.log 2>&1 &
+$ python model/chon_nguong.py --run M8_64c                     # chọn T, K/N trên val, vẽ risk–coverage
+```
+
+- Dấu hiệu và cách thử:
+
+  | Dấu hiệu | Thử |
+  |---|---|
+  | Nhầm 20.000 ↔ 500.000, 10.000 ↔ 200.000 | So `M8_64c` với `M8_64g`; quay thêm hai cặp này ở chỗ tối |
+  | Đọc nhầm khi không có tiền | Thêm video nền khó (giấy, thẻ, quần áo hoa văn); tăng ngưỡng T |
+  | Tốt trên val, kém trên tờ mới | Quá ít tờ khác nhau: mượn thêm tờ, không phải quay thêm cùng tờ |
+  | Kém khi gấp, nhàu | Quay thêm video gấp, nhàu (tăng cường không mô phỏng được) |
+
+- Chỉ chạy `--split test` khi đã chốt mô hình và ngưỡng (`HUAN_LUYEN_DANH_GIA.md` mục 4.3).
+
+## Bước 5 – QAT, golden, xuất `.mem`
+
+```bash
+$ python model/train.py --arch M8 --img 64 --qat --wbits 8 --from M8_64c            # M8_64c_w8q (tên cụ thể chốt khi viết code)
+$ python model/train.py --arch M8 --img 64 --qat --wbits 4 --from M8_64c --tag w4   # M8_64c_w4
+$ python model/quantize.py --run M8_64c_w4 --wbits 4          # phải in "khớp từng bit: CÓ"
+$ python model/golden_int.py --run M8_64c_w4
+$ python model/export.py --run M8_64c_w4
+$ python model/predict_image.py --run M8_64c_w4 --int ~/anh_tien/
+```
+
+Điền bảng float / PTQ / QAT INT8 / QAT INT4 (`model_spec.md` mục 5), áp dụng luật chọn INT4.
+
+## Bước 6 – Chế độ 2
+
+```bash
+$ python model/tach_to.py $D/anh_to_phang                     # tách tờ khỏi nền trơn, kiểm tra bằng mắt
+$ python model/make_composite.py --n 20000 --out $D/composite.npz
+$ python model/label_notes.py $D/test_nhieu_to                 # gán nhãn ảnh nhiều tờ chụp thật
+$ python model/train.py --task loc --arch L8 --img 96          # lượt L8_96g
+$ python model/evaluate.py --run M8_64c --loc-run L8_96g --mode2 --sources test_nhieu_to
+```
+
+## Bước 7 – Raspberry Pi 5
+
+Cài hệ điều hành, SSH, gói `numpy/pillow/opencv/picamera2/spidev`, bật SPI, tăng `spidev.bufsiz`: làm y như bước 8 của `class2_vehicle/docs/HUONG_DAN_MAY_BAN.md`. Thêm cho đề tài này:
+
+1. Âm thanh: Pi 5 không có cổng 3,5 mm, cắm loa hoặc tai nghe USB (kiểm tra lại khi có thiết bị). Thử: `aplay -l` để thấy thiết bị, `aplay data/.../am_thanh/hai.wav` để nghe.
+2. Chép thư mục âm thanh sang Pi (`scp` hoặc USB).
+3. Chạy thử theo thứ tự:
+
+   ```bash
+   $ cd LSI-DESIGN-CONTEST-2027/class2_money
+   $ python3 pi/doc_so.py                                     # tự kiểm tra hàm đọc số
+   $ python3 pi/money_reader.py --source camera --backend fake --speak
+   $ python3 pi/money_reader.py --source camera --backend golden --run M8_64c --speak
+   ```
+
+4. Đo điện: đồng hồ USB-C giữa nguồn và Pi, ghi số watt ở 3 tình huống (chương trình chưa chạy, Chờ, Đọc) vào `NHAT_KY.md`.
+
+## Bước 8 – Vivado và board
+
+```bat
+:: Vivado 2025.2 Tcl Shell, tại thư mục gốc repo
+vivado -mode batch -source vivado/scripts/synth_xc7s25.tcl -tclargs money_top class2_money/rtl
+```
+
+Nạp bitstream qua JTAG (3 MHz) như `docs/hardware.md`. Hỏi trạng thái jumper JP9/JP11 trước khi dùng SPI. Chạy `--backend spi`, bắt đầu `--spi-mhz 1` rồi tăng dần; so `(lớp, margin)` với `golden` trên cùng ảnh.
+
+## Commit gì, không commit gì
+
+| Commit | Không commit |
+|---|---|
+| Code, tài liệu, `model/results.md`, `model/figures/*.png` | `data/` (video, ảnh, `.npz`, âm thanh), `model/checkpoints/` |
+| `model/export_<run>/` của mô hình được chọn | Ảnh chụp tiền, log có ảnh, `.vcd`, thư mục build Vivado |
+
+Thư mục `data/` và `**/model/checkpoints/` đã có trong `.gitignore` của repo. Khi viết code, thêm `class2_money/model/out/` và `class2_money/pi/captures/` vào `.gitignore` (giống dòng của `class2_vehicle/`).

@@ -13,6 +13,10 @@ Hardware CNN designs for the 30th LSI Design Contest in Hokkaido, targeting **AM
 | Trạng thái | Code Python Giai đoạn 1–2 và phần mềm Pi đã có; đang thu dữ liệu thật | Xong phần Python (số nguyên 87,60%) và báo cáo giai đoạn 1 |
 | Bắt đầu | [`class2_vehicle/docs/HUONG_DAN_MAY_BAN.md`](class2_vehicle/docs/HUONG_DAN_MAY_BAN.md) | [`class1_level2/docs/GIAI_THICH_CODE_PYTHON.md`](class1_level2/docs/GIAI_THICH_CODE_PYTHON.md) |
 
+## Đề tài mới đang đề xuất: đọc tiền Việt Nam cho người khiếm thị (`class2_money/`)
+
+Từ 10/12/2026, nhóm đang cân nhắc một đề tài Class 2 mới: [**thiết bị đọc tiền Việt Nam cho người khiếm thị**](class2_money/README.md). Camera gắn trên áo; giơ một tờ thì thiết bị đọc to mệnh giá, trải nhiều tờ thì đọc từng loại và tổng. CNN nhỏ (`M8`: ảnh màu 64×64 → nền + 9 mệnh giá, 20.410 tham số, 3,8 triệu MAC) chạy trên XC7S25; thử lượng tử hóa INT4 bằng QAT; Pi lo camera, bỏ phiếu nhiều khung và phát âm thanh. Hiện **chỉ có tài liệu, chưa có code**; bắt đầu đọc ở [`class2_money/docs/TONG_QUAN.md`](class2_money/docs/TONG_QUAN.md).
+
 ## Mốc thời gian
 
 | Việc | Hạn |
@@ -27,6 +31,7 @@ Hardware CNN designs for the 30th LSI Design Contest in Hokkaido, targeting **AM
 |---|---|
 | `class2_vehicle/` | Class 2: `model/` (Python), `pi/` (Raspberry Pi), `rtl/`, `tb/`, `docs/` |
 | `class1_level2/` | Class 1: `model/`, `documentation/`, `docs/`, `rtl/`, `tb/`, `pi/` |
+| `class2_money/` | Đề tài đề xuất: đọc tiền Việt Nam cho người khiếm thị; hiện chỉ có `docs/` và README các thư mục |
 | `docs/` | Tài liệu chung: chip và board, CNN lần 23, môi trường cài đặt, link tài liệu cuộc thi |
 | `vivado/` | Script tổng hợp cho XC7S25, file ràng buộc (`.xdc`) |
 | `reports/` | Báo cáo tổng hợp xuất từ Vivado (dùng để nộp) |

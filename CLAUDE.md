@@ -6,6 +6,7 @@ Dự án thi LSI Design Contest in Hokkaido 2027 trên board ZERO7 (FPGA Spartan
 |---|---|---|
 | `class2_vehicle/` | **Hướng chính.** Class 2: đếm và định vị xe kiểu FOMO (lưới tâm vật thể) | Có code Python Giai đoạn 1–2 và phần mềm Pi; chưa có RTL |
 | `class1_level2/` | **Dự phòng.** Class 1 Level 2: CNN phân loại ảnh 32×32, 4 lớp (B3c) | Xong phần Python và báo cáo giai đoạn 1 |
+| `class2_money/` | **Đề xuất mới (10/12/2026).** Class 2: thiết bị đọc tiền Việt Nam cho người khiếm thị | Chỉ có tài liệu; chờ nhóm chốt rồi mới viết code |
 
 ## Ràng buộc cứng (chung)
 - Chip mục tiêu: **AMD Spartan-7 XC7S25CSGA225-1** (part `xc7s25csga225-1`). Mọi thiết kế phải tổng hợp vừa chip này; báo cáo tổng hợp là bắt buộc.
@@ -20,6 +21,17 @@ Dự án thi LSI Design Contest in Hokkaido 2027 trên board ZERO7 (FPGA Spartan
 - Cổng quyết định 21/12/2026: F1 float ô tô + xe máy, góc trên cao ≥ 0,7 thì đi tiếp (xem `class2_vehicle/docs/LO_TRINH.md`).
 - Tài liệu: `docs/LO_TRINH.md`, `docs/PLAN.md` (đánh dấu `[x]`), `docs/NHAT_KY.md` (ghi quyết định/kết quả theo ngày), `docs/model_spec.md`, `docs/DU_LIEU.md`, `docs/VIDEO_VA_GAN_NHAN.md`, `docs/DEMO.md`, `docs/EMAIL_MAU.md`, `docs/HUONG_DAN_MAY_BAN.md`, `docs/GIAI_THICH_CODE.md` (tự sinh), giao thức SPI ở `pi/spi_link.py`.
 - Dữ liệu: nguồn chính là video Việt Nam nhìn từ trên cao giống cảnh demo; nguồn tên `test_...` chỉ dùng để chấm (tập test cho cổng 21/12).
+
+## Class 2 đề xuất mới – `class2_money/` (đọc tiền Việt Nam)
+- Chế độ 1 (làm trước): giơ một tờ → đọc mệnh giá. Chế độ 2: trải nhiều tờ → đọc từng loại và tổng. Âm thanh tiếng Việt ghi sẵn; không cần điện thoại.
+- Mã lớp đề xuất: 0 nền (im lặng), 1 → 9 là 1.000, 2.000, 5.000, 10.000, 20.000, 50.000, 100.000, 200.000, 500.000 đồng.
+- Mạng `M8` (phân loại): ảnh màu 64×64, conv 8-16-32-32 + 4 MaxPool + Linear 512→10; 20.410 tham số, 3.838.976 MAC. Mạng `L8` (tìm tờ, chế độ 2): FOMO như F8, ảnh xám 96×96, lưới 12×12, 3 lớp nền/thân tờ/tâm tờ. Hai mạng dùng chung một lõi trên FPGA.
+- An toàn: đọc sai nguy hiểm hơn không đọc; ngưỡng margin (logit nhất − nhì) + bỏ phiếu K/N khung; chế độ 2 chỉ đọc tổng khi mọi tờ đều chắc.
+- Lượng tử hóa: INT8 như cả repo; thử INT4 (trọng số −7..7, QAT), chỉ dùng nếu giảm ≤ 1 điểm % và không tăng tỉ lệ đọc sai.
+- Dữ liệu tự quay ở `data/class2_money/` (không commit). Chia train/val/test **theo từng tờ và từng buổi quay**; tập test chỉ là ảnh thật.
+- Tên lượt chạy `<arch>_<img><g|c>[_w4]`, ví dụ `M8_64c`, `M8_64c_w4`, `L8_96g`. Lệnh chạy trong `class2_money/`.
+- Không sửa `class1_level2/`, `class2_vehicle/` khi làm đề tài này: script cần sửa thì chép sang `class2_money/model/` (ghi "dựa trên ..."); script dùng nguyên được thì gọi thẳng (ví dụ `../class2_vehicle/model/extract_frames.py`).
+- Tài liệu: `docs/TONG_QUAN.md` (đọc đầu tiên, có điểm cần chốt và câu hỏi giám khảo), `docs/DU_LIEU.md`, `docs/model_spec.md`, `docs/PHAN_CUNG.md`, `docs/HUAN_LUYEN_DANH_GIA.md`, `docs/CAU_TRUC_CODE.md`, `docs/HUONG_DAN_MAY_BAN.md`, `docs/DEMO.md`, `docs/PLAN.md`, `docs/NHAT_KY.md`.
 
 ## Class 1 – `class1_level2/`
 - Đầu vào ảnh 32×32 RGB; 4 lớp theo thứ tự chỉ số: 0 cat, 1 dog, 2 deer, 3 horse.

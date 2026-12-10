@@ -1,0 +1,45 @@
+# Class 2 – Thiết bị đọc tiền Việt Nam cho người khiếm thị trên ZERO7
+
+Đề tài mới (đề xuất 10/12/2026) cho **Class 2 (ZERO7, Level 3)** của LSI Design Contest 2027:
+
+- Một camera nhỏ gắn trên áo nhìn về phía trước. Người khiếm thị **giơ một tờ tiền** trước camera, thiết bị **đọc to mệnh giá** bằng tiếng Việt ("hai mươi nghìn đồng").
+- **Trải nhiều tờ** trước camera, thiết bị đọc từng loại và tổng ("hai tờ năm mươi nghìn, một tờ mười nghìn, tổng một trăm mười nghìn đồng").
+- Mạng CNN nhỏ chạy trên FPGA XC7S25. Raspberry Pi 5 lo camera, cắt ảnh, bỏ phiếu nhiều khung và phát âm thanh ghi sẵn.
+- **An toàn trước hết:** đọc sai nguy hiểm hơn không đọc. Không chắc thì nói "chưa rõ, đưa lại gần".
+
+> **Trạng thái (10/12/2026):** mới có tài liệu, **chưa có code**. Nhóm đọc, phản biện và chốt các điểm trong [`docs/TONG_QUAN.md`](docs/TONG_QUAN.md) mục 8 trước. Chỉ khi nhóm đồng ý mới viết code Python.
+
+## Hai chế độ
+
+| Chế độ | Người dùng làm gì | Thiết bị làm gì | Mạng trên FPGA |
+|---|---|---|---|
+| **1 (chính, làm trước)** | Giơ một tờ trước camera | Đọc mệnh giá một lần, rồi im lặng | Bộ phân loại `M8`: ảnh màu 64×64 → 9 mệnh giá + lớp "nền" |
+| 2 (làm sau) | Trải các tờ ra, mỗi tờ lộ ít nhất khoảng nửa | Đọc từng loại và tổng, chỉ khi mọi tờ đều chắc | Bộ tìm tờ `L8` (lưới 12×12) + chính bộ phân loại `M8` cho từng tờ |
+
+Hai mạng dùng **chung một lõi tính tích chập** trên FPGA, chỉ khác bảng trọng số. Chi tiết: [`docs/model_spec.md`](docs/model_spec.md), [`docs/PHAN_CUNG.md`](docs/PHAN_CUNG.md).
+
+## Tài liệu
+
+| Tài liệu | Đọc khi |
+|---|---|
+| [`docs/TONG_QUAN.md`](docs/TONG_QUAN.md) | **Đọc đầu tiên.** Bài toán, kịch bản, ý nghĩa, hệ thống, an toàn, câu hỏi giám khảo dự kiến, các điểm nhóm cần chốt |
+| [`docs/DU_LIEU.md`](docs/DU_LIEU.md) | Lớp nào, quay video thế nào, đặt tên file, chia train/val/test theo tờ và buổi quay, ảnh ghép cho chế độ 2 |
+| [`docs/model_spec.md`](docs/model_spec.md) | Đặc tả mô hình: kiến trúc, số tham số, số MAC, so sánh các phương án cho chế độ 2, lượng tử hóa INT8/INT4 |
+| [`docs/PHAN_CUNG.md`](docs/PHAN_CUNG.md) | Kiến trúc mạch trên FPGA, giao thức SPI, ngân sách tốc độ và diện tích, thí nghiệm INT4 |
+| [`docs/HUAN_LUYEN_DANH_GIA.md`](docs/HUAN_LUYEN_DANH_GIA.md) | Cách huấn luyện (float, QAT INT8/INT4), cách chấm: độ chính xác, tỉ lệ đọc sai, bỏ phiếu nhiều khung |
+| [`docs/CAU_TRUC_CODE.md`](docs/CAU_TRUC_CODE.md) | Code dự kiến: mỗi file làm gì, dùng lại gì của `class2_vehicle/`, lệnh chạy mẫu |
+| [`docs/HUONG_DAN_MAY_BAN.md`](docs/HUONG_DAN_MAY_BAN.md) | Từng bước trên laptop (WSL), Windows (Vivado) và Raspberry Pi |
+| [`docs/DEMO.md`](docs/DEMO.md) | Kịch bản demo, bố trí, phương án dự phòng, dàn ý 10 slide |
+| [`docs/PLAN.md`](docs/PLAN.md) | Kế hoạch theo tuần tới 31/01/2027 (chế độ 1 trước, chế độ 2 sau), cổng quyết định |
+| [`docs/NHAT_KY.md`](docs/NHAT_KY.md) | Nhật ký quyết định và kết quả theo ngày |
+
+## Thư mục (dự kiến, giống `class2_vehicle/`)
+
+| Đường dẫn | Nội dung |
+|---|---|
+| `model/` | Code Python: chuẩn bị dữ liệu, huấn luyện, QAT, lượng tử hóa, golden, xuất `.mem` (chưa viết) |
+| `pi/` | Chương trình trên Raspberry Pi: máy trạng thái Tắt/Chờ/Đọc, bỏ phiếu, phát âm thanh (chưa viết) |
+| `rtl/`, `tb/` | RTL và testbench (chưa viết; xem README trong từng thư mục) |
+| `docs/` | Toàn bộ tài liệu ở bảng trên |
+
+Dữ liệu nằm ở `data/class2_money/` của gốc repo (**không commit**: video, ảnh, checkpoint, file âm thanh ghi âm). Lệnh của đề tài này chạy trong thư mục `class2_money/`.
