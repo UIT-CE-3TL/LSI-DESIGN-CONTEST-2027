@@ -44,6 +44,9 @@ runs/
 # Class 2: ảnh demo/khung hình tạm và kết quả vẽ (không commit)
 class2_vehicle/model/out/
 class2_vehicle/pi/captures/
+class2_money/model/out/
+class2_money/pi/captures/
+class2_money/pi/log*.csv
 
 # ---- OS / editor ----
 .DS_Store
