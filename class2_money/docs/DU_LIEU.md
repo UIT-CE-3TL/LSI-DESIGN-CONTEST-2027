@@ -48,6 +48,8 @@ Mỗi video chỉ có **một tờ**, nên nhãn lấy luôn từ tên file. Kh�
 | Nền | Tường trơn, bàn gỗ, quần áo hoa văn, quầy chợ, đường phố |
 | Mờ | Một số video tay rung, đưa nhanh |
 | Người | Mỗi thành viên quay; tay khác nhau |
+| **Camera** | **Nhiều máy khác nhau** (mỗi người một điện thoại) **và có video quay bằng chính camera sẽ dùng khi demo (camera Pi)**. Lý do: 12/12 thấy camera khác nhau lệch màu rất nhiều; mạng học trên một camera đoán sai hàng loạt trên camera khác (`NHAT_KY.md` 12/12) |
+| Lật gương | Tắt chế độ gương của camera trước (selfie) nếu quay bằng camera trước; camera Pi không lật gương |
 
 ### Video "nền" (lớp 0)
 
@@ -126,7 +128,23 @@ Chụp nhiều tờ một lúc rồi gán nhãn tay thì lâu. Thay vào đó, g
 - Định dạng `.wav` mono 16 kHz, cắt sát đầu và cuối. Để ở `data/class2_money/am_thanh/` (không commit; nếu nhóm muốn commit vài chục KB file giọng mình thì chốt sau).
 - Pi ghép câu theo cách đọc số tiếng Việt ("một trăm mười nghìn", "hai mươi lăm nghìn", "một triệu hai trăm nghìn"). Hàm đọc số nằm trong `pi/doc_so.py` (dự kiến) và có kiểm thử riêng.
 
-## 7. Bảng nguồn dữ liệu (nhóm cập nhật)
+## 7. Dữ liệu công khai (có từ 12/12)
+
+Trước khi có video tự quay, dùng 4–5 bộ ảnh tiền Việt công khai để so sánh kiến trúc (`model/prepare_public.py`,
+`../documentation/08_CHAY_TU_A_DEN_Z.md` Phần P):
+
+| Bộ | Ảnh gốc | Kiểu | Giấy phép | Vai trò |
+|---|---|---|---|---|
+| `anh10010` (GitHub) | 5.210 | Khung webcam, một người giơ tờ, 9 mệnh giá, ảnh lật gương | Không ghi | train/val |
+| `trongdat102` (GitHub) | 4.102 | Khung webcam, 10.000/20.000/50.000 + **nền** | Không ghi | train/val |
+| `monhauvd` (GitHub, bản xuất Roboflow) | 2.194 | Khung bao; nhiều ảnh 3–5 tờ trên bàn | CC BY 4.0 | train/val; chế độ 2 |
+| `hoang1910` (GitHub, bản xuất Roboflow) | 3.086 | Khung bao; một tờ cầm tay; ám màu hồng tím | CC BY 4.0 | **test** (khác nguồn) |
+| `blindtrix` (Roboflow, tải bằng tay) | 4.030 | Khung bao; cầm tay và trên bàn | CC BY 4.0 | train/val (vòng chung kết) |
+
+Giới hạn: không có mã tờ, mã buổi quay; nhóm ảnh được đoán bằng thứ tự khung và mã băm ảnh. Các bộ không ghi giấy phép chỉ dùng để thí
+nghiệm nội bộ, **không commit, không đưa ảnh vào báo cáo**. Mô hình đi thi phải chấm trên tập test tự quay.
+
+## 8. Bảng nguồn dữ liệu tự quay (nhóm cập nhật)
 
 | Buổi | Ngày | Địa điểm, ánh sáng | Người quay | Tờ đã quay | Dùng cho |
 |---|---|---|---|---|---|

@@ -5,15 +5,17 @@
 Lệnh bắt đầu bằng `$` gõ trong terminal Ubuntu (WSL2), **không gõ dấu `$`**. Dòng bắt đầu bằng `#` là chú thích. Cách mở terminal, chạy
 nền bằng `nohup`, chống máy ngủ: phần đầu `class2_vehicle/docs/HUONG_DAN_MAY_BAN.md` (giống hệt).
 
-Có ba phần. **Làm Phần A trước** (dữ liệu giả, không cần quay video) để chắc máy chạy được toàn bộ quy trình. Phần B làm khi đã có video
+Có năm phần. **Làm Phần A trước** (dữ liệu giả, không cần quay video) để chắc máy chạy được toàn bộ quy trình. Phần B làm khi đã có video
 thật. Phần C là Raspberry Pi.
 
 | Phần | Việc | Cần gì |
 |---|---|---|
 | 0 | Lấy code, kiểm tra môi trường | laptop có `~/eda-venv` (PyTorch CPU) như các bài trước |
 | A | Chạy toàn bộ trên dữ liệu giả, so với kết quả của Claude | không cần gì thêm |
+| P | Dữ liệu tiền Việt công khai, so sánh nhiều kiến trúc | mạng internet (tải khoảng 5 GB) |
 | B | Dữ liệu thật: quay, trích khung, huấn luyện, chọn ngưỡng, QAT, xuất | video tự quay |
 | C | Raspberry Pi: âm thanh, chạy `fake` rồi `golden` | Pi 5, camera, loa USB |
+| D | Chế độ 2: bộ tìm tờ, tính tổng | sau Phần P |
 
 ---
 
@@ -133,6 +135,47 @@ $ mkdir -p ../_to_delete && mv model/export_M8_64c* model/figures/train_M8_64c* 
 ```
 
 (Theo quy ước nhóm: không xóa thẳng, dời vào `_to_delete/` rồi tự xóa.)
+
+---
+
+## Phần P – Dữ liệu công khai và so sánh kiến trúc (làm được ngay, chưa cần quay)
+
+Thêm từ 12/12/2026. Mỗi bước tương ứng một mục trong `../docs/VIEC_CUA_BAN.md`; Claude gửi từng mục trong chat.
+
+### P1. Tải 4 bộ ảnh công khai trên GitHub (mục 1.1)
+
+```bash
+$ mkdir -p ~/projects/lsi-design-contest-2027/data/class2_money/raw_public
+$ cd ~/projects/lsi-design-contest-2027/data/class2_money/raw_public
+$ tai() { git clone -q --depth 1 --filter=blob:none --no-checkout "https://github.com/$1.git" "$2" && git -C "$2" sparse-checkout set --no-cone "$3" && git -C "$2" checkout -q HEAD && du -sh "$2"; }
+$ tai anh10010/VND_banknotes_classification_streamlit_app anh10010 '/DATASET/'
+$ tai Hoang-1910/yolo_vietnamese_currency hoang1910 '/Money-Detection-1/'
+$ tai MonHauVD/nhan_dang_tien_Viet_Nam monhauvd '/Vietnamese Currency.v1i.yolov8/'
+$ tai trongdat102/Vietnamese-currency-recognition trongdat102 '/data/'
+```
+
+Bộ thứ 5 (Roboflow BlindTrix, cần tài khoản, mục 1.3): tải zip YOLOv8, giải nén vào `raw_public/blindtrix/`.
+
+### P2. Chuyển sang `.npz` (mục 1.2)
+
+```bash
+$ cd ~/projects/lsi-design-contest-2027/class2_money
+$ python model/prepare_public.py     # 1–2 phút; pub_<bộ>.npz; test = cả bộ hoang1910
+$ python model/data.py               # thống kê; "Kiểm tra rò rỉ: KHÔNG CÓ"
+$ python model/prepare_multi.py      # ảnh nhiều tờ cho chế độ 2 -> data/class2_money/multi/
+```
+
+Số đúng (4 bộ GitHub): train 12.536 / val 2.366 / test 3.939 khung.
+
+### P3. So sánh kiến trúc (mục 1.4, chương 12)
+
+```bash
+$ python model/thi_nghiem.py --list                                         # 12 biến thể
+$ nohup python -u model/thi_nghiem.py --round sang_loc_b --epochs 20 > ~/sang_loc_b.log 2>&1 &
+$ tail -f ~/sang_loc_b.log                                                  # Ctrl+C để thôi xem (không dừng chạy)
+```
+
+Vòng `sang_loc_a` (8 mạng nhỏ) chạy trên máy Claude, `sang_loc_b` (4 mạng lớn) trên laptop; gộp ở `../docs/so_sanh_kien_truc.md`.
 
 ---
 
@@ -273,6 +316,21 @@ $ python3 pi/money_reader.py --source camera --backend golden --run M8_64c --log
 ```
 
 Khi đã có bitstream: `--backend spi --spi-mhz 1`, rồi tăng dần; so `(lớp, margin)` với `golden` trên cùng ảnh.
+
+---
+
+## Phần D – Chế độ 2 (nhiều tờ, tính tổng; chương 13)
+
+```bash
+$ python model/prepare_multi.py                                   # nếu chưa chạy ở P2
+$ python model/make_composite.py                                  # 3.000 ảnh ghép cho train
+$ python model/finder.py train                                    # bộ tìm tờ L8_96g, 30 epoch
+$ python model/finder.py eval --run L8_96g                        # P/R/F1 tâm tờ, đếm đúng số tờ trên val
+$ python model/finder.py show --run L8_96g                        # ảnh kết quả model/out/finder_L8_96g_val.jpg
+$ python model/finder.py quantize --run L8_96g                    # int8, kiểm tra khớp từng bit
+$ python model/doc_tong.py --finder L8_96g --clf <mạng chốt> --write          # trọn chuỗi, float
+$ python model/doc_tong.py --finder L8_96g --clf <mạng chốt> --int --write    # cả hai mạng bằng số nguyên (= FPGA)
+```
 
 ---
 

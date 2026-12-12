@@ -1,6 +1,6 @@
 # 11 – Giải thích code từng file
 
-← [10_GIOI_HAN_VA_VIEC_TIEP.md](10_GIOI_HAN_VA_VIEC_TIEP.md) · [Mục lục](README.md) · [README.md](README.md) →
+← [10_GIOI_HAN_VA_VIEC_TIEP.md](10_GIOI_HAN_VA_VIEC_TIEP.md) · [Mục lục](README.md) · [12_SO_SANH_KIEN_TRUC.md](12_SO_SANH_KIEN_TRUC.md) →
 
 Mỗi file: **làm gì**, rồi **từng khối** bên trong. Đọc kèm code mở bên cạnh. Thứ tự theo đường đi của dữ liệu.
 
@@ -161,4 +161,34 @@ mục cũ chứ không nhân đôi.
 
 ---
 
-← [10_GIOI_HAN_VA_VIEC_TIEP.md](10_GIOI_HAN_VA_VIEC_TIEP.md) · [Mục lục](README.md) · [README.md](README.md) →
+## `model/prepare_public.py` – ảnh tiền Việt công khai → `.npz` (12/12)
+
+- `SOURCES`: tên bộ → (kiểu `folder`/`yolo`, thư mục con, tập mặc định, điều kiện). `hoang1910` là `test` (khác nguồn); bộ khác `trainval`.
+- Bộ `folder` (webcam): `load_folder` xếp file theo số thứ tự (= thứ tự khung video). Mỗi lớp cắt thành khối `BLOCK` = 60 khung (một
+  "đoạn video"); khối thứ 3 trong mỗi 5 khối vào val; khung cách ranh giới hai tập < `BUFFER` = 8 bị bỏ (khung kề nhau gần giống hệt).
+  Ảnh = ô vuông giữa khung (`preprocess.crop_center_square`), đúng như Pi làm.
+- Bộ `yolo` (Roboflow): `read_yolo_boxes` đọc khung bao (hoặc đa giác → khung bao); mỗi tờ cắt ô vuông cạnh 1,15 × cạnh dài (`crop_square`,
+  phần ra ngoài ảnh lấp bằng phản chiếu). Ảnh nền: `bg_square` tìm ô vuông không đè lên tờ nào. Nhóm: cùng tên ảnh gốc (trước `.rf.`,
+  các bản tăng cường của Roboflow) + ảnh trùng gần tuyệt đối (`dhash` lệch ≤ 4 bit, gom bằng union-find `DSU`). Tên lớp đọc từ
+  `data.yaml` (`rf_names`), đổi sang chỉ số của mình bằng `denom_class` ("010000", "10k" → lớp 10.000).
+- Cột `video` = nhóm + nhãn, để mỗi chuỗi bỏ phiếu chỉ có một nhãn; cột `split` tính theo nhóm nên không rò rỉ.
+
+## `model/thi_nghiem.py` – so sánh nhiều kiến trúc (viết lại 12/12)
+
+- `VARIANTS`: tên lượt → tham số `train.py`; `ROUNDS`: các vòng (`sang_loc_a` máy Claude, `sang_loc_b` laptop); `ROUND_SOURCES` cố định nguồn.
+- `score_run`: chấm mô hình float trên val (từng khung + `evaluate.simulate_videos`) và test (từng khung + `single_frame_safety`: rủi ro,
+  độ phủ ở ngưỡng `T_REF`). `write_doc` ghi mục trong `results.md`, file tự sinh `docs/so_sanh_kien_truc.md` và hình
+  `figures/so_sanh_kien_truc.png` (MAC – độ chính xác test). Ghi lại sau mỗi biến thể nên dừng giữa chừng vẫn có bảng.
+
+## `model/prepare_multi.py`, `model/make_composite.py`, `model/finder.py`, `model/doc_tong.py` – chế độ 2 (12/12)
+
+Xem chương [13_CHE_DO_2.md](13_CHE_DO_2.md). Điểm cần nhớ khi đọc code:
+- `prepare_multi.convert` lặp ảnh **đúng thứ tự, đúng điều kiện** như `prepare_public.convert` nên mã nhóm và tập trùng nhau.
+- `finder.grid_label`: thân trước, tâm sau (tâm ghi đè). `finder.augment` xoay 90° bằng `np.rot90` và đổi tọa độ khung bao
+  `(cx, cy, w, h) → (cy, 96 − cx, h, w)`.
+- `finder.detect` chỉ dùng NumPy (Pi dùng được). `finder.quantize` dùng lại `qat.fold_bn` (nhận ra `model.head`), `qat.quantize_layers`,
+  `quantize.save_qparams`, `quantize.torch_int_forward`; `golden_int.infer` có nhánh `type == "head"` (einsum conv 1×1).
+- `doc_tong.run_pipeline`: đổi tâm/cạnh từ ảnh 96 sang ảnh gốc bằng `roi`, cắt bằng `prepare_public.crop_square` với cùng hệ số 1,15 như lúc
+  tạo dữ liệu bộ phân loại, rồi `preprocess.to_net` → bộ phân loại. Luật: mọi tờ "chắc" mới đọc tổng.
+
+← [10_GIOI_HAN_VA_VIEC_TIEP.md](10_GIOI_HAN_VA_VIEC_TIEP.md) · [Mục lục](README.md) · [12_SO_SANH_KIEN_TRUC.md](12_SO_SANH_KIEN_TRUC.md) →

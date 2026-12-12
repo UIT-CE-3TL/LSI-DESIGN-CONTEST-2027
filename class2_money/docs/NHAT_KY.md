@@ -132,3 +132,15 @@ Mô tả kiến trúc đổi sang danh sách tầng (số kênh, có pool không
 - Bỏ kết quả vòng sàng lọc cũ (2 mạng đầu, tăng cường cũ). Chạy lại: `sang_loc_a` (8 mạng nhỏ, máy Claude) và `sang_loc_b`
   (4 mạng lớn: B3c_32c, E8_64c, M12_64c, M16_64c, laptop nhóm), 20 epoch, cùng nguồn, cùng tăng cường.
 - Roboflow BlindTrix "Money_VN_Regconization 2": 4.030 ảnh gốc, 9 lớp, Object Detection, **CC BY 4.0** (ảnh chụp trang của nhóm).
+
+### 20:50 12/12
+
+- 1.3 (nhóm): tải Roboflow BlindTrix "Money_VN_Regconization 2" **version 2** (YOLOv8): train 9.129 / valid 563 / test 424 ảnh
+  (10.116, đã gồm bản tăng cường của Roboflow), 440 MB, CC BY 4.0; giải nén vào `raw_public/blindtrix/`. Bộ này chỉ có trên laptop
+  (không chép sang máy Claude); dùng ở vòng chung kết chạy trên laptop. `prepare_public.py` đọc tên lớp từ `data.yaml` của từng bộ.
+- Patch 03, 04 đã lên GitHub (`a0e9efd`).
+- Tăng cường ảnh chạy song song (`config.NUM_WORKERS`, `train.py --workers`; mỗi worker, mỗi epoch một seed riêng, lặp lại được).
+  Máy Claude 2 nhân gần như không nhanh hơn (38 → 35 giây/epoch `M8_64c`); laptop 8 nhân dùng `--workers 3`.
+- Chạy lại `sang_loc_a` (8 mạng nhỏ, 20 epoch, tăng cường mới) trên máy Claude.
+- Tài liệu: chương 12 (so sánh kiến trúc), 13 (chế độ 2), 14 (lộ trình phần cứng); cập nhật README, 01, 08 (Phần P, Phần D), 11,
+  `docs/DU_LIEU.md` (dữ liệu công khai, quay bằng nhiều camera và camera Pi), `docs/CAU_TRUC_CODE.md`, `TONG_QUAN.md` mục 10.

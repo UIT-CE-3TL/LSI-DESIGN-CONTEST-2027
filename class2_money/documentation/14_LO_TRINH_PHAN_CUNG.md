@@ -1,6 +1,6 @@
 # 14 – Lộ trình phần cứng từ A đến Z (RTL → Vivado → board)
 
-← [13_CHE_DO_2.md](13_CHE_DO_2.md) · [Mục lục](README.md) · [08_CHAY_TU_A_DEN_Z.md](08_CHAY_TU_A_DEN_Z.md) →
+← [13_CHE_DO_2.md](13_CHE_DO_2.md) · [Mục lục](README.md) · [README.md](README.md) →
 
 Chương này nói **làm phần cứng theo thứ tự nào, ai làm gì, xong mỗi bước thì kiểm tra bằng gì**. Thiết kế khối (vì sao) ở
 [`../docs/PHAN_CUNG.md`](../docs/PHAN_CUNG.md); số học số nguyên ở [06_LUONG_TU_HOA_PHAN_CUNG.md](06_LUONG_TU_HOA_PHAN_CUNG.md).
@@ -150,4 +150,4 @@ Dù không dùng, bảng này vẫn là kết quả tốt cho báo cáo.
 | SPI trên board chậm/lỗi | byte nhận sai | Giảm xung SPI (1–2 MHz), kiểm jumper JP9/JP11 (hỏi BTC), thêm checksum |
 | Chưa mượn được board | – | Làm hết H0–H4 bằng mô phỏng + Vivado (báo cáo tổng hợp vẫn nộp được); demo bằng backend `golden` trên Pi |
 
-← [13_CHE_DO_2.md](13_CHE_DO_2.md) · [Mục lục](README.md) · [08_CHAY_TU_A_DEN_Z.md](08_CHAY_TU_A_DEN_Z.md) →
+← [13_CHE_DO_2.md](13_CHE_DO_2.md) · [Mục lục](README.md) · [README.md](README.md) →

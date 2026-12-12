@@ -166,6 +166,11 @@ class FrameDataset(_DatasetBase):
         return len(self.idx)
 
     def __getitem__(self, i):
+        if self.train and torch is not None:            # chạy song song (num_workers > 0): mỗi worker, mỗi epoch một seed riêng
+            info = torch.utils.data.get_worker_info()  # (info.seed đổi theo epoch, tính từ torch.manual_seed -> vẫn lặp lại được)
+            if info is not None and getattr(self, "_seed", None) != info.seed:
+                self._seed = info.seed
+                self.rng = np.random.default_rng(info.seed)
         j = self.idx[i]
         img = self.ds["images"][j]
         img = augment(img, self.rng, self.size) if self.train else preprocess.resize(img, self.size)

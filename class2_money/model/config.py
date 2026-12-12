@@ -80,6 +80,7 @@ def run_name(arch, img_size, gray, tag=""):
 # ---- Huấn luyện --------------------------------------------------------------------------------
 SEED = 2027
 BATCH_SIZE = 128
+NUM_WORKERS = 2             # số tiến trình tăng cường ảnh song song (0 = chạy tuần tự như trước). Laptop 8 nhân: 3
 EPOCHS = 40
 LR = 2e-3                   # AdamW
 WEIGHT_DECAY = 1e-4

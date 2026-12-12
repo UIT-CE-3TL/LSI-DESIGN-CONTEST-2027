@@ -2,7 +2,7 @@
 
 ← [README.md](README.md) · [Mục lục](README.md) · [02_DU_LIEU.md](02_DU_LIEU.md) →
 
-Dựa trên nhánh `class2-money`, ngày 10/12/2026. Đây là code của **chế độ 1** (giơ một tờ, thiết bị đọc mệnh giá).
+Dựa trên nhánh `class2-money`, cập nhật 12/12/2026. Chế độ 1 (giơ một tờ) và chế độ 2 (nhiều tờ, tính tổng: các file đánh dấu ◆).
 
 ---
 
@@ -19,14 +19,19 @@ class2_money/
 │   ├── make_synthetic.py     sinh dữ liệu GIẢ (tờ tiền vẽ bằng hình khối) để chạy thử cả quy trình
 │   ├── xem_khung.py          xem khung đã trích, đánh dấu khung "không thấy tờ"
 │   ├── prepare_single.py     khung ảnh từ video thật -> data/class2_money/single.npz
+│   ├── prepare_public.py     4–5 bộ ảnh tiền Việt CÔNG KHAI -> pub_<bộ>.npz (test = bộ hoang1910, khác nguồn)
+│   ├── prepare_multi.py    ◆ ảnh nhiều tờ có khung bao -> data/class2_money/multi/<bộ>.npz
+│   ├── make_composite.py   ◆ ảnh GHÉP nhiều tờ (chỉ để train bộ tìm tờ)
 │   ├── data.py               nạp .npz, chia tập, kiểm tra rò rỉ, tăng cường, bốc mẫu cân bằng
-│   ├── net.py                mạng M8 / M16, đếm tham số, MAC, ước lượng thời gian
+│   ├── net.py                8 họ kiến trúc (config.ARCHS), đếm tham số, MAC, ước lượng thời gian
 │   ├── qat.py                gộp BN, làm tròn giả (QAT), chọn thang lũy thừa 2, lượng tử hóa
 │   ├── train.py              huấn luyện float, hoặc tinh chỉnh QAT int8/int4
 │   ├── bo_phieu.py           thuật toán bỏ phiếu K/N khung. Pi dùng CHUNG file này
 │   ├── evaluate.py           chấm theo khung và mô phỏng bỏ phiếu theo video
 │   ├── chon_nguong.py        chọn ngưỡng T và K/N trên tập val, vẽ risk–coverage
-│   ├── thi_nghiem.py         chạy loạt biến thể M8_64c, M8_64g, M8_48c, M8_96c, M16_64c
+│   ├── thi_nghiem.py         so sánh 12 biến thể (vòng sang_loc_a / sang_loc_b) -> docs/so_sanh_kien_truc.md
+│   ├── finder.py           ◆ bộ tìm tờ L8 (lưới 12×12): train / eval / quantize / show
+│   ├── doc_tong.py         ◆ trọn chuỗi chế độ 2: tìm tờ -> cắt -> phân loại -> luật an toàn -> tổng tiền
 │   ├── quantize.py           mạng float/QAT -> số nguyên, kiểm tra khớp từng bit
 │   ├── golden_int.py         suy luận CHỈ bằng số nguyên (chuẩn cho RTL), chỉ cần NumPy
 │   ├── export.py             xuất trọng số .mem, bảng mô tả tầng, vector kiểm thử cho Verilog

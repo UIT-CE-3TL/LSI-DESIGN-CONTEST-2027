@@ -22,7 +22,11 @@ Thứ tự theo đường đi của dữ liệu:
 | `xem_khung.py` | Xem nhanh khung của một video; phím đánh dấu khung "không thấy tờ" (khung đó thành lớp nền) | `label_points.py` (phần hiển thị) | `python model/xem_khung.py ../data/class2_money/frames/b02` |
 | `prepare_single.py` | Đọc tên video → nhãn, mã tờ, buổi, điều kiện; đọc `split.csv`; ghi `data/class2_money/single.npz` | `prepare_boxes.py` (phần ghi `.npz`) | `python model/prepare_single.py` (đọc `split.csv`, chưa có thì tự tạo từ `danh_sach_to.csv`, `danh_sach_buoi.csv`) |
 | `tach_to.py` *(chế độ 2, chưa viết)* | Tách tờ khỏi nền trơn (ngưỡng màu + đường viền), lưu ảnh tờ có kênh trong suốt | Mới | `python model/tach_to.py ../data/class2_money/anh_to_phang` |
-| `make_composite.py` *(chế độ 2, chưa viết)* | Ghép 2–6 tờ lên ảnh nền, sinh nhãn lưới cho `L8` và ảnh cắt cho `M8` | `make_synthetic.py` (ý tưởng) | `python model/make_composite.py --n 20000 --out ../data/class2_money/composite.npz` |
+| `make_composite.py` (chế độ 2, có từ 12/12) | Dán 1–5 tờ (cắt từ ảnh nhiều tờ tập train) lên ảnh nền thật; nhãn khung bao cho `L8`. Chỉ để train | `make_synthetic.py` (ý tưởng) | `python model/make_composite.py --n 3000` |
+| `prepare_public.py` (12/12) | 4–5 bộ ảnh tiền Việt công khai → `pub_<bộ>.npz`; chia theo nhóm ảnh gần trùng; test = bộ hoang1910 | mới | `python model/prepare_public.py` |
+| `prepare_multi.py` (12/12) | Ảnh nhiều tờ có khung bao → `multi/<bộ>.npz`, cùng cách chia tập | mới | `python model/prepare_multi.py` |
+| `finder.py` (12/12) | Bộ tìm tờ `L8`: train, eval, quantize, show | `class2_vehicle/model/net.py`, `postprocess.py` (ý tưởng) | `python model/finder.py train` |
+| `doc_tong.py` (12/12) | Trọn chuỗi chế độ 2 → tỉ lệ đọc đúng / sai tổng / từ chối | mới | `python model/doc_tong.py --finder L8_96g --clf <mạng>` |
 | `label_notes.py` *(chế độ 2, chưa viết)* | Gán nhãn ảnh nhiều tờ chụp thật: bấm tâm tờ, phím `1`–`9` chọn mệnh giá | `label_points.py` | `python model/label_notes.py ../data/class2_money/test_nhieu_to` |
 | `data.py` | Nạp `.npz`, chia theo `split.csv`, tăng cường dữ liệu (`HUAN_LUYEN_DANH_GIA.md` mục 1), bốc cân bằng lớp, thống kê | `data.py` | `python model/data.py` (in thống kê) |
 | `net.py` | `MoneyNet` (`M8`, `M16`); `FomoNet` (`L8`) chưa viết; in số tham số, MAC, thời gian ước lượng | `net.py` | `python model/net.py --arch M8 --img 64` |
@@ -31,7 +35,7 @@ Thứ tự theo đường đi của dữ liệu:
 | `bo_phieu.py` | Thuật toán bỏ phiếu K/N khung, ngưỡng margin, chống đọc lặp. **Pi import file này** | Mới | – |
 | `evaluate.py` | Độ chính xác từng khung, ma trận nhầm lẫn, số tiền sai, mô phỏng bỏ phiếu trên chuỗi khung (chấm chế độ 2: chưa viết) | `evaluate.py` | `python model/evaluate.py --run M8_64c --split val --write` |
 | `chon_nguong.py` | Dò (T, K, N) trên val, vẽ đường risk–coverage | Mới | `python model/chon_nguong.py --run M8_64c` |
-| `thi_nghiem.py` | Chạy loạt biến thể (`M8_64c`, `M8_64g`, `M8_48c`, `M8_96c`, `M16_64c`) và ghi bảng so sánh | `thi_nghiem.py` | `python model/thi_nghiem.py --only M8_64c,M8_64g` |
+| `thi_nghiem.py` | So sánh 12 biến thể của 8 họ kiến trúc (`config.ARCHS`), chấm val + test khác nguồn + bỏ phiếu, ghi `docs/so_sanh_kien_truc.md` | `thi_nghiem.py` | `python model/thi_nghiem.py --round sang_loc_b --epochs 20` |
 | `quantize.py` | Gộp BN, chọn thang lũy thừa của 2, làm tròn về int8/int4, kiểm tra bit-exact (QAT dùng thang đã cố định) | `quantize.py` | `python model/quantize.py --run M8_64c_w4` (PTQ int4: `--run M8_64c --wbits 4`) |
 | `golden_int.py` | Suy luận chỉ bằng số nguyên cho `M8` (`L8` sau), trả (lớp, margin) | `golden_int.py` | `python model/golden_int.py --run M8_64c` |
 | `export.py` | Xuất `weights/*.mem` (int8 hoặc int4), `testvec/*.mem` từng tầng, **bảng mô tả tầng** cho `layer_ctrl` | `export.py` | `python model/export.py --run M8_64c` |

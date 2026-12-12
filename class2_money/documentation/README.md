@@ -5,9 +5,10 @@ thế nào, mạng `M8` tính gì, huấn luyện và lượng tử hóa ra sao,
 số nguyên, và chương trình trên Raspberry Pi chạy thế nào. Cách trình bày giống `class1_level2/documentation/`.
 
 - Viết cho sinh viên năm 2; thuật ngữ tiếng Anh để trong ngoặc.
-- Chỉ nói về **chế độ 1** (giơ một tờ). Chế độ 2 (nhiều tờ) chưa có code, xem `../docs/TONG_QUAN.md` mục 5.
-- **Chưa có kết quả thật.** Code mới viết xong ngày 10/12/2026; nhóm chưa quay video. Chỗ nào cần số liệu thì ghi "chưa có",
-  không đoán.
+- Chương 01–11 nói về **chế độ 1** (giơ một tờ); chương 13 là **chế độ 2** (nhiều tờ, tính tổng); chương 12 so sánh nhiều kiến
+  trúc; chương 14 là lộ trình phần cứng.
+- Từ 12/12/2026 đã có kết quả trên **4 bộ ảnh tiền Việt công khai** (`model/prepare_public.py`); chưa có video tự quay. Chỗ nào cần số
+  liệu của dữ liệu tự quay thì ghi "chưa có", không đoán.
 - Tài liệu thiết kế (vì sao chọn như vậy) nằm ở `../docs/`; tài liệu này nói **code làm gì và chạy thế nào**.
 
 ## Bắt đầu từ đâu?
@@ -18,7 +19,9 @@ số nguyên, và chương trình trên Raspberry Pi chạy thế nào. Cách tr
 | Biết file nào làm gì trước khi mở code | [01_CAU_TRUC_CODE.md](01_CAU_TRUC_CODE.md) |
 | Hiểu từng file, từng hàm | [11_GIAI_THICH_CODE.md](11_GIAI_THICH_CODE.md) |
 | Hiểu vì sao thiết bị "im lặng" khi không chắc | [05_BO_PHIEU_AN_TOAN.md](05_BO_PHIEU_AN_TOAN.md) |
-| Chuẩn bị cho phần RTL | [06_LUONG_TU_HOA_PHAN_CUNG.md](06_LUONG_TU_HOA_PHAN_CUNG.md) |
+| Chuẩn bị cho phần RTL | [06_LUONG_TU_HOA_PHAN_CUNG.md](06_LUONG_TU_HOA_PHAN_CUNG.md), [14_LO_TRINH_PHAN_CUNG.md](14_LO_TRINH_PHAN_CUNG.md) |
+| Biết vì sao chọn kiến trúc nào | [12_SO_SANH_KIEN_TRUC.md](12_SO_SANH_KIEN_TRUC.md) |
+| Làm chế độ nhiều tờ, tính tổng | [13_CHE_DO_2.md](13_CHE_DO_2.md) |
 
 ## Thứ tự đọc khuyến nghị
 
@@ -35,6 +38,9 @@ số nguyên, và chương trình trên Raspberry Pi chạy thế nào. Cách tr
 | 9 | [09_PHAN_MEM_PI.md](09_PHAN_MEM_PI.md) | `money_reader.py`: máy trạng thái, 3 backend, đọc số tiếng Việt, âm thanh |
 | 10 | [10_GIOI_HAN_VA_VIEC_TIEP.md](10_GIOI_HAN_VA_VIEC_TIEP.md) | Đã kiểm tra gì, chưa kiểm tra gì, giới hạn, việc tiếp theo |
 | 11 | [11_GIAI_THICH_CODE.md](11_GIAI_THICH_CODE.md) | Giải thích từng file, từng khối code |
+| 12 | [12_SO_SANH_KIEN_TRUC.md](12_SO_SANH_KIEN_TRUC.md) | 8 họ kiến trúc, cách chấm (test khác nguồn, rủi ro, bỏ phiếu), bài học ám màu camera, kết quả và mạng chọn |
+| 13 | [13_CHE_DO_2.md](13_CHE_DO_2.md) | Chế độ 2: bộ tìm tờ `L8`, ảnh ghép, trọn chuỗi tìm → cắt → phân loại → tổng tiền, luật an toàn |
+| 14 | [14_LO_TRINH_PHAN_CUNG.md](14_LO_TRINH_PHAN_CUNG.md) | Lộ trình phần cứng A–Z: lõi "9 nhân mỗi làn", 10 module, giai đoạn H0–H7, cổng kiểm tra, ai làm gì |
 
 Mỗi file có thanh điều hướng `← trước · Mục lục · sau →` ở đầu và cuối.
 
@@ -44,7 +50,7 @@ Mỗi file có thanh điều hướng `← trước · Mục lục · sau →` �
 |---|---|---|
 | Đầu vào | ảnh màu 64×64, uint8, x = pixel/256 | `model/config.py` |
 | Đầu ra | 10 logit: 0 nền, 1..9 = 1.000 … 500.000 đồng | `config.DENOMS` |
-| Mạng `M8` | conv 3×3 8-16-32-32, mỗi conv có MaxPool 2×2, Linear 512→10 | `model/net.py` |
+| Mạng | 8 họ trong `config.ARCHS` (T4, M8, M12, M16, D8, E8, P5, B3c); đề xuất ban đầu `M8`: conv 3×3 8-16-32-32, mỗi conv có MaxPool 2×2, Linear 512→10. Mạng chọn: chương 12 | `model/net.py` |
 | Tham số / MAC | 20.410 / 3.838.976 mỗi lần nhìn | `python model/net.py` |
 | Số học | int8 (hoặc int4) trọng số, uint8 activation, int32 bias, thang lũy thừa 2 | `model/qat.py`, `golden_int.py` |
 | Quyết định nói | margin ≥ T trong ít nhất K/N khung gần nhất | `model/bo_phieu.py` |

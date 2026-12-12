@@ -59,8 +59,32 @@ HASH_NEAR = 4               # bộ Roboflow: hai ảnh lệch <= 4/64 bit -> coi
 BLOCK = 60                  # bộ webcam: số khung liền nhau mỗi nhóm
 BUFFER = 8                  # bộ webcam: bỏ chừng này khung ở mỗi bên ranh giới giữa hai khối khác tập
 
-# Tên lớp trong data.yaml của 2 bộ Roboflow (cùng thứ tự)
+# Tên lớp trong data.yaml của 2 bộ Roboflow đầu (cùng thứ tự). Bộ khác: đọc từ data.yaml của chính bộ đó (rf_names).
 RF_NAMES = ["1000", "10000", "100000", "2000", "20000", "200000", "5000", "50000", "500000"]
+
+
+def rf_names(root):
+    """Danh sách tên lớp theo chỉ số trong data.yaml (dạng `names: [...]` hoặc danh sách gạch đầu dòng)."""
+    f = root / "data.yaml"
+    if not f.exists():
+        return RF_NAMES
+    text = f.read_text(encoding="utf-8")
+    m = re.search(r"names:\s*\[([^\]]*)\]", text)
+    if m:
+        return [t.strip().strip("'\"") for t in m.group(1).split(",") if t.strip()]
+    m = re.search(r"names:\s*\n((?:\s*-.*\n?)+)", text)
+    if m:
+        return [ln.split("-", 1)[1].strip().strip("'\"") for ln in m.group(1).splitlines() if ln.strip().startswith("-")]
+    return RF_NAMES
+
+
+def denom_class(name):
+    """Tên lớp của bộ nguồn ('010000', '10k', '10000') -> chỉ số lớp của mình, hoặc None nếu không phải mệnh giá."""
+    t = str(name).strip().lower().replace(".", "").replace(",", "")
+    if t.endswith("k") and t[:-1].isdigit():
+        t = str(int(t[:-1]) * 1000)
+    t = t.lstrip("0")
+    return config.class_of(t) if t in config.CLASSES[1:] else None
 
 SOURCES = {
     #  tên         kiểu        thư mục con                                             tập mặc định  điều kiện
@@ -68,6 +92,8 @@ SOURCES = {
     "trongdat102": ("folder", "data",                                                   "trainval", "webcam"),
     "monhauvd":    ("yolo",   "Vietnamese Currency.v1i.yolov8",                         "trainval", "ban"),
     "hoang1910":   ("yolo",   "Money-Detection-1",                                      "test",     "cam_tay"),
+    # Roboflow BlindTrix "Money_VN_Regconization 2" (CC BY 4.0), tải bằng tay ở mục 1.3 (zip YOLOv8 giải nén vào blindtrix/)
+    "blindtrix":   ("yolo",   ".",                                                      "trainval", "cam_tay2"),
 }
 
 
@@ -257,6 +283,8 @@ def convert(name, preview=False):
                 out["cond"].append("nen" if it["label"] == config.BG else cond)
     else:
         items = load_yolo(root)
+        names = rf_names(root)
+        print(f"[{name}] lớp trong data.yaml: {names}")
         for it in items:
             img = read_rgb(it["path"])
             if img is None or not it["label_file"].exists():
@@ -267,11 +295,12 @@ def convert(name, preview=False):
             src_hash.append(dhash(img))
             src_key.append(it["key"])
             for c, x0, y0, x1, y1 in boxes:
-                if c >= len(RF_NAMES) or min(x1 - x0, y1 - y0) < 12:
+                k_cls = denom_class(names[c]) if c < len(names) else None
+                if k_cls is None or min(x1 - x0, y1 - y0) < 12:
                     continue
                 side = CROP_MARGIN * max(x1 - x0, y1 - y0)
                 out["images"].append(to96(crop_square(img, (x0 + x1) / 2, (y0 + y1) / 2, side)))
-                out["label"].append(config.class_of(RF_NAMES[c]))
+                out["label"].append(k_cls)
                 out["group_of_src"].append(k)
                 out["frame"].append(0)
                 out["cond"].append(cond if len(boxes) == 1 else f"{cond}_nhieu_to")
@@ -346,7 +375,7 @@ def main():
     ap.add_argument("--only", default=None, help="tên bộ, cách nhau dấu phẩy: " + ",".join(SOURCES))
     ap.add_argument("--preview", action="store_true", help="không ghi .npz, chỉ ghi ảnh xem thử")
     a = ap.parse_args()
-    names = a.only.split(",") if a.only else list(SOURCES)
+    names = a.only.split(",") if a.only else [n for n in SOURCES if (RAW / n).exists()]
     config.DATA_DIR.mkdir(parents=True, exist_ok=True)
     dss = {}
     for n in names:

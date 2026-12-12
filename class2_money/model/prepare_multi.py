@@ -31,6 +31,7 @@ def convert(name):
         print(f"[{name}] bỏ qua")
         return
     items = pp.load_yolo(root)
+    names = pp.rf_names(root)
     imgs, boxes, paths, rois, hashes, keys = [], [], [], [], [], []
     for it in items:                                  # cùng thứ tự, cùng điều kiện với prepare_public.convert
         img = pp.read_rgb(it["path"])
@@ -49,10 +50,10 @@ def convert(name):
         paths.append(str(it["path"].relative_to(config.DATA_DIR)))
         rois.append((x0, y0, side))
         for c, bx0, by0, bx1, by1 in pp.read_yolo_boxes(it["label_file"], w, h):
-            if c >= len(pp.RF_NAMES):
+            k_cls = pp.denom_class(names[c]) if c < len(names) else None
+            if k_cls is None:
                 continue
-            boxes.append((k, ((bx0 + bx1) / 2 - x0) * s, ((by0 + by1) / 2 - y0) * s, (bx1 - bx0) * s, (by1 - by0) * s,
-                          config.class_of(pp.RF_NAMES[c])))
+            boxes.append((k, ((bx0 + bx1) / 2 - x0) * s, ((by0 + by1) / 2 - y0) * s, (bx1 - bx0) * s, (by1 - by0) * s, k_cls))
     groups = pp.group_items(hashes, keys)
     split = [pp.split_of(name, int(g), default_split) for g in groups]
     MULTI_DIR.mkdir(parents=True, exist_ok=True)
@@ -69,7 +70,7 @@ def convert(name):
             print(f"   {sp:5s} {int(m.sum()):5d} ảnh; số ảnh có 1/2/3/4/5/6+ tờ: {hist[1:].tolist()}")
 
 
-def load(names=("monhauvd", "hoang1910")):
+def load(names=("monhauvd", "hoang1910", "blindtrix")):
     """Gộp các bộ nhiều tờ. Trả về dict mảng; boxes đã đổi chỉ số ảnh sang chỉ số trong bộ gộp."""
     parts, off = [], 0
     for n in names:
@@ -88,7 +89,7 @@ def load(names=("monhauvd", "hoang1910")):
 
 
 def main():
-    for n in ("monhauvd", "hoang1910"):
+    for n in ("monhauvd", "hoang1910", "blindtrix"):
         convert(n)
     (MULTI_DIR / "README.json").write_text(json.dumps({"size": SIZE, "classes": config.CLASSES}, ensure_ascii=False))
 

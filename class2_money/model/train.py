@@ -101,6 +101,7 @@ def main():
     ap.add_argument("--first-last", type=int, default=None, choices=[8], help="giữ conv1 và fc ở int8 khi --wbits 4")
     ap.add_argument("--tag", default="", help="hậu tố tên lượt chạy")
     ap.add_argument("--seed", type=int, default=config.SEED)
+    ap.add_argument("--workers", type=int, default=config.NUM_WORKERS, help="số tiến trình tăng cường song song")
     ap.add_argument("--wb", type=float, default=None, help=f"lệch cân bằng trắng khi tăng cường (mặc định {config.WB_JITTER})")
     a = ap.parse_args()
     if a.wb is not None:                               # bật tăng cường màu mạnh: --wb 0.25 (kèm độ bão hòa 0,6–1,3)
@@ -132,7 +133,8 @@ def main():
 
     train_set = data.FrameDataset(ds, parts["train"], img, gray, train=True, seed=a.seed)
     sampler = data.balanced_sampler(ds["label"][parts["train"]], a.seed)
-    loader = torch.utils.data.DataLoader(train_set, batch_size=a.batch, sampler=sampler, num_workers=0)
+    loader = torch.utils.data.DataLoader(train_set, batch_size=a.batch, sampler=sampler, num_workers=a.workers,
+                                         persistent_workers=a.workers > 0)
     val_fn = lambda m: evaluate.evaluate_frames(ds, parts["val"], evaluate.float_predictor(m, img, gray))["acc"]
     ck_base = {"arch": arch, "img": img, "gray": gray, "run": run, "sources": sources, "seed": a.seed,
                "wb": config.WB_JITTER}
