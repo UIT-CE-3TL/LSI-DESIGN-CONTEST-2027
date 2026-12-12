@@ -47,3 +47,27 @@ Các điểm ở `TONG_QUAN.md` mục 8 **chưa chốt riêng từng điểm**; 
 
 **Chưa chạy được:** huấn luyện, QAT, `quantize.py` (cần PyTorch; máy của Claude bị chặn tải PyTorch hôm nay). Sẽ chạy trong một phiên mới
 có PyTorch; nhóm chạy lại trên laptop theo `documentation/08_CHAY_TU_A_DEN_Z.md` Phần A để so.
+
+## 12/12/2026
+
+### Quyết định cách làm việc
+
+- Ngọc Thắng yêu cầu Claude làm tiếp **từ A đến Z**: thử **nhiều kiến trúc** (như vòng chọn B3c của Class 1) rồi chọn
+  những bản tốt nhất; chạy luôn huấn luyện; viết đủ tài liệu kiểu `class1_level2/` và `class2_vehicle/`; lộ trình phần cứng cụ thể.
+- Việc nhóm phải làm bằng tay được chia thành mục nhỏ trong [`VIEC_CUA_BAN.md`](VIEC_CUA_BAN.md). Claude gửi **từng mục một**
+  trong chat; xong mục nào thì đánh `[x]` và ghi nhật ký ở đây.
+- Giao code bằng patch vào `D:\LSI DESIGN\reference\`, nhóm chạy `git am` rồi `git push` trên nhánh `class2-money`.
+
+### Dữ liệu công khai tìm được (chưa kiểm tra giấy phép từng bộ)
+
+Máy của Claude chỉ vào được GitHub (Kaggle, Roboflow, Hugging Face bị chặn), nên dùng các repo GitHub công khai có kèm ảnh:
+
+| Repo | Nội dung | Dùng cho |
+|---|---|---|
+| `anh10010/VND_banknotes_classification_streamlit_app` | khoảng 5.200 ảnh, thư mục theo 9 mệnh giá 1.000 – 500.000 | Chế độ 1 |
+| `Hoang-1910/yolo_vietnamese_currency` | bản xuất Roboflow "Money-Detection-1", khoảng 3.100 ảnh có khung bao | Cắt từng tờ (chế độ 1), nhiều tờ (chế độ 2) |
+| `MonHauVD/nhan_dang_tien_Viet_Nam` | bản xuất Roboflow "Vietnamese Currency v1", khoảng 2.200 ảnh có khung bao | Như trên |
+| `trongdat102/Vietnamese-currency-recognition` | khoảng 4.100 ảnh, 4 thư mục (00000, 10000, 20000, 50000) | Có thể có ảnh nền |
+
+Bộ lớn hơn trên Roboflow/Kaggle (ví dụ BlindTrix "Money_VN_Regconization 2", CC BY 4.0) phải tải từ laptop của nhóm (mục 1.3).
+Các bộ công khai **không có mã tờ, mã buổi quay**: chỉ dùng để so sánh kiến trúc sơ bộ; mô hình đi thi phải chấm trên tập test tự quay.

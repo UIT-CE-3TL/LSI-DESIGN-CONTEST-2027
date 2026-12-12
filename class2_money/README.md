@@ -33,6 +33,7 @@ Hai mạng dùng **chung một lõi tính tích chập** trên FPGA, chỉ khác
 | [`docs/CAU_TRUC_CODE.md`](docs/CAU_TRUC_CODE.md) | Code: mỗi file làm gì, dùng lại gì của `class2_vehicle/`, lệnh chạy mẫu |
 | [`docs/HUONG_DAN_MAY_BAN.md`](docs/HUONG_DAN_MAY_BAN.md) | Từng bước trên laptop (WSL), Windows (Vivado) và Raspberry Pi |
 | [`docs/DEMO.md`](docs/DEMO.md) | Kịch bản demo, bố trí, phương án dự phòng, dàn ý 10 slide |
+| [`docs/VIEC_CUA_BAN.md`](docs/VIEC_CUA_BAN.md) | **Checklist việc nhóm làm bằng tay**, chia mục nhỏ; Claude gửi từng mục trong chat |
 | [`docs/PLAN.md`](docs/PLAN.md) | Kế hoạch theo tuần tới 31/01/2027 (chế độ 1 trước, chế độ 2 sau), cổng quyết định |
 | [`docs/NHAT_KY.md`](docs/NHAT_KY.md) | Nhật ký quyết định và kết quả theo ngày |
 
