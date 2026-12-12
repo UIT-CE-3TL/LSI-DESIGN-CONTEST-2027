@@ -49,7 +49,8 @@ def layer_descriptors(layers, img, in_ch):
     rows, s, c_in, w_base, b_base = [], img, in_ch, 0, 0
     for L in layers:
         out_ch = L["w"].shape[0]
-        rows.append({"name": L["name"], "type": 0 if L["type"] == "conv" else 1, "in_ch": int(c_in if L["type"] == "conv" else L["w"].shape[1]),
+        rows.append({"name": L["name"], "type": {"conv": 0, "fc": 1, "head": 2}[L["type"]],
+                     "in_ch": int(c_in if L["type"] == "conv" else L["w"].shape[1]),
                      "out_ch": int(out_ch), "in_size": int(s), "pool": int(bool(L.get("pool"))),
                      "shift": int(L.get("shift", 0)), "wbits": int(L["wbits"]), "w_base": w_base, "b_base": b_base})
         w_base += int(L["w"].size)
@@ -126,7 +127,7 @@ def main():
               "Tầng fc: `logit = Σ W·x + b` (int32), x trải phẳng theo (kênh, hàng, cột).", "",
               "## Bảng mô tả tầng (`layers.mem`, `layers.json`)", "",
               "Mỗi tầng 9 dòng 16 bit trong `layers.mem`, theo thứ tự: " + ", ".join(f"`{f}`" for f in DESC_FIELDS) +
-              ". `type` 0 = conv 3×3 + ReLU (+ pool), 1 = Linear. `w_base`, `b_base` là địa chỉ (đếm theo phần tử) "
+              ". `type` 0 = conv 3×3 + ReLU (+ pool), 1 = Linear, 2 = conv 1×1 từng ô (bộ tìm tờ). `w_base`, `b_base` là địa chỉ (đếm theo phần tử) "
               "trong `weights/all_w.mem`, `weights/all_b.mem`.", "",
               "| " + " | ".join(["tầng"] + DESC_FIELDS) + " |", "|" + "---|" * (len(DESC_FIELDS) + 1)]
     lines += ["| " + " | ".join([r["name"]] + [str(r[k]) for k in DESC_FIELDS]) + " |" for r in desc]

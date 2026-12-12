@@ -1,4 +1,5 @@
 """Lượng tử hóa dùng chung: gộp BN, chọn thang lũy thừa của 2, làm tròn giả để huấn luyện kèm lượng tử hóa (QAT).
+Dùng cho cả bộ phân loại (net.py, tầng cuối "fc") và bộ tìm tờ (finder.py, tầng cuối "head" = conv 1x1 từng ô).
 
 Dùng ở hai nơi:
   - train.py --qat:  tinh chỉnh mạng khi trọng số/activation bị làm tròn giả về int8 hoặc int4 (QAT);
@@ -40,8 +41,13 @@ def fold_bn(model):
         i += int(pool)
         layers.append({"name": f"conv{idx}", "type": "conv", "w": w, "b": b, "pool": bool(pool)})
         idx += 1
-    layers.append({"name": "fc", "type": "fc", "w": model.fc.weight.detach().double().numpy(),
-                   "b": model.fc.bias.detach().double().numpy(), "pool": False})
+    if hasattr(model, "head"):                          # bộ tìm tờ (finder.py): conv 1x1 cho từng ô của lưới
+        w = model.head.weight.detach().double().numpy()
+        layers.append({"name": "head", "type": "head", "w": w.reshape(w.shape[0], w.shape[1]),
+                       "b": model.head.bias.detach().double().numpy(), "pool": False})
+    else:
+        layers.append({"name": "fc", "type": "fc", "w": model.fc.weight.detach().double().numpy(),
+                       "b": model.fc.bias.detach().double().numpy(), "pool": False})
     return layers
 
 
@@ -93,6 +99,8 @@ class FoldedNet(nn.Module):
                     x = F.max_pool2d(x, 2)
                 if quant:
                     f_in = self.qcfg[i]["f_out"]
+            elif t == "head":                           # conv 1x1 = Linear dùng chung cho mọi ô
+                x = F.conv2d(x, w[:, :, None, None], b)
             else:
                 x = F.linear(torch.flatten(x, 1), w, b)
         return x

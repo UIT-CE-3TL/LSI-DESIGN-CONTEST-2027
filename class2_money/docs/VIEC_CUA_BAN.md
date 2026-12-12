@@ -18,8 +18,9 @@ Ký hiệu: `[ ]` chưa làm · `[x]` xong · ⏳ đang làm.
 ## Phần 1 – Dữ liệu công khai (có ảnh tiền thật ngay, chưa cần tự quay)
 
 - [x] 1.1 Tải các bộ ảnh tiền Việt công khai trên GitHub về laptop (script tải sẵn)
-- [ ] 1.2 Chuyển các bộ đó thành file `.npz` của đề tài (`prepare_public.py`)
-- [ ] 1.3 (Nên làm) Tạo tài khoản Roboflow miễn phí, tải thêm bộ lớn hơn
+- [x] 1.2 Chuyển các bộ đó thành file `.npz` của đề tài (`prepare_public.py`)
+- [ ] 1.3 (Nên làm) Tạo tài khoản Roboflow miễn phí, tải thêm bộ lớn hơn (BlindTrix)
+- [ ] 1.4 Chạy một phần vòng sàng lọc kiến trúc trên laptop (4 mạng lớn: B3c_32c, E8_64c, M12_64c, M16_64c)
 
 ## Phần 2 – Dữ liệu của nhóm (tự quay)
 

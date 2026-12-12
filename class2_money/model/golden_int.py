@@ -18,6 +18,7 @@ Tầng conv 3x3 (padding 1 bằng số 0), mọi tầng conv đều có MaxPool 
     y   = min(max(y, 0), 255)                                              (ReLU + bão hòa 8 bit)
     y   = max của từng ô 2x2                                               (MaxPool)
 Tầng fc:  x được trải phẳng theo thứ tự (kênh, hàng, cột);  logit[k] = Σ_i W[k, i] × x[i] + b[k]   (int32)
+Tầng head (chỉ có ở bộ tìm tờ L8, finder.py): conv 1x1, logit[k, h, w] = Σ_c W[k, c] × x[c, h, w] + b[k]   (int32)
 Kết quả:  lớp = argmax logit (bằng điểm lấy chỉ số NHỎ hơn);  margin = logit lớn nhất − logit lớn nhì  (int32)
           Đổi margin sang số thực (để so với ngưỡng T): margin / 2^f_logit, f_logit = f_acc của tầng fc.
 
@@ -91,6 +92,8 @@ def infer(images, layers, gray=False, keep=False):
             x = requant_relu(conv3x3_int(x, L["w"], L["b"]), L["shift"])
             if L["pool"]:
                 x = maxpool2(x)
+        elif L["type"] == "head":                       # bộ tìm tờ: conv 1x1, mỗi ô một bộ logit int32
+            x = np.einsum("nchw,kc->nkhw", x, L["w"]) + L["b"][None, :, None, None]
         else:                                           # fc: trải phẳng (kênh, hàng, cột)
             x = x.reshape(len(x), -1) @ L["w"].T + L["b"][None, :]
         trace.append((L["name"], x))

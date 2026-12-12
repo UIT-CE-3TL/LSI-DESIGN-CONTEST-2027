@@ -98,3 +98,17 @@ Các bộ công khai **không có mã tờ, mã buổi quay**: chỉ dùng để
 Mô tả kiến trúc đổi sang danh sách tầng (số kênh, có pool không) giống `class1_level2/model/net.py`. 8 họ: `T4`, `M8`, `M12`,
 `M16` (4 conv, đều có pool, khác độ rộng), `D8` (M8 + conv 64 ở 4×4, ý tưởng B3c), `E8` (cặp conv ở 8×8, ý tưởng E2_lite),
 `P5` (5 lần pool, Linear nhỏ), `B3c` (đúng kiến trúc Class 1, ảnh 32×32). `python model/net.py --all` in bảng tham số/MAC.
+
+### Tối 12/12
+
+- 1.2 (nhóm): `prepare_public.py` + `data.py` trên laptop cho **đúng từng con số** như máy Claude (18.841 ảnh; train 12.536 /
+  val 2.366 / test 3.939; không rò rỉ).
+- Claude: vòng sàng lọc 12 biến thể (`thi_nghiem.py --round sang_loc --epochs 15`) chạy trên máy Claude; vì máy Claude chậm
+  (2 nhân, khoảng 1 phút/epoch), 4 mạng lớn nhất chuyển sang laptop (mục 1.4). Nguồn của vòng sàng lọc cố định 4 bộ `pub_*`
+  (`thi_nghiem.ROUND_SOURCES`) để hai máy chạy giống nhau dù sau này thêm bộ BlindTrix.
+- Kết quả đầu tiên: `T4_64c` đúng val 74,6% nhưng **test khác nguồn chỉ 38,9%**, rủi ro một lần nhìn (khung "chắc" mà sai)
+  62,8%. Mạng tí hon học theo phòng/người quay chứ chưa học được tờ tiền. Đây đúng là lý do tập test phải khác nguồn.
+- Chế độ 2, code mới: `prepare_multi.py` (ảnh nhiều tờ có khung bao, cùng cách chia tập với chế độ 1), `make_composite.py`
+  (3.000 ảnh ghép, chỉ dùng để train), `finder.py` (bộ tìm tờ L8: train/eval/quantize/show), `doc_tong.py` (trọn chuỗi: tìm tờ →
+  cắt → phân loại → luật an toàn → tổng tiền). `qat.py`, `golden_int.py`, `quantize.py`, `export.py` hiểu thêm tầng `head`
+  (conv 1×1 từng ô) nên bộ tìm tờ cũng lượng tử hóa int8 và khớp từng bit (đã chạy thử 1 epoch: golden khớp PyTorch: có).

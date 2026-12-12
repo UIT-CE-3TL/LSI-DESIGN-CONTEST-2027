@@ -1,18 +1,33 @@
-"""Chạy loạt thí nghiệm so sánh biến thể của bộ phân loại, ghi bảng vào results.md.
+"""So sánh nhiều kiến trúc (giống vòng chọn B3c của Class 1): huấn luyện từng biến thể, chấm, ghi bảng so sánh.
 
 Chạy (trong class2_money/):
-    python model/thi_nghiem.py                                     # 5 lượt mặc định
-    python model/thi_nghiem.py --only M8_64c,M8_64g --epochs 20
-    python model/thi_nghiem.py --skip-train                        # chỉ chấm lại các checkpoint đã có
-    nohup python -u model/thi_nghiem.py > ~/money_tn.log 2>&1 &    # chạy nền
+    python model/thi_nghiem.py --list                                  # liệt kê các biến thể
+    python model/thi_nghiem.py --round sang_loc --epochs 15            # vòng 1: sàng lọc 12 biến thể, epoch ngắn
+    python model/thi_nghiem.py --only M8_64c,D8_64c --epochs 40        # vòng 2: vài biến thể, đủ epoch
+    python model/thi_nghiem.py --round sang_loc --skip-train           # chỉ chấm lại các checkpoint đã có
+    python model/thi_nghiem.py --only M12_64c,M16_64c --name sang_loc_b --epochs 15   # một phần vòng 1 trên máy khác
+    nohup python -u model/thi_nghiem.py --round sang_loc --epochs 15 > ~/money_tn.log 2>&1 &     # chạy nền
 
-Mỗi lượt gọi train.py (như gõ tay), rồi chấm trên tập VAL bằng mô hình float: độ chính xác từng khung và các chỉ số
-sau bỏ phiếu với ngưỡng mặc định. Chọn mô hình theo thứ tự: tỉ lệ đọc sai, độ chính xác, số MAC (model_spec.md mục 2).
+Mỗi biến thể: gọi train.py như gõ tay (tên lượt = <biến thể>[_<tag>]), rồi chấm mô hình FLOAT:
+  - val:  độ chính xác từng khung, và bỏ phiếu trên các chuỗi khung webcam thật (tỉ lệ đọc sai / đọc được);
+  - test: độ chính xác từng khung trên nguồn chưa từng thấy (với dữ liệu công khai: cả bộ hoang1910), và độ an toàn
+          một lần nhìn: trong các khung "chắc" (lớp ≠ nền, margin ≥ T) có bao nhiêu khung sai (rủi ro), và bao nhiêu
+          khung có tiền được coi là chắc (độ phủ).
+  - phần cứng: tham số, MAC, KB trọng số int8, bản đồ đặc trưng lớn nhất, thời gian tính @20 MHz với 32 làn MAC.
+Kết quả: mục "So sánh kiến trúc – <vòng>" trong results.md, file docs/so_sanh_kien_truc.md (tự sinh, không sửa tay)
+và hình model/figures/so_sanh_kien_truc.png.
+
+Luật chọn (docs/model_spec.md mục 2, documentation/12): ưu tiên (1) độ an toàn và độ chính xác trên test khác nguồn,
+(2) tỉ lệ đọc sai sau bỏ phiếu trên val, (3) ít MAC / ít trọng số. Mạng to hơn chỉ đáng dùng khi tốt hơn rõ.
 """
 
 import argparse
+import datetime
 import subprocess
 import sys
+import time
+
+import numpy as np
 
 import config
 import data
@@ -20,48 +35,193 @@ import evaluate
 import net
 import report
 
-VARIANTS = {                                                   # tên lượt -> tham số cho train.py
-    "M8_64c": ["--arch", "M8", "--img", "64"],
-    "M8_64g": ["--arch", "M8", "--img", "64", "--gray"],
-    "M8_48c": ["--arch", "M8", "--img", "48"],
-    "M8_96c": ["--arch", "M8", "--img", "96"],
-    "M16_64c": ["--arch", "M16", "--img", "64"],
+T_REF = config.MARGIN_T     # ngưỡng "chắc" dùng chung cho mọi biến thể khi so sánh (chưa chọn riêng từng mạng)
+
+
+def variant(arch, img, gray=False):
+    return config.run_name(arch, img, gray), ["--arch", arch, "--img", str(img)] + (["--gray"] if gray else [])
+
+
+VARIANTS = dict([                                # xếp từ rẻ đến đắt: dừng giữa chừng vẫn có các mạng nhỏ
+    variant("T4", 64), variant("M8", 32), variant("M8", 48), variant("D8", 48), variant("M8", 64),
+    variant("M8", 64, gray=True), variant("D8", 64), variant("P5", 64), variant("B3c", 32), variant("E8", 64),
+    variant("M12", 64), variant("M16", 64),
+])
+ROUNDS = {"sang_loc": list(VARIANTS)}
+# Nguồn dữ liệu cố định của từng vòng: máy nào chạy cũng giống nhau, kể cả khi thư mục data/ có thêm nguồn mới.
+ROUND_SOURCES = {"sang_loc": "pub_anh10010,pub_hoang1910,pub_monhauvd,pub_trongdat102"}
+ROLE = {                                         # một dòng giải thích mỗi biến thể để làm gì
+    "T4_64c": "nhỏ nhất: mạng tí hon còn đủ không?",
+    "M8_32c": "M8 với ảnh 32×32 (rẻ nhất về SPI và MAC)",
+    "M8_48c": "M8 với ảnh 48×48",
+    "M8_64c": "đề xuất ban đầu (mốc so sánh)",
+    "M8_64g": "M8 ảnh xám: màu có cần không?",
+    "M12_64c": "rộng 1,5 lần",
+    "M16_64c": "rộng 2 lần",
+    "D8_48c": "D8 với ảnh 48×48",
+    "D8_64c": "M8 + conv 64 ở 4×4 (ý tưởng B3c)",
+    "E8_64c": "cặp conv ở 8×8 (ý tưởng E2_lite)",
+    "P5_64c": "5 lần pool, Linear nhỏ",
+    "B3c_32c": "đúng kiến trúc B3c của Class 1 (dùng lại RTL)",
 }
+
+
+def parse_run(r):
+    arch, rest = r.split("_", 1)
+    size = rest.split("_")[0]
+    return arch, int(size[:-1]), size[-1] == "g"
+
+
+def single_frame_safety(res, T):
+    """Rủi ro và độ phủ của MỘT lần nhìn ở ngưỡng T (chưa bỏ phiếu)."""
+    y, c, m = res["y"], res["cls"], res["margin"]
+    sure = (c > 0) & (m >= T)
+    money = y > 0
+    risk = float((sure & (c != y)).sum() / max(sure.sum(), 1))
+    cover = float((sure & money & (c == y)).sum() / max(money.sum(), 1))
+    bg_false = float((sure & ~money).sum() / max((~money).sum(), 1))
+    return risk, cover, bg_false
+
+
+def score_run(r):
+    model, ck = evaluate.load_model(r)
+    ds = data.load_sources(ck["sources"])
+    parts = data.split(ds)
+    pred = evaluate.float_predictor(model, ck["img"], ck["gray"])
+    res_v = evaluate.evaluate_frames(ds, parts["val"], pred)
+    vote = evaluate.simulate_videos(ds, res_v, T_REF, config.VOTE_K, config.VOTE_N)
+    out = {"run": r, "arch": ck["arch"], "img": ck["img"], "gray": ck["gray"], "acc_val": res_v["acc"],
+           "doc_sai": vote["doc_sai"], "doc_duoc": vote["doc_duoc"], "nham_nen": vote["nham_nen"],
+           "epoch": ck.get("epoch"), "sources": ck["sources"]}
+    if len(parts["test"]):
+        res_t = evaluate.evaluate_frames(ds, parts["test"], pred)
+        out["acc_test"] = res_t["acc"]
+        out["risk"], out["cover"], out["bg_false"] = single_frame_safety(res_t, T_REF)
+        out["per_class_test"] = res_t["per_class"]
+    a, img, g = ck["arch"], ck["img"], ck["gray"]
+    out.update(params=net.deploy_params(a, img, g), macs=net.total_macs(a, img, g), act=net.max_act_bytes(a, img, g),
+               spec=net.spec_text(a))
+    return out
+
+
+def fmt_pct(v):
+    return "–" if v is None or (isinstance(v, float) and np.isnan(v)) else f"{100 * v:.1f}"
+
+
+def table(rows):
+    head = ("| Biến thể | Tầng | Vai trò | Đúng val % | Đúng **test** % (nguồn khác) | Rủi ro 1 lần nhìn % (test) | "
+            "Độ phủ % (test) | Đọc sai sau bỏ phiếu % (val) | Đọc được % (val) | Tham số | Triệu MAC | KB int8 | "
+            "ms @20 MHz, 32 làn | Phút train |")
+    lines = [head, "|" + "---|" * 14]
+    for o in rows:
+        lines.append(
+            f"| `{o['run']}` | {o['spec']} | {ROLE.get(o.get('base', o['run']), '')} | {fmt_pct(o['acc_val'])} | "
+            f"**{fmt_pct(o.get('acc_test'))}** | {fmt_pct(o.get('risk'))} | {fmt_pct(o.get('cover'))} | "
+            f"{fmt_pct(o['doc_sai'])} | {fmt_pct(o['doc_duoc'])} | {o['params']:,} | {o['macs'] / 1e6:.2f} | "
+            f"{o['params'] / 1000:.1f} | {o['macs'] / 32 / 20e6 * 1e3:.1f} | {o.get('minutes', '–')} |")
+    return "\n".join(lines)
+
+
+def per_class_table(rows):
+    lines = ["| Biến thể | " + " | ".join(config.CLASS_VI) + " |", "|" + "---|" * (config.NUM_CLASSES + 1)]
+    for o in rows:
+        if "per_class_test" in o:
+            lines.append(f"| `{o['run']}` | " + " | ".join(fmt_pct(v) for v in o["per_class_test"]) + " |")
+    return "\n".join(lines)
+
+
+def plot(rows, path):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    fig, ax = plt.subplots(figsize=(7.5, 4.6))
+    for o in rows:
+        if "acc_test" not in o:
+            continue
+        ax.scatter(o["macs"] / 1e6, 100 * o["acc_test"], s=20 + o["params"] / 1500, color="#2a6fb0", alpha=0.75)
+        ax.annotate(o["run"], (o["macs"] / 1e6, 100 * o["acc_test"]), fontsize=7, xytext=(4, 3),
+                    textcoords="offset points")
+    ax.set_xlabel("triệu MAC mỗi lần nhìn (ít hơn = nhanh hơn, mạch nhỏ hơn)")
+    ax.set_ylabel("đúng trên test khác nguồn (%)")
+    ax.set_title("So sánh kiến trúc (kích thước chấm ~ số tham số)", fontsize=10)
+    ax.grid(alpha=0.3)
+    fig.tight_layout()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, dpi=130)
+    plt.close(fig)
+
+
+def write_doc(rows, round_name, epochs):
+    rows = sorted(rows, key=lambda o: -(o.get("acc_test") or 0))
+    fig = config.FIG_DIR / "so_sanh_kien_truc.png"
+    plot(rows, fig)
+    src = ", ".join(rows[0]["sources"]) if rows else ""
+    body = (f"> Ghi bởi `python model/thi_nghiem.py --round {round_name}` ({epochs} epoch mỗi biến thể) lúc "
+            f"{datetime.datetime.now():%Y-%m-%d %H:%M}. Mô hình float; nguồn {src}. Ngưỡng \"chắc\" T = {T_REF} "
+            f"(margin logit), bỏ phiếu K/N = {config.VOTE_K}/{config.VOTE_N}. Xếp theo độ chính xác test.\n\n"
+            + table(rows) + "\n\nĐộ chính xác từng lớp trên test (%):\n\n" + per_class_table(rows))
+    report.update_section(f"So sánh kiến trúc – {round_name}", body)
+    doc = config.CLASS_ROOT / "docs" / "so_sanh_kien_truc.md"
+    old = doc.read_text(encoding="utf-8") if doc.exists() else ""
+    head = ("# So sánh kiến trúc – bộ phân loại tờ tiền\n\n"
+            "> File này **tự sinh** bởi `python model/thi_nghiem.py` – không sửa tay. Giải thích cách đọc và lý do "
+            "chọn: [`../documentation/12_SO_SANH_KIEN_TRUC.md`](../documentation/12_SO_SANH_KIEN_TRUC.md).\n")
+    sections = {}
+    if old:                                           # giữ các vòng khác đã có trong file
+        for part in old.split("\n## ")[1:]:
+            title, _, rest = part.partition("\n")
+            sections[title.strip()] = rest.strip()
+    sections[f"Vòng {round_name}"] = (body + f"\n\n![So sánh]({'../model/figures/' + fig.name})")
+    text = head + "".join(f"\n## {t}\n\n{b}\n" for t, b in sections.items())
+    doc.write_text(text, encoding="utf-8")
+    print(f"✓ Đã ghi {doc.relative_to(config.CLASS_ROOT)} và mục trong results.md")
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--only", default=None, help="danh sách lượt, cách nhau dấu phẩy")
+    ap.add_argument("--round", default=None, choices=list(ROUNDS), help="một vòng định sẵn")
+    ap.add_argument("--only", default=None, help="danh sách biến thể, cách nhau dấu phẩy")
+    ap.add_argument("--name", default=None, help="tên vòng khi dùng --only (mặc định: chon_loc)")
     ap.add_argument("--sources", default=None)
     ap.add_argument("--epochs", type=int, default=None)
+    ap.add_argument("--tag", default="", help="hậu tố tên lượt (ví dụ s2 khi chạy lại với seed khác)")
+    ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--skip-train", action="store_true")
+    ap.add_argument("--list", action="store_true")
     a = ap.parse_args()
-    runs = a.only.split(",") if a.only else list(VARIANTS)
+    if a.list:
+        for r, args in VARIANTS.items():
+            arch, img, g = parse_run(r)
+            print(f"{r:10s} {net.spec_text(arch):24s} {net.total_macs(arch, img, g) / 1e6:6.2f} triệu MAC  {ROLE.get(r, '')}")
+        return
+    runs = a.only.split(",") if a.only else ROUNDS[a.round or "sang_loc"]
+    round_name = a.name or a.round or ("chon_loc" if a.only else "sang_loc")
+    if a.sources is None and round_name.startswith("sang_loc"):
+        a.sources = ROUND_SOURCES["sang_loc"]
+    rows = []
     for r in runs:
         if r not in VARIANTS:
-            raise SystemExit(f"Không biết lượt {r}; có: {', '.join(VARIANTS)}")
+            raise SystemExit(f"Không biết biến thể {r}; xem --list")
+        run = r + (f"_{a.tag}" if a.tag else "")
+        minutes = None
         if not a.skip_train:
             cmd = [sys.executable, "-u", str(config.CLASS_ROOT / "model" / "train.py"), *VARIANTS[r]]
             cmd += ["--sources", a.sources] if a.sources else []
             cmd += ["--epochs", str(a.epochs)] if a.epochs else []
+            cmd += ["--tag", a.tag] if a.tag else []
+            cmd += ["--seed", str(a.seed)] if a.seed is not None else []
             print(">>", " ".join(cmd[1:]), flush=True)
+            t0 = time.time()
             subprocess.run(cmd, check=True)
-
-    lines = ["| Lượt | Ảnh vào | Tham số | Triệu MAC | Đúng từng khung (val) | Đọc sai | Đọc được | Chưa rõ | Nhầm trên nền |",
-             "|---|---|---|---|---|---|---|---|---|"]
-    for r in runs:
-        model, ck = evaluate.load_model(r)
-        ds = data.load_sources(ck["sources"])
-        res = evaluate.evaluate_frames(ds, data.split(ds)["val"], evaluate.float_predictor(model, ck["img"], ck["gray"]))
-        v = evaluate.simulate_videos(ds, res, config.MARGIN_T, config.VOTE_K, config.VOTE_N)
-        lines.append(f"| {r} | {ck['img']} {'xám' if ck['gray'] else 'màu'} | {net.deploy_params(ck['arch'], ck['img'], ck['gray']):,} | "
-                     f"{net.total_macs(ck['arch'], ck['img'], ck['gray']) / 1e6:.2f} | {res['acc']:.3f} | {v['doc_sai']:.3f} | "
-                     f"{v['doc_duoc']:.3f} | {v['chua_ro']:.3f} | {v['nham_nen']} |")
-    table = "\n".join(lines)
-    print(table)
-    report.update_section("So sánh biến thể (thi_nghiem.py)",
-                          f"> Ghi bởi `python model/thi_nghiem.py{f' --only {a.only}' if a.only else ''}` – mô hình float, "
-                          f"tập val, ngưỡng mặc định T = {config.MARGIN_T}, K/N = {config.VOTE_K}/{config.VOTE_N}.\n\n{table}")
+            minutes = round((time.time() - t0) / 60, 1)
+        o = score_run(run)
+        o["minutes"] = minutes
+        o["run"], o["base"] = run, r
+        rows.append(o)
+        print(f"   {run}: đúng val {o['acc_val']:.3f}, đúng test {o.get('acc_test', float('nan')):.3f}, "
+              f"rủi ro {o.get('risk', float('nan')):.3f}, đọc sai (val) {o['doc_sai']:.3f}", flush=True)
+        write_doc(rows, round_name, a.epochs or config.EPOCHS)   # ghi sau mỗi biến thể: dừng giữa chừng vẫn có bảng
+    print(table(sorted(rows, key=lambda o: -(o.get("acc_test") or 0))))
 
 
 if __name__ == "__main__":

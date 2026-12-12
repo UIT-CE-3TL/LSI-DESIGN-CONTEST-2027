@@ -57,6 +57,8 @@ def torch_int_forward(q_layers, x_int):
             x = torch.floor((F.conv2d(x, w, b, padding=1) + 2 ** (s - 1)) / 2 ** s).clamp(0, 255)
             if q["pool"]:
                 x = F.max_pool2d(x, 2)
+        elif q["type"] == "head":
+            x = F.conv2d(x, w[:, :, None, None], b)
         else:
             x = F.linear(torch.flatten(x, 1), w, b)
     return x.numpy().astype(np.int64)
