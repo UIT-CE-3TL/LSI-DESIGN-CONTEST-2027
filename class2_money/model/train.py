@@ -89,7 +89,7 @@ def plot(history, run):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--arch", default=config.DEFAULT_ARCH, choices=list(config.ARCHS))
-    ap.add_argument("--img", type=int, default=config.IMG_SIZE, choices=[48, 64, 96])
+    ap.add_argument("--img", type=int, default=config.IMG_SIZE, choices=[32, 48, 64, 96])
     ap.add_argument("--gray", action="store_true", help="dùng ảnh xám (mặc định ảnh màu)")
     ap.add_argument("--sources", default=None, help="các nguồn trong data/class2_money/, cách nhau dấu phẩy")
     ap.add_argument("--epochs", type=int, default=None, help=f"mặc định {config.EPOCHS} (float), {config.QAT_EPOCHS} (QAT)")

@@ -12,12 +12,12 @@ Ký hiệu: `[ ]` chưa làm · `[x]` xong · ⏳ đang làm.
 
 ## Phần 0 – Chuẩn bị máy
 
-- [ ] 0.1 Lấy nhánh `class2-money` về laptop và áp patch đầu tiên (file checklist này)
-- [ ] 0.2 Kiểm tra môi trường Python (PyTorch, OpenCV) chạy được code `class2_money/`
+- [x] 0.1 Lấy nhánh `class2-money` về laptop và áp patch đầu tiên (file checklist này)
+- [x] 0.2 Kiểm tra môi trường Python (PyTorch, OpenCV) chạy được code `class2_money/`
 
 ## Phần 1 – Dữ liệu công khai (có ảnh tiền thật ngay, chưa cần tự quay)
 
-- [ ] 1.1 Tải các bộ ảnh tiền Việt công khai trên GitHub về laptop (script tải sẵn)
+- [x] 1.1 Tải các bộ ảnh tiền Việt công khai trên GitHub về laptop (script tải sẵn)
 - [ ] 1.2 Chuyển các bộ đó thành file `.npz` của đề tài (`prepare_public.py`)
 - [ ] 1.3 (Nên làm) Tạo tài khoản Roboflow miễn phí, tải thêm bộ lớn hơn
 

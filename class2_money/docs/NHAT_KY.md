@@ -71,3 +71,30 @@ Máy của Claude chỉ vào được GitHub (Kaggle, Roboflow, Hugging Face b�
 
 Bộ lớn hơn trên Roboflow/Kaggle (ví dụ BlindTrix "Money_VN_Regconization 2", CC BY 4.0) phải tải từ laptop của nhóm (mục 1.3).
 Các bộ công khai **không có mã tờ, mã buổi quay**: chỉ dùng để so sánh kiến trúc sơ bộ; mô hình đi thi phải chấm trên tập test tự quay.
+
+### Việc nhóm đã làm (theo `VIEC_CUA_BAN.md`)
+
+- 0.1 Lấy nhánh `class2-money`, áp patch checklist, push (commit `447c37b` trên GitHub).
+- 0.2 Môi trường laptop: PyTorch 2.15 (CPU, 4 luồng), OpenCV 5.1, NumPy 2.5; 8 nhân, RAM 7,3 GB; ổ WSL còn 921 GB, ổ D còn 76 GB.
+- 1.1 Tải 4 bộ công khai về `data/class2_money/raw_public/` (4,7 GB kể cả lịch sử git): anh10010 4,0 GB, hoang1910 209 MB,
+  monhauvd 186 MB, trongdat102 274 MB.
+
+### Claude: dữ liệu công khai -> .npz (`model/prepare_public.py`)
+
+- Xem ảnh mẫu: `anh10010` là khung webcam một người giơ tờ trước mặt (rất giống cảnh dùng thật); `trongdat102` cũng là
+  webcam, thư mục `00000` là **nền** (tay không, không tiền); hai bộ Roboflow có khung bao, `monhauvd` nhiều ảnh nhiều tờ trên bàn.
+  Hai bộ webcam bị **lật gương** (chữ số ngược) như webcam selfie; hoang1910 có bản lật ngang do Roboflow tăng cường.
+- Giấy phép: hai bộ Roboflow ghi CC BY 4.0; anh10010, trongdat102 không ghi giấy phép → chỉ thí nghiệm nội bộ, không commit ảnh
+  (kể cả ảnh xem thử `model/figures/public_mau.jpg`, đã thêm vào `.gitignore`).
+- Chia tập: lần đầu gom ảnh gần trùng bằng mã băm cho cả 4 bộ thì **hỏng** (bộ webcam nền giống nhau nên cả lớp dính một nhóm,
+  trongdat102 còn 3 nhóm). Đổi: bộ webcam chia theo khối 60 khung liền nhau, bỏ 8 khung mỗi bên ranh giới hai tập; bộ Roboflow
+  gom theo tên ảnh gốc + ảnh trùng gần tuyệt đối.
+- **Tập test = cả bộ hoang1910** (người khác, máy khác, phòng khác), mô hình không bao giờ thấy khi huấn luyện.
+- Kết quả: 18.841 ảnh 96×96 – train 12.536, val 2.366, test 3.939; lớp nào cũng có ở cả 3 tập; `data.py`: không rò rỉ.
+- Huấn luyện thử `M8_64c` 1 epoch trên máy Claude (2 nhân): 0,6 phút/epoch, đúng val 0,490 sau 1 epoch (chỉ để đo thời gian).
+
+### Claude: nhiều kiến trúc (`config.ARCHS`, `net.py`)
+
+Mô tả kiến trúc đổi sang danh sách tầng (số kênh, có pool không) giống `class1_level2/model/net.py`. 8 họ: `T4`, `M8`, `M12`,
+`M16` (4 conv, đều có pool, khác độ rộng), `D8` (M8 + conv 64 ở 4×4, ý tưởng B3c), `E8` (cặp conv ở 8×8, ý tưởng E2_lite),
+`P5` (5 lần pool, Linear nhỏ), `B3c` (đúng kiến trúc Class 1, ảnh 32×32). `python model/net.py --all` in bảng tham số/MAC.

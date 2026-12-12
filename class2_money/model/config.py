@@ -46,13 +46,30 @@ GRAYSCALE = False           # mặc định ẢNH MÀU: màu là đặc trưng m
 FRAME_FPS = 4               # số khung mỗi giây khi trích từ video (extract_frames --every 0.25)
 
 # ---- Kiến trúc ---------------------------------------------------------------------------------
-# Số kênh của 4 tầng conv 3x3; mỗi tầng có MaxPool 2x2 -> ảnh 64 còn 4x4 -> Linear (c4*4*4) -> 10.
+# Mỗi kiến trúc là danh sách tầng conv 3x3, mỗi tầng (số kênh ra, có MaxPool 2x2 sau tầng không), giống cách
+# class1_level2/model/net.py mô tả B3c, E2_lite. Sau tầng conv cuối là Linear (kênh x cạnh x cạnh) -> 10 logit.
+# Cạnh ảnh vào phải chia hết cho 2^(số tầng có pool). Bảng so sánh: docs/so_sanh_kien_truc.md (thi_nghiem.py sinh).
+P, F = True, False
 ARCHS = {
-    "M8": (8, 16, 32, 32),      # đề xuất: 20.410 tham số, 3.838.976 MAC với ảnh 64 màu
-    "M16": (16, 32, 64, 64),    # rộng gấp đôi: khoảng 3,5 lần MAC, để xem còn tăng được bao nhiêu
+    # Họ M: 4 tầng conv, tầng nào cũng có pool (giống thân F8 của class2_vehicle). Chỉ khác độ rộng.
+    "T4":  ((4, P), (8, P), (16, P), (16, P)),                 # rất nhỏ: xem mạng nhỏ nhất còn đủ tốt không
+    "M8":  ((8, P), (16, P), (32, P), (32, P)),                # đề xuất ban đầu (20.410 tham số với ảnh 64 màu)
+    "M12": ((12, P), (24, P), (48, P), (48, P)),               # rộng 1,5 lần
+    "M16": ((16, P), (32, P), (64, P), (64, P)),               # rộng 2 lần
+    # Họ D: như M8 + một conv ở độ phân giải thấp nhất (ý tưởng B3c của Class 1: thêm sức học mà ít tốn MAC).
+    "D8":  ((8, P), (16, P), (32, P), (32, P), (64, F)),
+    # Họ E: cặp conv kép ở 8x8 (ý tưởng E2_lite của Class 1).
+    "E8":  ((8, P), (16, P), (32, P), (32, F), (64, P)),
+    # Họ P5: 5 lần pool -> lớp Linear rất nhỏ (ảnh 64 còn 2x2).
+    "P5":  ((8, P), (16, P), (32, P), (32, P), (64, P)),
+    # B3c của Class 1, dùng nguyên kiến trúc (ảnh 32x32 màu): nếu đủ tốt thì dùng lại được gần hết RTL của Class 1.
+    "B3c": ((16, P), (32, P), (64, P), (128, F)),
 }
 DEFAULT_ARCH = "M8"
-N_POOL = 4                  # ảnh vào phải chia hết cho 2^4 = 16 (48, 64, 96 đều được)
+
+
+def n_pool(arch):
+    return sum(1 for _, pool in ARCHS[arch] if pool)
 
 
 def run_name(arch, img_size, gray, tag=""):
