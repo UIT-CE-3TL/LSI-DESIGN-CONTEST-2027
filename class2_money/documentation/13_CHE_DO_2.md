@@ -37,7 +37,8 @@ một tờ không". Rẻ hơn nhiều, hợp FPGA nhỏ.
 - Tăng cường: xoay 0/90/180/270 độ (tiền nằm hướng nào cũng được), sáng/tối, tương phản, mờ, nhiễu. **Không lật gương.**
 - Hậu xử lý (`finder.detect`, chỉ cần NumPy để Pi dùng): các ô tâm kề nhau (8 hướng) là một tờ; mỗi ô thân/tâm được gán cho tâm
   gần nhất; cạnh tờ ≈ √(số ô) × 8 / 0,8. Hệ số đổi sang ô cắt cho bộ phân loại được **hiệu chuẩn trên val** (`doc_tong.calibrate`).
-- Chấm (`finder.py eval`): ghép tâm dự đoán với tâm thật cách nhau ≤ 1,5 ô → P, R, F1; và tỉ lệ ảnh **đếm đúng số tờ**.
+- Chấm (`finder.py eval`): ghép tâm dự đoán với tâm thật cách nhau ≤ max(1,5 ô; 30% cạnh dài tờ) → P, R, F1; và tỉ lệ ảnh **đếm đúng
+  số tờ** (chỉ số quan trọng hơn cho việc tính tổng).
 - Số nguyên: `finder.py quantize` gộp BN, chọn thang lũy thừa 2, int8, kiểm tra `golden_int.py` khớp từng bit với PyTorch, ghi
   `export_L8_96g/qparams.npz`. `golden_int.py` có thêm loại tầng `head` (conv 1×1 từng ô); `export.py` ghi `type = 2` trong bảng mô tả tầng.
 

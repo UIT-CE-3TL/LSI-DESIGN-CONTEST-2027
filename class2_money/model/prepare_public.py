@@ -30,6 +30,8 @@ khung liền nhau của cùng một video hoặc các bản tăng cường của
      - bộ Roboflow: các ảnh cùng tên gốc (phần trước ".rf.", là các bản tăng cường của cùng một ảnh) cùng nhóm; thêm
        các ảnh gần như trùng hẳn (mã băm dHash 64 bit lệch ≤ HASH_NEAR bit).
      (Thử gom theo mã băm cho cả bộ webcam thì hỏng: nền và người giống nhau nên cả lớp dính thành một nhóm.)
+     - ảnh train/val nào lệch ≤ TEST_DUP bit so với một ảnh của bộ TEST (khác bộ) thì bỏ: các bộ Roboflow hay chép lại
+       ảnh của nhau (12/12: monhauvd có 2 ảnh trùng với hoang1910).
   2. Chia THEO NHÓM, khoảng 80% train / 20% val: bộ Roboflow băm mã nhóm (lặp lại được); bộ webcam lấy khối thứ 3
      trong mỗi 5 khối liên tiếp của từng lớp (lớp nào cũng có val).
   3. Bộ hoang1910 để riêng làm tập TEST (khác người quay, khác máy, khác phòng): mô hình chưa bao giờ thấy bộ này.
@@ -56,6 +58,7 @@ RAW = config.DATA_DIR / "raw_public"
 CROP_MARGIN = 1.15          # cạnh ô cắt = 1,15 × cạnh dài khung bao
 VAL_SHARE = 0.2
 HASH_NEAR = 4               # bộ Roboflow: hai ảnh lệch <= 4/64 bit -> coi là cùng một ảnh
+TEST_DUP = 4                # ảnh train/val lệch <= 4/64 bit so với một ảnh TEST thì bỏ (chống rò rỉ giữa các bộ)
 BLOCK = 60                  # bộ webcam: số khung liền nhau mỗi nhóm
 BUFFER = 8                  # bộ webcam: bỏ chừng này khung ở mỗi bên ranh giới giữa hai khối khác tập
 
@@ -129,6 +132,39 @@ def dhash(img):
 
 def natural_key(name):
     return [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", name)]
+
+
+# ---- Chống rò rỉ giữa các bộ: ảnh của bộ test không được xuất hiện trong train/val của bộ khác ------------------
+_TEST_HASHES = None
+
+
+def test_hashes():
+    """Mã băm mọi ảnh gốc của các bộ test (lưu đệm vào raw_public/_test_hashes.npy)."""
+    global _TEST_HASHES
+    if _TEST_HASHES is None:
+        cache = RAW / "_test_hashes.npy"
+        if cache.exists():
+            _TEST_HASHES = np.load(cache)
+        else:
+            hs = []
+            for name, (kind, sub, default_split, _) in SOURCES.items():
+                root = RAW / name / sub
+                if default_split != "test" or not root.exists():
+                    continue
+                files = [it["path"] for it in load_yolo(root)] if kind == "yolo" else [it["path"] for it in load_folder(root)]
+                for f in files:
+                    im = read_rgb(f)
+                    if im is not None:
+                        hs.append(dhash(im))
+            _TEST_HASHES = np.array(hs, dtype=np.uint64)
+            if len(_TEST_HASHES):
+                np.save(cache, _TEST_HASHES)
+    return _TEST_HASHES
+
+
+def same_as_test(h):
+    t = test_hashes()
+    return len(t) > 0 and int(popcount64(np.bitwise_xor(t, np.uint64(h))).min()) <= TEST_DUP
 
 
 # ---- Gom nhóm gần trùng (union-find) -----------------------------------------------------------
@@ -255,6 +291,7 @@ def convert(name, preview=False):
     rng = np.random.default_rng(config.SEED)
     out = {k: [] for k in ("images", "label", "group_of_src", "frame", "cond")}
     src_hash, src_key = [], []
+    n_dup = 0                                          # ảnh bỏ vì trùng ảnh của bộ test
     if kind == "folder":
         items = load_folder(root)
         by_folder = {}
@@ -274,6 +311,9 @@ def convert(name, preview=False):
                 img = read_rgb(it["path"])
                 if img is None:
                     continue
+                if default_split != "test" and same_as_test(dhash(img)):
+                    n_dup += 1
+                    continue
                 out["images"].append(to96(preprocess.crop_center_square(img)[0]))
                 out["label"].append(it["label"])
                 out["group_of_src"].append(len(keep_groups))
@@ -289,10 +329,14 @@ def convert(name, preview=False):
             img = read_rgb(it["path"])
             if img is None or not it["label_file"].exists():
                 continue
+            hsh = dhash(img)
+            if default_split != "test" and same_as_test(hsh):
+                n_dup += 1
+                continue
             h, w = img.shape[:2]
             boxes = read_yolo_boxes(it["label_file"], w, h)
             k = len(src_hash)
-            src_hash.append(dhash(img))
+            src_hash.append(hsh)
             src_key.append(it["key"])
             for c, x0, y0, x1, y1 in boxes:
                 k_cls = denom_class(names[c]) if c < len(names) else None
@@ -342,6 +386,8 @@ def convert(name, preview=False):
     path = config.DATA_DIR / f"pub_{name}.npz"
     np.savez(path, **ds)
     n_grp = len(set(groups))
+    if n_dup:
+        print(f"[{name}] bỏ {n_dup} ảnh gốc trùng (gần như hẳn) với ảnh của bộ test")
     print(f"[{name}] {n_src} ảnh gốc -> {n_grp} nhóm gần trùng -> {len(label)} ảnh 96x96 -> {path.name}")
     for s in ("train", "val", "test"):
         m = split == s

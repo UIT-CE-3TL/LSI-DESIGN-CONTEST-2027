@@ -5,7 +5,8 @@ Chạy (trong class2_money/):   python model/make_composite.py [--n 3000]
 
 Cách ghép: lấy một ảnh nền thật (ảnh nhãn "nền" của các bộ công khai, tập train), dán 1–5 tờ cắt từ ảnh nhiều tờ
 của tập train (theo khung bao), mỗi tờ phóng/thu ngẫu nhiên, xoay 0/90/180/270 độ, đặt ngẫu nhiên, cho phép đè lên
-nhau một phần (≤ 25% diện tích tờ bị che). Khung bao của tờ dán chính là nhãn.
+nhau một phần (≤ 25% diện tích tờ bị che). Khung bao của tờ dán chính là nhãn. Ảnh có 1–2 tờ: một nửa số ảnh dán tờ
+LỚN (cạnh dài 55–94 điểm ảnh), giống tờ cầm sát camera.
 Vì sao cần: dữ liệu thật nhiều tờ ít (khoảng 1.000 ảnh train) và chủ yếu là tờ xếp thẳng hàng trên bàn; ảnh ghép
 cho thêm nền lạ, số tờ, cỡ tờ và vị trí đa dạng hơn. Ảnh thật vẫn là nguồn chính và là thứ duy nhất dùng để chấm.
 """
@@ -50,13 +51,19 @@ def main():
     for n in range(a.n):
         canvas = cv2.resize(ds["images"][rng.choice(bg_idx)], (SIZE, SIZE)).astype(np.uint8)
         placed = []
-        for _ in range(int(rng.integers(1, 6))):
+        k_notes = int(rng.integers(1, 6))
+        big = k_notes <= 2 and rng.random() < 0.5         # 12/12: thêm tờ LỚN (cầm sát camera), bộ tìm tờ hay tách đôi tờ lớn
+        for _ in range(k_notes):
             img, c = crops[rng.integers(len(crops))]
             for _ in range(int(rng.integers(4))):
                 img = np.rot90(img)
-            s = rng.uniform(0.8, 1.8)
             h, w = img.shape[:2]
-            w2, h2 = int(np.clip(w * s, 10, 70)), int(np.clip(h * s, 10, 70))
+            if big:
+                s = rng.uniform(55, 94) / max(h, w)         # cạnh dài 55–94 điểm ảnh trên khung 96
+                w2, h2 = int(np.clip(w * s, 10, 94)), int(np.clip(h * s, 10, 94))
+            else:
+                s = rng.uniform(0.8, 1.8)
+                w2, h2 = int(np.clip(w * s, 10, 70)), int(np.clip(h * s, 10, 70))
             img = cv2.resize(np.ascontiguousarray(img), (w2, h2))
             for _ in range(20):                               # thử vài vị trí, bỏ nếu bị che quá 25%
                 x0, y0 = int(rng.integers(0, SIZE - w2 + 1)), int(rng.integers(0, SIZE - h2 + 1))

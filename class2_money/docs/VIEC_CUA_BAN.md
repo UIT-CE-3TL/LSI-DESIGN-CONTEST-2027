@@ -43,9 +43,11 @@ Ký hiệu: `[ ]` chưa làm · `[x]` xong · ⏳ đang làm.
 - [ ] 4.2 Chụp ảnh nhiều tờ thật làm tập test
 - [ ] 4.3 Huấn luyện bộ tìm tờ, chấm tính tổng
 
-## Phần 5 – Phần cứng
+## Phần 5 – Phần cứng (lộ trình: `documentation/14_LO_TRINH_PHAN_CUNG.md`)
 
-Chia mục nhỏ sau, theo lộ trình phần cứng trong `documentation/`.
+- [ ] 5.1 Cài `iverilog`, `verilator`, `yosys` trong WSL; chạy `bash tb/chay_tb.sh` (3 khối số học đầu tiên phải PASS)
+- [ ] 5.2 Mở Vivado trên Windows, tổng hợp thử `mac9` cho `xc7s25csga225-1` (int8 / int4), gửi báo cáo utilization
+- (các mục sau chia khi tới giai đoạn H2–H7)
 
 ## Phần 6 – Raspberry Pi và demo
 

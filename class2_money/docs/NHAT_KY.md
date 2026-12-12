@@ -144,3 +144,29 @@ Mô tả kiến trúc đổi sang danh sách tầng (số kênh, có pool không
 - Chạy lại `sang_loc_a` (8 mạng nhỏ, 20 epoch, tăng cường mới) trên máy Claude.
 - Tài liệu: chương 12 (so sánh kiến trúc), 13 (chế độ 2), 14 (lộ trình phần cứng); cập nhật README, 01, 08 (Phần P, Phần D), 11,
   `docs/DU_LIEU.md` (dữ liệu công khai, quay bằng nhiều camera và camera Pi), `docs/CAU_TRUC_CODE.md`, `TONG_QUAN.md` mục 10.
+
+### 21:00–21:40 12/12 – Laptop chạy vòng so sánh; Claude: bộ tìm tờ, RTL khối số học
+
+- **Laptop nhanh hơn máy Claude khoảng 10 lần** (`B3c_32c` 8 giây/epoch so với 1–2 phút) → chuyển cả `sang_loc_a` sang laptop
+  (tự chạy sau `sang_loc_b`). Kết quả đầu: `B3c_32c` đúng val 83,1%, **test khác nguồn 57,4%**, rủi ro một lần nhìn 22,5%.
+- Rò rỉ giữa các bộ: so mã băm ảnh gốc với bộ test hoang1910: monhauvd có 2 ảnh trùng gần hẳn (≤ 4/64 bit), anh10010 và trongdat102
+  không có. `prepare_public.py`, `prepare_multi.py` thêm bước bỏ ảnh train/val trùng ảnh test (`TEST_DUP = 4`); áp dụng khi chạy lại
+  sau vòng so sánh (để vòng so sánh dùng cùng một dữ liệu từ đầu đến cuối). BlindTrix (Roboflow, dễ chép ảnh của nhau) sẽ được lọc.
+- **Bộ tìm tờ `L8_96g`** (máy Claude, 30 epoch): lần 1 F1 val 0,851; nhìn ảnh kết quả thấy **tờ lớn cầm sát camera bị tách thành 2 tâm**
+  (đếm thành 2 tờ – nguy hiểm khi tính tổng). Sửa: (1) `finder.detect` gộp hai tâm cách nhau < 0,5 × cạnh tờ; (2) `make_composite.py`
+  thêm tờ lớn (cạnh 55–94/96 điểm ảnh) cho ảnh 1–2 tờ; (3) chấm tâm đúng theo ngưỡng max(1,5 ô; 30% cạnh tờ). Kết quả bản cuối:
+
+| Tập | Tâm tờ F1 | Đếm đúng số tờ | Ghi chú |
+|---|---|---|---|
+| val (monhauvd, nhiều tờ trên bàn) | 0,865 | 62,3% (ảnh 1 tờ 66,7%, 3 tờ 77,8%, 5 tờ 11,1%) | số nguyên int8 F1 0,833 (float 0,838 trước khi đổi cách chấm); golden khớp từng bit |
+| test (hoang1910, một tờ cầm tay) | 0,591 | 48,9% | khác nguồn; dữ liệu train chưa có tờ cầm tay thật → chờ BlindTrix trên laptop |
+
+  Đánh giá: chế độ 2 hiện mới đủ cho tờ trải trên bàn ít tờ; ảnh 5 tờ đếm đúng rất thấp. Cần BlindTrix + ảnh tự chụp (mục 4.1–4.2).
+- **RTL giai đoạn H1 xong sớm** (máy Claude cài được iverilog 12, verilator 5.020, yosys 0.33): `rtl/requant.v`, `rtl/mac9.v`
+  (tham số `WBITS` 8/4), `rtl/argmax_margin.v`, testbench tự kiểm tra, vector do `tb/gen_vectors.py` sinh bằng chính hàm của
+  `golden_int.py`. Kết quả: lint sạch cả 3; requant 100.000/100.000 mẫu; mac9 3.000/3.000 điểm ảnh (≈ 50.000 cửa sổ) cả int8 và int4;
+  argmax_margin 20.000/20.000 nhóm (kể cả bằng điểm). Lỗi lần đầu ở testbench requant (so lệch một chu kỳ), đã sửa bằng cách so theo
+  số thứ tự mẫu.
+- Ước lượng diện tích một làn `mac9` (yosys, 7-series): int8 dùng DSP 9 DSP + 34 LUT; int8 chỉ LUT 1.311 LUT; **int4 chỉ LUT 733 LUT
+  (ít hơn 44%)** → 8 làn int4 không cần DSP ≈ 5.900 LUT (40% chip). Số chính thức chờ Vivado (mục 5.2).
+- `chung_ket.py`: vòng chung kết một lệnh (2 seed → PTQ int8, QAT int8, QAT int4 → chọn ngưỡng → chấm golden) cho laptop.

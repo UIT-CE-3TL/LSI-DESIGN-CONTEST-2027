@@ -37,9 +37,12 @@ def convert(name):
         img = pp.read_rgb(it["path"])
         if img is None or not it["label_file"].exists():
             continue
+        hsh = pp.dhash(img)
+        if default_split != "test" and pp.same_as_test(hsh):
+            continue
         h, w = img.shape[:2]
         k = len(hashes)
-        hashes.append(pp.dhash(img))
+        hashes.append(hsh)
         keys.append(it["key"])
         side = max(h, w)                              # ảnh Roboflow đã vuông 640x640; ảnh khác thì đệm phản chiếu
         cx, cy = w / 2, h / 2

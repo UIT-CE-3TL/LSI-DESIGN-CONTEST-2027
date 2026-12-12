@@ -57,6 +57,13 @@ Thứ tự vòng lặp mỗi tầng conv: `for nhóm kênh ra (P kênh) → for 
 cửa sổ 3×3). Sau vòng `c` mỗi làn có xong `acc` của một điểm ảnh, đưa qua `requant`. Pool 2×2 làm ngay khi ghi (giữ max của 2 hàng).
 Tầng `fc` chạy trên chính các làn đó: mỗi chu kỳ 9 đầu vào, mỗi làn một lớp.
 
+**Đọc một cửa sổ 3×3 trong một chu kỳ: 9 ngân hàng nhớ (đề xuất cho `window_gen`, giai đoạn H2).** Vòng `c` nằm trong cùng nên
+không dùng được bộ đệm dòng (line buffer) kiểu quét ảnh. Thay vào đó chia bộ đệm đặc trưng thành **9 ngân hàng** theo `(h mod 3, w mod 3)`:
+điểm `(c, h, w)` nằm ở ngân hàng `3·(h mod 3) + (w mod 3)`, địa chỉ `c·⌈H/3⌉·⌈W/3⌉ + ⌊h/3⌋·⌈W/3⌉ + ⌊w/3⌋`. Mọi cửa sổ 3×3 chạm đúng
+**một** điểm của mỗi ngân hàng, nên đọc 9 ngân hàng song song là đủ cửa sổ; một bộ chọn (mux) xếp lại 9 byte đúng vị trí, điểm ngoài
+biên thay bằng 0. Mỗi bộ đệm (ảnh vào lớn nhất 12 KB) thành 9 khối nhỏ ≈ 1,4 KB, mỗi khối một BRAM 18 Kb. Duyệt điểm ra theo **khối 2×2**
+(trái trên, phải trên, trái dưới, phải dưới) để MaxPool lấy max ngay trong thanh ghi, không cần bộ đệm dòng cho pool.
+
 **Số chu kỳ** (bỏ qua viền và đổi tầng): conv = `S² × ceil(C_out / P) × C_in`; fc = `ceil(N_in / 9) × ceil(10 / P)`.
 
 | Mạng | Triệu MAC | P = 4 (36 DSP) | **P = 8 (72 DSP)** | P = 16 (LUT, >80 DSP) |
@@ -84,16 +91,18 @@ cho SPI 12 KB; bộ tìm tờ `L8` thêm ≈ 15 KB trọng số và 18 KB bộ �
 
 | # | Module | Vào → ra (tóm tắt) | Định dạng số | Kiểm tra bằng |
 |---|---|---|---|---|
-| 1 | `requant` | `acc` int32, `shift` 5 bit → `y` uint8 | `(acc + 2^(s−1)) >>> s`, kẹp 0..255; `s = 0` thì không cộng | tb ngẫu nhiên 100.000 giá trị so công thức (Python sinh `.mem`) |
-| 2 | `mac9` | 9 × uint8 x, 9 × int8 w (hoặc int4) → tổng int32, cộng dồn | int8×uint8 → int17; tổng 9 số + tích lũy int32 | tb ngẫu nhiên |
+| 1 ✅ | `requant` | `acc` int32, `shift` 5 bit → `y` uint8 | `(acc + 2^(s−1)) >>> s`, kẹp 0..255; `s = 0` thì không cộng | tb ngẫu nhiên 100.000 giá trị so công thức (Python sinh `.mem`) |
+| 2 ✅ | `mac9` | 9 × uint8 x, 9 × int8 w (hoặc int4) → tổng int32, cộng dồn | int8×uint8 → int17; tổng 9 số + tích lũy int32 | tb ngẫu nhiên |
 | 3 | `window_gen` | đọc bộ đệm [c][h][w] → cửa sổ 3×3, số 0 ngoài biên | uint8 | so cửa sổ tại mọi (c,h,w) với Python |
 | 4 | `maxpool_fused` | dãy y theo hàng → max 2×2 khi tầng có pool | uint8 | so `_convN.mem` |
 | 5 | `conv_engine` | ghép 2–4 + P làn `mac9` + ROM trọng số | – | **một tầng**: vào `imgXX_input.mem` → so `imgXX_conv1.mem` |
 | 6 | `layer_ctrl` | đọc `layers.mem`, chạy tuần tự mọi tầng, đổi ping-pong | 9 trường × 16 bit | **cả mạng**: so `_convN`, `_fc` của 20 ảnh |
-| 7 | `argmax_margin` | 10 logit int32 → (lớp 4 bit, margin int32) | bằng điểm lấy chỉ số nhỏ hơn | so `imgXX_result.mem` |
+| 7 ✅ | `argmax_margin` | 10 logit int32 → (lớp 4 bit, margin int32) | bằng điểm lấy chỉ số nhỏ hơn | so `imgXX_result.mem` |
 | 8 | `spi_slave` | SPI chế độ 0 (Pi là master) → lệnh, ảnh; trả kết quả | byte | tb giả lập Pi gửi `0x10` + ảnh |
 | 9 | `cycle_counter` | đếm chu kỳ từ lúc bắt đầu đến xong | 32 bit | so số chu kỳ dự đoán ở mục 2 |
 | 10 | `money_top` | spi_slave + lõi + kết quả + LED | – | tb toàn hệ: byte SPI vào → byte SPI ra = golden |
+
+✅ = đã viết, lint sạch, khớp golden (12/12/2026; `bash tb/chay_tb.sh`, chi tiết `../rtl/README.md`).
 
 Thứ tự trường trong `layers.mem` (`export.py`): `type` (0 conv, 1 fc, 2 head), `in_ch`, `out_ch`, `in_size`, `pool`, `shift`, `wbits`,
 `w_base`, `b_base`. Một lõi chạy được **mọi** kiến trúc trong `config.ARCHS` và cả bộ tìm tờ, chỉ đổi file `.mem`.
@@ -103,7 +112,7 @@ Thứ tự trường trong `layers.mem` (`export.py`): `type` (0 conv, 1 fc, 2 h
 | Giai đoạn | Thời gian | Claude làm | Nhóm làm (mục trong `VIEC_CUA_BAN.md` Phần 5) | Xong khi |
 |---|---|---|---|---|
 | **H0** Công cụ | 14–16/12 | Script cài, testbench mẫu đọc `.mem` | Cài `iverilog`, `verilator`, `yosys` trong WSL; mở Vivado chạy script tổng hợp có sẵn | `iverilog -V`, `verilator --version`, Vivado chạy được |
-| **H1** Khối số học | 16–20/12 | `requant`, `mac9` + tb | Chạy lại tb trên laptop | 0 lỗi trên 100.000 mẫu ngẫu nhiên, lint sạch |
+| **H1** Khối số học | 16–20/12 (**xong sớm 12/12**: `requant`, `mac9`, `argmax_margin`) | `requant`, `mac9` + tb | Chạy lại tb trên laptop (mục 5.1) | 0 lỗi trên 100.000 mẫu ngẫu nhiên, lint sạch |
 | **H2** Một tầng | 20–27/12 | `window_gen`, `maxpool_fused`, `conv_engine` | Chạy tb conv1 | `conv1` của 20 ảnh khớp từng bit |
 | **H3** Cả mạng | 28/12–03/01 | `layer_ctrl`, `argmax_margin`, ROM | Chạy tb cả mạng; `yosys` ước lượng | 20 ảnh khớp mọi tầng + (lớp, margin) |
 | **H4** Tổng hợp | 04–10/01 | `spi_slave`, `money_top`, `.xdc` theo bảng chân ZERO7 | **Vivado** tổng hợp + implement cho `xc7s25csga225-1`, gửi báo cáo utilization/timing | Vừa chip, timing đạt 20 MHz (thử 50/100 MHz bằng MMCM) |

@@ -15,7 +15,8 @@ Nhãn lưới (tạo ngay lúc huấn luyện từ khung bao):
     ô "thân" (1): tâm ô nằm trong khung bao đã thu nhỏ còn 80% mỗi chiều (tránh lấn sang tờ bên cạnh);
     ô "tâm"  (2): ô chứa tâm khung bao (ghi đè lên "thân").
 Hậu xử lý (giống class2_vehicle/model/postprocess.py, dùng chung cho Pi):
-    các ô "tâm" kề nhau (8 hướng) gộp thành một tờ; cạnh tờ ước lượng từ số ô thân+tâm gần tâm đó nhất.
+    các ô "tâm" kề nhau (8 hướng) gộp thành một tờ; cạnh tờ ước lượng từ số ô thân+tâm gần tâm đó nhất;
+    hai tâm quá gần nhau (< MERGE × cạnh) gộp làm một (tờ lớn cầm sát camera hay bị tách đôi).
 """
 
 import argparse
@@ -42,6 +43,7 @@ N_OUT = 3
 CLASS_W = (1.0, 1.5, 6.0)                    # trọng số loss: ô tâm hiếm nên nặng hơn
 BODY_SHRINK = 0.8
 SIDE_K = 1.0                                 # hệ số đổi diện tích vùng tờ -> cạnh ô cắt; chọn lại trên val (eval in ra)
+MERGE = 0.5                                  # hai tâm cách nhau < 0,5 × cạnh tờ lớn hơn -> cùng một tờ (detect)
 
 
 def run_name(color, tag=""):
@@ -183,17 +185,35 @@ def detect(cls_map):
     out = []
     for k in range(n):
         side = SIDE_K * np.sqrt(area[k]) * STRIDE / BODY_SHRINK
-        out.append(((cents[k, 1] + 0.5) * STRIDE, (cents[k, 0] + 0.5) * STRIDE, float(np.clip(side, 16, SIZE))))
-    return out
+        out.append([(cents[k, 1] + 0.5) * STRIDE, (cents[k, 0] + 0.5) * STRIDE, float(np.clip(side, 16, SIZE)), area[k]])
+    # Gộp tâm trùng: một tờ LỚN (cầm sát camera) hay bị tách thành 2 vùng tâm. Hai tâm cách nhau < MERGE × cạnh lớn hơn
+    # thì là một tờ: tâm mới = trung bình theo diện tích, cạnh tính lại từ tổng diện tích.
+    merged = True
+    while merged and len(out) > 1:
+        merged = False
+        for i in range(len(out)):
+            for j in range(i + 1, len(out)):
+                a, b = out[i], out[j]
+                if np.hypot(a[0] - b[0], a[1] - b[1]) < MERGE * max(a[2], b[2]):
+                    s_ = a[3] + b[3]
+                    side = float(np.clip(SIDE_K * np.sqrt(s_) * STRIDE / BODY_SHRINK, 16, SIZE))
+                    out[i] = [(a[0] * a[3] + b[0] * b[3]) / s_, (a[1] * a[3] + b[1] * b[3]) / s_, side, s_]
+                    del out[j]
+                    merged = True
+                    break
+            if merged:
+                break
+    return [(cx, cy, side) for cx, cy, side, _ in out]
 
 
-def match(dets, gt, tol=1.5 * STRIDE):
-    """Ghép tâm dự đoán với tâm thật (cách nhau <= tol điểm ảnh, tham lam theo khoảng cách). Trả về (tp, fp, fn, cặp)."""
+def match(dets, gt, tol=1.5 * STRIDE, rel=0.3):
+    """Ghép tâm dự đoán với tâm thật, tham lam theo khoảng cách. Ngưỡng cho tờ j: max(tol, rel × cạnh dài tờ j) điểm ảnh
+    (tờ lớn chiếm cả khung thì lệch 12 điểm ảnh vẫn cắt trúng tờ). Trả về (tp, fp, fn, cặp)."""
     pairs, used = [], set()
     cand = sorted(((np.hypot(d[0] - g[0], d[1] - g[1]), i, j) for i, d in enumerate(dets) for j, g in enumerate(gt)))
     taken_d = set()
     for dist, i, j in cand:
-        if dist <= tol and i not in taken_d and j not in used:
+        if dist <= max(tol, rel * max(gt[j][2], gt[j][3])) and i not in taken_d and j not in used:
             pairs.append((i, j))
             taken_d.add(i)
             used.add(j)
@@ -352,7 +372,7 @@ def show(a):
     out = config.OUT_DIR / f"finder_{a.run}_{a.split}.jpg"
     out.parent.mkdir(parents=True, exist_ok=True)
     cv2.imwrite(str(out), cv2.cvtColor(np.concatenate(rows, 0), cv2.COLOR_RGB2BGR))
-    print(f"Xanh lá: khung bao thật; xanh dương: tâm và ô cắt dự đoán -> {out}")
+    print(f"Xanh lá: khung bao thật; đỏ: tâm và ô cắt dự đoán -> {out}")
 
 
 def main():
