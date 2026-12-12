@@ -84,6 +84,12 @@ EPOCHS = 40
 LR = 2e-3                   # AdamW
 WEIGHT_DECAY = 1e-4
 BG_SHARE = 0.25             # mỗi batch khoảng 1/4 là ảnh nền, phần còn lại chia đều 9 mệnh giá
+# Tăng cường màu (data.augment). Camera khác nhau lệch cân bằng trắng rất nhiều (bộ test hoang1910 ám hồng tím): lệch
+# từng kênh R, G, B theo hệ số e^u, u ∈ [−WB_JITTER, WB_JITTER], và đổi độ bão hòa, để mạng không chỉ dựa vào màu tuyệt đối.
+# Thí nghiệm 12/12 (M8_32c, 15 epoch): tắt -> test khác nguồn 41,9%; bật 0,25 -> 51,1%; bật + cân bằng trắng tự động
+# (gray-world) trước khi vào mạng -> 45,0% (kém hơn, bỏ). Từ 12/12 mặc định BẬT. Muốn tắt: train.py --wb 0.
+WB_JITTER = 0.25            # 0 = tắt (chỉ lệch ±3% như trước 12/12)
+SAT_JITTER = (0.6, 1.3)     # hệ số bão hòa khi WB_JITTER > 0
 QAT_EPOCHS = 12             # tinh chỉnh có lượng tử hóa (QAT)
 QAT_LR = 2e-4
 

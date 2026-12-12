@@ -101,7 +101,11 @@ def main():
     ap.add_argument("--first-last", type=int, default=None, choices=[8], help="giữ conv1 và fc ở int8 khi --wbits 4")
     ap.add_argument("--tag", default="", help="hậu tố tên lượt chạy")
     ap.add_argument("--seed", type=int, default=config.SEED)
+    ap.add_argument("--wb", type=float, default=None, help=f"lệch cân bằng trắng khi tăng cường (mặc định {config.WB_JITTER})")
     a = ap.parse_args()
+    if a.wb is not None:                               # bật tăng cường màu mạnh: --wb 0.25 (kèm độ bão hòa 0,6–1,3)
+        config.WB_JITTER = a.wb
+        config.SAT_JITTER = (0.6, 1.3) if a.wb > 0 else (1.0, 1.0)
 
     torch.manual_seed(a.seed)
     np.random.seed(a.seed)
@@ -130,7 +134,8 @@ def main():
     sampler = data.balanced_sampler(ds["label"][parts["train"]], a.seed)
     loader = torch.utils.data.DataLoader(train_set, batch_size=a.batch, sampler=sampler, num_workers=0)
     val_fn = lambda m: evaluate.evaluate_frames(ds, parts["val"], evaluate.float_predictor(m, img, gray))["acc"]
-    ck_base = {"arch": arch, "img": img, "gray": gray, "run": run, "sources": sources, "seed": a.seed}
+    ck_base = {"arch": arch, "img": img, "gray": gray, "run": run, "sources": sources, "seed": a.seed,
+               "wb": config.WB_JITTER}
     config.CKPT_DIR.mkdir(parents=True, exist_ok=True)
     ck_path = config.CKPT_DIR / f"{run}.pt"
 

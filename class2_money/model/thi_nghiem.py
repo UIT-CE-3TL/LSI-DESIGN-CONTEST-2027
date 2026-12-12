@@ -47,9 +47,11 @@ VARIANTS = dict([                                # xếp từ rẻ đến đắt
     variant("M8", 64, gray=True), variant("D8", 64), variant("P5", 64), variant("B3c", 32), variant("E8", 64),
     variant("M12", 64), variant("M16", 64),
 ])
-ROUNDS = {"sang_loc": list(VARIANTS)}
+ROUNDS = {"sang_loc": list(VARIANTS),
+          "sang_loc_a": ["T4_64c", "M8_32c", "M8_48c", "D8_48c", "M8_64c", "M8_64g", "D8_64c", "P5_64c"],   # máy Claude
+          "sang_loc_b": ["B3c_32c", "E8_64c", "M12_64c", "M16_64c"]}                                        # laptop nhóm
 # Nguồn dữ liệu cố định của từng vòng: máy nào chạy cũng giống nhau, kể cả khi thư mục data/ có thêm nguồn mới.
-ROUND_SOURCES = {"sang_loc": "pub_anh10010,pub_hoang1910,pub_monhauvd,pub_trongdat102"}
+ROUND_SOURCES = {"sang_loc": "pub_anh10010,pub_hoang1910,pub_monhauvd,pub_trongdat102"}   # cả sang_loc_a, sang_loc_b
 ROLE = {                                         # một dòng giải thích mỗi biến thể để làm gì
     "T4_64c": "nhỏ nhất: mạng tí hon còn đủ không?",
     "M8_32c": "M8 với ảnh 32×32 (rẻ nhất về SPI và MAC)",

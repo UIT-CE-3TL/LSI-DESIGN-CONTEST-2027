@@ -112,3 +112,23 @@ Mô tả kiến trúc đổi sang danh sách tầng (số kênh, có pool không
   (3.000 ảnh ghép, chỉ dùng để train), `finder.py` (bộ tìm tờ L8: train/eval/quantize/show), `doc_tong.py` (trọn chuỗi: tìm tờ →
   cắt → phân loại → luật an toàn → tổng tiền). `qat.py`, `golden_int.py`, `quantize.py`, `export.py` hiểu thêm tầng `head`
   (conv 1×1 từng ô) nên bộ tìm tờ cũng lượng tử hóa int8 và khớp từng bit (đã chạy thử 1 epoch: golden khớp PyTorch: có).
+
+### 20:40 12/12 – Phát hiện ám màu camera, đổi tăng cường màu
+
+- Trên test khác nguồn, `M8_32c` đoán gần như mọi tờ là **50.000** hoặc **20.000** (1.000: 2% đúng, 2.000: 0%, 10.000: 1%).
+  Xem ảnh: bộ hoang1910 **ám hồng tím** (cân bằng trắng của camera khác), nên tờ nào cũng ngả màu giống tờ 50.000. Mạng dựa quá
+  nhiều vào màu tuyệt đối. Bài học cho thiết bị thật: camera Pi sẽ có màu khác điện thoại lúc quay dữ liệu.
+- Thí nghiệm nhanh (`M8_32c`, 15 epoch, cùng dữ liệu):
+
+| Cách | Đúng val | Đúng test khác nguồn |
+|---|---|---|
+| Cũ: lệch màu ±3% | 76,1% | 41,9% |
+| **Lệch cân bằng trắng từng kênh e^u, u ∈ [−0,25; 0,25] + độ bão hòa 0,6–1,3** | 61,5% | **51,1%** |
+| Như trên + cân bằng trắng tự động (gray-world) trên Pi trước khi vào mạng | 67,5% | 45,0% |
+
+- Chốt: bật tăng cường lệch cân bằng trắng làm mặc định (`config.WB_JITTER = 0.25`, `SAT_JITTER = (0.6, 1.3)`; tắt bằng
+  `train.py --wb 0`); không dùng gray-world (xóa luôn màu của tờ tiền). Val giảm vì bài khó hơn, nhưng test khác nguồn mới là
+  thước đo "đem ra ngoài đời".
+- Bỏ kết quả vòng sàng lọc cũ (2 mạng đầu, tăng cường cũ). Chạy lại: `sang_loc_a` (8 mạng nhỏ, máy Claude) và `sang_loc_b`
+  (4 mạng lớn: B3c_32c, E8_64c, M12_64c, M16_64c, laptop nhóm), 20 epoch, cùng nguồn, cùng tăng cường.
+- Roboflow BlindTrix "Money_VN_Regconization 2": 4.030 ảnh gốc, 9 lớp, Object Detection, **CC BY 4.0** (ảnh chụp trang của nhóm).

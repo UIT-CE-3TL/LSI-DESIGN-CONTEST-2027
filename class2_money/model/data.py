@@ -104,7 +104,13 @@ def augment(img, rng, out_size):
     mean = x.mean()
     x = (x - mean) * rng.uniform(0.7, 1.3) + mean
     x = 255 * (np.clip(x, 0, 255) / 255) ** rng.uniform(0.7, 1.4)
-    x *= rng.uniform(0.97, 1.03, 3)
+    if config.WB_JITTER > 0:                           # lệch cân bằng trắng: mỗi kênh nhân một hệ số riêng
+        x *= np.exp(rng.uniform(-config.WB_JITTER, config.WB_JITTER, 3))
+        lo, hi = config.SAT_JITTER                     # độ bão hòa: trộn với ảnh xám
+        g = x.mean(axis=2, keepdims=True)
+        x = g + (x - g) * rng.uniform(lo, hi)
+    else:
+        x *= rng.uniform(0.97, 1.03, 3)
     # 3) Vệt chói (tiền polymer phản sáng)
     if rng.random() < 0.25:
         yy, xx = np.mgrid[0:big, 0:big]
