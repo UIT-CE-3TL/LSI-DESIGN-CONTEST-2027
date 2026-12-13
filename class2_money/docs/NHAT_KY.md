@@ -329,3 +329,24 @@ Mô tả kiến trúc đổi sang danh sách tầng (số kênh, có pool không
   nhãn tiền, mạng M16_64c_ck (chỉ học dữ liệu công khai D2) đọc đúng bao nhiêu, đọc ra mệnh giá khác bao nhiêu. Đây là số đo khoảng cách miền dữ liệu
   (camera, cách giơ tờ của nhóm so với dữ liệu công khai) **trước** khi học video tự quay; so với kết quả sau khi học D3 để thấy dữ liệu tự quay giúp bao nhiêu.
 
+### 17:40 13/12 – Mạng chỉ học dữ liệu công khai đọc video của nhóm rất kém; đổi cách đánh dấu nền
+
+- `danh_dau_nen.py --run M16_64c_ck` trên 120 video có tiền (52.349 khung), mỗi khung một lần nhìn, chưa ngưỡng, chưa bỏ phiếu, trung bình theo video:
+  | Nhóm tờ | Đúng % | Đọc ra mệnh giá khác % | Số video |
+  |---|---|---|---|
+  | t01–t03 (train) | 41,3 | 44,5 | 65 |
+  | t04 (val) | 42,9 | 38,2 | 19 |
+  | t05–t06 (test, khu b02) | 34,2 | 47,1 | 36 |
+  Theo mệnh giá: 1.000 33%, 2.000 19%, 5.000 29%, 10.000 52%, 20.000 55%, 50.000 37%, 100.000 42%, 200.000 43%, 500.000 44%.
+- So với 82,7% trên bộ hoang1910 (cùng mạng): **khoảng cách miền dữ liệu rất lớn**. Camera của nhóm cố định, quay cả bàn tay và cảnh
+  (tờ chiếm phần nhỏ ô vuông giữa), tờ lật nhanh; dữ liệu công khai phần lớn chụp tờ to, rõ. Đây là lý do chính phải học video tự quay (D3),
+  và là số đo "trước" để so với kết quả "sau" khi học D3.
+- Đánh dấu nền tự động (chỉ 390 khung, 0,7%) **không đáng tin**: xem ảnh kiểm tra thấy khung trống (tường, ghế, đã cất tiền) ở cuối nhiều video
+  vẫn còn nhãn tiền, và một số khung có tờ rõ (ví dụ `2000_t04_b01_thang_ghe`, `50000_t04_b01_thang_tuong`) bị đánh dấu nhầm thành nền.
+  Mạng chưa từng thấy camera này nên không dùng để dán nhãn được.
+- Đổi cách: `model/soat_dau_cuoi.py` (mới) vẽ dải 12 ô đầu + 12 ô cuối của từng video (mỗi ô cách 5 khung, có số vị trí). Claude xem ảnh,
+  ghi bảng `cat_dau_cuoi.csv` (vị trí ô đầu tiên và ô cuối cùng còn thấy tờ). `--ghi` đổi đoạn trống thành **nền**, khung chuyển tiếp giữa ô trống
+  và ô có tờ thì **bỏ** (`bo_khung.txt`, không dùng để học); bản đánh dấu tự động được đổi tên `khong_co_to_tu_dong.txt` (giữ lại, không xóa).
+  `prepare_single.py` đọc thêm `bo_khung.txt`.
+- Giới hạn còn lại (ghi vào báo cáo): khung giữa video lúc tờ lật ra ngoài khung hình vẫn mang nhãn tiền (không soát từng khung).
+

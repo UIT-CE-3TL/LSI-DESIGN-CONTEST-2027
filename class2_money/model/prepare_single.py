@@ -16,8 +16,9 @@ Chia tập (train/val/test) THEO TỜ VÀ THEO BUỔI:
         danh_sach_buoi.csv  cột ma_buoi,tap                (buổi nào dành cho tập nào – dùng cho video nền; dòng
                                                             "<buổi>_<vị trí>", ví dụ b01_ghe,val, ưu tiên hơn dòng "<buổi>")
     rồi in ra để nhóm kiểm tra. Video có tiền lấy tập của TỜ; video nền lấy tập của BUỔI.
-  - Khung bị đánh dấu "không thấy tờ" bằng xem_khung.py (file khong_co_to.txt trong thư mục khung) được đổi
-    thành lớp nền, vẫn ở cùng tập với video của nó.
+  - Khung bị đánh dấu "không thấy tờ" bằng xem_khung.py hoặc soat_dau_cuoi.py (file khong_co_to.txt trong thư mục khung)
+    được đổi thành lớp nền, vẫn ở cùng tập với video của nó.
+  - Khung ghi trong bo_khung.txt (soat_dau_cuoi.py: khung chuyển tiếp không chắc có tờ hay không) bị BỎ, không dùng để học.
 """
 
 import argparse
@@ -100,9 +101,11 @@ def main():
     files = sorted(f for f in root.rglob("*") if f.suffix.lower() in {".jpg", ".jpeg", ".png"})
     if not files:
         raise SystemExit(f"Không có ảnh nào trong {root}")
-    blank = set()
+    blank, dropped = set(), set()
     for k in root.rglob("khong_co_to.txt"):
         blank |= {line.strip() for line in k.read_text(encoding="utf-8").splitlines() if line.strip()}
+    for k in root.rglob("bo_khung.txt"):
+        dropped |= {line.strip() for line in k.read_text(encoding="utf-8").splitlines() if line.strip()}
     by_video = {}
     for f in files:
         m = FRAME_RE.match(f.stem)
@@ -119,6 +122,8 @@ def main():
             continue
         label, note, session, cond = parse_video(video)
         for order, (idx, f) in enumerate(sorted(items)):
+            if f.name in dropped:
+                continue
             lab, nt = (config.BG, "nen_x") if f.name in blank else (label, note)
             img = preprocess.to_store(np.asarray(Image.open(f).convert("RGB")))
             rows.append((img, lab, nt, session, video, order, cond, splits[video]))
@@ -131,7 +136,8 @@ def main():
     np.savez_compressed(out, images=np.stack(cols[0]), label=np.array(cols[1], np.int64), note=np.array(cols[2]),
                         session=np.array(cols[3]), video=np.array(cols[4]), frame=np.array(cols[5], np.int64),
                         cond=np.array(cols[6]), split=np.array(cols[7]))
-    print(f"✓ {out}: {len(rows)} khung từ {len(by_video) - len(skipped)} video; {len(blank)} khung đánh dấu không thấy tờ. "
+    print(f"✓ {out}: {len(rows)} khung từ {len(by_video) - len(skipped)} video; {len(blank)} khung đánh dấu không thấy tờ (thành nền), "
+          f"{len(dropped)} khung bỏ. "
           "Xem thống kê: python model/data.py")
 
 

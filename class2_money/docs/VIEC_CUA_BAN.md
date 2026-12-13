@@ -39,8 +39,10 @@ bàn, tối) cho train/val; khu `b02` (bếp, ban công) chỉ cho tờ test. C�
   - [x] 2.5c Giải nén: 125 video, 28 GB; `tao_danh_sach.py` (54 + 3 dòng); `xu_ly_video.py --kiem-tra`: tên đúng hết
 - [ ] 2.6 Từ video ra dữ liệu huấn luyện
   - [x] 2.6a `xu_ly_video.py --jobs 6`: 125/125 video, 54.168 khung giữ / 54.210 khung lấy (0,1% bỏ vì mờ), khoảng 95 phút
-  - ⏳ 2.6b `danh_dau_nen.py` (mạng M16_64c_ck đánh dấu đoạn đầu/cuối không có tiền; đo luôn mạng D2 đọc video tự quay đúng bao nhiêu)
-        → chép ảnh kiểm tra + `danh_dau_nen.csv` sang `D:` để Claude xem
+  - [x] 2.6b `danh_dau_nen.py --run M16_64c_ck`: đo được mạng D2 đọc video tự quay đúng khoảng 40% khung; đánh dấu tự động **không dùng được**
+        (bỏ sót khung trống cuối video, đánh dấu nhầm khung có tờ) → làm lại bằng soát tay (2.6b2)
+  - ⏳ 2.6b2 `soat_dau_cuoi.py --ve` → chép 12 ảnh soát sang `D:`; Claude xem từng video, ghi bảng `cat_dau_cuoi.csv` (khung đầu/cuối còn thấy tờ);
+        nhóm chạy `soat_dau_cuoi.py --ghi` (đổi đoạn trống thành nền, bỏ khung chuyển tiếp)
   - [ ] 2.6c `prepare_single.py` → `single.npz`; kiểm tra số khung theo lớp và tập
   - (sau đó) Xóa `D:\LSI DESIGN\videos_zip\` nếu cần chỗ (video gốc còn trên Drive và trong WSL)
 
