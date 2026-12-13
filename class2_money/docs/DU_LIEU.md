@@ -32,6 +32,25 @@ Theo trang tiền giấy của Ngân hàng Nhà nước (sbv.gov.vn, mục "A. B
 - Tờ lớn (200.000, 500.000) mượn người nhà, trả ngay sau buổi quay. Ghi ai giữ tờ nào.
 - Phân tờ ngay từ đầu: **2 tờ mỗi mệnh giá dành riêng cho tập test** (không bao giờ quay cho phần huấn luyện), 1 tờ cho val, còn lại cho train.
 
+## 2b. Cách nhóm chốt ngày 13/12/2026 (quay một lần ở nhà)
+
+| Tờ | Tập | Thư mục trên Drive | Khu / vị trí quay |
+|---|---|---|---|
+| `t01`, `t02`, `t03` | train | `train/train1`, `train/train2`, `train/train3` | `b01`: `tuong` (tường, hơi tối), `ghe` (ghế); vài video đầu còn `ban`, `toi` |
+| `t04` | val | `val` | `b01`: như train |
+| `t05`, `t06` | **test** | `test/test1`, `test/test2` | **`b02`: `bep` (bếp), `bancong` (ban công)** – không dùng cho tờ train/val |
+| nền | train | `nen` | `nen_x_b01_thang_tuong`, `nen_x_b01_thang_toi` |
+| nền | val | `nen` | `nen_x_b01_thang_ghe` (dòng `b01_ghe,val` trong `danh_sach_buoi.csv`) |
+| nền | test | `nen` | `nen_x_b02_thang_bep`, `nen_x_b02_thang_bancong` |
+
+`danh_sach_buoi.csv`: `b01,train` · `b02,test` · `b01_ghe,val`. Camera đặt cố định ngang ngực, quay ra phía trước (không thấy mặt người quay;
+nhóm không đeo được trên ngực). Video 30–40 giây, lật nhanh; `xu_ly_video.py` lấy 1 khung mỗi 3 khung và bỏ khung mờ nhòe hẳn,
+`danh_dau_nen.py` đổi đoạn đầu/cuối không có tiền thành nền.
+
+**Giới hạn cần ghi trong báo cáo:** cùng một ngày, cùng một nhà, cùng một người, cùng một điện thoại. Tập test khác tờ và khác chỗ
+(b02) nhưng vẫn cùng camera và cùng người, nên điểm test tự quay **lạc quan hơn** thực tế. Bộ hoang1910 (khác người, khác camera)
+vẫn là phép thử "ngoài đời" thứ hai. Nếu kịp: quay thêm một ít bằng camera Pi và bằng điện thoại khác.
+
 ## 3. Quay video cho chế độ 1 (một tờ)
 
 Mỗi video chỉ có **một tờ**, nên nhãn lấy luôn từ tên file. Không phải gán nhãn từng ảnh.

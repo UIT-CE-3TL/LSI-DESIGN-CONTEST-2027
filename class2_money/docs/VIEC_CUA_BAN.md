@@ -25,12 +25,16 @@ Ký hiệu: `[ ]` chưa làm · `[x]` xong · ⏳ đang làm.
 
 ## Phần 2 – Dữ liệu của nhóm (tự quay)
 
-- [ ] 2.1 Gom tiền mẫu: mỗi mệnh giá nhiều tờ khác nhau, ghi `danh_sach_to.csv`
-- [ ] 2.2 Quay buổi 1 (train)
-- [ ] 2.3 Quay buổi 2 (val) và buổi 3 (test) ở nơi khác, ánh sáng khác
-- [ ] 2.4 Quay video nền (tay không, bàn, áo, chợ…)
-- [ ] 2.5 Chép video từ điện thoại lên laptop (không qua Zalo/Messenger)
-- [ ] 2.6 Trích khung, tạo `single.npz`, xem thống kê
+Chốt 13/12: quay **một lần** ở nhà, đổi vị trí; 6 tờ mỗi mệnh giá: `t01`–`t03` train, `t04` val, `t05`–`t06` test. Khu `b01` (tường, ghế,
+bàn, tối) cho train/val; khu `b02` (bếp, ban công) chỉ cho tờ test. Cấu trúc thư mục, tên file: `DU_LIEU.md` mục 3.
+
+- [x] 2.1 Gom tiền mẫu (6 tờ mỗi mệnh giá), tạo `danh_sach_to.csv`, `danh_sach_buoi.csv`, `danh_sach_video.txt`
+- ⏳ 2.2 Quay video (camera cố định ngang ngực, quay ra phía trước, không thấy mặt người quay; 30–40 giây/video)
+- [ ] 2.3 Quay video nền: `nen_x_b01_thang_{tuong,toi,ghe}`, `nen_x_b02_thang_{bep,bancong}`
+- [ ] 2.4 Đưa video lên Google Drive theo đúng cấu trúc thư mục
+- [ ] 2.5 Tải từ Drive về `data/class2_money/videos/` (tải bản gốc, không nén)
+- [ ] 2.6 `xu_ly_video.py` (trích khung, bỏ khung mờ) → `danh_dau_nen.py` (đánh dấu đầu/cuối không có tiền, xem ảnh kiểm tra)
+      → `prepare_single.py` → `data.py`
 
 ## Phần 3 – Huấn luyện trên laptop
 

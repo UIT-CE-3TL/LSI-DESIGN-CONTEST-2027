@@ -215,3 +215,37 @@ Mô tả kiến trúc đổi sang danh sách tầng (số kênh, có pool không
   (`thi_nghiem.py`, `chung_ket.py`) có cột "Dữ liệu". Thêm vòng `sang_loc_d2` (12 biến thể, tên `<biến thể>_d2`) và
   `thi_nghiem.py --doi-chieu sang_loc,sang_loc_d2` (bảng từng biến thể: test D1, test D2, thay đổi, hạng D1 → D2; tập test giống hệt
   nên so trực tiếp được). Vòng `sang_loc_d2` chạy tự động trên laptop sau vòng chung kết.
+
+### 08:00–12:00 13/12 – Nhóm quay video; Claude: quy trình xử lý video tự quay, biểu đồ
+
+- Vòng chung kết trên laptop (golden số nguyên, dữ liệu D2, 40 epoch, 2 seed): E8_64c xong khoảng 10:00, P5_64c sau đó.
+
+| Mạng | Bản | Đúng val | Đúng test khác nguồn | Rủi ro (ngưỡng chọn trên val) | Đọc sai sau bỏ phiếu (val) |
+|---|---|---|---|---|---|
+| E8_64c | PTQ int8 | 85,5% | 72,6% | 18,0% | 0,7% |
+| E8_64c | **QAT int8** | **86,7%** | **76,2%** | **15,9%** | 0,7% |
+| E8_64c | QAT int4 (conv1, fc int8) | 85,4% | 74,0% | 18,7% | 0,8% |
+| P5_64c | PTQ int8 | 84,0% | 76,3% | 17,1% | 1,0% |
+| P5_64c | QAT int8 | 85,4% | 75,7% | 20,9% | 0,8% |
+| P5_64c | QAT int4 | 83,6% | 72,7% | 24,4% | 0,9% |
+
+  Hai seed của E8 gần như trùng (đúng val float 86,3% và 86,3%) → ổn định. INT4 của E8 giảm 1,3 điểm val và 2,2 điểm test so với QAT
+  int8, **chưa đạt luật** (≤ 1 điểm, không tăng đọc sai) → bản đi thi tạm chốt **QAT int8**, INT4 để làm thí nghiệm diện tích.
+  Lưu ý: vòng chung kết khác vòng sàng lọc ở **cả dữ liệu (D1 → D2) lẫn số epoch (20 → 40)**; phần do dữ liệu sẽ tách được khi có
+  vòng `sang_loc_d2` (cùng 20 epoch, chỉ khác dữ liệu). Rủi ro ở bảng này tính ở ngưỡng chọn riêng, không so với rủi ro ở T = 2,0.
+- Quay video (nhóm): chốt quay **một lần** ở nhà, 6 tờ/mệnh giá (`t01`–`t03` train, `t04` val, `t05`–`t06` test), camera **cố định**
+  ngang ngực quay ra trước (không đeo được trên ngực; không để thấy mặt). Khu `b01` (tường hơi tối, ghế; vài video đầu có bàn, tối) cho
+  train/val; khu `b02` (bếp, ban công) chỉ cho tờ test. Video 30–40 giây, lật nhanh; có video quên tắt vài giây sau khi cất tiền.
+- Code mới cho mục 2.6:
+  - `xu_ly_video.py`: kiểm tra tên mọi video trước, trích 1 khung mỗi 3 khung (song song), cắt ô vuông giữa 256×256, bỏ khung mờ
+    nhòe hẳn (phương sai Laplacian < max(8; 25% trung vị của video)), ghi `frames/thong_ke_khung.csv`.
+  - `danh_dau_nen.py`: mạng E8_64c_ck chấm từng khung; đoạn liên tiếp đoán "nền" ở **đầu và cuối** video (≥ 3 khung) → `khong_co_to.txt`
+    (đổi thành nhãn nền); ảnh kiểm tra `model/out/danh_dau_nen_*.jpg`. Khung nền ở giữa video không tự đánh dấu.
+  - `prepare_single.py`: dòng `<buổi>_<vị trí>` trong `danh_sach_buoi.csv` (ví dụ `b01_ghe,val`) ưu tiên hơn dòng `<buổi>` → video nền
+    ghế vào val dù chỉ quay một buổi.
+  - Thử cả chuỗi bằng 2 video giả (tờ 20.000 + 60 khung nền ở cuối; video nền ghế): tên file kiểm tra đúng (bắt được 1 tên sai còn sót),
+    đánh dấu đúng 60/60 khung nền ở cuối, video nền ghế vào val, 120 khung 20.000 ở train. Đã xóa dữ liệu thử.
+  - `config.DATA_VERSIONS` thêm **D3** = D2 + tự quay (`single.npz`) và **TQ** = chỉ tự quay.
+- `ve_bieu_do.py` + `docs/BIEU_DO.md` (tự sinh): độ đúng 12 kiến trúc (D1, thêm D2 khi có), bản đồ nhiệt từng mệnh giá × kiến trúc,
+  vòng chung kết (độ đúng và rủi ro, hai hình riêng), số khung theo lớp/tập, ma trận nhầm lẫn + ảnh ví dụ (`--run`), diện tích mac9.
+  Bảng màu kiểm bằng công cụ kiểm tra người mù màu (đạt; độ tương phản thấp nên mọi cột đều ghi số).

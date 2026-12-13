@@ -52,6 +52,10 @@ DATA_VERSIONS = {
            "mo_ta": "4 bộ công khai GitHub (12/12/2026); test = hoang1910"},
     "D2": {"sources": ("pub_anh10010", "pub_blindtrix", "pub_hoang1910", "pub_monhauvd", "pub_trongdat102"),
            "mo_ta": "D1 + Roboflow BlindTrix v2, bỏ ảnh train/val trùng ảnh test (13/12/2026); test = hoang1910"},
+    "D3": {"sources": ("pub_anh10010", "pub_blindtrix", "pub_hoang1910", "pub_monhauvd", "pub_trongdat102", "single"),
+           "mo_ta": "D2 + video tự quay (single.npz, 13/12/2026); test = hoang1910 + tờ test tự quay (t05, t06, khu b02)"},
+    "TQ": {"sources": ("single",),
+           "mo_ta": "chỉ video tự quay (single.npz); test = tờ t05, t06 quay ở khu b02 (bếp, ban công)"},
 }
 
 

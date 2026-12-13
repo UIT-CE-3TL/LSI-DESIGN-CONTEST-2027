@@ -13,7 +13,8 @@ Chia tập (train/val/test) THEO TỜ VÀ THEO BUỔI:
   - Nếu có data/class2_money/split.csv (cột video,split) thì dùng đúng file đó.
   - Nếu chưa có, script tự tạo split.csv từ:
         danh_sach_to.csv    cột menh_gia,ma_to,tap        (tờ nào thuộc tập nào – phân trước khi quay)
-        danh_sach_buoi.csv  cột ma_buoi,tap                (buổi nào dành cho tập nào – dùng cho video nền)
+        danh_sach_buoi.csv  cột ma_buoi,tap                (buổi nào dành cho tập nào – dùng cho video nền; dòng
+                                                            "<buổi>_<vị trí>", ví dụ b01_ghe,val, ưu tiên hơn dòng "<buổi>")
     rồi in ra để nhóm kiểm tra. Video có tiền lấy tập của TỜ; video nền lấy tập của BUỔI.
   - Khung bị đánh dấu "không thấy tờ" bằng xem_khung.py (file khong_co_to.txt trong thư mục khung) được đổi
     thành lớp nền, vẫn ở cùng tập với video của nó.
@@ -61,9 +62,11 @@ def build_split(videos, data_dir):
     sess_split = {r["ma_buoi"].strip(): r["tap"].strip() for r in read_csv(buoi_file)} if buoi_file.exists() else {}
     out, problems = {}, []
     for v in sorted(videos):
-        label, note, session, _ = parse_video(v)
+        label, note, session, cond = parse_video(v)
         if label == config.BG:
-            s = sess_split.get(session)
+            # Video nền: tập theo buổi; dòng "<buổi>_<vị trí>" (ví dụ b01_ghe,val) trong danh_sach_buoi.csv ưu tiên hơn
+            # dòng "<buổi>" – để đưa riêng một video nền sang val khi cả nhà chỉ quay một buổi (NHAT_KY 13/12).
+            s = sess_split.get(f"{session}_{cond}", sess_split.get(session))
             if s is None:
                 problems.append(f"video nền {v}: buổi {session} chưa có trong danh_sach_buoi.csv")
                 continue
