@@ -374,3 +374,12 @@ Mô tả kiến trúc đổi sang danh sách tầng (số kênh, có pool không
 - 18:43: `chung_ket.py --only M16_64c,E8_64c --name d3 --tag ck3` chạy trên laptop (2 seed × 40 epoch + QAT INT8 + QAT INT4 mỗi mạng).
   Ước lượng từ vòng sàng lọc D2 (M16: 0,8 phút/epoch với khoảng 36 nghìn khung): khoảng 6–8 tiếng.
 
+### 21:30 13/12 – Chung kết D3 lỗi lúc bắt đầu; sửa `train.py`
+
+- `~/chung_ket_d3.log` dừng ở lỗi `_pickle.UnpicklingError: pickle data was truncated` trong `multiprocessing/forkserver.py` (worker của DataLoader).
+- Nguyên nhân: laptop dùng **Python 3.14**, bản này đổi cách tạo tiến trình con mặc định trên Linux từ `fork` sang `forkserver`. Với `forkserver`,
+  mỗi worker nhận bản sao của cả tập ảnh qua pickle; D3 (khoảng 52 nghìn ảnh train 96×96×3 ≈ 1,4 GB) nhân với số worker vượt RAM của WSL
+  (khoảng 7,3 GB) nên dữ liệu gửi sang bị cắt. Với D2 (ít hơn 2,5 lần) chưa lộ lỗi.
+- Sửa: `DataLoader(..., multiprocessing_context="fork")` trên Linux – worker dùng chung bộ nhớ với tiến trình chính (copy-on-write), không chép dữ liệu.
+  Thử trên máy Claude (Python 3.13, 2 worker): chạy bình thường. Chạy lại vòng chung kết D3 từ đầu.
+

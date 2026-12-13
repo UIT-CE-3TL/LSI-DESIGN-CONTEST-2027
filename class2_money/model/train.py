@@ -19,6 +19,7 @@ chọn thang lũy thừa của 2 cho từng tầng (cố định) -> tinh chỉn
 """
 
 import argparse
+import sys
 import time
 
 import numpy as np
@@ -133,8 +134,12 @@ def main():
 
     train_set = data.FrameDataset(ds, parts["train"], img, gray, train=True, seed=a.seed)
     sampler = data.balanced_sampler(ds["label"][parts["train"]], a.seed)
+    # Python 3.14 đổi cách mặc định tạo tiến trình con trên Linux từ "fork" sang "forkserver": mỗi worker phải nhận BẢN SAO
+    # của cả tập ảnh qua pickle (D3: khoảng 1,4 GB/worker) -> hết RAM, lỗi "pickle data was truncated" (NHAT_KY 13/12, 21:30).
+    # "fork" cho worker dùng chung bộ nhớ của tiến trình chính (copy-on-write), không phải chép dữ liệu.
+    ctx = "fork" if (a.workers > 0 and sys.platform.startswith("linux")) else None
     loader = torch.utils.data.DataLoader(train_set, batch_size=a.batch, sampler=sampler, num_workers=a.workers,
-                                         persistent_workers=a.workers > 0)
+                                         persistent_workers=a.workers > 0, multiprocessing_context=ctx)
     val_fn = lambda m: evaluate.evaluate_frames(ds, parts["val"], evaluate.float_predictor(m, img, gray))["acc"]
     ck_base = {"arch": arch, "img": img, "gray": gray, "run": run, "sources": sources, "seed": a.seed,
                "wb": config.WB_JITTER}

@@ -49,7 +49,7 @@ bàn, tối) cho train/val; khu `b02` (bếp, ban công) chỉ cho tờ test. C�
 
 ## Phần 3 – Huấn luyện trên laptop
 
-- ⏳ 3.1 Vòng chung kết trên dữ liệu D3 (D2 + tự quay): `chung_ket.py --only M16_64c,E8_64c --name d3 --tag ck3` (bắt đầu 18:43 13/12, log `~/chung_ket_d3.log`)
+- ⏳ 3.1 Vòng chung kết trên dữ liệu D3 (D2 + tự quay): `chung_ket.py --only M16_64c,E8_64c --name d3 --tag ck3` (lần 1 lỗi worker Python 3.14, sửa ở patch 19; chạy lại 13/12 tối, log `~/chung_ket_d3.log`)
       (không ghi đè lượt D2; bảng có cột test **từng nguồn**: hoang1910 và tự quay)
 - [ ] 3.2 Chốt mô hình (quy tắc INT4, đọc sai, đọc được), xuất `.mem` của mô hình chốt (`export.py`), commit export đó
 - [ ] 3.3 (Nếu còn thời gian) vòng sàng lọc 12 mạng trên D3 để hoàn thiện bảng so sánh D1 → D2 → D3
