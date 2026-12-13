@@ -45,6 +45,24 @@ IMG_SIZE = 64               # cạnh ảnh vào mạng
 GRAYSCALE = False           # mặc định ẢNH MÀU: màu là đặc trưng mạnh nhất của tiền Việt
 FRAME_FPS = 4               # số khung mỗi giây khi trích từ video (extract_frames --every 0.25)
 
+# ---- Phiên bản dữ liệu --------------------------------------------------------------------------
+# Mọi bảng so sánh ghi rõ dữ liệu nào (cột "Dữ liệu"). Chỉ so sánh các mạng với nhau khi CÙNG phiên bản dữ liệu.
+DATA_VERSIONS = {
+    "D1": {"sources": ("pub_anh10010", "pub_hoang1910", "pub_monhauvd", "pub_trongdat102"),
+           "mo_ta": "4 bộ công khai GitHub (12/12/2026); test = hoang1910"},
+    "D2": {"sources": ("pub_anh10010", "pub_blindtrix", "pub_hoang1910", "pub_monhauvd", "pub_trongdat102"),
+           "mo_ta": "D1 + Roboflow BlindTrix v2, bỏ ảnh train/val trùng ảnh test (13/12/2026); test = hoang1910"},
+}
+
+
+def data_version(sources):
+    """Tên phiên bản dữ liệu của một danh sách nguồn ("D1", "D2", ...) hoặc "khác"."""
+    for k, v in DATA_VERSIONS.items():
+        if sorted(sources) == sorted(v["sources"]):
+            return k
+    return "khác"
+
+
 # ---- Kiến trúc ---------------------------------------------------------------------------------
 # Mỗi kiến trúc là danh sách tầng conv 3x3, mỗi tầng (số kênh ra, có MaxPool 2x2 sau tầng không), giống cách
 # class1_level2/model/net.py mô tả B3c, E2_lite. Sau tầng conv cuối là Linear (kênh x cạnh x cạnh) -> 10 logit.

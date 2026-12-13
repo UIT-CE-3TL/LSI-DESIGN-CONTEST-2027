@@ -203,3 +203,15 @@ Mô tả kiến trúc đổi sang danh sách tầng (số kênh, có pool không
 - **Chọn vào vòng chung kết: `E8_64c` (ứng viên chính), `P5_64c` (rẻ), `M16_64c` (mốc trên).**
 - `chung_ket.py` chạy thử trên máy Claude (T4_64c, 1 epoch, 1 seed, QAT 1 epoch): chạy trọn không lỗi (train → PTQ int8 → QAT int8 → QAT int4
   → chọn ngưỡng → chấm golden; golden khớp PyTorch từng bit). Đã xóa kết quả chạy thử.
+
+### 07:40 13/12 – Phiên bản dữ liệu D1/D2, vòng chung kết bắt đầu
+
+- 1.5a–b (nhóm): patch 06–07 lên GitHub (`b7afc89`); `prepare_public.py` chạy lại có BlindTrix: blindtrix 10.116 ảnh gốc → 2.867 nhóm →
+  17.179 khung (train 13.374 / val 3.805), **không ảnh nào trùng tập test**; monhauvd bỏ 2 ảnh trùng test. Tổng 36.012 khung (gấp đôi),
+  không rò rỉ. Bộ nhiều tờ: blindtrix train 7.979 / val 2.137 ảnh (có 81 + 22 ảnh ≥ 6 tờ).
+- 1.5c (nhóm): `chung_ket.py --only E8_64c,P5_64c,M16_64c` bắt đầu 07:44 trên laptop.
+- Ngọc Thắng yêu cầu: khi dữ liệu thay đổi phải ghi rõ và so sánh công bằng (cùng dữ liệu). Đặt tên phiên bản dữ liệu trong
+  `config.DATA_VERSIONS`: **D1** = 4 bộ GitHub (vòng sàng lọc 12/12); **D2** = D1 + BlindTrix, lọc ảnh trùng test (từ 13/12). Mọi bảng
+  (`thi_nghiem.py`, `chung_ket.py`) có cột "Dữ liệu". Thêm vòng `sang_loc_d2` (12 biến thể, tên `<biến thể>_d2`) và
+  `thi_nghiem.py --doi-chieu sang_loc,sang_loc_d2` (bảng từng biến thể: test D1, test D2, thay đổi, hạng D1 → D2; tập test giống hệt
+  nên so trực tiếp được). Vòng `sang_loc_d2` chạy tự động trên laptop sau vòng chung kết.

@@ -5,6 +5,7 @@
   {
    "run": "E8_64c",
    "base": "E8_64c",
+   "du_lieu": "D1",
    "arch": "E8",
    "img": 64,
    "gray": false,
@@ -41,6 +42,7 @@
   {
    "run": "M16_64c",
    "base": "M16_64c",
+   "du_lieu": "D1",
    "arch": "M16",
    "img": 64,
    "gray": false,
@@ -77,6 +79,7 @@
   {
    "run": "M12_64c",
    "base": "M12_64c",
+   "du_lieu": "D1",
    "arch": "M12",
    "img": 64,
    "gray": false,
@@ -113,6 +116,7 @@
   {
    "run": "B3c_32c",
    "base": "B3c_32c",
+   "du_lieu": "D1",
    "arch": "B3c",
    "img": 32,
    "gray": false,

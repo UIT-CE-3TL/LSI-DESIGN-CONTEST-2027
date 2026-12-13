@@ -5,6 +5,7 @@
   {
    "run": "P5_64c",
    "base": "P5_64c",
+   "du_lieu": "D1",
    "arch": "P5",
    "img": 64,
    "gray": false,
@@ -41,6 +42,7 @@
   {
    "run": "D8_64c",
    "base": "D8_64c",
+   "du_lieu": "D1",
    "arch": "D8",
    "img": 64,
    "gray": false,
@@ -77,6 +79,7 @@
   {
    "run": "M8_64c",
    "base": "M8_64c",
+   "du_lieu": "D1",
    "arch": "M8",
    "img": 64,
    "gray": false,
@@ -113,6 +116,7 @@
   {
    "run": "D8_48c",
    "base": "D8_48c",
+   "du_lieu": "D1",
    "arch": "D8",
    "img": 48,
    "gray": false,
@@ -149,6 +153,7 @@
   {
    "run": "M8_48c",
    "base": "M8_48c",
+   "du_lieu": "D1",
    "arch": "M8",
    "img": 48,
    "gray": false,
@@ -185,6 +190,7 @@
   {
    "run": "T4_64c",
    "base": "T4_64c",
+   "du_lieu": "D1",
    "arch": "T4",
    "img": 64,
    "gray": false,
@@ -221,6 +227,7 @@
   {
    "run": "M8_32c",
    "base": "M8_32c",
+   "du_lieu": "D1",
    "arch": "M8",
    "img": 32,
    "gray": false,
@@ -257,6 +264,7 @@
   {
    "run": "M8_64g",
    "base": "M8_64g",
+   "du_lieu": "D1",
    "arch": "M8",
    "img": 64,
    "gray": true,

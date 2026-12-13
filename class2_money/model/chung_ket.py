@@ -56,7 +56,7 @@ def int_metrics(run):
     thr, _ = evaluate.load_thresholds(run)
     rv = evaluate.evaluate_frames(ds, parts["val"], pred)
     vote = evaluate.simulate_videos(ds, rv, **thr)
-    out = {"run": run, "acc_val": rv["acc"], "doc_sai": vote["doc_sai"], "doc_duoc": vote["doc_duoc"], "T": thr["T"],
+    out = {"run": run, "du_lieu": config.data_version(meta["sources"]), "acc_val": rv["acc"], "doc_sai": vote["doc_sai"], "doc_duoc": vote["doc_duoc"], "T": thr["T"],
            "K": thr["K"], "N": thr["N"], "wbits": max(L["wbits"] for L in layers), "how": meta.get("how", ""),
            "kb": sum(L["w"].size * L["wbits"] / 8 + L["b"].size * 4 for L in layers) / 1000}
     if len(parts["test"]):
@@ -110,10 +110,10 @@ def main():
 
 def write(rows, a):
     pct = thi_nghiem.fmt_pct
-    lines = ["| Biến thể | Tầng | Bản số nguyên | Trọng số KB | Triệu MAC | Đúng val % | **Đúng test %** | Rủi ro % | Độ phủ % | "
-             "Ngưỡng T, K/N | Đọc sai sau bỏ phiếu % (val) | Đọc được % (val) |", "|" + "---|" * 12]
+    lines = ["| Biến thể | Dữ liệu | Tầng | Bản số nguyên | Trọng số KB | Triệu MAC | Đúng val % | **Đúng test %** | Rủi ro % | Độ phủ % | "
+             "Ngưỡng T, K/N | Đọc sai sau bỏ phiếu % (val) | Đọc được % (val) |", "|" + "---|" * 13]
     for o in rows:
-        lines.append(f"| `{o['run']}` | {o['spec']} | {o['kind']} | {o['kb']:.1f} | {o['macs'] / 1e6:.2f} | {pct(o['acc_val'])} | "
+        lines.append(f"| `{o['run']}` | {o['du_lieu']} | {o['spec']} | {o['kind']} | {o['kb']:.1f} | {o['macs'] / 1e6:.2f} | {pct(o['acc_val'])} | "
                      f"**{pct(o.get('acc_test'))}** | {pct(o.get('risk'))} | {pct(o.get('cover'))} | {o['T']:.2f}, {o['K']}/{o['N']} | "
                      f"{pct(o['doc_sai'])} | {pct(o['doc_duoc'])} |")
     seeds = "; ".join(f"{o['base']}: " + ", ".join(f"{k} {100 * v:.1f}%" for k, v in o["seeds"].items())

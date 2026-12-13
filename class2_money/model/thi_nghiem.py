@@ -7,6 +7,11 @@ Chạy (trong class2_money/):
     python model/thi_nghiem.py --round sang_loc --skip-train           # chỉ chấm lại các checkpoint đã có
     python model/thi_nghiem.py --only M12_64c,M16_64c --name sang_loc_b --epochs 15   # một phần vòng 1 trên máy khác
     python model/thi_nghiem.py --gop sang_loc_a,sang_loc_b --name sang_loc            # gộp các vòng (bảng + hình chung)
+    python model/thi_nghiem.py --round sang_loc_d2 --epochs 20                        # 12 biến thể trên dữ liệu D2 (tên <biến thể>_d2)
+    python model/thi_nghiem.py --doi-chieu sang_loc,sang_loc_d2                       # bảng đối chiếu D1 -> D2 từng biến thể
+
+Phiên bản dữ liệu (config.DATA_VERSIONS): D1 = 4 bộ công khai GitHub; D2 = D1 + BlindTrix (lọc ảnh trùng test). Mọi bảng có
+cột "Dữ liệu"; chỉ so các mạng với nhau trong CÙNG một phiên bản dữ liệu.
     nohup python -u model/thi_nghiem.py --round sang_loc --epochs 15 > ~/money_tn.log 2>&1 &     # chạy nền
 
 Mỗi biến thể: gọi train.py như gõ tay (tên lượt = <biến thể>[_<tag>]), rồi chấm mô hình FLOAT:
@@ -51,8 +56,10 @@ VARIANTS = dict([                                # xếp từ rẻ đến đắt
 ROUNDS = {"sang_loc": list(VARIANTS),
           "sang_loc_a": ["T4_64c", "M8_32c", "M8_48c", "D8_48c", "M8_64c", "M8_64g", "D8_64c", "P5_64c"],   # máy Claude
           "sang_loc_b": ["B3c_32c", "E8_64c", "M12_64c", "M16_64c"]}                                        # laptop nhóm
-# Nguồn dữ liệu cố định của từng vòng: máy nào chạy cũng giống nhau, kể cả khi thư mục data/ có thêm nguồn mới.
-ROUND_SOURCES = {"sang_loc": "pub_anh10010,pub_hoang1910,pub_monhauvd,pub_trongdat102"}   # cả sang_loc_a, sang_loc_b
+ROUNDS["sang_loc_d2"] = list(VARIANTS)                 # 13/12: cả 12 biến thể chạy lại trên dữ liệu D2 (tên lượt <biến thể>_d2)
+# Nguồn dữ liệu cố định của từng vòng (config.DATA_VERSIONS): máy nào chạy cũng giống nhau, kể cả khi data/ có thêm nguồn mới.
+ROUND_DATA = {"sang_loc": "D1", "sang_loc_a": "D1", "sang_loc_b": "D1", "sang_loc_d2": "D2"}
+ROUND_TAG = {"sang_loc_d2": "d2"}
 ROLE = {                                         # một dòng giải thích mỗi biến thể để làm gì
     "T4_64c": "nhỏ nhất: mạng tí hon còn đủ không?",
     "M8_32c": "M8 với ảnh 32×32 (rẻ nhất về SPI và MAC)",
@@ -103,7 +110,7 @@ def score_run(r):
         out["per_class_test"] = res_t["per_class"]
     a, img, g = ck["arch"], ck["img"], ck["gray"]
     out.update(params=net.deploy_params(a, img, g), macs=net.total_macs(a, img, g), act=net.max_act_bytes(a, img, g),
-               spec=net.spec_text(a))
+               spec=net.spec_text(a), du_lieu=config.data_version(ck["sources"]))
     return out
 
 
@@ -112,13 +119,13 @@ def fmt_pct(v):
 
 
 def table(rows):
-    head = ("| Biến thể | Tầng | Vai trò | Đúng val % | Đúng **test** % (nguồn khác) | Rủi ro 1 lần nhìn % (test) | "
+    head = ("| Biến thể | Dữ liệu | Tầng | Vai trò | Đúng val % | Đúng **test** % (nguồn khác) | Rủi ro 1 lần nhìn % (test) | "
             "Độ phủ % (test) | Đọc sai sau bỏ phiếu % (val) | Đọc được % (val) | Tham số | Triệu MAC | KB int8 | "
             "ms @20 MHz, 32 làn | Phút train |")
-    lines = [head, "|" + "---|" * 14]
+    lines = [head, "|" + "---|" * 15]
     for o in rows:
         lines.append(
-            f"| `{o['run']}` | {o['spec']} | {ROLE.get(o.get('base', o['run']), '')} | {fmt_pct(o['acc_val'])} | "
+            f"| `{o['run']}` | {o.get('du_lieu', '?')} | {o['spec']} | {ROLE.get(o.get('base', o['run']), '')} | {fmt_pct(o['acc_val'])} | "
             f"**{fmt_pct(o.get('acc_test'))}** | {fmt_pct(o.get('risk'))} | {fmt_pct(o.get('cover'))} | "
             f"{fmt_pct(o['doc_sai'])} | {fmt_pct(o['doc_duoc'])} | {o['params']:,} | {o['macs'] / 1e6:.2f} | "
             f"{o['params'] / 1000:.1f} | {o['macs'] / 32 / 20e6 * 1e3:.1f} | {o.get('minutes', '–')} |")
@@ -157,7 +164,7 @@ def plot(rows, path):
 def save_rows(rows, round_name, epochs):
     """Lưu số liệu một vòng ra model/so_sanh_<vòng>.json để gộp nhiều vòng về sau (--gop)."""
     import json
-    keep = ("run", "base", "arch", "img", "gray", "spec", "acc_val", "acc_test", "risk", "cover", "bg_false", "doc_sai",
+    keep = ("run", "base", "du_lieu", "arch", "img", "gray", "spec", "acc_val", "acc_test", "risk", "cover", "bg_false", "doc_sai",
             "doc_duoc", "nham_nen", "params", "macs", "act", "minutes", "per_class_test", "sources")
     out = [{k: (list(map(float, o[k])) if k == "per_class_test" else o[k]) for k in keep if k in o} for o in rows]
     path = config.CLASS_ROOT / "model" / f"so_sanh_{round_name}.json"
@@ -199,6 +206,41 @@ def write_doc(rows, round_name, epochs, cmd=None):
     print(f"✓ Đã ghi {doc.relative_to(config.CLASS_ROOT)} và mục trong results.md")
 
 
+def doi_chieu(r1, r2):
+    """Bảng: mỗi biến thể một dòng, cột là kết quả ở vòng r1 và r2 (thường là cùng biến thể trên 2 phiên bản dữ liệu)."""
+    rows1, _ = load_rows(r1)
+    rows2, ep = load_rows(r2)
+    d1 = {o.get("base", o["run"]): o for o in rows1}
+    d2 = {o.get("base", o["run"]): o for o in rows2}
+    v1 = next(iter(d1.values())).get("du_lieu", r1)
+    v2 = next(iter(d2.values())).get("du_lieu", r2)
+    pct = fmt_pct
+    keys = sorted(set(d1) & set(d2), key=lambda k: -(d2[k].get("acc_test") or 0))
+    lines = [f"| Biến thể | Triệu MAC | Đúng test % ({v1}) | Đúng test % ({v2}) | Thay đổi (điểm) | Rủi ro % ({v1}) | Rủi ro % ({v2}) | "
+             f"Đúng val % ({v1}) | Đúng val % ({v2}) | Hạng ({v1} → {v2}) |", "|" + "---|" * 10]
+    rank1 = {k: i + 1 for i, k in enumerate(sorted(d1, key=lambda k: -(d1[k].get("acc_test") or 0)))}
+    rank2 = {k: i + 1 for i, k in enumerate(keys)}
+    for k in keys:
+        a, b = d1[k], d2[k]
+        lines.append(f"| `{k}` | {b['macs'] / 1e6:.2f} | {pct(a.get('acc_test'))} | **{pct(b.get('acc_test'))}** | "
+                     f"{100 * (b.get('acc_test', 0) - a.get('acc_test', 0)):+.1f} | {pct(a.get('risk'))} | {pct(b.get('risk'))} | "
+                     f"{pct(a['acc_val'])} | {pct(b['acc_val'])} | {rank1.get(k, '–')} → {rank2[k]} |")
+    desc = "; ".join(f"**{k}** = {config.DATA_VERSIONS[k]['mo_ta']}" for k in (v1, v2) if k in config.DATA_VERSIONS)
+    body = (f"> Ghi bởi `python model/thi_nghiem.py --doi-chieu {r1},{r2}`. Cùng biến thể, cùng số epoch, cùng seed, cùng tăng cường; "
+            f"chỉ khác dữ liệu. {desc}. Val khác nhau giữa 2 phiên bản (D2 có thêm val của BlindTrix) nên so val chỉ để tham khảo; "
+            f"test giống hệt nhau (hoang1910) nên **cột test so trực tiếp được**.\n\n" + "\n".join(lines))
+    title = f"Đối chiếu dữ liệu {v1} → {v2}"
+    report.update_section(title, body)
+    doc = config.CLASS_ROOT / "docs" / "so_sanh_kien_truc.md"
+    text = doc.read_text(encoding="utf-8")
+    head, *secs = text.split("\n## ")
+    d = {x.split("\n", 1)[0].strip(): x.split("\n", 1)[1] for x in secs}
+    d = {title: "\n" + body + "\n", **{k: v for k, v in d.items() if k != title}}
+    doc.write_text(head + "".join(f"\n## {k}\n{v}" for k, v in d.items()), encoding="utf-8")
+    print("\n".join(lines))
+    print(f"✓ Đã ghi mục \"{title}\" vào docs/so_sanh_kien_truc.md và results.md")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--round", default=None, choices=list(ROUNDS), help="một vòng định sẵn")
@@ -211,7 +253,11 @@ def main():
     ap.add_argument("--skip-train", action="store_true")
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--gop", default=None, help="gộp các vòng đã chạy (ví dụ sang_loc_a,sang_loc_b) thành vòng --name")
+    ap.add_argument("--doi-chieu", default=None, help="đối chiếu 2 vòng, ví dụ sang_loc,sang_loc_d2 (cùng biến thể, khác dữ liệu)")
     a = ap.parse_args()
+    if a.doi_chieu:                                   # không train: đối chiếu cùng biến thể giữa 2 vòng (2 phiên bản dữ liệu)
+        doi_chieu(*a.doi_chieu.split(","))
+        return
     if a.gop:                                         # không train: ghép bảng và hình của nhiều vòng
         rows, ep = [], None
         for r in a.gop.split(","):
@@ -228,8 +274,10 @@ def main():
         return
     runs = a.only.split(",") if a.only else ROUNDS[a.round or "sang_loc"]
     round_name = a.name or a.round or ("chon_loc" if a.only else "sang_loc")
-    if a.sources is None and round_name.startswith("sang_loc"):
-        a.sources = ROUND_SOURCES["sang_loc"]
+    if a.sources is None and round_name in ROUND_DATA:
+        a.sources = ",".join(config.DATA_VERSIONS[ROUND_DATA[round_name]]["sources"])
+    if not a.tag and round_name in ROUND_TAG:
+        a.tag = ROUND_TAG[round_name]
     rows = []
     for r in runs:
         if r not in VARIANTS:
