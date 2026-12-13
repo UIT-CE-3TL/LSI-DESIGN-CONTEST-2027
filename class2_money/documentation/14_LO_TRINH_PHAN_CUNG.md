@@ -95,7 +95,7 @@ cho SPI 12 KB; bộ tìm tờ `L8` thêm ≈ 15 KB trọng số và 18 KB bộ �
 | 2 ✅ | `mac9` | 9 × uint8 x, 9 × int8 w (hoặc int4) → tổng int32, cộng dồn | int8×uint8 → int17; tổng 9 số + tích lũy int32 | tb ngẫu nhiên |
 | 3 | `window_gen` | đọc bộ đệm [c][h][w] → cửa sổ 3×3, số 0 ngoài biên | uint8 | so cửa sổ tại mọi (c,h,w) với Python |
 | 4 | `maxpool_fused` | dãy y theo hàng → max 2×2 khi tầng có pool | uint8 | so `_convN.mem` |
-| 5 | `conv_engine` | ghép 2–4 + P làn `mac9` + ROM trọng số | – | **một tầng**: vào `imgXX_input.mem` → so `imgXX_conv1.mem` |
+| 5 ✅ (H2a) | `conv_engine` | ghép 2–4 + P làn `mac9` + ROM trọng số | – | **một tầng**: vào `imgXX_input.mem` → so `imgXX_conv1.mem` |
 | 6 | `layer_ctrl` | đọc `layers.mem`, chạy tuần tự mọi tầng, đổi ping-pong | 9 trường × 16 bit | **cả mạng**: so `_convN`, `_fc` của 20 ảnh |
 | 7 ✅ | `argmax_margin` | 10 logit int32 → (lớp 4 bit, margin int32) | bằng điểm lấy chỉ số nhỏ hơn | so `imgXX_result.mem` |
 | 8 | `spi_slave` | SPI chế độ 0 (Pi là master) → lệnh, ảnh; trả kết quả | byte | tb giả lập Pi gửi `0x10` + ảnh |
@@ -113,7 +113,7 @@ Thứ tự trường trong `layers.mem` (`export.py`): `type` (0 conv, 1 fc, 2 h
 |---|---|---|---|---|
 | **H0** Công cụ | 14–16/12 | Script cài, testbench mẫu đọc `.mem` | Cài `iverilog`, `verilator`, `yosys` trong WSL; mở Vivado chạy script tổng hợp có sẵn | `iverilog -V`, `verilator --version`, Vivado chạy được |
 | **H1** Khối số học | 16–20/12 (**xong sớm 12/12**: `requant`, `mac9`, `argmax_margin`) | `requant`, `mac9` + tb | Chạy lại tb trên laptop (mục 5.1) | 0 lỗi trên 100.000 mẫu ngẫu nhiên, lint sạch |
-| **H2** Một tầng | 20–27/12 | `window_gen`, `maxpool_fused`, `conv_engine` | Chạy tb conv1 | `conv1` của 20 ảnh khớp từng bit |
+| **H2** Một tầng | 20–27/12 (**H2a xong sớm 13/12**: `conv_engine` khớp golden cả 5 tầng conv của E8; còn H2b tăng tốc) | `window_gen`, `maxpool_fused`, `conv_engine` | Chạy tb conv1 | `conv1` của 20 ảnh khớp từng bit |
 | **H3** Cả mạng | 28/12–03/01 | `layer_ctrl`, `argmax_margin`, ROM | Chạy tb cả mạng; `yosys` ước lượng | 20 ảnh khớp mọi tầng + (lớp, margin) |
 | **H4** Tổng hợp | 04–10/01 | `spi_slave`, `money_top`, `.xdc` theo bảng chân ZERO7 | **Vivado** tổng hợp + implement cho `xc7s25csga225-1`, gửi báo cáo utilization/timing | Vừa chip, timing đạt 20 MHz (thử 50/100 MHz bằng MMCM) |
 | **H5** Lên board | 11–17/01 | Script Pi gửi ảnh qua SPI, so golden | Nạp bitstream (JTAG), chạy script trên Pi, chụp kết quả | 100 ảnh: (lớp, margin) trên board = golden |

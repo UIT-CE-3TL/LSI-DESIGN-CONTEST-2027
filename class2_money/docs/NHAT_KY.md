@@ -249,3 +249,16 @@ Mô tả kiến trúc đổi sang danh sách tầng (số kênh, có pool không
 - `ve_bieu_do.py` + `docs/BIEU_DO.md` (tự sinh): độ đúng 12 kiến trúc (D1, thêm D2 khi có), bản đồ nhiệt từng mệnh giá × kiến trúc,
   vòng chung kết (độ đúng và rủi ro, hai hình riêng), số khung theo lớp/tập, ma trận nhầm lẫn + ảnh ví dụ (`--run`), diện tích mac9.
   Bảng màu kiểm bằng công cụ kiểm tra người mù màu (đạt; độ tương phản thấp nên mọi cột đều ghi số).
+
+### 12:00–13:00 13/12 – RTL H2a: `conv_engine` chạy một tầng conv, khớp golden
+
+- `rtl/conv_engine.v`: PAR = 8 làn `mac9` (mỗi làn một kênh ra) + `requant`; nạp trọng số của nhóm 8 kênh ra vào RAM nhỏ từng làn (mỗi chu kỳ
+  có đủ 9 trọng số), đọc cửa sổ 3×3 **tuần tự** (bản H2a, ưu tiên đúng), MaxPool 2×2 lấy max ngay trong thanh ghi (duyệt 4 điểm của ô 2×2).
+  Tham số tầng (C_in, C_out, S, pool, shift, địa chỉ trọng số/bias) đọc từ `layers.mem` của `export.py`.
+- Testbench `tb/tb_conv_engine.v`: đọc `layers.mem`, `all_w.mem`, `all_b.mem`, `testvec/img<i>_input|_conv<n>.mem` của một mạng thật
+  (`E8_64c_rtl`: E8 train 2 epoch chỉ để có trọng số thật; PTQ int8; export 8 ảnh), chạy từng tầng, so từng byte.
+- Lần đầu sai toàn bộ: bộ nhớ trễ **2 chu kỳ** kể từ lúc FSM chọn địa chỉ (thanh ghi địa chỉ + RAM đọc đồng bộ) mà code chỉ chờ 1 → byte vào sai ô
+  cửa sổ. Sửa: cờ hợp lệ đi qua 2 tầng trễ, thêm một nhịp chờ cuối khi đọc cửa sổ. Lần hai: **40/40 PASS** (8 ảnh × 5 tầng conv, có tầng conv
+  không pool của E8). Lint verilator sạch (sau khi đổi tên `inside` – từ khóa SystemVerilog – và ghi rõ độ rộng bit).
+- Tốc độ bản H2a: khoảng 0,97 triệu chu kỳ cho 5 tầng conv (≈ 48 ms @20 MHz, chưa tính fc). Mục tiêu sau H2b (9 ngân hàng nhớ, 1 cửa sổ/chu kỳ):
+  nhanh hơn khoảng 9 lần (≈ 5 ms).
