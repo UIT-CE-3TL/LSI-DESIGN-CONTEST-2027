@@ -37,19 +37,19 @@ bàn, tối) cho train/val; khu `b02` (bếp, ban công) chỉ cho tờ test. C�
   - [x] 2.5a Áp patch 09, 10, 11 và push (`3ccd0a7`)
   - [x] 2.5b Tải thư mục `LSI_tien` từ Drive: 15 file zip, 28 GiB, vào `D:\LSI DESIGN\videos_zip\`
   - [x] 2.5c Giải nén: 125 video, 28 GB; `tao_danh_sach.py` (54 + 3 dòng); `xu_ly_video.py --kiem-tra`: tên đúng hết
-- [ ] 2.6 Từ video ra dữ liệu huấn luyện
+- [x] 2.6 Từ video ra dữ liệu huấn luyện
   - [x] 2.6a `xu_ly_video.py --jobs 6`: 125/125 video, 54.168 khung giữ / 54.210 khung lấy (0,1% bỏ vì mờ), khoảng 95 phút
   - [x] 2.6b `danh_dau_nen.py --run M16_64c_ck`: đo được mạng D2 đọc video tự quay đúng khoảng 40% khung; đánh dấu tự động **không dùng được**
         (bỏ sót khung trống cuối video, đánh dấu nhầm khung có tờ) → làm lại bằng soát tay (2.6b2)
   - [x] 2.6b2 `soat_dau_cuoi.py --ve` → 12 ảnh soát; Claude xem cả 120 video, ghi `model/cat_dau_cuoi.csv` (43 video có đoạn trống)
-  - ⏳ 2.6b3 `soat_dau_cuoi.py --ghi model/cat_dau_cuoi.csv` (320 khung thành nền, 180 khung bỏ); tạm cất khung của video trùng
+  - [x] 2.6b3 `soat_dau_cuoi.py --ghi model/cat_dau_cuoi.csv` (119 video: 320 khung thành nền, 180 khung bỏ); cất khung của video trùng
         `20000_t05_b02_thang_bep` (bản sao của `20000_t06_b02_thang_bep`)
-  - [ ] 2.6c `prepare_single.py` → `single.npz`; kiểm tra số khung theo lớp và tập
+  - [x] 2.6c `prepare_single.py` → `single.npz`: 53.618 khung, 124 video; D3 tổng 89.630 khung (train 51.758 / val 13.793 / test 24.079), không rò rỉ
   - (sau đó) Xóa `D:\LSI DESIGN\videos_zip\` nếu cần chỗ (video gốc còn trên Drive và trong WSL)
 
 ## Phần 3 – Huấn luyện trên laptop
 
-- [ ] 3.1 Vòng chung kết trên dữ liệu D3 (D2 + tự quay): `chung_ket.py --only M16_64c,E8_64c --name d3 --tag ck3`
+- ⏳ 3.1 Vòng chung kết trên dữ liệu D3 (D2 + tự quay): `chung_ket.py --only M16_64c,E8_64c --name d3 --tag ck3` (bắt đầu 18:43 13/12, log `~/chung_ket_d3.log`)
       (không ghi đè lượt D2; bảng có cột test **từng nguồn**: hoang1910 và tự quay)
 - [ ] 3.2 Chốt mô hình (quy tắc INT4, đọc sai, đọc được), xuất `.mem` của mô hình chốt (`export.py`), commit export đó
 - [ ] 3.3 (Nếu còn thời gian) vòng sàng lọc 12 mạng trên D3 để hoàn thiện bảng so sánh D1 → D2 → D3

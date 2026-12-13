@@ -365,3 +365,12 @@ Mô tả kiến trúc đổi sang danh sách tầng (số kênh, có pool không
   Xử lý: tạm cất thư mục khung của `20000_t05_b02_thang_bep` ra ngoài `frames/` (không dùng); tập test thiếu một video tờ 20.000 t05 ở bếp cho tới khi quay lại.
 - Giới hạn còn lại: khung giữa video lúc tờ lật ra khỏi khung hình vẫn mang nhãn tiền (không soát từng khung; ước lượng từ ảnh soát: ít).
 
+### 18:45 13/12 – Dữ liệu D3 xong; bắt đầu vòng chung kết D3
+
+- Video trùng `20000_t05_b02_thang_bep`: nhóm quyết định **bỏ**, không quay lại (tập test tự quay còn 35 video tiền + 2 video nền).
+- `prepare_single.py`: `split.csv` cho 124 video; `single.npz` **53.618 khung** (320 khung nền từ bảng cắt, 180 khung bỏ).
+- `data.py` với 6 nguồn (D3): **89.630 khung**; train 51.758 / val 13.793 / test 24.079. Mỗi mệnh giá có 4.672–5.899 khung train, nền 4.115.
+  Test gồm khu `b02` của nhóm (bếp 6.733 + ban công 13.407 khung, kể cả nền) và hoang1910. **Kiểm tra rò rỉ: không có.**
+- 18:43: `chung_ket.py --only M16_64c,E8_64c --name d3 --tag ck3` chạy trên laptop (2 seed × 40 epoch + QAT INT8 + QAT INT4 mỗi mạng).
+  Ước lượng từ vòng sàng lọc D2 (M16: 0,8 phút/epoch với khoảng 36 nghìn khung): khoảng 6–8 tiếng.
+
