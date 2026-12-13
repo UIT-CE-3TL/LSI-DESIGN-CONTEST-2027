@@ -4,6 +4,11 @@ Chạy (trong class2_money/, trên laptop vì lâu):
     python model/chung_ket.py --only D8_64c,M8_64c                        # mặc định 40 epoch, 2 seed
     nohup python -u model/chung_ket.py --only D8_64c,M8_64c > ~/chung_ket.log 2>&1 &
     python model/chung_ket.py --only D8_64c,M8_64c --skip-train           # chỉ chấm lại những gì đã có
+    python model/chung_ket.py --only M16_64c,E8_64c --name d3 --tag ck3   # lượt mới (dữ liệu D3) không ghi đè lượt cũ
+
+--name d3: ghi docs/chung_ket_d3.md, model/chung_ket_d3.json, mục "Chung kết D3" trong results.md (lượt D2 giữ nguyên).
+--tag ck3: tên lượt chạy <biến thể>_ck3, _ck3_s2 -> checkpoint/export mới, không đè <biến thể>_ck của lượt D2.
+Khi tập test có nhiều nguồn (D3: hoang1910 + tự quay), bảng có thêm cột đúng test và rủi ro TỪNG NGUỒN.
 
 Với mỗi biến thể (tên như trong thi_nghiem.VARIANTS), các bước giống hệt gõ tay:
   1. train.py float, mọi nguồn thật (kể cả pub_blindtrix nếu có), seed 2027 (tag ck) và 2028 (tag ck_s2)
@@ -63,6 +68,15 @@ def int_metrics(run):
         rt = evaluate.evaluate_frames(ds, parts["test"], pred)
         out["acc_test"] = rt["acc"]
         out["risk"], out["cover"], out["bg_false"] = thi_nghiem.single_frame_safety(rt, thr["T"])
+        # Từng nguồn test riêng (D3: hoang1910 = khác người/khác camera; single = tự quay, tờ t05-t06 ở khu b02)
+        src = ds["source"][rt["idx"]]
+        out["test_nguon"] = {}
+        for s_name in sorted(set(src.tolist())):
+            k = src == s_name
+            sub = {"y": rt["y"][k], "cls": rt["cls"][k], "margin": rt["margin"][k]}
+            risk, cover, _ = thi_nghiem.single_frame_safety(sub, thr["T"])
+            out["test_nguon"][s_name] = {"n": int(k.sum()), "acc": float((sub["cls"] == sub["y"]).mean()), "risk": risk,
+                                         "cover": cover}
     return out
 
 
@@ -74,12 +88,14 @@ def main():
     ap.add_argument("--qat-epochs", type=int, default=config.QAT_EPOCHS)
     ap.add_argument("--sources", default=None, help="mặc định: mọi nguồn thật trong data/class2_money/")
     ap.add_argument("--skip-train", action="store_true")
+    ap.add_argument("--name", default="", help="tên lượt, ví dụ d3 -> chung_ket_d3.md/json (không ghi đè lượt khác)")
+    ap.add_argument("--tag", default="ck", help="tiền tố tag lượt chạy: ck -> <biến thể>_ck, _ck_s2, _ck_s3")
     a = ap.parse_args()
     rows = []
     for v in a.only.split(","):
         if v not in thi_nghiem.VARIANTS:
             raise SystemExit(f"Không biết biến thể {v}")
-        tags = ["ck", "ck_s2", "ck_s3"][:a.seeds]
+        tags = [a.tag, f"{a.tag}_s2", f"{a.tag}_s3"][:a.seeds]
         runs = [f"{v}_{t}" for t in tags]
         if not a.skip_train:
             for t, seed in zip(tags, (2027, 2028, 2029)):
@@ -110,6 +126,8 @@ def main():
 
 def write(rows, a):
     pct = thi_nghiem.fmt_pct
+    suffix = f"_{a.name}" if a.name else ""
+    title = f"Chung kết {a.name.upper()}" if a.name else "Chung kết"
     lines = ["| Biến thể | Dữ liệu | Tầng | Bản số nguyên | Trọng số KB | Triệu MAC | Đúng val % | **Đúng test %** | Rủi ro % | Độ phủ % | "
              "Ngưỡng T, K/N | Đọc sai sau bỏ phiếu % (val) | Đọc được % (val) |", "|" + "---|" * 13]
     for o in rows:
@@ -121,15 +139,33 @@ def write(rows, a):
     body = (f"> Ghi bởi `python model/chung_ket.py --only {a.only}` ({a.epochs} epoch, {a.seeds} seed) lúc "
             f"{datetime.datetime.now():%Y-%m-%d %H:%M}. Mọi số là **golden số nguyên** (= kết quả FPGA). Ngưỡng chọn trên val "
             f"(`chon_nguong.py`); rủi ro/độ phủ là MỘT lần nhìn trên test ở ngưỡng T đó.\n\n" + "\n".join(lines) +
-            f"\n\nĐúng val (float) theo seed: {seeds}.")
-    report.update_section("Chung kết", body)
-    doc = config.CLASS_ROOT / "docs" / "chung_ket.md"
+            f"\n\nĐúng val (float) theo seed: {seeds}." + per_source_table(rows, pct))
+    report.update_section(title, body)
+    doc = config.CLASS_ROOT / "docs" / f"chung_ket{suffix}.md"
     doc.write_text("# Vòng chung kết – bộ phân loại tờ tiền\n\n> File này **tự sinh** bởi `python model/chung_ket.py` – không sửa "
                    "tay. Cách đọc: [`../documentation/12_SO_SANH_KIEN_TRUC.md`](../documentation/12_SO_SANH_KIEN_TRUC.md) mục 5.\n\n"
                    + body + "\n", encoding="utf-8")
-    (config.CLASS_ROOT / "model" / "chung_ket.json").write_text(json.dumps(rows, indent=1, ensure_ascii=False, default=float),
+    (config.CLASS_ROOT / "model" / f"chung_ket{suffix}.json").write_text(json.dumps(rows, indent=1, ensure_ascii=False, default=float),
                                                                 encoding="utf-8")
     print(f"✓ Đã ghi {doc.relative_to(config.CLASS_ROOT)}")
+
+
+def per_source_table(rows, pct):
+    """Bảng phụ: đúng test / rủi ro / độ phủ theo từng nguồn test (chỉ in khi test có từ 2 nguồn)."""
+    srcs = sorted({s for o in rows for s in o.get("test_nguon", {})})
+    if len(srcs) < 2:
+        return ""
+    head = "| Biến thể | Bản số nguyên | " + " | ".join(f"{s}: đúng % | {s}: rủi ro % | {s}: độ phủ %" for s in srcs) + " |"
+    lines = ["", "", "**Theo từng nguồn test** (cùng ngưỡng T; số khung: " +
+             ", ".join(f"{s} {rows[0]['test_nguon'].get(s, {}).get('n', 0)}" for s in srcs) + "):", "", head,
+             "|" + "---|" * (2 + 3 * len(srcs))]
+    for o in rows:
+        cells = []
+        for s in srcs:
+            t = o.get("test_nguon", {}).get(s, {})
+            cells += [f"**{pct(t.get('acc'))}**", pct(t.get("risk")), pct(t.get("cover"))]
+        lines.append(f"| `{o['run']}` | {o['kind']} | " + " | ".join(cells) + " |")
+    return "\n".join(lines)
 
 
 if __name__ == "__main__":

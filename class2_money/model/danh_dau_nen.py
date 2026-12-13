@@ -1,7 +1,7 @@
 """Mục 2.6, bước 2: tự đánh dấu đoạn ĐẦU/CUỐI video không có tiền (chưa đưa tờ vào, đã cất tờ mà chưa tắt quay).
 
 Chạy (trong class2_money/, sau xu_ly_video.py):
-    python model/danh_dau_nen.py                                  # dùng mạng E8_64c_ck (vòng chung kết, float)
+    python model/danh_dau_nen.py                                  # dùng mạng M16_64c_ck (tốt nhất vòng chung kết D2, float)
     python model/danh_dau_nen.py --run P5_64c_ck_s2 --min-run 3
     python model/danh_dau_nen.py --ghi-de                         # ghi đè cả khong_co_to.txt đã sửa tay
 
@@ -55,7 +55,7 @@ def thumb(img, color):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--run", default="E8_64c_ck", help="mạng phân loại đã huấn luyện (checkpoint float)")
+    ap.add_argument("--run", default="M16_64c_ck", help="mạng phân loại đã huấn luyện (checkpoint float; mặc định mạng tốt nhất vòng chung kết D2)")
     ap.add_argument("--frames", default=str(config.DATA_DIR / "frames"))
     ap.add_argument("--min-run", type=int, default=3)
     ap.add_argument("--ghi-de", action="store_true")

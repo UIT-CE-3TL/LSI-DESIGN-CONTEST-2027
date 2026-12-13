@@ -293,3 +293,17 @@ Mô tả kiến trúc đổi sang danh sách tầng (số kênh, có pool không
 - Biểu đồ: `ve_bieu_do.py` vẽ lại `bd_kien_truc` (D1 cạnh D2), `bd_tung_lop` (D2), thêm `bd_chung_ket` (đưa chú thích lên trên, không đè cột).
   `documentation/12` mục 5 viết lại đầy đủ (5.1 kết quả, 5.2 D1 → D2, 5.3 quyết định).
 
+### 16:00 13/12 – Video đã về laptop; chuẩn bị huấn luyện D3
+
+- Mục 2.5 xong: 15 file zip (28 GiB) giải nén ra 125 video (28 GB) trong `data/class2_money/videos/LSI_tien/`; `tao_danh_sach.py` tạo
+  `danh_sach_to.csv` (54 dòng) và `danh_sach_buoi.csv` (3 dòng); `xu_ly_video.py --kiem-tra`: 125 tên đúng quy ước.
+- Mục 2.6a bắt đầu 15:57 trên laptop: `xu_ly_video.py --jobs 6`, log `~/xu_ly_video.log`.
+- `chung_ket.py` thêm `--name` và `--tag` để lượt D3 **không ghi đè** lượt D2 (`--name d3 --tag ck3` → `docs/chung_ket_d3.md`,
+  `model/chung_ket_d3.json`, mục "Chung kết D3" trong `results.md`, lượt chạy `<biến thể>_ck3`). Khi tập test có từ 2 nguồn, bảng có thêm
+  phần **theo từng nguồn test** (đúng, rủi ro, độ phủ ở cùng ngưỡng T) – D3 sẽ tách hoang1910 (khác người, khác camera) với tự quay.
+  Thử trên máy Claude với một nguồn test giả (T4, 1 epoch): chạy trọn, bảng từng nguồn đúng định dạng; kiểm tra rò rỉ của `data.py` bắt được
+  lần thử đầu (nguồn giả dùng chung mã tờ với monhauvd). Đã xóa dữ liệu thử.
+- `danh_dau_nen.py` mặc định dùng `M16_64c_ck` (tốt nhất vòng chung kết D2) thay cho `E8_64c_ck`.
+- Sửa lỗi `documentation/12`: patch 12 vô tình chép đôi nội dung chương (mục 1–5 xuất hiện hai lần); nay còn một bản.
+- Checklist: Phần 2 chia 2.6a/b/c; Phần 3 viết lại theo kế hoạch D3 (chung kết M16 + E8 trên D3, chốt mô hình, xuất `.mem`).
+

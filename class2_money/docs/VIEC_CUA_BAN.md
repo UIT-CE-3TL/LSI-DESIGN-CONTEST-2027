@@ -33,18 +33,22 @@ bàn, tối) cho train/val; khu `b02` (bếp, ban công) chỉ cho tờ test. C�
 - [x] 2.2 Quay video (camera cố định ngang ngực, quay ra phía trước, không thấy mặt người quay; 30–40 giây/video)
 - [x] 2.3 Quay video nền: `nen_x_b01_thang_{tuong,toi,ghe}`, `nen_x_b02_thang_{bep,bancong}`
 - [x] 2.4 Đưa video lên Google Drive theo đúng cấu trúc thư mục (kiểm 13/12: 120 video tiền + 5 video nền, khoảng 30 GB, đủ, không trùng)
-- [ ] 2.5 Tải từ Drive về `data/class2_money/videos/` (tải bản gốc, không nén lại)
+- [x] 2.5 Tải từ Drive về `data/class2_money/videos/` (tải bản gốc, không nén lại)
   - [x] 2.5a Áp patch 09, 10, 11 và push (`3ccd0a7`)
-  - ⏳ 2.5b Tải thư mục `LSI_tien` từ Drive (trình duyệt tự chia zip khoảng 2 GB) vào `D:\LSI DESIGN\videos_zip\`
-  - [ ] 2.5c Giải nén vào `data/class2_money/videos/`, `python model/tao_danh_sach.py`, `xu_ly_video.py --kiem-tra`
-- [ ] 2.6 `xu_ly_video.py` (trích khung, bỏ khung mờ) → `danh_dau_nen.py` (đánh dấu đầu/cuối không có tiền, xem ảnh kiểm tra)
-      → `prepare_single.py` → `data.py`
+  - [x] 2.5b Tải thư mục `LSI_tien` từ Drive: 15 file zip, 28 GiB, vào `D:\LSI DESIGN\videos_zip\`
+  - [x] 2.5c Giải nén: 125 video, 28 GB; `tao_danh_sach.py` (54 + 3 dòng); `xu_ly_video.py --kiem-tra`: tên đúng hết
+- [ ] 2.6 Từ video ra dữ liệu huấn luyện
+  - ⏳ 2.6a `xu_ly_video.py --jobs 6` (chạy nền, log `~/xu_ly_video.log`): trích 1/3 khung, cắt ô vuông giữa 256×256, bỏ khung mờ
+  - [ ] 2.6b `danh_dau_nen.py` (mạng M16_64c_ck đánh dấu đoạn đầu/cuối không có tiền) → chép ảnh kiểm tra sang `D:` để Claude xem
+  - [ ] 2.6c `prepare_single.py` → `single.npz`; kiểm tra số khung theo lớp và tập
+  - (sau đó) Xóa `D:\LSI DESIGN\videos_zip\` nếu cần chỗ (video gốc còn trên Drive và trong WSL)
 
 ## Phần 3 – Huấn luyện trên laptop
 
-- [ ] 3.1 Chạy lại vòng so sánh kiến trúc trên dữ liệu của nhóm
-- [ ] 3.2 QAT INT8 / INT4, lượng tử hóa, golden, xuất `.mem`
-- [ ] 3.3 Chọn ngưỡng bỏ phiếu, chấm tập test một lần, chốt mô hình
+- [ ] 3.1 Vòng chung kết trên dữ liệu D3 (D2 + tự quay): `chung_ket.py --only M16_64c,E8_64c --name d3 --tag ck3`
+      (không ghi đè lượt D2; bảng có cột test **từng nguồn**: hoang1910 và tự quay)
+- [ ] 3.2 Chốt mô hình (quy tắc INT4, đọc sai, đọc được), xuất `.mem` của mô hình chốt (`export.py`), commit export đó
+- [ ] 3.3 (Nếu còn thời gian) vòng sàng lọc 12 mạng trên D3 để hoàn thiện bảng so sánh D1 → D2 → D3
 
 ## Phần 4 – Chế độ 2 (nhiều tờ, tính tổng)
 
