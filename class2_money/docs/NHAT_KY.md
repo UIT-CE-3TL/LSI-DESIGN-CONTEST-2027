@@ -406,3 +406,34 @@ Mô tả kiến trúc đổi sang danh sách tầng (số kênh, có pool không
 - Bước tiếp: `model/phan_tich.py` (mới) – bảng đúng % theo (tập, nguồn, điều kiện), theo mệnh giá trên tự quay, màu/độ sáng trung bình từng điều kiện,
   ma trận nhầm lẫn tự quay val/test, và ảnh 48 khung đọc sai (không commit) để xem bằng mắt.
 
+### 06:40 14/12 – Phân tích lỗi M16_64c_ck3_s2: mạng dựa vào CẢNH NỀN, không chỉ tờ tiền
+
+`docs/phan_tich_M16_64c_ck3_s2.md` (float, mỗi khung một lần nhìn), ma trận nhầm lẫn `model/figures/nham_M16_64c_ck3_s2_single_{val,test}.png`,
+và 48 khung đọc sai (ảnh của nhóm, không commit). Kết quả chính:
+
+| Tập (tự quay) | Điều kiện | Đúng % | Đọc ra mệnh giá khác % (khung có tiền) | Khung nền đoán đúng % |
+|---|---|---|---|---|
+| val (tờ t04, khu b01) | ghế | 70,5 | 29,3 | 100 |
+| val | tối | 86,6 | 12,4 | 100 |
+| val | tường | 61,2 | 38,7 | 100 |
+| test (tờ t05–t06, khu b02) | bếp | 48,5 | 45,0 | 59,0 |
+| test | **ban công** | **32,9** | 53,5 | **2,7** |
+
+1. **Màu/độ sáng trung bình không lệch nhiều** giữa các khu (R−B từ +25 đến +47 ở train, +29 và +34 ở test; độ sáng 100–178) → giả thuyết
+   "lệch ánh sáng" không phải nguyên nhân chính.
+2. **Cảnh nền mới làm hỏng**: ở ban công, khung KHÔNG có tiền chỉ được đoán đúng là nền 2,7% (cây xanh, đồ phơi màu). Ma trận nhầm lẫn test: cột
+   **100.000 (tờ màu xanh lá)** hút khung của mọi lớp (547–838 khung mỗi lớp), nền bị đoán thành 1.000 (390 khung). Ảnh lỗi: hầu hết là ban công
+   nhiều cây xanh, tờ nhỏ, nghiêng, mờ do lật nhanh. Tờ chỉ chiếm phần nhỏ ô vuông giữa nên màu cảnh nền lấn át màu tờ (học "lối tắt").
+3. **Ngay cùng khu b01, tờ mới (t04) chỉ đúng 61–87%**: nhầm giữa các tờ giống màu (1.000 ↔ 2.000, 20.000 → 5.000, 50.000 → 2.000/1.000/10.000).
+   Train chỉ có 3 tờ thật mỗi mệnh giá → mạng nhớ từng tờ cụ thể.
+4. Hệ quả: chọn ngưỡng trên val (khu cũ) không giữ được rủi ro ở khu mới (rủi ro 41%). Ngày thi là khu hoàn toàn mới → phải giải quyết trước khi chốt mạng.
+
+Hướng xử lý (để nhóm chọn, xem trao đổi 14/12):
+- **A. Cố định cảnh đọc ("hộp đọc tiền")**: camera nhìn vào một khay/hộp có nền trơn và đèn LED cố định, người dùng đặt hoặc đưa tờ vào đúng chỗ. Cảnh nền và ánh
+  sáng luôn như nhau ở mọi nơi → bỏ được nguyên nhân 2; tờ chiếm gần hết khung. Nhiều thiết bị đọc tiền cho người khiếm thị cũng dùng khe/khay.
+  Cần quay lại dữ liệu trong hộp (nhanh vì cảnh cố định).
+- **B. Giữ cách cầm tay, tăng đa dạng dữ liệu**: quay thêm nhiều khu (ngoài trời, cây xanh, nền màu) và nhiều tờ hơn mỗi mệnh giá; tăng cường dữ liệu dán
+  nền ngẫu nhiên. Tốn công quay, kết quả ở khu lạ khó bảo đảm.
+- **C. Cắt sát tờ trước khi phân loại** (dùng bộ tìm tờ L8 của chế độ 2): giảm phần cảnh nền trong ảnh vào; phải chạy thêm một mạng trên FPGA, và bộ tìm tờ
+  cũng chưa học camera này.
+
