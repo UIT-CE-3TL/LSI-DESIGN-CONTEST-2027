@@ -1,0 +1,150 @@
+{
+ "round": "sang_loc_b",
+ "epochs": 20,
+ "rows": [
+  {
+   "run": "E8_64c",
+   "base": "E8_64c",
+   "arch": "E8",
+   "img": 64,
+   "gray": false,
+   "spec": "8P-16P-32P-32-64P",
+   "acc_val": 0.835,
+   "acc_test": 0.695,
+   "risk": 0.121,
+   "cover": 0.299,
+   "doc_sai": 0.0,
+   "doc_duoc": 0.053,
+   "params": 44026,
+   "macs": 5023744,
+   "act": 12288,
+   "minutes": 6.3,
+   "per_class_test": [
+    0.937,
+    0.575,
+    0.684,
+    0.426,
+    0.48700000000000004,
+    0.97,
+    0.708,
+    0.418,
+    0.828,
+    0.578
+   ],
+   "sources": [
+    "pub_anh10010",
+    "pub_hoang1910",
+    "pub_monhauvd",
+    "pub_trongdat102"
+   ]
+  },
+  {
+   "run": "M16_64c",
+   "base": "M16_64c",
+   "arch": "M16",
+   "img": 64,
+   "gray": false,
+   "spec": "16P-32P-64P-64P",
+   "acc_val": 0.883,
+   "acc_test": 0.6709999999999999,
+   "risk": 0.179,
+   "cover": 0.342,
+   "doc_sai": 0.002,
+   "doc_duoc": 0.06,
+   "params": 70762,
+   "macs": 13576192,
+   "act": 16384,
+   "minutes": 7.5,
+   "per_class_test": [
+    0.945,
+    0.575,
+    0.653,
+    0.147,
+    0.297,
+    0.955,
+    0.885,
+    0.642,
+    0.851,
+    0.37
+   ],
+   "sources": [
+    "pub_anh10010",
+    "pub_hoang1910",
+    "pub_monhauvd",
+    "pub_trongdat102"
+   ]
+  },
+  {
+   "run": "M12_64c",
+   "base": "M12_64c",
+   "arch": "M12",
+   "img": 64,
+   "gray": false,
+   "spec": "12P-24P-48P-48P",
+   "acc_val": 0.85,
+   "acc_test": 0.652,
+   "risk": 0.201,
+   "cover": 0.263,
+   "doc_sai": 0.006,
+   "doc_duoc": 0.055999999999999994,
+   "params": 41842,
+   "macs": 7970304,
+   "act": 12288,
+   "minutes": 6.4,
+   "per_class_test": [
+    0.956,
+    0.467,
+    0.629,
+    0.153,
+    0.23600000000000002,
+    0.9490000000000001,
+    0.8109999999999999,
+    0.40700000000000003,
+    0.948,
+    0.5379999999999999
+   ],
+   "sources": [
+    "pub_anh10010",
+    "pub_hoang1910",
+    "pub_monhauvd",
+    "pub_trongdat102"
+   ]
+  },
+  {
+   "run": "B3c_32c",
+   "base": "B3c_32c",
+   "arch": "B3c",
+   "img": 32,
+   "gray": false,
+   "spec": "16P-32P-64P-128",
+   "acc_val": 0.831,
+   "acc_test": 0.574,
+   "risk": 0.225,
+   "cover": 0.19899999999999998,
+   "doc_sai": 0.002,
+   "doc_duoc": 0.053,
+   "params": 117930,
+   "macs": 4001792,
+   "act": 4096,
+   "minutes": 2.7,
+   "per_class_test": [
+    0.9540000000000001,
+    0.376,
+    0.52,
+    0.182,
+    0.35,
+    0.899,
+    0.59,
+    0.324,
+    0.784,
+    0.228
+   ],
+   "sources": [
+    "pub_anh10010",
+    "pub_hoang1910",
+    "pub_monhauvd",
+    "pub_trongdat102"
+   ]
+  }
+ ]
+}

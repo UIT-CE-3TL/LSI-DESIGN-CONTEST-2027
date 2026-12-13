@@ -6,6 +6,7 @@ Chạy (trong class2_money/):
     python model/thi_nghiem.py --only M8_64c,D8_64c --epochs 40        # vòng 2: vài biến thể, đủ epoch
     python model/thi_nghiem.py --round sang_loc --skip-train           # chỉ chấm lại các checkpoint đã có
     python model/thi_nghiem.py --only M12_64c,M16_64c --name sang_loc_b --epochs 15   # một phần vòng 1 trên máy khác
+    python model/thi_nghiem.py --gop sang_loc_a,sang_loc_b --name sang_loc            # gộp các vòng (bảng + hình chung)
     nohup python -u model/thi_nghiem.py --round sang_loc --epochs 15 > ~/money_tn.log 2>&1 &     # chạy nền
 
 Mỗi biến thể: gọi train.py như gõ tay (tên lượt = <biến thể>[_<tag>]), rồi chấm mô hình FLOAT:
@@ -153,12 +154,31 @@ def plot(rows, path):
     plt.close(fig)
 
 
-def write_doc(rows, round_name, epochs):
+def save_rows(rows, round_name, epochs):
+    """Lưu số liệu một vòng ra model/so_sanh_<vòng>.json để gộp nhiều vòng về sau (--gop)."""
+    import json
+    keep = ("run", "base", "arch", "img", "gray", "spec", "acc_val", "acc_test", "risk", "cover", "bg_false", "doc_sai",
+            "doc_duoc", "nham_nen", "params", "macs", "act", "minutes", "per_class_test", "sources")
+    out = [{k: (list(map(float, o[k])) if k == "per_class_test" else o[k]) for k in keep if k in o} for o in rows]
+    path = config.CLASS_ROOT / "model" / f"so_sanh_{round_name}.json"
+    path.write_text(json.dumps({"round": round_name, "epochs": epochs, "rows": out}, ensure_ascii=False, indent=1,
+                               default=float), encoding="utf-8")
+
+
+def load_rows(round_name):
+    import json
+    d = json.loads((config.CLASS_ROOT / "model" / f"so_sanh_{round_name}.json").read_text(encoding="utf-8"))
+    return d["rows"], d["epochs"]
+
+
+def write_doc(rows, round_name, epochs, cmd=None):
+    save_rows(rows, round_name, epochs)
     rows = sorted(rows, key=lambda o: -(o.get("acc_test") or 0))
     fig = config.FIG_DIR / "so_sanh_kien_truc.png"
     plot(rows, fig)
     src = ", ".join(rows[0]["sources"]) if rows else ""
-    body = (f"> Ghi bởi `python model/thi_nghiem.py --round {round_name}` ({epochs} epoch mỗi biến thể) lúc "
+    cmd = cmd or f"python model/thi_nghiem.py --round {round_name}"
+    body = (f"> Ghi bởi `{cmd}` ({epochs} epoch mỗi biến thể) lúc "
             f"{datetime.datetime.now():%Y-%m-%d %H:%M}. Mô hình float; nguồn {src}. Ngưỡng \"chắc\" T = {T_REF} "
             f"(margin logit), bỏ phiếu K/N = {config.VOTE_K}/{config.VOTE_N}. Xếp theo độ chính xác test.\n\n"
             + table(rows) + "\n\nĐộ chính xác từng lớp trên test (%):\n\n" + per_class_table(rows))
@@ -190,7 +210,17 @@ def main():
     ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--skip-train", action="store_true")
     ap.add_argument("--list", action="store_true")
+    ap.add_argument("--gop", default=None, help="gộp các vòng đã chạy (ví dụ sang_loc_a,sang_loc_b) thành vòng --name")
     a = ap.parse_args()
+    if a.gop:                                         # không train: ghép bảng và hình của nhiều vòng
+        rows, ep = [], None
+        for r in a.gop.split(","):
+            rr, ep = load_rows(r)
+            rows += rr
+        name = a.name or "sang_loc"
+        write_doc(rows, name, ep, cmd=f"python model/thi_nghiem.py --gop {a.gop} --name {name}")
+        print(table(sorted(rows, key=lambda o: -(o.get("acc_test") or 0))))
+        return
     if a.list:
         for r, args in VARIANTS.items():
             arch, img, g = parse_run(r)

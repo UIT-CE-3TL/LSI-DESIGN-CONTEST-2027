@@ -53,14 +53,50 @@ Cách sửa đã thử (chi tiết và số liệu: [`../docs/NHAT_KY.md`](../do
 Ý nghĩa cho thiết bị thật: dữ liệu tự quay phải có **cả video quay bằng chính camera của Pi** (hoặc camera sẽ dùng khi demo), và tập test
 phải quay ở nơi/ánh sáng khác (`../docs/DU_LIEU.md`).
 
-## 4. Kết quả vòng sàng lọc
+## 4. Kết quả vòng sàng lọc (12/12/2026)
 
-Bảng đầy đủ: [`../docs/so_sanh_kien_truc.md`](../docs/so_sanh_kien_truc.md). Nhận xét và các mạng được giữ lại cho vòng chung kết ghi ở
-mục này sau khi chạy xong (xem [`../docs/NHAT_KY.md`](../docs/NHAT_KY.md)).
+12 biến thể × 20 epoch, cùng 4 bộ công khai, cùng tăng cường (có lệch cân bằng trắng), seed 2027; chạy trên laptop của nhóm (`sang_loc_b`
+4 mạng lớn, `sang_loc_a` 8 mạng nhỏ), gộp bằng `python model/thi_nghiem.py --gop sang_loc_a,sang_loc_b --name sang_loc`.
+Bảng đầy đủ (kể cả độ phủ, đọc được, từng lớp): [`../docs/so_sanh_kien_truc.md`](../docs/so_sanh_kien_truc.md).
+
+| Mạng | Tầng | Đúng val % | **Đúng test % (nguồn khác)** | Rủi ro 1 lần nhìn % | Triệu MAC | KB int8 |
+|---|---|---|---|---|---|---|
+| **`E8_64c`** | 8P-16P-32P-32-64P | 83,5 | **69,5** | **12,1** | 5,02 | 44,0 |
+| `M16_64c` | 16P-32P-64P-64P | 88,3 | 67,1 | 17,9 | 13,58 | 70,8 |
+| **`P5_64c`** | 8P-16P-32P-32P-64P | 79,2 | 65,4 | 18,9 | 4,13 | 36,3 |
+| `M12_64c` | 12P-24P-48P-48P | 85,0 | 65,2 | 20,1 | 7,97 | 41,8 |
+| `D8_64c` | 8P-16P-32P-32P-64 | 79,9 | 62,4 | 26,8 | 4,14 | 44,0 |
+| `M8_64c` (đề xuất ban đầu) | 8P-16P-32P-32P | 77,0 | 61,1 | 17,8 | 3,84 | 20,4 |
+| `D8_48c` | 8P-16P-32P-32P-64 | 73,6 | 58,3 | 23,4 | 2,33 | 39,5 |
+| `B3c_32c` | 16P-32P-64P-128 | 83,1 | 57,4 | 22,5 | 4,00 | 117,9 |
+| `M8_48c` | 8P-16P-32P-32P | 72,7 | 55,0 | 37,4 | 2,16 | 18,2 |
+| `T4_64c` | 4P-8P-16P-16P | 60,2 | 52,8 | 22,7 | 1,18 | 6,5 |
+| `M8_32c` | 8P-16P-32P-32P | 68,0 | 52,3 | 30,6 | 0,96 | 16,6 |
+| `M8_64g` (ảnh xám) | 8P-16P-32P-32P | 52,3 | 43,2 | 7,9 | 3,25 | 20,3 |
+
+![So sánh kiến trúc](../model/figures/so_sanh_kien_truc.png)
+
+**Đọc bảng:**
+1. **`E8_64c` đứng đầu cả hai tiêu chí quan trọng nhất**: đúng nhất trên test khác nguồn (69,5%) và rủi ro thấp nhất (12,1%), chỉ với
+   5 triệu MAC, ít hơn gần 3 lần `M16_64c`. Điểm riêng của nó là **cặp conv kép ở 8×8** (32 rồi 64 kênh trước pool cuối): thêm độ sâu ở
+   độ phân giải vừa phải có lợi hơn làm mạng rộng ra (M12, M16) hay thêm conv ở 4×4 (D8).
+2. **Ảnh 64×64 hơn hẳn 48 và 32** (M8: 61,1 / 55,0 / 52,3%). Hoa văn, chữ số nhỏ trên tờ tiền cần độ phân giải. B3c của Class 1 (32×32)
+   đúng val cao (83,1%) nhưng test khác nguồn chỉ 57,4%: **không dùng lại nguyên B3c được**.
+3. **Màu là đặc trưng không bỏ được**: ảnh xám tụt còn 43,2%.
+4. **Rộng hơn không giúp nhiều**: M12, M16 đúng val cao nhất (85–88%) nhưng test không hơn E8. Học thuộc dữ liệu train nhiều hơn,
+   không tổng quát hơn.
+5. **Hai tờ khó nhất: 5.000 và 10.000** (E8: 42,6% và 48,7% trên test). Tờ 1.000, 100.000 cũng dưới 60%. Đây là chỗ dữ liệu tự quay phải tập trung.
+6. Ngưỡng chung T = 2,0 quá cao với các mạng này: chỉ 20–34% khung có tiền là "chắc", và sau bỏ phiếu chỉ đọc được khoảng 5% chuỗi val.
+   Vòng chung kết chọn T riêng cho từng mạng trên val (`chon_nguong.py`).
+7. Một lần chạy dao động khoảng ±1–2 điểm, nên P5 (65,4%) và M12 (65,2%) coi như ngang nhau; E8 hơn nhóm sau rõ hơn mức dao động.
+
+**Giữ lại cho vòng chung kết:** `E8_64c` (ứng viên chính), `P5_64c` (rẻ nhất trong nhóm đầu: 4,1 triệu MAC, 36 KB), `M16_64c` (mốc trên,
+để biết mạng nhỏ thua mạng to bao nhiêu).
 
 ## 5. Vòng chung kết và mạng cuối cùng
 
-Các mạng giữ lại được: huấn luyện đủ epoch, chạy 2–3 seed (xem độ dao động), QAT INT8 và INT4, lượng tử hóa khớp từng bit, chọn ngưỡng
-bỏ phiếu trên val, xuất `.mem`. **Mạng đi thi chốt bằng dữ liệu tự quay** (camera thật, tờ thật), không chỉ bằng dữ liệu công khai.
+Các mạng giữ lại được (`python model/chung_ket.py --only E8_64c,P5_64c,M16_64c`, chạy trên laptop): thêm bộ BlindTrix vào train/val,
+huấn luyện 40 epoch × 2 seed (xem độ dao động), PTQ INT8, QAT INT8, QAT INT4 (conv1, fc giữ INT8), chọn ngưỡng bỏ phiếu trên val, chấm
+bằng golden số nguyên (= FPGA). Bảng tự sinh: [`../docs/chung_ket.md`](../docs/chung_ket.md). **Mạng đi thi chốt bằng dữ liệu tự quay** (camera thật, tờ thật), không chỉ bằng dữ liệu công khai.
 
 ← [11_GIAI_THICH_CODE.md](11_GIAI_THICH_CODE.md) · [Mục lục](README.md) · [13_CHE_DO_2.md](13_CHE_DO_2.md) →

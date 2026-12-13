@@ -170,3 +170,36 @@ Mô tả kiến trúc đổi sang danh sách tầng (số kênh, có pool không
 - Ước lượng diện tích một làn `mac9` (yosys, 7-series): int8 dùng DSP 9 DSP + 34 LUT; int8 chỉ LUT 1.311 LUT; **int4 chỉ LUT 733 LUT
   (ít hơn 44%)** → 8 làn int4 không cần DSP ≈ 5.900 LUT (40% chip). Số chính thức chờ Vivado (mục 5.2).
 - `chung_ket.py`: vòng chung kết một lệnh (2 seed → PTQ int8, QAT int8, QAT int4 → chọn ngưỡng → chấm golden) cho laptop.
+
+## 13/12/2026
+
+### Kết quả vòng sàng lọc (laptop, tối 12/12) và chọn mạng
+
+- 1.4 (nhóm): `sang_loc_b` xong tối 12/12. Lệnh tự chờ để chạy `sang_loc_a` bị **kẹt** do lỗi của Claude: `pgrep -f "round sang_loc_b"`
+  khớp với chính dòng lệnh chờ (có chữ đó) nên chờ mãi; nhóm chạy tay `sang_loc_a`, xong 8 mạng trước khi laptop tắt đêm 12/12.
+  Bài học: chờ tiến trình bằng PID (`wait`/`tail --pid`), không bằng `pgrep -f` với chuỗi có trong chính lệnh chờ.
+- Gộp 2 vòng: `thi_nghiem.py` thêm `save_rows` (lưu `model/so_sanh_<vòng>.json`) và `--gop`; 2 bảng của laptop được chuyển sang
+  `so_sanh_sang_loc_a.json`, `so_sanh_sang_loc_b.json` (đọc lại từ `docs/so_sanh_kien_truc.md` của laptop), gộp thành vòng `sang_loc`
+  và hình chung `model/figures/so_sanh_kien_truc.png`.
+
+| Mạng | Đúng val | Đúng test khác nguồn | Rủi ro 1 lần nhìn | Triệu MAC |
+|---|---|---|---|---|
+| **E8_64c** | 83,5% | **69,5%** | **12,1%** | 5,02 |
+| M16_64c | 88,3% | 67,1% | 17,9% | 13,58 |
+| P5_64c | 79,2% | 65,4% | 18,9% | 4,13 |
+| M12_64c | 85,0% | 65,2% | 20,1% | 7,97 |
+| D8_64c | 79,9% | 62,4% | 26,8% | 4,14 |
+| M8_64c | 77,0% | 61,1% | 17,8% | 3,84 |
+| D8_48c | 73,6% | 58,3% | 23,4% | 2,33 |
+| B3c_32c | 83,1% | 57,4% | 22,5% | 4,00 |
+| M8_48c | 72,7% | 55,0% | 37,4% | 2,16 |
+| T4_64c | 60,2% | 52,8% | 22,7% | 1,18 |
+| M8_32c | 68,0% | 52,3% | 30,6% | 0,96 |
+| M8_64g | 52,3% | 43,2% | 7,9% | 3,25 |
+
+- Nhận xét (chi tiết `documentation/12` mục 4): E8 (cặp conv ở 8×8) tốt nhất cả độ đúng lẫn rủi ro, rẻ hơn M16 gần 3 lần; ảnh 64 > 48 > 32;
+  ảnh xám kém hẳn; rộng hơn (M12, M16) đúng val cao nhưng test không hơn; B3c nguyên bản của Class 1 không đủ (57,4%). Lớp khó nhất:
+  5.000 và 10.000 (E8: 42,6%, 48,7%). Ngưỡng chung T = 2,0 quá cao (độ phủ 20–34%, đọc được sau bỏ phiếu ~5%) → chọn T riêng ở vòng chung kết.
+- **Chọn vào vòng chung kết: `E8_64c` (ứng viên chính), `P5_64c` (rẻ), `M16_64c` (mốc trên).**
+- `chung_ket.py` chạy thử trên máy Claude (T4_64c, 1 epoch, 1 seed, QAT 1 epoch): chạy trọn không lỗi (train → PTQ int8 → QAT int8 → QAT int4
+  → chọn ngưỡng → chấm golden; golden khớp PyTorch từng bit). Đã xóa kết quả chạy thử.

@@ -20,7 +20,8 @@ Ký hiệu: `[ ]` chưa làm · `[x]` xong · ⏳ đang làm.
 - [x] 1.1 Tải các bộ ảnh tiền Việt công khai trên GitHub về laptop (script tải sẵn)
 - [x] 1.2 Chuyển các bộ đó thành file `.npz` của đề tài (`prepare_public.py`)
 - [x] 1.3 (Nên làm) Tạo tài khoản Roboflow miễn phí, tải thêm bộ lớn hơn (BlindTrix)
-- [ ] 1.4 Chạy một phần vòng sàng lọc kiến trúc trên laptop (4 mạng lớn: B3c_32c, E8_64c, M12_64c, M16_64c)
+- [x] 1.4 Chạy vòng sàng lọc kiến trúc trên laptop (cả 12 mạng: `sang_loc_b` 4 mạng lớn + `sang_loc_a` 8 mạng nhỏ)
+- [ ] 1.5 Áp patch 06–07, chạy lại `prepare_public.py` (thêm BlindTrix, lọc ảnh trùng test), chạy vòng chung kết `chung_ket.py` (E8_64c, P5_64c, M16_64c)
 
 ## Phần 2 – Dữ liệu của nhóm (tự quay)
 
