@@ -30,10 +30,12 @@ def group_table(ds, res, split_name):
         for cd in sorted(set(cond[src == s].tolist())):
             k = (src == s) & (cond == cd)
             money = k & (y > 0)
+            bg = k & (y == 0)
+            bg_cell = f"{100 * (c[bg] == 0).mean():.1f}" if bg.any() else "–"
+            wrong = f"{100 * ((c[money] != y[money]) & (c[money] > 0)).mean():.1f}" if money.any() else "–"
+            as_bg = f"{100 * (c[money] == 0).mean():.1f}" if money.any() else "–"
             rows.append(f"| {split_name} | {s} | {cd} | {int(k.sum())} | **{100 * (c[k] == y[k]).mean():.1f}** | "
-                        f"{100 * ((c[money] != y[money]) & (c[money] > 0)).mean() if money.any() else 0:.1f} | "
-                        f"{100 * (c[money] == 0).mean() if money.any() else 0:.1f} | "
-                        (f"{100 * (c[k & (y == 0)] == 0).mean():.1f}" if (k & (y == 0)).any() else "–") + " |")
+                        f"{wrong} | {as_bg} | {bg_cell} |")
     return rows
 
 
