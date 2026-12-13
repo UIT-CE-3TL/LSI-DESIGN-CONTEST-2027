@@ -383,3 +383,26 @@ Mô tả kiến trúc đổi sang danh sách tầng (số kênh, có pool không
 - Sửa: `DataLoader(..., multiprocessing_context="fork")` trên Linux – worker dùng chung bộ nhớ với tiến trình chính (copy-on-write), không chép dữ liệu.
   Thử trên máy Claude (Python 3.13, 2 worker): chạy bình thường. Chạy lại vòng chung kết D3 từ đầu.
 
+### 06:10 14/12 – Kết quả chung kết D3: hoang1910 tăng, video tự quay ở khu mới vẫn rất thấp
+
+- `chung_ket.py --only M16_64c,E8_64c --name d3 --tag ck3` chạy xong (khoảng 21:35 → 03:00). Kết quả đã commit (`dc4ac17`), bảng tự sinh `docs/chung_ket_d3.md`.
+- Đúng val (float) theo seed: M16 76,7 / 77,7% (chọn seed 2); E8 70,2 / 69,4%. Val nay gồm cả video tự quay (tờ t04, khu b01) nên thấp hơn D2.
+- **Test theo từng nguồn** (golden số nguyên, mỗi khung một lần nhìn):
+  | Mạng | Bản | hoang1910: đúng % (rủi ro %) | Tự quay khu b02: đúng % (rủi ro %) |
+  |---|---|---|---|
+  | M16 | PTQ int8 | **86,5** (6,1) | **38,9** (41,0) |
+  | M16 | QAT int8 | 85,6 (6,5) | 38,6 (46,9) |
+  | M16 | QAT int4 | 85,3 (5,7) | 38,3 (44,4) |
+  | E8 | PTQ int8 | 81,4 (9,9) | 32,4 (33,2) |
+  | E8 | QAT int8 | 81,3 (8,7) | 31,4 (30,9) |
+  | E8 | QAT int4 | 75,5 (14,2) | 27,6 (28,0) |
+- Đọc kết quả:
+  1. Thêm video tự quay **không làm hại** bộ hoang1910, còn tăng (M16 PTQ 82,7 → 86,5%).
+  2. Video tự quay ở **khu mới** (bếp, ban công; tờ t05–t06) chỉ 38,9%, nhích rất ít so với 34,2% khi chưa học (mục 17:40 13/12), dù train có 3 tờ
+     mỗi mệnh giá × 3 vị trí ở khu b01. **Rủi ro 41%** ở ngưỡng chọn trên val: ngưỡng không chuyển được sang khu mới. Đây là vấn đề chính hiện nay.
+  3. M16 vẫn hơn E8 ở mọi cột; INT4 của M16 vẫn đạt quy tắc so với int8 (hoang −0,3 điểm, tự quay −0,3 điểm).
+- Giả thuyết cần kiểm (chưa kết luận): (a) ánh sáng/màu ở bếp, ban công (ngoài trời, ngược sáng) khác khu b01 trong nhà; (b) mạng học thuộc cảnh nền
+  của khu b01 thay vì tờ tiền (tờ chiếm phần nhỏ ô vuông giữa); (c) khung val tự quay lấy từ chính khu b01 nên chọn ngưỡng quá lạc quan.
+- Bước tiếp: `model/phan_tich.py` (mới) – bảng đúng % theo (tập, nguồn, điều kiện), theo mệnh giá trên tự quay, màu/độ sáng trung bình từng điều kiện,
+  ma trận nhầm lẫn tự quay val/test, và ảnh 48 khung đọc sai (không commit) để xem bằng mắt.
+
