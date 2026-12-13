@@ -321,3 +321,11 @@ Mô tả kiến trúc đổi sang danh sách tầng (số kênh, có pool không
   Sau sửa: 73 DSP, khoảng 2.900 LUT (20%), 2.130 FF, 24 RAMB36 (53%, chưa gồm ROM trọng số).
 - Rủi ro mới ghi nhận: **BRAM**. ROM trọng số M16 int8 thêm khoảng 16 RAMB36 → khoảng 40/45. Cách giảm: bộ đệm 16 KB (`ABITS = 14`), hoặc INT4.
 
+### 17:30 13/12 – Trích khung xong (mục 2.6a)
+
+- `xu_ly_video.py --jobs 6` trên laptop (15:57 → khoảng 17:30): **125/125 video, 54.168 khung** giữ trên 54.210 khung lấy (1 khung mỗi 3 khung gốc);
+  chỉ 0,1% bị bỏ vì mờ nhòe hẳn. Mỗi video 335–694 khung (một số video quay 60 khung/giây). Video nền: 362–387 khung mỗi video.
+- `danh_dau_nen.py` thêm báo cáo `model/out/danh_dau_nen.csv` và tóm tắt theo nhóm tờ (t01–t03, t04, t05–t06) và theo mệnh giá: trên các khung còn
+  nhãn tiền, mạng M16_64c_ck (chỉ học dữ liệu công khai D2) đọc đúng bao nhiêu, đọc ra mệnh giá khác bao nhiêu. Đây là số đo khoảng cách miền dữ liệu
+  (camera, cách giơ tờ của nhóm so với dữ liệu công khai) **trước** khi học video tự quay; so với kết quả sau khi học D3 để thấy dữ liệu tự quay giúp bao nhiêu.
+

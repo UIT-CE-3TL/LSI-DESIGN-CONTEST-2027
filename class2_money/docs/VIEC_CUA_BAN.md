@@ -38,8 +38,9 @@ bàn, tối) cho train/val; khu `b02` (bếp, ban công) chỉ cho tờ test. C�
   - [x] 2.5b Tải thư mục `LSI_tien` từ Drive: 15 file zip, 28 GiB, vào `D:\LSI DESIGN\videos_zip\`
   - [x] 2.5c Giải nén: 125 video, 28 GB; `tao_danh_sach.py` (54 + 3 dòng); `xu_ly_video.py --kiem-tra`: tên đúng hết
 - [ ] 2.6 Từ video ra dữ liệu huấn luyện
-  - ⏳ 2.6a `xu_ly_video.py --jobs 6` (chạy nền, log `~/xu_ly_video.log`): trích 1/3 khung, cắt ô vuông giữa 256×256, bỏ khung mờ
-  - [ ] 2.6b `danh_dau_nen.py` (mạng M16_64c_ck đánh dấu đoạn đầu/cuối không có tiền) → chép ảnh kiểm tra sang `D:` để Claude xem
+  - [x] 2.6a `xu_ly_video.py --jobs 6`: 125/125 video, 54.168 khung giữ / 54.210 khung lấy (0,1% bỏ vì mờ), khoảng 95 phút
+  - ⏳ 2.6b `danh_dau_nen.py` (mạng M16_64c_ck đánh dấu đoạn đầu/cuối không có tiền; đo luôn mạng D2 đọc video tự quay đúng bao nhiêu)
+        → chép ảnh kiểm tra + `danh_dau_nen.csv` sang `D:` để Claude xem
   - [ ] 2.6c `prepare_single.py` → `single.npz`; kiểm tra số khung theo lớp và tập
   - (sau đó) Xóa `D:\LSI DESIGN\videos_zip\` nếu cần chỗ (video gốc còn trên Drive và trong WSL)
 

@@ -12,6 +12,9 @@ Cách làm: với mỗi video CÓ TIỀN, mạng đã huấn luyện (trên dữ
 ở ĐẦU video và ở CUỐI video mà mạng đoán "nền" (lớp 0) dài ≥ --min-run khung thì được đánh dấu. Khung "nền" ở GIỮA video không
 đánh dấu tự động (thường là tờ bị che/nghiêng – dữ liệu khó, cần người xem).
 Ghi: data/class2_money/frames/<video>/khong_co_to.txt (không ghi đè file đã có, trừ khi --ghi-de);
+     model/out/danh_dau_nen.csv: mỗi video một dòng – số khung, số khung đánh dấu nền, và (trên các khung CÒN nhãn tiền) tỉ lệ
+     mạng đọc ĐÚNG / đọc ra MỆNH GIÁ KHÁC / đoán nền. Đây là phép đo "mạng chỉ học dữ liệu công khai đọc video camera của nhóm
+     được bao nhiêu" TRƯỚC khi học dữ liệu tự quay (khoảng cách miền dữ liệu, ghi vào báo cáo);
      model/out/danh_dau_nen_<trang>.jpg: mỗi hàng một video, viền ĐỎ = khung bị đánh dấu nền, viền XANH = khung đầu tiên/cuối cùng
      còn giữ nhãn tiền. Nhóm xem nhanh; đánh dấu sai thì sửa bằng python model/xem_khung.py <thư mục video>.
 """
@@ -75,8 +78,12 @@ def main():
         cls, _ = golden_int.top2(pred({"images": imgs}, np.arange(len(imgs))))
         marks = runs_at_ends(cls == config.BG, a.min_run)
         n_mark, n_all = n_mark + len(marks), n_all + len(files)
-        wrong = float(((cls != label) & (cls != config.BG)).mean())     # khung mạng đọc ra MỆNH GIÁ KHÁC (để tham khảo)
-        summary.append((vdir.name, len(files), len(marks), wrong))
+        kept = np.ones(len(files), bool)
+        kept[list(marks)] = False
+        ck_ = cls[kept] if kept.any() else cls
+        dung = float((ck_ == label).mean())                              # đọc đúng mệnh giá
+        wrong = float(((ck_ != label) & (ck_ != config.BG)).mean())     # đọc ra MỆNH GIÁ KHÁC (lỗi nguy hiểm)
+        summary.append((vdir.name, len(files), len(marks), wrong, dung, label))
         target = vdir / "khong_co_to.txt"
         if marks and (a.ghi_de or not target.exists()):
             target.write_text("\n".join(files[i].name for i in marks) + "\n", encoding="utf-8")
@@ -99,9 +106,30 @@ def main():
     lots = [s for s in summary if s[2] > 0.4 * s[1]]
     if lots:
         print("  ! Video bị đánh dấu > 40% khung (nên xem tay bằng xem_khung.py):")
-        for name, n, m, _ in lots:
+        for name, n, m, *_ in lots:
             print(f"     {name}: {m}/{n}")
+    write_report(summary, a.run)
     print("Tiếp theo: python model/prepare_single.py && python model/data.py")
+
+
+def write_report(summary, run):
+    """CSV từng video + in tóm tắt theo nhóm tờ (t01–t03 train, t04 val, t05–t06 test) và theo mệnh giá."""
+    out = config.OUT_DIR / "danh_dau_nen.csv"
+    lines = ["video,khung,danh_dau_nen,dung,doc_menh_gia_khac,doan_nen"]
+    for name, n, m, wrong, dung, _ in summary:
+        lines.append(f"{name},{n},{m},{dung:.4f},{wrong:.4f},{max(0.0, 1 - dung - wrong):.4f}")
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"Bảng từng video: {out.relative_to(config.CLASS_ROOT)}")
+    print(f"Mạng {run} (chưa học video tự quay) trên các khung còn nhãn tiền, trung bình theo video:")
+    groups = {"t01–t03 (train)": ("t01", "t02", "t03"), "t04 (val)": ("t04",), "t05–t06 (test)": ("t05", "t06")}
+    for g, tags in groups.items():
+        sel = [x for x in summary if x[0].split("_")[1] in tags]
+        if sel:
+            print(f"  {g:16s}: đúng {100 * np.mean([x[4] for x in sel]):5.1f}%, đọc ra mệnh giá khác "
+                  f"{100 * np.mean([x[3] for x in sel]):5.1f}%  ({len(sel)} video)")
+    print("  Theo mệnh giá (mọi tờ): " + ", ".join(
+        f"{config.CLASS_VI[c]} {100 * np.mean([x[4] for x in summary if x[5] == c]):.0f}%"
+        for c in sorted({x[5] for x in summary})))
 
 
 if __name__ == "__main__":
