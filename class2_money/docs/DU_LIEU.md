@@ -182,3 +182,6 @@ Kiểm kê trên Google Drive ngày 13/12/2026 (sau khi sửa 3 lỗi: một vid
 | `test/test2` | `t06` | 18 | 9 × `bep`, `bancong` |
 | `nen` | – | 5 | `b01`: `tuong`, `toi`, `ghe`; `b02`: `bep`, `bancong` |
 | **Tổng** | | **125** | khoảng 30 GB, video MOV (phần lớn mất đuôi `.MOV` khi tải lên; `xu_ly_video.py` vẫn nhận) |
+
+Lưu ý 13/12 (soát ảnh): `20000_t05_b02_thang_bep` là bản sao của `20000_t06_b02_thang_bep` (cùng kích thước, cùng nội dung) → không dùng;
+cần quay lại tờ 20.000 `t05` ở bếp nếu muốn đủ 9 × 2 video test cho `t05`. Đoạn đầu/cuối không có tiền: `model/cat_dau_cuoi.csv`.

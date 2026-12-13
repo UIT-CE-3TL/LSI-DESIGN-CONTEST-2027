@@ -350,3 +350,18 @@ Mô tả kiến trúc đổi sang danh sách tầng (số kênh, có pool không
   `prepare_single.py` đọc thêm `bo_khung.txt`.
 - Giới hạn còn lại (ghi vào báo cáo): khung giữa video lúc tờ lật ra ngoài khung hình vẫn mang nhãn tiền (không soát từng khung).
 
+### 18:10–19:00 13/12 – Soát tay đầu/cuối 120 video; phát hiện một video trùng
+
+- Claude xem 12 ảnh soát (`soat_dau_cuoi.py --ve`; mỗi video 12 ô đầu + 12 ô cuối, cách 5 khung), phóng to phần đuôi từng ảnh để xem kỹ.
+  Kết quả ghi ở `model/cat_dau_cuoi.csv` (có cột ghi chú lý do):
+  - **Đầu video:** gần như mọi video bắt đầu khi tờ đã trong khung; chỉ 4 video có đoạn đầu trống
+    (`10000_t05_bancong`, `2000_t01_tuong`, `500000_t03_tuong`, `50000_t01_tuong`).
+  - **Cuối video:** 41 video có đoạn cuối trống (ghế, tường trống, chỉ còn cánh tay, đi lại tắt máy) – đúng như nhóm báo khi quay.
+  - Tổng: **43/120 video** có sửa; **320 khung đổi thành nền**, **180 khung chuyển tiếp bỏ** (không chắc).
+  - Nguyên tắc: chỉ cắt khi chắc chắn không thấy tờ; khung có một mẩu tờ ở mép khung được giữ nhãn tiền (vẫn là tờ thật). Khi đoạn cuối có mẩu tờ ở mép
+    mà phần lớn là cảnh trống (ví dụ `500000_t06_b02_thang_bep` khung 397), chấp nhận đổi thành nền: im lặng khi tờ gần như ra khỏi khung là hành vi an toàn.
+- **Video trùng:** `20000_t05_b02_thang_bep` và `20000_t06_b02_thang_bep` **giống hệt nhau** (cùng 222.857.064 byte trên Drive, cùng 370 khung, ảnh soát
+  trùng từng ô). Khi sửa video 1 MB bị hỏng lúc chiều, video tờ t06 đã được tải lên lại dưới tên t05. So kích thước cả 125 video trên Drive: chỉ có cặp này trùng.
+  Xử lý: tạm cất thư mục khung của `20000_t05_b02_thang_bep` ra ngoài `frames/` (không dùng); tập test thiếu một video tờ 20.000 t05 ở bếp cho tới khi quay lại.
+- Giới hạn còn lại: khung giữa video lúc tờ lật ra khỏi khung hình vẫn mang nhãn tiền (không soát từng khung; ước lượng từ ảnh soát: ít).
+
