@@ -11,6 +11,8 @@ $readmemh trong Verilog.
 Thứ tự phần tử (rất quan trọng khi viết RTL):
     trọng số conv 3x3   W[o][c][ky][kx]      (kênh ra, kênh vào, hàng, cột của bộ lọc)
     trọng số fc         W[k][i]              (lớp, chỉ số đầu vào); i = c*S*S + h*S + w (trải phẳng kênh, hàng, cột)
+                        Trong all_w.mem mỗi hàng W[k] được ĐỆM SỐ 0 cho đủ bội số của 9 (ceil(in/9)*9 phần tử) để RTL đọc
+                        đúng 9 trọng số mỗi từ ROM như tầng conv (fc_engine.v). File fc_w.mem riêng thì không đệm.
     ảnh / feature map   X[c][h][w]           (kênh, hàng, cột); ảnh màu c = 0 R, 1 G, 2 B
     (Giao thức SPI gửi ảnh theo hàng, mỗi điểm R, G, B xen kẽ: spi_slave phải đổi chỗ khi ghi vào bộ đệm.)
 
@@ -44,6 +46,17 @@ def write_mem(path, arr, bits):
     path.write_text("\n".join(to_hex(arr, bits)) + "\n")
 
 
+def rom_weights(L):
+    """Trọng số của tầng như nằm trong ROM chung all_w.mem: conv giữ nguyên (mỗi bộ lọc 9 phần tử); fc / head đệm 0 mỗi
+    hàng cho đủ bội số của 9 -> mỗi từ ROM 9 trọng số luôn thuộc cùng một hàng (fc_engine đọc 9 đầu vào một nhịp)."""
+    w = np.asarray(L["w"])
+    if L["type"] == "conv":
+        return w.ravel()
+    w = w.reshape(w.shape[0], -1)
+    pad = (-w.shape[1]) % 9
+    return np.pad(w, ((0, 0), (0, pad))).ravel()
+
+
 def layer_descriptors(layers, img, in_ch):
     """Bảng mô tả tầng: layer_ctrl đọc bảng này để biết chạy tầng nào, kích thước bao nhiêu, đọc trọng số ở đâu."""
     rows, s, c_in, w_base, b_base = [], img, in_ch, 0, 0
@@ -53,7 +66,7 @@ def layer_descriptors(layers, img, in_ch):
                      "in_ch": int(c_in if L["type"] == "conv" else L["w"].shape[1]),
                      "out_ch": int(out_ch), "in_size": int(s), "pool": int(bool(L.get("pool"))),
                      "shift": int(L.get("shift", 0)), "wbits": int(L["wbits"]), "w_base": w_base, "b_base": b_base})
-        w_base += int(L["w"].size)
+        w_base += int(rom_weights(L).size)
         b_base += int(L["b"].size)
         if L["type"] == "conv":
             c_in, s = out_ch, s // 2 if L["pool"] else s
@@ -80,7 +93,7 @@ def main():
     for L in layers:
         write_mem(wdir / f"{L['name']}_w.mem", L["w"], L["wbits"])
         write_mem(wdir / f"{L['name']}_b.mem", L["b"], 32)
-    write_mem(wdir / "all_w.mem", np.concatenate([L["w"].ravel() for L in layers]), wb)
+    write_mem(wdir / "all_w.mem", np.concatenate([rom_weights(L) for L in layers]), wb)
     write_mem(wdir / "all_b.mem", np.concatenate([L["b"].ravel() for L in layers]), 32)
     desc = layer_descriptors(layers, img, in_ch)
     (out_dir / "layers.json").write_text(json.dumps(desc, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -128,7 +141,8 @@ def main():
               "## Bảng mô tả tầng (`layers.mem`, `layers.json`)", "",
               "Mỗi tầng 9 dòng 16 bit trong `layers.mem`, theo thứ tự: " + ", ".join(f"`{f}`" for f in DESC_FIELDS) +
               ". `type` 0 = conv 3×3 + ReLU (+ pool), 1 = Linear, 2 = conv 1×1 từng ô (bộ tìm tờ). `w_base`, `b_base` là địa chỉ (đếm theo phần tử) "
-              "trong `weights/all_w.mem`, `weights/all_b.mem`.", "",
+              "trong `weights/all_w.mem`, `weights/all_b.mem`. Trong `all_w.mem`, mỗi hàng trọng số của fc (và head) được đệm số 0 cho đủ "
+              "bội số của 9 phần tử (từ ROM 9 trọng số không vắt qua hai hàng); `w_base` luôn chia hết cho 9.", "",
               "| " + " | ".join(["tầng"] + DESC_FIELDS) + " |", "|" + "---|" * (len(DESC_FIELDS) + 1)]
     lines += ["| " + " | ".join([r["name"]] + [str(r[k]) for k in DESC_FIELDS]) + " |" for r in desc]
     lines += ["", f"Vector kiểm thử: {len(idx)} ảnh tập {a.split} (chia đều các lớp) trong `testvec/`; "

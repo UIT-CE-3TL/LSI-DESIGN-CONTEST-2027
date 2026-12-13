@@ -168,6 +168,6 @@ Câu nói gợi ý khi thuyết trình: "Pi trong demo là bộ nguyên mẫu. P
 | [ ] | Ghi âm giọng đọc | |
 | [ ] | Huấn luyện trên dữ liệu thật, chọn ngưỡng, QAT INT8/INT4 | cổng 27/12 |
 | [ ] | Chế độ 2 trên ảnh thật nhiều tờ tự chụp | cổng 10/01 |
-| [ ] | RTL: `mac9`, `requant`, `argmax_margin`, `conv_engine` H2a khớp golden (13/12); còn H2b, fc, điều khiển tầng, SPI, tổng hợp XC7S25 | |
+| [ ] | RTL: cả mạng (`money_core`: `conv_engine` + `fc_engine` + `argmax_margin`) khớp golden từng bit (13/12, yosys 73/80 DSP); còn H2b tăng tốc, SPI + `money_top`, tổng hợp Vivado XC7S25 | |
 | [ ] | Chạy trên board, đo tốc độ, diện tích, công suất | 24/01 |
 | [ ] | Nộp báo cáo cuối + báo cáo tổng hợp | 31/01 |

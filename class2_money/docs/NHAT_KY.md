@@ -307,3 +307,17 @@ Mô tả kiến trúc đổi sang danh sách tầng (số kênh, có pool không
 - Sửa lỗi `documentation/12`: patch 12 vô tình chép đôi nội dung chương (mục 1–5 xuất hiện hai lần); nay còn một bản.
 - Checklist: Phần 2 chia 2.6a/b/c; Phần 3 viết lại theo kế hoạch D3 (chung kết M16 + E8 trên D3, chốt mô hình, xuất `.mem`).
 
+### 16:10–17:30 13/12 – RTL H3: cả mạng chạy trên `money_core`, khớp golden từng bit
+
+- `rtl/fc_engine.v` (mới): tầng Linear, **một bộ nhân**, mỗi chu kỳ một tích x[i]·W[k][i]; địa chỉ trọng số chỉ cần tăng dần vì các hàng nằm
+  liền nhau. Khoảng 10,3 nghìn chu kỳ cho fc 1024 → 10 (khoảng 1% thời gian cả mạng).
+- `rtl/money_core.v` (mới): đọc `layers.mem` từng tầng, chạy `conv_engine` (type 0) hoặc `fc_engine` (type 1), hai bộ đệm feature map ping-pong
+  (tầng chẵn đọc A ghi B, tầng lẻ ngược lại), `argmax_margin` cho (lớp, margin). `w_base/9` tính bằng trừ dần (không cần bộ chia).
+- `model/export.py`: hàng trọng số fc trong `all_w.mem` được đệm 0 cho đủ bội số của 9 (1024 → 1026) để mỗi từ ROM 9 trọng số thuộc trọn một hàng.
+- `tb/tb_money_core.v` (mới): nạp ảnh, chạy cả mạng, so 10 logit + (lớp, margin). Kết quả với `E8_64c_rtl` (6 tầng): **8/8 ảnh PASS**,
+  10/10 logit khớp, 985.027 chu kỳ/ảnh (≈ 49 ms @20 MHz). `chay_tb.sh` thêm lint + mô phỏng cả mạng.
+- **Lỗi tài nguyên tìm thấy bằng yosys và đã sửa:** bản đầu cần **90 DSP48 (chip có 80)**: 7 DSP cho phép nhân tính địa chỉ trong `conv_engine`
+  và 9 DSP cho làn `mac9` riêng của fc. Sửa: `conv_engine` tính địa chỉ bằng bộ đếm + phép cộng (vẫn khớp golden cả 5 tầng), fc dùng 1 bộ nhân.
+  Sau sửa: 73 DSP, khoảng 2.900 LUT (20%), 2.130 FF, 24 RAMB36 (53%, chưa gồm ROM trọng số).
+- Rủi ro mới ghi nhận: **BRAM**. ROM trọng số M16 int8 thêm khoảng 16 RAMB36 → khoảng 40/45. Cách giảm: bộ đệm 16 KB (`ABITS = 14`), hoặc INT4.
+

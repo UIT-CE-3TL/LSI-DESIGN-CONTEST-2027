@@ -22,6 +22,12 @@ if [ -f "$EXPORT/layers.mem" ]; then
         iverilog -g2001 -P tb_conv_engine.LAYER=$L -P tb_conv_engine.IMG=0 -o tb/build/sim_conv rtl/mac9.v rtl/requant.v \
             rtl/conv_engine.v tb/tb_conv_engine.v && vvp -n tb/build/sim_conv +dir=$EXPORT | grep -E "PASS|FAIL"
     done
+    # cả mạng (H3): conv_engine + fc_engine + argmax_margin qua money_core; mỗi ảnh khoảng 2 phút trên iverilog
+    verilator --lint-only -Wall rtl/fc_engine.v rtl/mac9.v --top-module fc_engine && echo "lint fc_engine: sạch"
+    verilator --lint-only -Wall rtl/money_core.v rtl/conv_engine.v rtl/fc_engine.v rtl/mac9.v rtl/requant.v rtl/argmax_margin.v \
+        --top-module money_core && echo "lint money_core: sạch"
+    iverilog -g2001 -o tb/build/sim_core rtl/mac9.v rtl/requant.v rtl/argmax_margin.v rtl/conv_engine.v rtl/fc_engine.v \
+        rtl/money_core.v tb/tb_money_core.v && vvp -n tb/build/sim_core +dir=$EXPORT +n=${N_IMG:-2} | grep -E "PASS|FAIL"
 else
-    echo "(bỏ qua conv_engine: chưa có $EXPORT – xem rtl/README.md cách tạo)"
+    echo "(bỏ qua conv_engine, money_core: chưa có $EXPORT – xem rtl/README.md cách tạo)"
 fi

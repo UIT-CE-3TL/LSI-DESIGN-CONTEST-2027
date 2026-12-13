@@ -8,14 +8,16 @@ fixed-point ở comment đầu module. Chuẩn để so khớp: `../model/golden
 
 ## Trạng thái
 
-| Module | Giai đoạn | Trạng thái (12/12/2026) |
+| Module | Giai đoạn | Trạng thái (13/12/2026) |
 |---|---|---|
 | `requant.v` | H1 | ✅ Lint sạch; khớp golden 100.000/100.000 mẫu ngẫu nhiên (kể cả acc = ±2^31) |
 | `mac9.v` (tham số `WBITS` 8/4) | H1 | ✅ Lint sạch; khớp 3.000/3.000 điểm ảnh (≈ 50.000 cửa sổ) cho cả int8 và int4 |
 | `argmax_margin.v` | H3 (làm sớm) | ✅ Lint sạch; khớp 20.000/20.000 nhóm 10 logit, kể cả bằng điểm |
-| `conv_engine.v` (bản H2a: đọc cửa sổ tuần tự, pool gộp trong thanh ghi) | H2 | ✅ Khớp golden từng byte cả 5 tầng conv của một mạng `E8_64c` (có tầng conv không pool), 8 ảnh kiểm thử; khoảng 0,97 triệu chu kỳ cho 5 tầng (≈ 48 ms @20 MHz) |
+| `conv_engine.v` (bản H2a: đọc cửa sổ tuần tự, pool gộp trong thanh ghi) | H2 | ✅ Khớp golden từng byte cả 5 tầng conv của một mạng `E8_64c` (có tầng conv không pool), 8 ảnh kiểm thử; khoảng 0,97 triệu chu kỳ cho 5 tầng (≈ 48 ms @20 MHz). 13/12: địa chỉ tính bằng bộ đếm + phép cộng (không còn phép nhân), bớt 7 DSP48, vẫn khớp golden |
 | Bản H2b: 9 ngân hàng nhớ đọc cửa sổ trong 1 chu kỳ (`window_gen`) | H2 | chưa viết – nhanh hơn khoảng 9 lần |
-| `layer_ctrl`, ROM trọng số | H3 | chưa viết |
+| `fc_engine.v` (tầng Linear, 1 bộ nhân, mỗi chu kỳ 1 tích) | H3 | ✅ Lint sạch; khớp 10/10 logit của 8/8 ảnh (qua `money_core`); khoảng 10,3 nghìn chu kỳ cho fc 1024 → 10 |
+| `money_core.v` (điều khiển tầng theo `layers.mem` + 2 bộ đệm ping-pong + `conv_engine` + `fc_engine` + `argmax_margin`) | H3 | ✅ **Cả mạng E8 (6 tầng) khớp golden từng bit: 8/8 ảnh, 10/10 logit, (lớp, margin) đúng**; 985.027 chu kỳ/ảnh (≈ 49 ms @20 MHz). Ước lượng yosys: 73 DSP48, khoảng 2.900 LUT, 2.130 FF, 24 RAMB36 (chưa gồm ROM trọng số) |
+| ROM trọng số / bias / mô tả tầng (`$readmemh`) | H4 | testbench đang đóng vai ROM; ROM thật nằm trong `money_top` |
 | `spi_slave`, `cycle_counter`, `money_top` | H4 | chưa viết |
 
 Kiểm tra lại: `bash tb/chay_tb.sh` (trong `class2_money/`). `conv_engine` cần một thư mục export (vector thật của một mạng):
@@ -25,7 +27,33 @@ python model/train.py --arch E8 --img 64 --epochs 2 --tag rtl      # mạng bấ
 python model/quantize.py --run E8_64c_rtl && python model/export.py --run E8_64c_rtl --n 8
 iverilog -g2001 -P tb_conv_engine.LAYER=0 -P tb_conv_engine.IMG=0 -o sim rtl/mac9.v rtl/requant.v rtl/conv_engine.v tb/tb_conv_engine.v
 vvp sim +dir=model/export_E8_64c_rtl/        # LAYER 0..4 = conv1..conv5; IMG 0..7
+# cả mạng (mỗi ảnh khoảng 2 phút trên iverilog):
+iverilog -g2001 -o sim rtl/mac9.v rtl/requant.v rtl/argmax_margin.v rtl/conv_engine.v rtl/fc_engine.v rtl/money_core.v tb/tb_money_core.v
+vvp sim +dir=model/export_E8_64c_rtl/ +n=8
 ```
+
+Lưu ý `export.py` (13/12): trong `weights/all_w.mem`, mỗi hàng trọng số fc được đệm 0 cho đủ bội số của 9 (1024 → 1026) để mỗi từ ROM
+9 trọng số thuộc trọn một hàng. Thư mục export tạo trước ngày này phải chạy lại `export.py`.
+
+## Ước lượng diện tích cả lõi `money_core` (yosys `synth_xilinx`, 13/12/2026; chưa phải số Vivado)
+
+```bash
+yosys -q -p "read_verilog rtl/mac9.v rtl/requant.v rtl/argmax_margin.v rtl/conv_engine.v rtl/fc_engine.v rtl/money_core.v; \
+             synth_xilinx -family xc7 -top money_core; stat"
+```
+
+| Tài nguyên | `money_core` (PAR 8, int8, bộ đệm 2 × 32 KB) | XC7S25 có | Tỉ lệ |
+|---|---|---|---|
+| DSP48E1 | 73 (8 làn × 9 + 1 của fc) | 80 | 91% |
+| LUT | khoảng 2.900 | 14.600 | 20% |
+| FF | 2.130 | 29.200 | 7% |
+| RAMB36E1 | 24 (16 bộ đệm + 8 RAM trọng số các làn) | 45 | 53% |
+
+- **Bản đầu dùng 90 DSP (quá 80)**: 7 DSP cho phép nhân tính địa chỉ trong `conv_engine` (c·S·S, h·S, o·So·So…) và 9 DSP cho một làn
+  `mac9` của fc. Sửa: địa chỉ tính bằng bộ đếm; fc dùng 1 bộ nhân (fc chỉ khoảng 1% tổng thời gian nên không cần nhanh).
+- **BRAM là chỗ chật tiếp theo**: ROM trọng số chưa tính ở bảng trên. Từ ROM 72 bit (9 trọng số int8): E8 44 KB khoảng 10 RAMB36,
+  M16 71 KB khoảng 16 RAMB36 → tổng khoảng 40/45. Hai cách giảm: bộ đệm 16 KB (`ABITS = 14`, đủ cho mọi mạng phân loại 64×64, bớt 8 RAMB36);
+  trọng số INT4 (ROM giảm một nửa). Đây là thêm một lý do chọn INT4 cho M16.
 
 ## Ước lượng diện tích một làn `mac9` (yosys `synth_xilinx`, 7-series; chưa phải số Vivado)
 
