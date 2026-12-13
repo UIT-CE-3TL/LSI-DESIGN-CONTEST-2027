@@ -52,9 +52,14 @@ bàn, tối) cho train/val; khu `b02` (bếp, ban công) chỉ cho tờ test. C�
 - [x] 3.1 Vòng chung kết trên dữ liệu D3 (D2 + tự quay): `chung_ket.py --only M16_64c,E8_64c --name d3 --tag ck3` (lần 1 lỗi worker Python 3.14, sửa ở patch 19; chạy lại 13/12 tối, log `~/chung_ket_d3.log`)
       (không ghi đè lượt D2; bảng có cột test **từng nguồn**: hoang1910 và tự quay)
   - [x] 3.1b Commit kết quả (`dc4ac17`): hoang1910 86,5%, tự quay khu b02 chỉ 38,9% (M16 PTQ)
-  - ⏳ 3.1c `phan_tich.py --run M16_64c_ck3_s2` → tìm nguyên nhân đúng thấp ở khu mới
-- [ ] 3.2 Chốt mô hình (quy tắc INT4, đọc sai, đọc được), xuất `.mem` của mô hình chốt (`export.py`), commit export đó
-- [ ] 3.3 (Nếu còn thời gian) vòng sàng lọc 12 mạng trên D3 để hoàn thiện bảng so sánh D1 → D2 → D3
+  - [x] 3.1c `phan_tich.py --run M16_64c_ck3_s2`: mạng dựa vào cảnh nền (ban công: khung nền đúng 2,7%, mọi lớp bị hút về 100.000)
+- [ ] 3.2 **Hướng C (nhóm chọn 14/12): tìm tờ → cắt sát → phân loại**
+  - ⏳ 3.2a Giáo viên YOLOv8n gắn hộp cho khung tự quay: `pip install ultralytics`; `tim_to_yolo.py --tao`, `--hoc` (khoảng 2–3 giờ)
+  - [ ] 3.2b `tim_to_yolo.py --gan-nhan --xem` → Claude soát ảnh hộp; sửa ngưỡng hoặc gắn tay chỗ sai
+  - [ ] 3.2c Học lại bộ tìm tờ L8 trên khung tự quay (hộp giáo viên) + bộ công khai; đo trên test khu b02
+  - [ ] 3.2d Học lại bộ phân loại trên ảnh CẮT theo hộp (có nhiễu vị trí giống L8); chấm cả chuỗi L8 → cắt → phân loại trên test tự quay + hoang1910
+- [ ] 3.3 Chốt mô hình (quy tắc INT4, đọc sai, đọc được), xuất `.mem` của L8 và bộ phân loại chốt, commit export đó
+- [ ] 3.4 (Nếu còn thời gian) vòng sàng lọc 12 mạng trên D3 để hoàn thiện bảng so sánh D1 → D2 → D3
 
 ## Phần 4 – Chế độ 2 (nhiều tờ, tính tổng)
 

@@ -437,3 +437,14 @@ Hướng xử lý (để nhóm chọn, xem trao đổi 14/12):
 - **C. Cắt sát tờ trước khi phân loại** (dùng bộ tìm tờ L8 của chế độ 2): giảm phần cảnh nền trong ảnh vào; phải chạy thêm một mạng trên FPGA, và bộ tìm tờ
   cũng chưa học camera này.
 
+### 06:50 14/12 – Nhóm chọn hướng C: tìm tờ → cắt sát → phân loại
+
+- Quyết định của nhóm: **hướng C**. Chế độ 1 cũng đi qua bộ tìm tờ L8 (đã có cho chế độ 2): L8 tìm tâm và cỡ tờ trên ảnh 96×96 xám, Pi cắt ô vuông
+  sát tờ từ khung gốc, bộ phân loại chỉ thấy tờ (ít cảnh nền). Trên FPGA, cùng một lõi `money_core` chạy hai mạng nối tiếp (hai bảng `layers.mem`).
+- Vướng mắc: khung tự quay chưa có HỘP quanh tờ (53 nghìn khung, không gắn tay được). Cách làm: **giáo viên YOLOv8n một lớp "tờ"** học trên bộ
+  công khai có hộp (monhauvd, blindtrix; không dùng hoang1910 vì là test), khởi tạo từ bản học sẵn COCO. Giáo viên chỉ dùng để gắn nhãn, không chạy trên
+  thiết bị. Sau đó người soát ảnh hộp, rồi L8 và bộ phân loại học trên hộp đó.
+- `model/tim_to_yolo.py` (mới): `--tao` (bộ YOLO một lớp, 10% ảnh gốc làm val, theo khóa ảnh gốc để bản tăng cường không lọt sang val), `--hoc`
+  (YOLOv8n, CPU, imgsz 320, 30 epoch), `--gan-nhan` (hộp tin cậy cao nhất mỗi khung → `frames/hop_giao_vien.csv`; in tỉ lệ khung có tiền tìm được hộp và
+  khung nền bị báo có hộp), `--xem` (ảnh soát khung val/test tự quay kèm hộp). Thử trọn trên máy Claude với monhauvd, 1 epoch: chạy đúng (số liệu thử không có ý nghĩa).
+
