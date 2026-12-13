@@ -21,7 +21,8 @@ Ký hiệu: `[ ]` chưa làm · `[x]` xong · ⏳ đang làm.
 - [x] 1.2 Chuyển các bộ đó thành file `.npz` của đề tài (`prepare_public.py`)
 - [x] 1.3 (Nên làm) Tạo tài khoản Roboflow miễn phí, tải thêm bộ lớn hơn (BlindTrix)
 - [x] 1.4 Chạy vòng sàng lọc kiến trúc trên laptop (cả 12 mạng: `sang_loc_b` 4 mạng lớn + `sang_loc_a` 8 mạng nhỏ)
-- [ ] 1.5 Áp patch 06–07, chạy lại `prepare_public.py` (thêm BlindTrix, lọc ảnh trùng test), chạy vòng chung kết `chung_ket.py` (E8_64c, P5_64c, M16_64c)
+- [x] 1.5 Áp patch 06–07, chạy lại `prepare_public.py` (thêm BlindTrix, lọc ảnh trùng test), chạy vòng chung kết `chung_ket.py` (E8_64c, P5_64c, M16_64c)
+  - [x] 1.5c Commit kết quả chung kết + sàng lọc D2 + log lên GitHub (`8715d28`, 13/12). Từ nay Claude tự kéo kết quả từ GitHub.
 
 ## Phần 2 – Dữ liệu của nhóm (tự quay)
 
@@ -33,8 +34,8 @@ bàn, tối) cho train/val; khu `b02` (bếp, ban công) chỉ cho tờ test. C�
 - [x] 2.3 Quay video nền: `nen_x_b01_thang_{tuong,toi,ghe}`, `nen_x_b02_thang_{bep,bancong}`
 - [x] 2.4 Đưa video lên Google Drive theo đúng cấu trúc thư mục (kiểm 13/12: 120 video tiền + 5 video nền, khoảng 30 GB, đủ, không trùng)
 - [ ] 2.5 Tải từ Drive về `data/class2_money/videos/` (tải bản gốc, không nén lại)
-  - [ ] 2.5a Áp patch 09, 10, 11 và push
-  - [ ] 2.5b Tải 7 thư mục từ Drive (trình duyệt tự gói zip) vào `D:\LSI DESIGN\videos_zip\`
+  - [x] 2.5a Áp patch 09, 10, 11 và push (`3ccd0a7`)
+  - ⏳ 2.5b Tải thư mục `LSI_tien` từ Drive (trình duyệt tự chia zip khoảng 2 GB) vào `D:\LSI DESIGN\videos_zip\`
   - [ ] 2.5c Giải nén vào `data/class2_money/videos/`, `python model/tao_danh_sach.py`, `xu_ly_video.py --kiem-tra`
 - [ ] 2.6 `xu_ly_video.py` (trích khung, bỏ khung mờ) → `danh_dau_nen.py` (đánh dấu đầu/cuối không có tiền, xem ảnh kiểm tra)
       → `prepare_single.py` → `data.py`

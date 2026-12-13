@@ -159,14 +159,15 @@ Câu nói gợi ý khi thuyết trình: "Pi trong demo là bộ nguyên mẫu. P
 | [x] | Tài liệu học `documentation/` (11 chương, chạy từ A đến Z) | 10/12 |
 | [x] | Chạy thử phần chỉ cần NumPy (golden, xuất `.mem`, chọn ngưỡng, Pi `fake`/`golden`) | 10/12 |
 | [x] | Dữ liệu tiền Việt công khai (4 bộ GitHub + BlindTrix) → `.npz`, test khác nguồn | 12/12 |
-| [x] | 8 họ kiến trúc; vòng sàng lọc 12 biến thể (`thi_nghiem.py`) | 12/12, đang chạy |
+| [x] | 8 họ kiến trúc; vòng sàng lọc 12 biến thể (`thi_nghiem.py`), chạy trên D1 và D2 | 12–13/12 |
 | [x] | Code chế độ 2: `prepare_multi`, `make_composite`, `finder` (L8), `doc_tong` | 12/12 |
 | [x] | Lộ trình phần cứng A–Z (`documentation/14`) | 12/12 |
-| [ ] | Vòng chung kết: QAT INT8/INT4, golden, xuất `.mem` cho các mạng tốt nhất | |
+| [x] | Vòng chung kết: QAT INT8/INT4, golden (E8, P5, M16 × 2 seed); ứng viên tạm M16_64c QAT INT4, dự phòng E8 QAT INT8 | 13/12 |
 | [ ] | Chốt các điểm ở mục 8 | |
-| [ ] | Quay video đợt 1, ghi âm giọng đọc | |
+| [x] | Quay video đợt 1 (125 video: 54 tờ × vị trí + 5 nền) | 13/12 |
+| [ ] | Ghi âm giọng đọc | |
 | [ ] | Huấn luyện trên dữ liệu thật, chọn ngưỡng, QAT INT8/INT4 | cổng 27/12 |
 | [ ] | Chế độ 2 trên ảnh thật nhiều tờ tự chụp | cổng 10/01 |
-| [ ] | RTL `M8`, mô phỏng khớp từng bit, tổng hợp XC7S25 | |
+| [ ] | RTL: `mac9`, `requant`, `argmax_margin`, `conv_engine` H2a khớp golden (13/12); còn H2b, fc, điều khiển tầng, SPI, tổng hợp XC7S25 | |
 | [ ] | Chạy trên board, đo tốc độ, diện tích, công suất | 24/01 |
 | [ ] | Nộp báo cáo cuối + báo cáo tổng hợp | 31/01 |

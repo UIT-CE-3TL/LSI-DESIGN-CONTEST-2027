@@ -116,7 +116,7 @@ def fig_chung_ket(plt):
     rows = json.loads(f.read_text(encoding="utf-8"))
     archs = list(dict.fromkeys(o["base"] for o in rows))
     kinds = ["PTQ int8", "QAT int8", "QAT int4 (conv1, fc int8)"]
-    fig, axes = plt.subplots(1, 2, figsize=(9, 3.4))
+    fig, axes = plt.subplots(1, 2, figsize=(9, 3.7))
     for ax, key, lab in ((axes[0], "acc_test", "đúng test khác nguồn, %"), (axes[1], "risk", "rủi ro một lần nhìn, % (thấp = tốt)")):
         w = 0.8 / len(kinds)
         for j, k in enumerate(kinds):
@@ -130,7 +130,9 @@ def fig_chung_ket(plt):
         ax.set_ylabel(lab)
         ax.grid(axis="x", visible=False)
     axes[0].set_ylim(0, 100)
-    axes[0].legend(loc="lower left", frameon=False, fontsize=7)
+    h, lb = axes[0].get_legend_handles_labels()            # chú thích chung đặt trên cùng, không đè lên cột
+    fig.legend(h, lb, loc="upper center", ncol=3, frameon=False, fontsize=8, bbox_to_anchor=(0.5, 1.02))
+    fig.subplots_adjust(top=0.86)
     dv = rows[0].get("du_lieu", "D2")
     save(fig, "bd_chung_ket.png", f"Vòng chung kết: ba bản số nguyên của mỗi mạng (dữ liệu {dv})",
          "Mọi số là golden số nguyên (= kết quả FPGA). Trái: đúng trên test khác nguồn. Phải: rủi ro một lần nhìn ở ngưỡng chọn trên "

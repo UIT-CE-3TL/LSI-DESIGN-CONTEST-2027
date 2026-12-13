@@ -276,3 +276,20 @@ Mô tả kiến trúc đổi sang danh sách tầng (số kênh, có pool không
 - `prepare_single.py`: bỏ cảnh báo "tờ val nhưng buổi b01 ghi train" (đúng kế hoạch quay một buổi, tờ khác nhau nên không rò rỉ); chỉ còn
   cảnh báo khi lẫn test với train/val.
 
+### 14:10 13/12 – Kết quả vòng chung kết và vòng sàng lọc D2; chọn ứng viên tạm
+
+- Laptop chạy xong `chung_ket.py --only E8_64c,P5_64c,M16_64c` (D2, 40 epoch × 2 seed, PTQ/QAT8/QAT4, golden số nguyên) rồi
+  `thi_nghiem.py --round sang_loc_d2` (12 mạng, 20 epoch, D2) và `--doi-chieu sang_loc,sang_loc_d2`. Nhóm commit kết quả + log (`8715d28`).
+- **Chung kết** (test = hoang1910): M16_64c đúng test 82,7 / 82,3 / 82,5% (PTQ8 / QAT8 / QAT4), rủi ro 14,4 / 15,8 / 11,8%;
+  E8_64c 72,6 / 76,2 / 74,0%; P5_64c (seed 2) 76,3 / 75,7 / 72,7%. Hai seed lệch ≤ 0,4 điểm val.
+- **Quy tắc INT4**: M16 đạt (−0,2 điểm test, đọc sai 0,6% thấp nhất, 71,3 → 41,4 KB); E8 (−2,2) và P5 (−3,6) không đạt.
+- **Sàng lọc D2 so với D1** (cùng mọi thứ, chỉ khác dữ liệu): M16 +10,2 điểm (67,1 → 77,3%), M12 +8,3; E8 −1,4, P5 +1,1. Hạng 1 đổi từ E8
+  sang M16. Kết luận "rộng hơn không giúp" của vòng D1 không còn đúng khi có thêm dữ liệu → mọi bảng giữ cột Dữ liệu, chốt lại khi có D3.
+- Lớp khó nhất vẫn là 10.000 (M16 sàng lọc D2: 32%); 20.000 và 200.000 phụ thuộc màu (ảnh xám: 12%).
+- "Đọc được sau bỏ phiếu" chỉ 25–40% chuỗi val ở mức đọc sai ≤ 1%: thiết bị an toàn nhưng hay im lặng. Kỳ vọng dữ liệu tự quay nâng con số này
+  (cần đo, chưa có số).
+- **Quyết định tạm:** ứng viên chính `M16_64c_ck_w4f8` (QAT INT4), dự phòng `E8_64c_ck_q8`. Chốt sau khi huấn luyện lại trên D3.
+  Ước lượng phần cứng (chưa tổng hợp): M16 khoảng 9,4 ms conv @20 MHz với H2b 8 làn; INT4 trên LUT khoảng 5,9 nghìn LUT, INT8 trên DSP 72/80 DSP.
+- Biểu đồ: `ve_bieu_do.py` vẽ lại `bd_kien_truc` (D1 cạnh D2), `bd_tung_lop` (D2), thêm `bd_chung_ket` (đưa chú thích lên trên, không đè cột).
+  `documentation/12` mục 5 viết lại đầy đủ (5.1 kết quả, 5.2 D1 → D2, 5.3 quyết định).
+

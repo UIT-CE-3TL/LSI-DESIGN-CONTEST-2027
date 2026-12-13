@@ -6,13 +6,19 @@
 
 ![Độ đúng test khác nguồn của 12 kiến trúc](../model/figures/bd_kien_truc.png)
 
-Mỗi thanh là một kiến trúc (20 epoch, cùng seed, cùng tăng cường). Số MAC trong ngoặc. Dữ liệu D1.
+Mỗi thanh là một kiến trúc (20 epoch, cùng seed, cùng tăng cường). Số MAC trong ngoặc. Hai màu là hai phiên bản dữ liệu (D1, D2): so cùng màu để xếp hạng kiến trúc; so hai màu của cùng kiến trúc để thấy tác dụng của dữ liệu.
 
-## Độ đúng từng mệnh giá trên test (dữ liệu D1)
+## Độ đúng từng mệnh giá trên test (dữ liệu D2)
 
-![Độ đúng từng mệnh giá trên test (dữ liệu D1)](../model/figures/bd_tung_lop.png)
+![Độ đúng từng mệnh giá trên test (dữ liệu D2)](../model/figures/bd_tung_lop.png)
 
 Hàng = kiến trúc (xếp theo độ đúng test chung), cột = lớp. Ô nhạt = lớp khó. Ở 12/12, 5.000 và 10.000 khó nhất với mọi kiến trúc: dữ liệu tự quay phải có nhiều tờ hai loại này.
+
+## Vòng chung kết: ba bản số nguyên của mỗi mạng (dữ liệu D2)
+
+![Vòng chung kết: ba bản số nguyên của mỗi mạng (dữ liệu D2)](../model/figures/bd_chung_ket.png)
+
+Mọi số là golden số nguyên (= kết quả FPGA). Trái: đúng trên test khác nguồn. Phải: rủi ro một lần nhìn ở ngưỡng chọn trên val. Hai hình riêng, không dùng chung trục.
 
 ## Số khung theo lớp và tập (dữ liệu D1)
 
