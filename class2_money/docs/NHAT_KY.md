@@ -262,3 +262,17 @@ Mô tả kiến trúc đổi sang danh sách tầng (số kênh, có pool không
   không pool của E8). Lint verilator sạch (sau khi đổi tên `inside` – từ khóa SystemVerilog – và ghi rõ độ rộng bit).
 - Tốc độ bản H2a: khoảng 0,97 triệu chu kỳ cho 5 tầng conv (≈ 48 ms @20 MHz, chưa tính fc). Mục tiêu sau H2b (9 ngân hàng nhớ, 1 cửa sổ/chu kỳ):
   nhanh hơn khoảng 9 lần (≈ 5 ms).
+
+### 14:00 13/12 – Kiểm kê video tự quay trên Google Drive, chuẩn bị tải về
+
+- Lần kiểm 1 (121 video, khoảng 29 GB) thấy 3 lỗi: (1) `train3` có 2 file cùng tên `50000_t03_b01_thang_ghe`, một file trùng từng byte
+  với `100000_t03_b01_thang_ghe` (tải lên hai lần dưới hai tên); (2) `20000_t05_b02_thang_bep` chỉ khoảng 1 MB (hỏng); (3) chưa có video nền.
+- Nhóm sửa; lần kiểm 2: **120 video tiền + 5 video nền = 125 video, khoảng 30 GB**, mỗi thư mục đủ mệnh giá × vị trí, không trùng tên
+  (bảng ở `DU_LIEU.md` mục 8).
+- Phần lớn file trên Drive mất đuôi `.MOV`. `xu_ly_video.py` nay nhận cả file không đuôi nếu 4 byte thứ 5–8 của file là `ftyp`
+  (đầu khối của MOV/MP4); file có đuôi khác (`.zip`, `.csv`) bị bỏ qua.
+- `model/tao_danh_sach.py` (mới): tạo `danh_sach_to.csv` (54 dòng: 9 mệnh giá × `t01`–`t06`) và `danh_sach_buoi.csv`
+  (`b01,train` · `b02,test` · `b01_ghe,val`), không ghi đè file đã có. Thử với danh sách 125 tên: 56 video train, 19 val, 38 test (gồm nền).
+- `prepare_single.py`: bỏ cảnh báo "tờ val nhưng buổi b01 ghi train" (đúng kế hoạch quay một buổi, tờ khác nhau nên không rò rỉ); chỉ còn
+  cảnh báo khi lẫn test với train/val.
+

@@ -75,7 +75,10 @@ def build_split(videos, data_dir):
             if s is None:
                 problems.append(f"{v}: tờ {note} chưa có trong danh_sach_to.csv")
                 continue
-            if sess_split.get(session) and sess_split[session] != s:
+            ss = sess_split.get(session)
+            # Chỉ cảnh báo khi lẫn test với train/val (buổi test mà tờ không phải test, hoặc ngược lại). Tờ val quay
+            # trong buổi train là đúng kế hoạch quay một buổi (DU_LIEU.md 2b): tờ đã khác nhau nên không rò rỉ.
+            if ss and ss != s and "test" in (ss, s):
                 problems.append(f"lưu ý {v}: tờ thuộc '{s}' nhưng buổi {session} ghi '{sess_split[session]}'")
         out[v] = s
     with open(data_dir / "split.csv", "w", encoding="utf-8", newline="") as f:

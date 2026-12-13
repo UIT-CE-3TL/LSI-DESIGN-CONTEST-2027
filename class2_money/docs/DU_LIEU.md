@@ -167,4 +167,18 @@ nghiệm nội bộ, **không commit, không đưa ảnh vào báo cáo**. Mô h
 
 | Buổi | Ngày | Địa điểm, ánh sáng | Người quay | Tờ đã quay | Dùng cho |
 |---|---|---|---|---|---|
-| | | | | | |
+| `b01` | 13/12/2026 | Nhà; `tuong` (tường, hơi tối), `ghe` (ghế), `toi` (tối); camera điện thoại cố định | thang | `t01`–`t04`, 9 mệnh giá | train (`t01`–`t03`), val (`t04`) |
+| `b02` | 13/12/2026 | Nhà; `bep` (bếp), `bancong` (ban công) | thang | `t05`, `t06`, 9 mệnh giá | test |
+
+Kiểm kê trên Google Drive ngày 13/12/2026 (sau khi sửa 3 lỗi: một video trùng tên ở `train3`, một video 1 MB hỏng ở `test1`, thiếu video nền):
+
+| Thư mục | Tờ | Số video | Vị trí |
+|---|---|---|---|
+| `train/train1` | `t01` | 27 | 9 mệnh giá × `tuong`, `toi`, `ghe` |
+| `train/train2` | `t02` | 19 | 9 × `tuong`, `ghe`; riêng 500.000 thêm `toi` |
+| `train/train3` | `t03` | 19 | như `train2` |
+| `val` | `t04` | 19 | như `train2` |
+| `test/test1` | `t05` | 18 | 9 × `bep`, `bancong` |
+| `test/test2` | `t06` | 18 | 9 × `bep`, `bancong` |
+| `nen` | – | 5 | `b01`: `tuong`, `toi`, `ghe`; `b02`: `bep`, `bancong` |
+| **Tổng** | | **125** | khoảng 30 GB, video MOV (phần lớn mất đuôi `.MOV` khi tải lên; `xu_ly_video.py` vẫn nhận) |

@@ -5,7 +5,7 @@ Chạy (trong class2_money/):
     python model/xu_ly_video.py ../data/class2_money/videos --step 2        # dày hơn
     python model/xu_ly_video.py ../data/class2_money/videos --kiem-tra      # chỉ kiểm tra tên file, không trích
 
-Đầu vào: thư mục bất kỳ (tìm đệ quy *.mp4, *.mov), ví dụ cấu trúc Drive train/train1, ..., val, test/test1, test/test2, nen.
+Đầu vào: thư mục bất kỳ (tìm đệ quy *.mp4, *.mov, và cả file KHÔNG đuôi nếu đầu file là MOV/MP4), ví dụ cấu trúc Drive train/train1, ..., val, test/test1, test/test2, nen.
 Tên video theo docs/DU_LIEU.md:  <mệnh giá>_<mã tờ>_<b01|b02>_<người>[_<vị trí>].mp4   hoặc   nen_x_<b01|b02>_<người>_<vị trí>.mp4
 Đầu ra: data/class2_money/frames/<tên video>/<tên video>_<số khung 6 chữ số>.jpg (ô vuông giữa khung, 256×256 – đủ cho ảnh
 96×96 lưu trữ; nhẹ ổ đĩa) và data/class2_money/frames/thong_ke_khung.csv (mỗi video: số khung, số khung bỏ vì mờ, độ nét).
@@ -31,6 +31,23 @@ OUT_SIZE = 256
 BLUR_ABS = 8.0           # độ nét tuyệt đối tối thiểu (ảnh 256×256)
 BLUR_REL = 0.25          # hoặc dưới 25% trung vị độ nét của video
 VIDEO_EXT = {".mp4", ".mov", ".m4v", ".avi"}
+
+
+def is_video(p):
+    """Video = file có đuôi trong VIDEO_EXT, HOẶC file không có đuôi mà đầu file là khối 'ftyp' của MOV/MP4.
+    Lý do: video tải lên Google Drive từ điện thoại thường mất đuôi .MOV (tên chỉ còn 50000_t03_b01_thang_ghe)."""
+    if not p.is_file() or p.name.startswith("."):
+        return False
+    if p.suffix.lower() in VIDEO_EXT:
+        return True
+    if p.suffix:                                         # có đuôi khác (.zip, .csv, .txt, ...) -> không phải video
+        return False
+    try:
+        with open(p, "rb") as f:
+            head = f.read(12)
+    except OSError:
+        return False
+    return head[4:8] == b"ftyp"                          # MOV (iPhone) và MP4 đều mở đầu bằng [cỡ 4 byte]['ftyp']
 
 
 def sharpness(gray):
@@ -86,7 +103,7 @@ def main():
     ap.add_argument("--kiem-tra", action="store_true", help="chỉ kiểm tra tên file")
     a = ap.parse_args()
     root = Path(a.videos).expanduser()
-    vids = sorted(p for p in root.rglob("*") if p.suffix.lower() in VIDEO_EXT)
+    vids = sorted(p for p in root.rglob("*") if is_video(p))
     if not vids:
         raise SystemExit(f"Không thấy video nào trong {root}")
     bad, seen = [], {}
