@@ -1,0 +1,356 @@
+E8_64c: đúng val (float) theo seed {'E8_64c_ck': 0.8633490030799157, 'E8_64c_ck_s2': 0.8630248014264873} -> chọn E8_64c_ck
+   E8_64c_ck: val 0.855 test 0.726 rủi ro 0.180 đọc sai 0.007
+   E8_64c_ck_q8: val 0.867 test 0.762 rủi ro 0.159 đọc sai 0.007
+   E8_64c_ck_w4f8: val 0.854 test 0.740 rủi ro 0.187 đọc sai 0.008
+✓ Đã ghi docs/chung_ket.md
+P5_64c: đúng val (float) theo seed {'P5_64c_ck': 0.8438969038742098, 'P5_64c_ck_s2': 0.8474631220619225} -> chọn P5_64c_ck_s2
+   P5_64c_ck_s2: val 0.840 test 0.763 rủi ro 0.171 đọc sai 0.010
+   P5_64c_ck_s2_q8: val 0.854 test 0.757 rủi ro 0.209 đọc sai 0.008
+   P5_64c_ck_s2_w4f8: val 0.836 test 0.727 rủi ro 0.244 đọc sai 0.009
+✓ Đã ghi docs/chung_ket.md
+M16_64c: đúng val (float) theo seed {'M16_64c_ck': 0.9221916031771762, 'M16_64c_ck_s2': 0.922029502350462} -> chọn M16_64c_ck
+   M16_64c_ck: val 0.925 test 0.827 rủi ro 0.144 đọc sai 0.010
+   M16_64c_ck_q8: val 0.929 test 0.823 rủi ro 0.158 đọc sai 0.008
+   M16_64c_ck_w4f8: val 0.926 test 0.825 rủi ro 0.118 đọc sai 0.006
+✓ Đã ghi docs/chung_ket.md
+>> -u /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/train.py --arch T4 --img 64 --sources pub_anh10010,pub_blindtrix,pub_hoang1910,pub_monhauvd,pub_trongdat102 --epochs 20 --tag d2
+Lượt chạy T4_64c_d2: nguồn ['pub_anh10010', 'pub_blindtrix', 'pub_hoang1910', 'pub_monhauvd', 'pub_trongdat102'], train 25904 / val 6169 / test 3939 khung
+T4_64c_d2 epoch   1  loss 2.2359  đúng train 0.216  đúng val 0.191  *lưu
+T4_64c_d2 epoch   2  loss 2.0776  đúng train 0.283  đúng val 0.281  *lưu
+T4_64c_d2 epoch   3  loss 1.9173  đúng train 0.335  đúng val 0.278
+T4_64c_d2 epoch   4  loss 1.7378  đúng train 0.398  đúng val 0.345  *lưu
+T4_64c_d2 epoch   5  loss 1.5830  đúng train 0.447  đúng val 0.469  *lưu
+T4_64c_d2 epoch   6  loss 1.4685  đúng train 0.481  đúng val 0.434
+T4_64c_d2 epoch   7  loss 1.4108  đúng train 0.503  đúng val 0.384
+T4_64c_d2 epoch   8  loss 1.3807  đúng train 0.509  đúng val 0.556  *lưu
+T4_64c_d2 epoch   9  loss 1.3421  đúng train 0.525  đúng val 0.552
+T4_64c_d2 epoch  10  loss 1.2977  đúng train 0.540  đúng val 0.509
+T4_64c_d2 epoch  11  loss 1.2817  đúng train 0.549  đúng val 0.577  *lưu
+T4_64c_d2 epoch  12  loss 1.2522  đúng train 0.559  đúng val 0.542
+T4_64c_d2 epoch  13  loss 1.2443  đúng train 0.560  đúng val 0.572
+T4_64c_d2 epoch  14  loss 1.2389  đúng train 0.565  đúng val 0.538
+T4_64c_d2 epoch  15  loss 1.2215  đúng train 0.571  đúng val 0.630  *lưu
+T4_64c_d2 epoch  16  loss 1.2002  đúng train 0.576  đúng val 0.630
+T4_64c_d2 epoch  17  loss 1.1930  đúng train 0.581  đúng val 0.615
+T4_64c_d2 epoch  18  loss 1.1970  đúng train 0.580  đúng val 0.634  *lưu
+T4_64c_d2 epoch  19  loss 1.1821  đúng train 0.584  đúng val 0.628
+T4_64c_d2 epoch  20  loss 1.1914  đúng train 0.583  đúng val 0.633
+
+✓ Xong T4_64c_d2: đúng val tốt nhất 0.634. Checkpoint: model/checkpoints/T4_64c_d2.pt
+   T4_64c_d2: đúng val 0.634, đúng test 0.583, rủi ro 0.151, đọc sai (val) 0.000
+✓ Đã ghi docs/so_sanh_kien_truc.md và mục trong results.md
+>> -u /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/train.py --arch M8 --img 32 --sources pub_anh10010,pub_blindtrix,pub_hoang1910,pub_monhauvd,pub_trongdat102 --epochs 20 --tag d2
+Lượt chạy M8_32c_d2: nguồn ['pub_anh10010', 'pub_blindtrix', 'pub_hoang1910', 'pub_monhauvd', 'pub_trongdat102'], train 25904 / val 6169 / test 3939 khung
+M8_32c_d2 epoch   1  loss 2.2103  đúng train 0.225  đúng val 0.236  *lưu
+M8_32c_d2 epoch   2  loss 2.0440  đúng train 0.294  đúng val 0.302  *lưu
+M8_32c_d2 epoch   3  loss 1.8447  đúng train 0.361  đúng val 0.270
+M8_32c_d2 epoch   4  loss 1.6696  đúng train 0.418  đúng val 0.373  *lưu
+M8_32c_d2 epoch   5  loss 1.5516  đúng train 0.455  đúng val 0.473  *lưu
+M8_32c_d2 epoch   6  loss 1.4798  đúng train 0.478  đúng val 0.517  *lưu
+M8_32c_d2 epoch   7  loss 1.4114  đúng train 0.502  đúng val 0.559  *lưu
+M8_32c_d2 epoch   8  loss 1.3783  đúng train 0.513  đúng val 0.506
+M8_32c_d2 epoch   9  loss 1.3199  đúng train 0.533  đúng val 0.549
+M8_32c_d2 epoch  10  loss 1.2850  đúng train 0.547  đúng val 0.406
+M8_32c_d2 epoch  11  loss 1.2606  đúng train 0.557  đúng val 0.584  *lưu
+M8_32c_d2 epoch  12  loss 1.2370  đúng train 0.562  đúng val 0.554
+M8_32c_d2 epoch  13  loss 1.2148  đúng train 0.574  đúng val 0.633  *lưu
+M8_32c_d2 epoch  14  loss 1.1956  đúng train 0.580  đúng val 0.619
+M8_32c_d2 epoch  15  loss 1.1746  đúng train 0.587  đúng val 0.638  *lưu
+M8_32c_d2 epoch  16  loss 1.1679  đúng train 0.590  đúng val 0.644  *lưu
+M8_32c_d2 epoch  17  loss 1.1403  đúng train 0.600  đúng val 0.637
+M8_32c_d2 epoch  18  loss 1.1458  đúng train 0.595  đúng val 0.654  *lưu
+M8_32c_d2 epoch  19  loss 1.1352  đúng train 0.602  đúng val 0.651
+M8_32c_d2 epoch  20  loss 1.1447  đúng train 0.600  đúng val 0.653
+
+✓ Xong M8_32c_d2: đúng val tốt nhất 0.654. Checkpoint: model/checkpoints/M8_32c_d2.pt
+   M8_32c_d2: đúng val 0.654, đúng test 0.503, rủi ro 0.189, đọc sai (val) 0.000
+✓ Đã ghi docs/so_sanh_kien_truc.md và mục trong results.md
+>> -u /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/train.py --arch M8 --img 48 --sources pub_anh10010,pub_blindtrix,pub_hoang1910,pub_monhauvd,pub_trongdat102 --epochs 20 --tag d2
+Lượt chạy M8_48c_d2: nguồn ['pub_anh10010', 'pub_blindtrix', 'pub_hoang1910', 'pub_monhauvd', 'pub_trongdat102'], train 25904 / val 6169 / test 3939 khung
+M8_48c_d2 epoch   1  loss 2.1907  đúng train 0.247  đúng val 0.256  *lưu
+M8_48c_d2 epoch   2  loss 2.0239  đúng train 0.301  đúng val 0.314  *lưu
+M8_48c_d2 epoch   3  loss 1.7993  đúng train 0.372  đúng val 0.353  *lưu
+M8_48c_d2 epoch   4  loss 1.5779  đúng train 0.449  đúng val 0.380  *lưu
+M8_48c_d2 epoch   5  loss 1.4193  đúng train 0.500  đúng val 0.469  *lưu
+M8_48c_d2 epoch   6  loss 1.3270  đúng train 0.536  đúng val 0.585  *lưu
+M8_48c_d2 epoch   7  loss 1.2636  đúng train 0.554  đúng val 0.502
+M8_48c_d2 epoch   8  loss 1.2293  đúng train 0.568  đúng val 0.557
+M8_48c_d2 epoch   9  loss 1.1742  đúng train 0.587  đúng val 0.602  *lưu
+M8_48c_d2 epoch  10  loss 1.1223  đúng train 0.608  đúng val 0.631  *lưu
+M8_48c_d2 epoch  11  loss 1.1082  đúng train 0.614  đúng val 0.686  *lưu
+M8_48c_d2 epoch  12  loss 1.0729  đúng train 0.623  đúng val 0.587
+M8_48c_d2 epoch  13  loss 1.0560  đúng train 0.633  đúng val 0.652
+M8_48c_d2 epoch  14  loss 1.0422  đúng train 0.636  đúng val 0.710  *lưu
+M8_48c_d2 epoch  15  loss 1.0064  đúng train 0.648  đúng val 0.709
+M8_48c_d2 epoch  16  loss 0.9921  đúng train 0.656  đúng val 0.715  *lưu
+M8_48c_d2 epoch  17  loss 0.9666  đúng train 0.666  đúng val 0.734  *lưu
+M8_48c_d2 epoch  18  loss 0.9706  đúng train 0.664  đúng val 0.738  *lưu
+M8_48c_d2 epoch  19  loss 0.9520  đúng train 0.669  đúng val 0.734
+M8_48c_d2 epoch  20  loss 0.9642  đúng train 0.667  đúng val 0.731
+
+✓ Xong M8_48c_d2: đúng val tốt nhất 0.738. Checkpoint: model/checkpoints/M8_48c_d2.pt
+   M8_48c_d2: đúng val 0.738, đúng test 0.582, rủi ro 0.178, đọc sai (val) 0.000
+✓ Đã ghi docs/so_sanh_kien_truc.md và mục trong results.md
+>> -u /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/train.py --arch D8 --img 48 --sources pub_anh10010,pub_blindtrix,pub_hoang1910,pub_monhauvd,pub_trongdat102 --epochs 20 --tag d2
+Lượt chạy D8_48c_d2: nguồn ['pub_anh10010', 'pub_blindtrix', 'pub_hoang1910', 'pub_monhauvd', 'pub_trongdat102'], train 25904 / val 6169 / test 3939 khung
+D8_48c_d2 epoch   1  loss 2.1584  đúng train 0.257  đúng val 0.283  *lưu
+D8_48c_d2 epoch   2  loss 1.9425  đúng train 0.320  đúng val 0.332  *lưu
+D8_48c_d2 epoch   3  loss 1.7509  đúng train 0.385  đúng val 0.357  *lưu
+D8_48c_d2 epoch   4  loss 1.5338  đúng train 0.460  đúng val 0.487  *lưu
+D8_48c_d2 epoch   5  loss 1.3775  đúng train 0.508  đúng val 0.394
+D8_48c_d2 epoch   6  loss 1.2818  đúng train 0.545  đúng val 0.417
+D8_48c_d2 epoch   7  loss 1.2230  đúng train 0.568  đúng val 0.558  *lưu
+D8_48c_d2 epoch   8  loss 1.1658  đúng train 0.586  đúng val 0.660  *lưu
+D8_48c_d2 epoch   9  loss 1.1045  đúng train 0.607  đúng val 0.663  *lưu
+D8_48c_d2 epoch  10  loss 1.0568  đúng train 0.626  đúng val 0.668  *lưu
+D8_48c_d2 epoch  11  loss 1.0311  đúng train 0.638  đúng val 0.698  *lưu
+D8_48c_d2 epoch  12  loss 0.9855  đúng train 0.652  đúng val 0.708  *lưu
+D8_48c_d2 epoch  13  loss 0.9578  đúng train 0.665  đúng val 0.679
+D8_48c_d2 epoch  14  loss 0.9415  đúng train 0.674  đúng val 0.704
+D8_48c_d2 epoch  15  loss 0.9161  đúng train 0.681  đúng val 0.741  *lưu
+D8_48c_d2 epoch  16  loss 0.8947  đúng train 0.689  đúng val 0.747  *lưu
+D8_48c_d2 epoch  17  loss 0.8738  đúng train 0.691  đúng val 0.742
+D8_48c_d2 epoch  18  loss 0.8727  đúng train 0.693  đúng val 0.761  *lưu
+D8_48c_d2 epoch  19  loss 0.8662  đúng train 0.698  đúng val 0.757
+D8_48c_d2 epoch  20  loss 0.8558  đúng train 0.700  đúng val 0.755
+
+✓ Xong D8_48c_d2: đúng val tốt nhất 0.761. Checkpoint: model/checkpoints/D8_48c_d2.pt
+   D8_48c_d2: đúng val 0.761, đúng test 0.573, rủi ro 0.265, đọc sai (val) 0.000
+✓ Đã ghi docs/so_sanh_kien_truc.md và mục trong results.md
+>> -u /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/train.py --arch M8 --img 64 --sources pub_anh10010,pub_blindtrix,pub_hoang1910,pub_monhauvd,pub_trongdat102 --epochs 20 --tag d2
+Lượt chạy M8_64c_d2: nguồn ['pub_anh10010', 'pub_blindtrix', 'pub_hoang1910', 'pub_monhauvd', 'pub_trongdat102'], train 25904 / val 6169 / test 3939 khung
+M8_64c_d2 epoch   1  loss 2.1813  đúng train 0.250  đúng val 0.273  *lưu
+M8_64c_d2 epoch   2  loss 1.9950  đúng train 0.310  đúng val 0.331  *lưu
+M8_64c_d2 epoch   3  loss 1.7226  đúng train 0.399  đúng val 0.421  *lưu
+M8_64c_d2 epoch   4  loss 1.4723  đúng train 0.484  đúng val 0.457  *lưu
+M8_64c_d2 epoch   5  loss 1.3105  đúng train 0.537  đúng val 0.483  *lưu
+M8_64c_d2 epoch   6  loss 1.2175  đúng train 0.570  đúng val 0.298
+M8_64c_d2 epoch   7  loss 1.1533  đúng train 0.595  đúng val 0.592  *lưu
+M8_64c_d2 epoch   8  loss 1.1027  đúng train 0.617  đúng val 0.645  *lưu
+M8_64c_d2 epoch   9  loss 1.0330  đúng train 0.640  đúng val 0.643
+M8_64c_d2 epoch  10  loss 1.0062  đúng train 0.652  đúng val 0.728  *lưu
+M8_64c_d2 epoch  11  loss 0.9659  đúng train 0.664  đúng val 0.710
+M8_64c_d2 epoch  12  loss 0.9314  đúng train 0.681  đúng val 0.731  *lưu
+M8_64c_d2 epoch  13  loss 0.9071  đúng train 0.688  đúng val 0.754  *lưu
+M8_64c_d2 epoch  14  loss 0.8782  đúng train 0.700  đúng val 0.774  *lưu
+M8_64c_d2 epoch  15  loss 0.8754  đúng train 0.700  đúng val 0.782  *lưu
+M8_64c_d2 epoch  16  loss 0.8479  đúng train 0.712  đúng val 0.790  *lưu
+M8_64c_d2 epoch  17  loss 0.8269  đúng train 0.719  đúng val 0.804  *lưu
+M8_64c_d2 epoch  18  loss 0.8288  đúng train 0.720  đúng val 0.800
+M8_64c_d2 epoch  19  loss 0.8182  đúng train 0.720  đúng val 0.799
+M8_64c_d2 epoch  20  loss 0.8155  đúng train 0.725  đúng val 0.799
+
+✓ Xong M8_64c_d2: đúng val tốt nhất 0.804. Checkpoint: model/checkpoints/M8_64c_d2.pt
+   M8_64c_d2: đúng val 0.804, đúng test 0.647, rủi ro 0.142, đọc sai (val) 0.000
+✓ Đã ghi docs/so_sanh_kien_truc.md và mục trong results.md
+>> -u /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/train.py --arch M8 --img 64 --gray --sources pub_anh10010,pub_blindtrix,pub_hoang1910,pub_monhauvd,pub_trongdat102 --epochs 20 --tag d2
+Lượt chạy M8_64g_d2: nguồn ['pub_anh10010', 'pub_blindtrix', 'pub_hoang1910', 'pub_monhauvd', 'pub_trongdat102'], train 25904 / val 6169 / test 3939 khung
+M8_64g_d2 epoch   1  loss 2.1964  đúng train 0.247  đúng val 0.208  *lưu
+M8_64g_d2 epoch   2  loss 2.0343  đúng train 0.293  đúng val 0.259  *lưu
+M8_64g_d2 epoch   3  loss 1.9005  đúng train 0.332  đúng val 0.216
+M8_64g_d2 epoch   4  loss 1.8147  đúng train 0.354  đúng val 0.280  *lưu
+M8_64g_d2 epoch   5  loss 1.7444  đúng train 0.383  đúng val 0.279
+M8_64g_d2 epoch   6  loss 1.6776  đúng train 0.399  đúng val 0.321  *lưu
+M8_64g_d2 epoch   7  loss 1.6355  đúng train 0.416  đúng val 0.289
+M8_64g_d2 epoch   8  loss 1.5954  đúng train 0.432  đúng val 0.333  *lưu
+M8_64g_d2 epoch   9  loss 1.5405  đúng train 0.448  đúng val 0.308
+M8_64g_d2 epoch  10  loss 1.5057  đúng train 0.466  đúng val 0.419  *lưu
+M8_64g_d2 epoch  11  loss 1.4740  đúng train 0.475  đúng val 0.420  *lưu
+M8_64g_d2 epoch  12  loss 1.4434  đúng train 0.487  đúng val 0.453  *lưu
+M8_64g_d2 epoch  13  loss 1.4051  đúng train 0.498  đúng val 0.447
+M8_64g_d2 epoch  14  loss 1.4043  đúng train 0.500  đúng val 0.475  *lưu
+M8_64g_d2 epoch  15  loss 1.3841  đúng train 0.511  đúng val 0.479  *lưu
+M8_64g_d2 epoch  16  loss 1.3546  đúng train 0.522  đúng val 0.477
+M8_64g_d2 epoch  17  loss 1.3523  đúng train 0.521  đúng val 0.492  *lưu
+M8_64g_d2 epoch  18  loss 1.3435  đúng train 0.527  đúng val 0.486
+M8_64g_d2 epoch  19  loss 1.3208  đúng train 0.532  đúng val 0.492  *lưu
+M8_64g_d2 epoch  20  loss 1.3307  đúng train 0.529  đúng val 0.491
+
+✓ Xong M8_64g_d2: đúng val tốt nhất 0.492. Checkpoint: model/checkpoints/M8_64g_d2.pt
+   M8_64g_d2: đúng val 0.492, đúng test 0.513, rủi ro 0.038, đọc sai (val) 0.000
+✓ Đã ghi docs/so_sanh_kien_truc.md và mục trong results.md
+>> -u /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/train.py --arch D8 --img 64 --sources pub_anh10010,pub_blindtrix,pub_hoang1910,pub_monhauvd,pub_trongdat102 --epochs 20 --tag d2
+Lượt chạy D8_64c_d2: nguồn ['pub_anh10010', 'pub_blindtrix', 'pub_hoang1910', 'pub_monhauvd', 'pub_trongdat102'], train 25904 / val 6169 / test 3939 khung
+D8_64c_d2 epoch   1  loss 2.1398  đúng train 0.262  đúng val 0.256  *lưu
+D8_64c_d2 epoch   2  loss 1.9111  đúng train 0.336  đúng val 0.357  *lưu
+D8_64c_d2 epoch   3  loss 1.7057  đúng train 0.402  đúng val 0.357
+D8_64c_d2 epoch   4  loss 1.4746  đúng train 0.478  đúng val 0.394  *lưu
+D8_64c_d2 epoch   5  loss 1.2968  đúng train 0.540  đúng val 0.340
+D8_64c_d2 epoch   6  loss 1.1896  đúng train 0.575  đúng val 0.553  *lưu
+D8_64c_d2 epoch   7  loss 1.1087  đúng train 0.608  đúng val 0.457
+D8_64c_d2 epoch   8  loss 1.0487  đúng train 0.631  đúng val 0.533
+D8_64c_d2 epoch   9  loss 0.9911  đúng train 0.648  đúng val 0.669  *lưu
+D8_64c_d2 epoch  10  loss 0.9443  đúng train 0.673  đúng val 0.733  *lưu
+D8_64c_d2 epoch  11  loss 0.9161  đúng train 0.682  đúng val 0.730
+D8_64c_d2 epoch  12  loss 0.8512  đúng train 0.703  đúng val 0.720
+D8_64c_d2 epoch  13  loss 0.8304  đúng train 0.715  đúng val 0.700
+D8_64c_d2 epoch  14  loss 0.7999  đúng train 0.724  đúng val 0.763  *lưu
+D8_64c_d2 epoch  15  loss 0.7776  đúng train 0.731  đúng val 0.784  *lưu
+D8_64c_d2 epoch  16  loss 0.7600  đúng train 0.735  đúng val 0.771
+D8_64c_d2 epoch  17  loss 0.7415  đúng train 0.747  đúng val 0.794  *lưu
+D8_64c_d2 epoch  18  loss 0.7348  đúng train 0.749  đúng val 0.794
+D8_64c_d2 epoch  19  loss 0.7182  đúng train 0.752  đúng val 0.787
+D8_64c_d2 epoch  20  loss 0.7198  đúng train 0.752  đúng val 0.795  *lưu
+
+✓ Xong D8_64c_d2: đúng val tốt nhất 0.795. Checkpoint: model/checkpoints/D8_64c_d2.pt
+   D8_64c_d2: đúng val 0.795, đúng test 0.658, rủi ro 0.161, đọc sai (val) 0.001
+✓ Đã ghi docs/so_sanh_kien_truc.md và mục trong results.md
+>> -u /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/train.py --arch P5 --img 64 --sources pub_anh10010,pub_blindtrix,pub_hoang1910,pub_monhauvd,pub_trongdat102 --epochs 20 --tag d2
+Lượt chạy P5_64c_d2: nguồn ['pub_anh10010', 'pub_blindtrix', 'pub_hoang1910', 'pub_monhauvd', 'pub_trongdat102'], train 25904 / val 6169 / test 3939 khung
+P5_64c_d2 epoch   1  loss 2.1754  đúng train 0.245  đúng val 0.281  *lưu
+P5_64c_d2 epoch   2  loss 1.9525  đúng train 0.320  đúng val 0.351  *lưu
+P5_64c_d2 epoch   3  loss 1.6932  đúng train 0.412  đúng val 0.343
+P5_64c_d2 epoch   4  loss 1.4187  đúng train 0.497  đúng val 0.459  *lưu
+P5_64c_d2 epoch   5  loss 1.2638  đúng train 0.553  đúng val 0.565  *lưu
+P5_64c_d2 epoch   6  loss 1.1684  đúng train 0.585  đúng val 0.481
+P5_64c_d2 epoch   7  loss 1.0970  đúng train 0.611  đúng val 0.640  *lưu
+P5_64c_d2 epoch   8  loss 1.0438  đúng train 0.633  đúng val 0.622
+P5_64c_d2 epoch   9  loss 0.9838  đúng train 0.651  đúng val 0.704  *lưu
+P5_64c_d2 epoch  10  loss 0.9363  đúng train 0.669  đúng val 0.663
+P5_64c_d2 epoch  11  loss 0.9136  đúng train 0.681  đúng val 0.733  *lưu
+P5_64c_d2 epoch  12  loss 0.8741  đúng train 0.694  đúng val 0.689
+P5_64c_d2 epoch  13  loss 0.8538  đúng train 0.701  đúng val 0.685
+P5_64c_d2 epoch  14  loss 0.8155  đúng train 0.716  đúng val 0.768  *lưu
+P5_64c_d2 epoch  15  loss 0.7982  đúng train 0.721  đúng val 0.776  *lưu
+P5_64c_d2 epoch  16  loss 0.7845  đúng train 0.727  đúng val 0.781  *lưu
+P5_64c_d2 epoch  17  loss 0.7485  đúng train 0.742  đúng val 0.794  *lưu
+P5_64c_d2 epoch  18  loss 0.7425  đúng train 0.742  đúng val 0.792
+P5_64c_d2 epoch  19  loss 0.7439  đúng train 0.745  đúng val 0.796  *lưu
+P5_64c_d2 epoch  20  loss 0.7401  đúng train 0.744  đúng val 0.794
+
+✓ Xong P5_64c_d2: đúng val tốt nhất 0.796. Checkpoint: model/checkpoints/P5_64c_d2.pt
+   P5_64c_d2: đúng val 0.796, đúng test 0.665, rủi ro 0.148, đọc sai (val) 0.001
+✓ Đã ghi docs/so_sanh_kien_truc.md và mục trong results.md
+>> -u /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/train.py --arch B3c --img 32 --sources pub_anh10010,pub_blindtrix,pub_hoang1910,pub_monhauvd,pub_trongdat102 --epochs 20 --tag d2
+Lượt chạy B3c_32c_d2: nguồn ['pub_anh10010', 'pub_blindtrix', 'pub_hoang1910', 'pub_monhauvd', 'pub_trongdat102'], train 25904 / val 6169 / test 3939 khung
+B3c_32c_d2 epoch   1  loss 2.0950  đúng train 0.283  đúng val 0.332  *lưu
+B3c_32c_d2 epoch   2  loss 1.9091  đúng train 0.338  đúng val 0.339  *lưu
+B3c_32c_d2 epoch   3  loss 1.7017  đúng train 0.410  đúng val 0.391  *lưu
+B3c_32c_d2 epoch   4  loss 1.4897  đúng train 0.479  đúng val 0.440  *lưu
+B3c_32c_d2 epoch   5  loss 1.3346  đúng train 0.528  đúng val 0.513  *lưu
+B3c_32c_d2 epoch   6  loss 1.2496  đúng train 0.562  đúng val 0.442
+B3c_32c_d2 epoch   7  loss 1.1615  đúng train 0.597  đúng val 0.592  *lưu
+B3c_32c_d2 epoch   8  loss 1.1113  đúng train 0.613  đúng val 0.681  *lưu
+B3c_32c_d2 epoch   9  loss 1.0462  đúng train 0.637  đúng val 0.623
+B3c_32c_d2 epoch  10  loss 0.9968  đúng train 0.655  đúng val 0.666
+B3c_32c_d2 epoch  11  loss 0.9678  đúng train 0.668  đúng val 0.698  *lưu
+B3c_32c_d2 epoch  12  loss 0.9141  đúng train 0.686  đúng val 0.748  *lưu
+B3c_32c_d2 epoch  13  loss 0.8712  đúng train 0.700  đúng val 0.772  *lưu
+B3c_32c_d2 epoch  14  loss 0.8590  đúng train 0.707  đúng val 0.777  *lưu
+B3c_32c_d2 epoch  15  loss 0.8268  đúng train 0.717  đúng val 0.778  *lưu
+B3c_32c_d2 epoch  16  loss 0.7957  đúng train 0.728  đúng val 0.788  *lưu
+B3c_32c_d2 epoch  17  loss 0.7632  đúng train 0.739  đúng val 0.804  *lưu
+B3c_32c_d2 epoch  18  loss 0.7652  đúng train 0.737  đúng val 0.803
+B3c_32c_d2 epoch  19  loss 0.7526  đúng train 0.745  đúng val 0.806  *lưu
+B3c_32c_d2 epoch  20  loss 0.7674  đúng train 0.739  đúng val 0.807  *lưu
+
+✓ Xong B3c_32c_d2: đúng val tốt nhất 0.807. Checkpoint: model/checkpoints/B3c_32c_d2.pt
+   B3c_32c_d2: đúng val 0.807, đúng test 0.593, rủi ro 0.228, đọc sai (val) 0.000
+✓ Đã ghi docs/so_sanh_kien_truc.md và mục trong results.md
+>> -u /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/train.py --arch E8 --img 64 --sources pub_anh10010,pub_blindtrix,pub_hoang1910,pub_monhauvd,pub_trongdat102 --epochs 20 --tag d2
+Lượt chạy E8_64c_d2: nguồn ['pub_anh10010', 'pub_blindtrix', 'pub_hoang1910', 'pub_monhauvd', 'pub_trongdat102'], train 25904 / val 6169 / test 3939 khung
+E8_64c_d2 epoch   1  loss 2.1601  đúng train 0.257  đúng val 0.306  *lưu
+E8_64c_d2 epoch   2  loss 1.9509  đúng train 0.326  đúng val 0.370  *lưu
+E8_64c_d2 epoch   3  loss 1.7378  đúng train 0.391  đúng val 0.434  *lưu
+E8_64c_d2 epoch   4  loss 1.5025  đúng train 0.467  đúng val 0.448  *lưu
+E8_64c_d2 epoch   5  loss 1.3003  đúng train 0.537  đúng val 0.432
+E8_64c_d2 epoch   6  loss 1.1813  đúng train 0.583  đúng val 0.477  *lưu
+E8_64c_d2 epoch   7  loss 1.1043  đúng train 0.609  đúng val 0.505  *lưu
+E8_64c_d2 epoch   8  loss 1.0420  đúng train 0.635  đúng val 0.593  *lưu
+E8_64c_d2 epoch   9  loss 0.9778  đúng train 0.656  đúng val 0.663  *lưu
+E8_64c_d2 epoch  10  loss 0.9341  đúng train 0.675  đúng val 0.762  *lưu
+E8_64c_d2 epoch  11  loss 0.8898  đúng train 0.692  đúng val 0.759
+E8_64c_d2 epoch  12  loss 0.8352  đúng train 0.712  đúng val 0.694
+E8_64c_d2 epoch  13  loss 0.8136  đúng train 0.720  đúng val 0.773  *lưu
+E8_64c_d2 epoch  14  loss 0.7813  đúng train 0.734  đúng val 0.783  *lưu
+E8_64c_d2 epoch  15  loss 0.7529  đúng train 0.742  đúng val 0.808  *lưu
+E8_64c_d2 epoch  16  loss 0.7352  đúng train 0.747  đúng val 0.808  *lưu
+E8_64c_d2 epoch  17  loss 0.7134  đúng train 0.758  đúng val 0.820  *lưu
+E8_64c_d2 epoch  18  loss 0.7053  đúng train 0.759  đúng val 0.820  *lưu
+E8_64c_d2 epoch  19  loss 0.6997  đúng train 0.763  đúng val 0.820
+E8_64c_d2 epoch  20  loss 0.6951  đúng train 0.764  đúng val 0.818
+
+✓ Xong E8_64c_d2: đúng val tốt nhất 0.820. Checkpoint: model/checkpoints/E8_64c_d2.pt
+   E8_64c_d2: đúng val 0.820, đúng test 0.681, rủi ro 0.131, đọc sai (val) 0.001
+✓ Đã ghi docs/so_sanh_kien_truc.md và mục trong results.md
+>> -u /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/train.py --arch M12 --img 64 --sources pub_anh10010,pub_blindtrix,pub_hoang1910,pub_monhauvd,pub_trongdat102 --epochs 20 --tag d2
+Lượt chạy M12_64c_d2: nguồn ['pub_anh10010', 'pub_blindtrix', 'pub_hoang1910', 'pub_monhauvd', 'pub_trongdat102'], train 25904 / val 6169 / test 3939 khung
+M12_64c_d2 epoch   1  loss 2.1541  đúng train 0.260  đúng val 0.317  *lưu
+M12_64c_d2 epoch   2  loss 1.9015  đúng train 0.343  đúng val 0.298
+M12_64c_d2 epoch   3  loss 1.6310  đúng train 0.433  đúng val 0.523  *lưu
+M12_64c_d2 epoch   4  loss 1.3945  đúng train 0.512  đúng val 0.564  *lưu
+M12_64c_d2 epoch   5  loss 1.2360  đúng train 0.568  đúng val 0.503
+M12_64c_d2 epoch   6  loss 1.1295  đúng train 0.603  đúng val 0.672  *lưu
+M12_64c_d2 epoch   7  loss 1.0526  đúng train 0.630  đúng val 0.651
+M12_64c_d2 epoch   8  loss 0.9824  đúng train 0.662  đúng val 0.685  *lưu
+M12_64c_d2 epoch   9  loss 0.9107  đúng train 0.687  đúng val 0.675
+M12_64c_d2 epoch  10  loss 0.8690  đúng train 0.700  đúng val 0.734  *lưu
+M12_64c_d2 epoch  11  loss 0.8335  đúng train 0.715  đúng val 0.713
+M12_64c_d2 epoch  12  loss 0.8054  đúng train 0.729  đúng val 0.780  *lưu
+M12_64c_d2 epoch  13  loss 0.7570  đúng train 0.746  đúng val 0.823  *lưu
+M12_64c_d2 epoch  14  loss 0.7479  đúng train 0.745  đúng val 0.826  *lưu
+M12_64c_d2 epoch  15  loss 0.7262  đúng train 0.752  đúng val 0.848  *lưu
+M12_64c_d2 epoch  16  loss 0.7047  đúng train 0.764  đúng val 0.826
+M12_64c_d2 epoch  17  loss 0.6647  đúng train 0.776  đúng val 0.851  *lưu
+M12_64c_d2 epoch  18  loss 0.6698  đúng train 0.776  đúng val 0.853  *lưu
+M12_64c_d2 epoch  19  loss 0.6589  đúng train 0.780  đúng val 0.856  *lưu
+M12_64c_d2 epoch  20  loss 0.6628  đúng train 0.779  đúng val 0.853
+
+✓ Xong M12_64c_d2: đúng val tốt nhất 0.856. Checkpoint: model/checkpoints/M12_64c_d2.pt
+   M12_64c_d2: đúng val 0.856, đúng test 0.735, rủi ro 0.083, đọc sai (val) 0.000
+✓ Đã ghi docs/so_sanh_kien_truc.md và mục trong results.md
+>> -u /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/train.py --arch M16 --img 64 --sources pub_anh10010,pub_blindtrix,pub_hoang1910,pub_monhauvd,pub_trongdat102 --epochs 20 --tag d2
+Lượt chạy M16_64c_d2: nguồn ['pub_anh10010', 'pub_blindtrix', 'pub_hoang1910', 'pub_monhauvd', 'pub_trongdat102'], train 25904 / val 6169 / test 3939 khung
+M16_64c_d2 epoch   1  loss 2.1333  đúng train 0.267  đúng val 0.357  *lưu
+M16_64c_d2 epoch   2  loss 1.8669  đúng train 0.353  đúng val 0.285
+M16_64c_d2 epoch   3  loss 1.5823  đúng train 0.453  đúng val 0.459  *lưu
+M16_64c_d2 epoch   4  loss 1.3367  đúng train 0.528  đúng val 0.301
+M16_64c_d2 epoch   5  loss 1.1686  đúng train 0.587  đúng val 0.604  *lưu
+M16_64c_d2 epoch   6  loss 1.0495  đúng train 0.632  đúng val 0.641  *lưu
+M16_64c_d2 epoch   7  loss 0.9641  đúng train 0.667  đúng val 0.702  *lưu
+M16_64c_d2 epoch   8  loss 0.8916  đúng train 0.697  đúng val 0.684
+M16_64c_d2 epoch   9  loss 0.8099  đúng train 0.725  đúng val 0.718  *lưu
+M16_64c_d2 epoch  10  loss 0.7666  đúng train 0.741  đúng val 0.799  *lưu
+M16_64c_d2 epoch  11  loss 0.7308  đúng train 0.753  đúng val 0.791
+M16_64c_d2 epoch  12  loss 0.6797  đúng train 0.771  đúng val 0.814  *lưu
+M16_64c_d2 epoch  13  loss 0.6530  đúng train 0.780  đúng val 0.854  *lưu
+M16_64c_d2 epoch  14  loss 0.6233  đúng train 0.793  đúng val 0.852
+M16_64c_d2 epoch  15  loss 0.6047  đúng train 0.800  đúng val 0.868  *lưu
+M16_64c_d2 epoch  16  loss 0.5701  đúng train 0.811  đúng val 0.880  *lưu
+M16_64c_d2 epoch  17  loss 0.5517  đúng train 0.820  đúng val 0.891  *lưu
+M16_64c_d2 epoch  18  loss 0.5429  đúng train 0.823  đúng val 0.890
+M16_64c_d2 epoch  19  loss 0.5421  đúng train 0.824  đúng val 0.891  *lưu
+M16_64c_d2 epoch  20  loss 0.5323  đúng train 0.827  đúng val 0.894  *lưu
+
+✓ Xong M16_64c_d2: đúng val tốt nhất 0.894. Checkpoint: model/checkpoints/M16_64c_d2.pt
+   M16_64c_d2: đúng val 0.894, đúng test 0.773, rủi ro 0.081, đọc sai (val) 0.000
+✓ Đã ghi docs/so_sanh_kien_truc.md và mục trong results.md
+| Biến thể | Dữ liệu | Tầng | Vai trò | Đúng val % | Đúng **test** % (nguồn khác) | Rủi ro 1 lần nhìn % (test) | Độ phủ % (test) | Đọc sai sau bỏ phiếu % (val) | Đọc được % (val) | Tham số | Triệu MAC | KB int8 | ms @20 MHz, 32 làn | Phút train |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `M16_64c_d2` | D2 | 16P-32P-64P-64P | rộng 2 lần | 89.4 | **77.3** | 8.1 | 50.0 | 0.0 | 6.0 | 70,762 | 13.58 | 70.8 | 21.2 | 16.2 |
+| `M12_64c_d2` | D2 | 12P-24P-48P-48P | rộng 1,5 lần | 85.6 | **73.5** | 8.3 | 41.2 | 0.0 | 5.0 | 41,842 | 7.97 | 41.8 | 12.5 | 14.1 |
+| `E8_64c_d2` | D2 | 8P-16P-32P-32-64P | cặp conv ở 8×8 (ý tưởng E2_lite) | 82.0 | **68.1** | 13.1 | 37.0 | 0.1 | 4.3 | 44,026 | 5.02 | 44.0 | 7.8 | 11.9 |
+| `P5_64c_d2` | D2 | 8P-16P-32P-32P-64P | 5 lần pool, Linear nhỏ | 79.6 | **66.5** | 14.8 | 30.1 | 0.1 | 3.3 | 36,346 | 4.13 | 36.3 | 6.5 | 11.1 |
+| `D8_64c_d2` | D2 | 8P-16P-32P-32P-64 | M8 + conv 64 ở 4×4 (ý tưởng B3c) | 79.5 | **65.8** | 16.1 | 29.6 | 0.1 | 3.9 | 44,026 | 4.14 | 44.0 | 6.5 | 11.1 |
+| `M8_64c_d2` | D2 | 8P-16P-32P-32P | đề xuất ban đầu (mốc so sánh) | 80.4 | **64.7** | 14.2 | 29.8 | 0.0 | 3.8 | 20,410 | 3.84 | 20.4 | 6.0 | 11.2 |
+| `B3c_32c_d2` | D2 | 16P-32P-64P-128 | đúng kiến trúc B3c của Class 1 (dùng lại RTL) | 80.7 | **59.3** | 22.8 | 25.4 | 0.0 | 4.2 | 117,930 | 4.00 | 117.9 | 6.3 | 5.2 |
+| `T4_64c_d2` | D2 | 4P-8P-16P-16P | nhỏ nhất: mạng tí hon còn đủ không? | 63.4 | **58.3** | 15.1 | 10.9 | 0.0 | 0.6 | 6,466 | 1.18 | 6.5 | 1.8 | 10.1 |
+| `M8_48c_d2` | D2 | 8P-16P-32P-32P | M8 với ảnh 48×48 | 73.8 | **58.2** | 17.8 | 21.7 | 0.0 | 2.3 | 18,170 | 2.16 | 18.2 | 3.4 | 7.5 |
+| `D8_48c_d2` | D2 | 8P-16P-32P-32P-64 | D8 với ảnh 48×48 | 76.1 | **57.3** | 26.5 | 22.7 | 0.0 | 2.9 | 39,546 | 2.33 | 39.5 | 3.6 | 8.2 |
+| `M8_64g_d2` | D2 | 8P-16P-32P-32P | M8 ảnh xám: màu có cần không? | 49.2 | **51.3** | 3.8 | 3.3 | 0.0 | 0.3 | 20,266 | 3.25 | 20.3 | 5.1 | 11.1 |
+| `M8_32c_d2` | D2 | 8P-16P-32P-32P | M8 với ảnh 32×32 (rẻ nhất về SPI và MAC) | 65.4 | **50.3** | 18.9 | 13.4 | 0.0 | 1.1 | 16,570 | 0.96 | 16.6 | 1.5 | 4.7 |
+| Biến thể | Triệu MAC | Đúng test % (D1) | Đúng test % (D2) | Thay đổi (điểm) | Rủi ro % (D1) | Rủi ro % (D2) | Đúng val % (D1) | Đúng val % (D2) | Hạng (D1 → D2) |
+|---|---|---|---|---|---|---|---|---|---|
+| `M16_64c` | 13.58 | 67.1 | **77.3** | +10.2 | 17.9 | 8.1 | 88.3 | 89.4 | 2 → 1 |
+| `M12_64c` | 7.97 | 65.2 | **73.5** | +8.3 | 20.1 | 8.3 | 85.0 | 85.6 | 4 → 2 |
+| `E8_64c` | 5.02 | 69.5 | **68.1** | -1.4 | 12.1 | 13.1 | 83.5 | 82.0 | 1 → 3 |
+| `P5_64c` | 4.13 | 65.4 | **66.5** | +1.1 | 18.9 | 14.8 | 79.2 | 79.6 | 3 → 4 |
+| `D8_64c` | 4.14 | 62.4 | **65.8** | +3.4 | 26.8 | 16.1 | 79.9 | 79.5 | 5 → 5 |
+| `M8_64c` | 3.84 | 61.1 | **64.7** | +3.6 | 17.8 | 14.2 | 77.0 | 80.4 | 6 → 6 |
+| `B3c_32c` | 4.00 | 57.4 | **59.3** | +1.9 | 22.5 | 22.8 | 83.1 | 80.7 | 8 → 7 |
+| `T4_64c` | 1.18 | 52.8 | **58.3** | +5.5 | 22.7 | 15.1 | 60.2 | 63.4 | 10 → 8 |
+| `M8_48c` | 2.16 | 55.0 | **58.2** | +3.2 | 37.4 | 17.8 | 72.7 | 73.8 | 9 → 9 |
+| `D8_48c` | 2.33 | 58.3 | **57.3** | -1.0 | 23.4 | 26.5 | 73.6 | 76.1 | 7 → 10 |
+| `M8_64g` | 3.25 | 43.2 | **51.3** | +8.1 | 7.9 | 3.8 | 52.3 | 49.2 | 12 → 11 |
+| `M8_32c` | 0.96 | 52.3 | **50.3** | -2.0 | 30.6 | 18.9 | 68.0 | 65.4 | 11 → 12 |
+✓ Đã ghi mục "Đối chiếu dữ liệu D1 → D2" vào docs/so_sanh_kien_truc.md và results.md
