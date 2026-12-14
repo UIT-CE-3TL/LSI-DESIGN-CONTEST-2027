@@ -56,8 +56,9 @@ bàn, tối) cho train/val; khu `b02` (bếp, ban công) chỉ cho tờ test. C�
 - [ ] 3.2 **Hướng C (nhóm chọn 14/12): tìm tờ → cắt sát → phân loại**
   - ⏳ 3.2a Giáo viên YOLOv8n gắn hộp cho khung tự quay: `pip install ultralytics`; `tim_to_yolo.py --tao`, `--hoc` (khoảng 2–3 giờ)
   - [ ] 3.2b `tim_to_yolo.py --gan-nhan --xem` → Claude soát ảnh hộp; sửa ngưỡng hoặc gắn tay chỗ sai
-  - [ ] 3.2c Học lại bộ tìm tờ L8 trên khung tự quay (hộp giáo viên) + bộ công khai; đo trên test khu b02
-  - [ ] 3.2d Học lại bộ phân loại trên ảnh CẮT theo hộp (có nhiễu vị trí giống L8); chấm cả chuỗi L8 → cắt → phân loại trên test tự quay + hoang1910
+  - [ ] 3.2c `prepare_hop.py` (multi/single.npz cho L8, cat/single.npz cho bộ phân loại) → `finder.py train --tag tq` (L8_96g_tq)
+  - [ ] 3.2d `chung_ket.py --only M16_64c,E8_64c --name d4 --tag cat --sources ...,cat/single` (dữ liệu D4) →
+        `doc_mot_to.py --finder L8_96g_tq --clf <M16 tốt nhất> --thang M16_64c_ck3_s2` (val rồi test): so chuỗi tìm-cắt-phân loại với cách cũ
 - [ ] 3.3 Chốt mô hình (quy tắc INT4, đọc sai, đọc được), xuất `.mem` của L8 và bộ phân loại chốt, commit export đó
 - [ ] 3.4 (Nếu còn thời gian) vòng sàng lọc 12 mạng trên D3 để hoàn thiện bảng so sánh D1 → D2 → D3
 

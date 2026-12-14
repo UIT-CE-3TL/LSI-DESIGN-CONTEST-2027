@@ -73,8 +73,9 @@ def convert(name):
             print(f"   {sp:5s} {int(m.sum()):5d} ảnh; số ảnh có 1/2/3/4/5/6+ tờ: {hist[1:].tolist()}")
 
 
-def load(names=("monhauvd", "hoang1910", "blindtrix")):
-    """Gộp các bộ nhiều tờ. Trả về dict mảng; boxes đã đổi chỉ số ảnh sang chỉ số trong bộ gộp."""
+def load(names=("monhauvd", "hoang1910", "blindtrix", "single")):
+    """Gộp các bộ nhiều tờ. Trả về dict mảng; boxes đã đổi chỉ số ảnh sang chỉ số trong bộ gộp.
+    "single" = khung tự quay + hộp giáo viên YOLO (prepare_hop.py), chỉ có khi đã chạy bước đó."""
     parts, off = [], 0
     for n in names:
         f = MULTI_DIR / f"{n}.npz"

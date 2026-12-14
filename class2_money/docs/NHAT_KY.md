@@ -448,3 +448,18 @@ Hướng xử lý (để nhóm chọn, xem trao đổi 14/12):
   (YOLOv8n, CPU, imgsz 320, 30 epoch), `--gan-nhan` (hộp tin cậy cao nhất mỗi khung → `frames/hop_giao_vien.csv`; in tỉ lệ khung có tiền tìm được hộp và
   khung nền bị báo có hộp), `--xem` (ảnh soát khung val/test tự quay kèm hộp). Thử trọn trên máy Claude với monhauvd, 1 epoch: chạy đúng (số liệu thử không có ý nghĩa).
 
+### 14:00–15:30 14/12 – Giáo viên YOLO đang học; viết sẵn bước 3.2c, 3.2d
+
+- Laptop: `tim_to_yolo.py --tao` → bộ YOLO một lớp 11.095 ảnh train / 1.215 ảnh val (monhauvd + blindtrix); `--hoc` đang chạy (30 epoch).
+- `model/prepare_hop.py` (mới): từ khung tự quay + hộp giáo viên (conf ≥ 0,4) tạo
+  - `multi/single.npz` cho L8: cả khung 96×96 + hộp, 1 khung mỗi 2 khung; khung có tiền mà giáo viên không thấy hộp thì bỏ; khung nền giữ, không hộp.
+    `prepare_multi.load()` tự gộp nguồn này (nên `finder.py train` học luôn khung tự quay).
+  - `cat/single.npz` cho bộ phân loại: ô cắt sát tờ (cạnh = 1,15 × cạnh dài hộp, như ảnh cắt của các bộ công khai); khung nền → một ô ngẫu nhiên
+    30–80% khung. Đặt trong thư mục con `cat/` để không tự lẫn vào "mọi nguồn" cùng `single.npz`.
+- `config.DATA_VERSIONS`: thêm **D4** = D3 nhưng khung tự quay ở dạng cắt sát tờ (`cat/single`).
+- `model/doc_mot_to.py` (mới): chấm chế độ 1 trọn chuỗi trên video tự quay theo 3 cách cùng một bộ khung: `thang` (phân loại ô vuông giữa – cách cũ),
+  `chuoi` (L8 → tờ lớn nhất → cắt từ khung 256×256 → phân loại; L8 không thấy tờ → im lặng), `hop_gv` (cắt theo hộp giáo viên: trần trên khi tìm tờ
+  hoàn hảo). Bảng theo điều kiện quay: đúng %, đọc ra mệnh giá khác %, khung nền đúng %, độ phủ và rủi ro ở ngưỡng T, tỉ lệ thấy tờ.
+- Thử trọn chuỗi trên máy Claude bằng dữ liệu giả (ảnh monhauvd đặt tên như video tự quay, hộp giả): `prepare_hop` → `finder.py train --tag tq` (1 epoch)
+  → `train.py --sources pub_monhauvd,cat/single` (1 epoch) → `doc_mot_to.py`: chạy đúng (số liệu thử không có ý nghĩa).
+
