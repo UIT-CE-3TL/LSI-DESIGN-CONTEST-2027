@@ -463,3 +463,17 @@ Hướng xử lý (để nhóm chọn, xem trao đổi 14/12):
 - Thử trọn chuỗi trên máy Claude bằng dữ liệu giả (ảnh monhauvd đặt tên như video tự quay, hộp giả): `prepare_hop` → `finder.py train --tag tq` (1 epoch)
   → `train.py --sources pub_monhauvd,cat/single` (1 epoch) → `doc_mot_to.py`: chạy đúng (số liệu thử không có ý nghĩa).
 
+### 19:00 14/12 – Giáo viên YOLO xong; soát hộp; lọc hộp nhỏ
+
+- `tim_to_yolo.py --hoc --epochs 12 --imgsz 256` (lần đầu 30 epoch ở 320 quá chậm, khoảng 13 phút/epoch, dừng và chạy lại): val của bộ công khai
+  **P 0,974, R 0,974, mAP50 0,987, mAP50-95 0,837** (1.215 ảnh, 1.873 tờ).
+- `--gan-nhan` (conf ≥ 0,25) trên khung tự quay: khung có tiền tìm được hộp **40.157/51.659 (77,7%)**; khung nền bị báo có hộp **1.689/2.139 (79,0%)**.
+- Soát 120 khung val/test kèm hộp (`giao_vien_01–02.jpg`):
+  - Tờ to, phẳng, rõ: hộp sát và đúng (phần lớn khung ở khu b01).
+  - Lỗi hay gặp: (1) hộp nhỏ trên **nhãn dán tủ lạnh** ở bếp và vật nhỏ ở mép khung (giải thích tỉ lệ báo nhầm cao ở khung nền); (2) tờ mờ, gập, nghiêng mạnh
+    → không có hộp; (3) vài hộp to ôm cả tay lẫn tờ khi tờ sát camera.
+- `prepare_hop.py`: thêm `--canh-min 0.25` – bỏ hộp có cạnh dài < 1/4 cạnh khung (tờ thật trong khung tự quay không nhỏ như vậy) cùng với conf ≥ 0,4.
+  Hộp giáo viên trên khung NỀN không dùng (khung nền luôn là "không có tờ").
+- Lưu ý khi đọc kết quả D4: phần test tự quay của `cat/single` cắt theo hộp giáo viên (gần "tìm tờ hoàn hảo"); con số thật của thiết bị là cột `chuoi`
+  của `doc_mot_to.py` (cắt theo L8).
+

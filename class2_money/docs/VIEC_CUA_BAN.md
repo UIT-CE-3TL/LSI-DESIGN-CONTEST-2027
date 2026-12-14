@@ -54,9 +54,9 @@ bàn, tối) cho train/val; khu `b02` (bếp, ban công) chỉ cho tờ test. C�
   - [x] 3.1b Commit kết quả (`dc4ac17`): hoang1910 86,5%, tự quay khu b02 chỉ 38,9% (M16 PTQ)
   - [x] 3.1c `phan_tich.py --run M16_64c_ck3_s2`: mạng dựa vào cảnh nền (ban công: khung nền đúng 2,7%, mọi lớp bị hút về 100.000)
 - [ ] 3.2 **Hướng C (nhóm chọn 14/12): tìm tờ → cắt sát → phân loại**
-  - ⏳ 3.2a Giáo viên YOLOv8n gắn hộp cho khung tự quay: `pip install ultralytics`; `tim_to_yolo.py --tao`, `--hoc` (khoảng 2–3 giờ)
-  - [ ] 3.2b `tim_to_yolo.py --gan-nhan --xem` → Claude soát ảnh hộp; sửa ngưỡng hoặc gắn tay chỗ sai
-  - [ ] 3.2c `prepare_hop.py` (multi/single.npz cho L8, cat/single.npz cho bộ phân loại) → `finder.py train --tag tq` (L8_96g_tq)
+  - [x] 3.2a Giáo viên YOLOv8n: 11.095 ảnh train / 1.215 val; 12 epoch ở 256; val mAP50 0,987
+  - [x] 3.2b `--gan-nhan --xem`: 77,7% khung có tiền có hộp; soát ảnh: lỗi chính là hộp nhỏ trên nhãn dán → lọc cạnh ≥ 1/4 khung
+  - ⏳ 3.2c `prepare_hop.py` (multi/single.npz cho L8, cat/single.npz cho bộ phân loại) → `finder.py train --tag tq` (L8_96g_tq)
   - [ ] 3.2d `chung_ket.py --only M16_64c,E8_64c --name d4 --tag cat --sources ...,cat/single` (dữ liệu D4) →
         `doc_mot_to.py --finder L8_96g_tq --clf <M16 tốt nhất> --thang M16_64c_ck3_s2` (val rồi test): so chuỗi tìm-cắt-phân loại với cách cũ
 - [ ] 3.3 Chốt mô hình (quy tắc INT4, đọc sai, đọc được), xuất `.mem` của L8 và bộ phân loại chốt, commit export đó

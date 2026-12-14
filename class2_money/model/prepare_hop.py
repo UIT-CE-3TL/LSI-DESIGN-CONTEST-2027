@@ -9,7 +9,10 @@
                                        Tên nguồn khi học: "cat/single" (nằm trong thư mục con nên không tự lẫn vào "mọi nguồn").
 
 Chạy (trong class2_money/, sau tim_to_yolo.py --gan-nhan):
-    python model/prepare_hop.py                    # --conf 0.4 (bỏ hộp giáo viên kém chắc), --buoc 2
+    python model/prepare_hop.py                    # --conf 0.4 (bỏ hộp giáo viên kém chắc), --canh-min 0.25, --buoc 2
+
+Lọc hộp giáo viên (soát ảnh 14/12): giáo viên hay báo nhầm NHÃN DÁN TỦ LẠNH ở bếp và các vật nhỏ thành "tờ" (hộp nhỏ). Tờ thật
+trong khung tự quay luôn chiếm ít nhất khoảng 1/4 cạnh khung, nên bỏ hộp có cạnh dài < --canh-min × cạnh khung.
 Rồi:
     python model/finder.py train --tag tq          # L8_96g_tq: học thêm khung tự quay (multi/single.npz tự được gộp)
     python model/train.py --arch M16 --img 64 --sources pub_anh10010,pub_blindtrix,pub_hoang1910,pub_monhauvd,pub_trongdat102,cat/single
@@ -42,11 +45,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--conf", type=float, default=0.4, help="bỏ hộp giáo viên có độ tin cậy thấp hơn")
     ap.add_argument("--buoc", type=int, default=2, help="bộ tìm tờ: lấy 1 khung mỗi BUOC khung")
+    ap.add_argument("--canh-min", type=float, default=0.25, help="bỏ hộp có cạnh dài < tỉ lệ này × cạnh khung (256)")
     a = ap.parse_args()
-    boxes = {}
+    boxes, n_small = {}, 0
     for r in csv.DictReader(open(FRAMES / "hop_giao_vien.csv", encoding="utf-8")):
         if float(r["conf"]) >= a.conf:
-            boxes[r["file"]] = tuple(float(r[k]) for k in ("x0", "y0", "x1", "y1"))
+            b = tuple(float(r[k]) for k in ("x0", "y0", "x1", "y1"))
+            if max(b[2] - b[0], b[3] - b[1]) < a.canh_min * 256:
+                n_small += 1
+                continue
+            boxes[r["file"]] = b
     splits = {r["video"].strip(): r["split"].strip() for r in prepare_single.read_csv(config.DATA_DIR / "split.csv")}
     rng = np.random.default_rng(config.SEED)
 
@@ -99,7 +107,8 @@ def main():
                         roi=np.array(mul["roi"], np.float32), group=np.array(mul["group"]), split=np.array(mul["split"]))
     lab = np.array(cat["label"])
     print(f"✓ cat/single.npz: {len(lab)} ô cắt ({int((lab > 0).sum())} có tiền, {int((lab == 0).sum())} nền); "
-          f"bỏ {n_skip} khung có tiền mà giáo viên không tìm được hộp (conf ≥ {a.conf}).")
+          f"bỏ {n_skip} khung có tiền không có hộp dùng được (conf ≥ {a.conf}, cạnh ≥ {a.canh_min:.2f} khung; "
+          f"{n_small} hộp bị loại vì quá nhỏ).")
     print(f"✓ multi/single.npz: {len(mul['images'])} khung cho bộ tìm tờ ({len(mul['boxes'])} hộp).")
 
 
