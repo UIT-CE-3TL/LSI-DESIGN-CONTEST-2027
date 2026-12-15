@@ -1147,3 +1147,282 @@ Chọn **T = 1.451, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 Chọn **T = 1.615, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền). Trên val: đọc sai 0.007, đọc được 0.226, chưa rõ 0.003, thời gian TB 1.25 s, đọc nhầm trên nền 0.
 
 Đường risk–coverage: `model/figures/risk_coverage_E8_64c_ck3_w4f8.png`; ngưỡng: `model/export_E8_64c_ck3_w4f8/nguong.json`.
+
+## Bộ tìm tờ L8_96g_tq
+
+> Ghi bởi `python model/finder.py train` – 30 epoch, 22.3 phút, seed 2027. Dữ liệu: multi/monhauvd (train/val) + composite.
+
+F1 tâm tờ tốt nhất trên val: **0.663**. Tiếp theo: `python model/finder.py eval --run L8_96g_tq`.
+
+## Huấn luyện M16_64c_cat
+
+> Ghi bởi `python model/train.py --arch M16 --img 64 --tag cat` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, cat/single; 40 epoch, lr 0.002, 218.5 phút; seed 2027.
+
+| Mục | Giá trị |
+|---|---|
+| Ảnh vào | 64×64 màu |
+| Tham số (sau gộp BN) | 70,762 |
+| MAC mỗi lần nhìn | 13,576,192 |
+| Đúng val tốt nhất | **0.882** ở epoch 37 |
+
+Đồ thị: `model/figures/train_M16_64c_cat.png`. Tiếp theo: `python model/quantize.py --run M16_64c_cat`.
+
+## Huấn luyện M16_64c_cat_s2
+
+> Ghi bởi `python model/train.py --arch M16 --img 64 --tag cat_s2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, cat/single; 40 epoch, lr 0.002, 63.2 phút; seed 2028.
+
+| Mục | Giá trị |
+|---|---|
+| Ảnh vào | 64×64 màu |
+| Tham số (sau gộp BN) | 70,762 |
+| MAC mỗi lần nhìn | 13,576,192 |
+| Đúng val tốt nhất | **0.876** ở epoch 36 |
+
+Đồ thị: `model/figures/train_M16_64c_cat_s2.png`. Tiếp theo: `python model/quantize.py --run M16_64c_cat_s2`.
+
+## Lượng tử hóa M16_64c_cat
+
+> Ghi bởi `python model/quantize.py --run M16_64c_cat --wbits 8` – PTQ int8.
+
+| Tầng | Trọng số | f_in | fw | f_out | shift | Khoảng trọng số |
+|---|---|---|---|---|---|---|
+| conv1 | int8 | 8 | 4 | 4 | 8 | -80..106 |
+| conv2 | int8 | 4 | 8 | 5 | 7 | -127..127 |
+| conv3 | int8 | 5 | 8 | 6 | 7 | -127..111 |
+| conv4 | int8 | 6 | 8 | 5 | 9 | -127..127 |
+| fc | int8 | 5 | 7 | – | – | -64..99 |
+
+70,576 trọng số, khoảng 71.3 KB (kể cả bias int32). Độ chính xác từng khung tập val: float 0.8822, số nguyên 0.8775 (chênh -0.0047); 96.3% khung cùng lớp. golden_int khớp từng bit với cách tính PyTorch: có.
+
+## Huấn luyện M16_64c_cat_q8
+
+> Ghi bởi `python model/train.py --qat --wbits 8 --from M16_64c_cat` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, cat/single; 12 epoch, lr 0.0002, 20.1 phút; seed 2027.
+
+| Mục | Giá trị |
+|---|---|
+| Ảnh vào | 64×64 màu |
+| Tham số (sau gộp BN) | 70,762 |
+| MAC mỗi lần nhìn | 13,576,192 |
+| Trọng số | int8 |
+| Đúng val trước QAT (làm tròn thẳng) | 0.877 |
+| Đúng val tốt nhất | **0.882** ở epoch 8 |
+
+Đồ thị: `model/figures/train_M16_64c_cat_q8.png`. Tiếp theo: `python model/quantize.py --run M16_64c_cat_q8`.
+
+## Lượng tử hóa M16_64c_cat_q8
+
+> Ghi bởi `python model/quantize.py --run M16_64c_cat_q8` – QAT.
+
+| Tầng | Trọng số | f_in | fw | f_out | shift | Khoảng trọng số |
+|---|---|---|---|---|---|---|
+| conv1 | int8 | 8 | 4 | 4 | 8 | -80..106 |
+| conv2 | int8 | 4 | 8 | 5 | 7 | -127..127 |
+| conv3 | int8 | 5 | 8 | 6 | 7 | -127..111 |
+| conv4 | int8 | 6 | 8 | 5 | 9 | -127..127 |
+| fc | int8 | 5 | 7 | – | – | -64..100 |
+
+70,576 trọng số, khoảng 71.3 KB (kể cả bias int32). Độ chính xác từng khung tập val: QAT (làm tròn giả) 0.8817, số nguyên 0.8817 (chênh +0.0000); 100.0% khung cùng lớp. golden_int khớp từng bit với cách tính PyTorch: có.
+
+## Huấn luyện M16_64c_cat_w4f8
+
+> Ghi bởi `python model/train.py --qat --wbits 4 --first-last 8 --from M16_64c_cat` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, cat/single; 12 epoch, lr 0.0002, 20.7 phút; seed 2027.
+
+| Mục | Giá trị |
+|---|---|
+| Ảnh vào | 64×64 màu |
+| Tham số (sau gộp BN) | 70,762 |
+| MAC mỗi lần nhìn | 13,576,192 |
+| Trọng số | int4 (conv1, fc int8) |
+| Đúng val trước QAT (làm tròn thẳng) | 0.841 |
+| Đúng val tốt nhất | **0.874** ở epoch 12 |
+
+Đồ thị: `model/figures/train_M16_64c_cat_w4f8.png`. Tiếp theo: `python model/quantize.py --run M16_64c_cat_w4f8`.
+
+## Lượng tử hóa M16_64c_cat_w4f8
+
+> Ghi bởi `python model/quantize.py --run M16_64c_cat_w4f8` – QAT.
+
+| Tầng | Trọng số | f_in | fw | f_out | shift | Khoảng trọng số |
+|---|---|---|---|---|---|---|
+| conv1 | int8 | 8 | 4 | 4 | 8 | -80..106 |
+| conv2 | int4 | 4 | 4 | 5 | 3 | -7..7 |
+| conv3 | int4 | 5 | 4 | 6 | 3 | -7..7 |
+| conv4 | int4 | 6 | 4 | 5 | 5 | -7..7 |
+| fc | int8 | 5 | 7 | – | – | -64..100 |
+
+70,576 trọng số, khoảng 41.4 KB (kể cả bias int32). Độ chính xác từng khung tập val: QAT (làm tròn giả) 0.8739, số nguyên 0.8739 (chênh +0.0000); 100.0% khung cùng lớp. golden_int khớp từng bit với cách tính PyTorch: có.
+
+## Chọn ngưỡng M16_64c_cat
+
+> Ghi bởi `python model/chon_nguong.py --run M16_64c_cat --target 0.01` – mô hình golden số nguyên, tập val.
+
+Chọn **T = 1.228, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền). Trên val: đọc sai 0.008, đọc được 0.362, chưa rõ 0.001, thời gian TB 0.80 s, đọc nhầm trên nền 0.
+
+Đường risk–coverage: `model/figures/risk_coverage_M16_64c_cat.png`; ngưỡng: `model/export_M16_64c_cat/nguong.json`.
+
+## Chọn ngưỡng M16_64c_cat_q8
+
+> Ghi bởi `python model/chon_nguong.py --run M16_64c_cat_q8 --target 0.01` – mô hình golden số nguyên, tập val.
+
+Chọn **T = 0.916, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền). Trên val: đọc sai 0.010, đọc được 0.383, chưa rõ 0.000, thời gian TB 0.79 s, đọc nhầm trên nền 0.
+
+Đường risk–coverage: `model/figures/risk_coverage_M16_64c_cat_q8.png`; ngưỡng: `model/export_M16_64c_cat_q8/nguong.json`.
+
+## Chọn ngưỡng M16_64c_cat_w4f8
+
+> Ghi bởi `python model/chon_nguong.py --run M16_64c_cat_w4f8 --target 0.01` – mô hình golden số nguyên, tập val.
+
+Chọn **T = 1.000, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền). Trên val: đọc sai 0.009, đọc được 0.373, chưa rõ 0.000, thời gian TB 0.80 s, đọc nhầm trên nền 0.
+
+Đường risk–coverage: `model/figures/risk_coverage_M16_64c_cat_w4f8.png`; ngưỡng: `model/export_M16_64c_cat_w4f8/nguong.json`.
+
+## Chung kết D4
+
+> Ghi bởi `python model/chung_ket.py --only M16_64c,E8_64c` (40 epoch, 2 seed) lúc 2026-12-14 20:19. Mọi số là **golden số nguyên** (= kết quả FPGA). Ngưỡng chọn trên val (`chon_nguong.py`); rủi ro/độ phủ là MỘT lần nhìn trên test ở ngưỡng T đó.
+
+| Biến thể | Dữ liệu | Tầng | Bản số nguyên | Trọng số KB | Triệu MAC | Đúng val % | **Đúng test %** | Rủi ro % | Độ phủ % | Ngưỡng T, K/N | Đọc sai sau bỏ phiếu % (val) | Đọc được % (val) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `M16_64c_cat` | D4 | 16P-32P-64P-64P | PTQ int8 | 71.3 | 13.58 | 87.7 | **51.8** | 31.3 | 40.4 | 1.23, 3/5 | 0.8 | 36.2 |
+| `M16_64c_cat_q8` | D4 | 16P-32P-64P-64P | QAT int8 | 71.3 | 13.58 | 88.2 | **51.9** | 31.1 | 42.5 | 0.92, 3/5 | 1.0 | 38.3 |
+| `M16_64c_cat_w4f8` | D4 | 16P-32P-64P-64P | QAT int4 (conv1, fc int8) | 41.4 | 13.58 | 87.4 | **50.3** | 33.1 | 41.8 | 1.00, 3/5 | 0.9 | 37.3 |
+| `E8_64c_cat_s2` | D4 | 8P-16P-32P-32-64P | PTQ int8 | 44.5 | 5.02 | 83.0 | **48.8** | 24.2 | 34.0 | 1.14, 3/5 | 0.9 | 27.4 |
+| `E8_64c_cat_s2_q8` | D4 | 8P-16P-32P-32-64P | QAT int8 | 44.5 | 5.02 | 82.4 | **49.0** | 26.1 | 35.0 | 1.20, 3/5 | 0.9 | 27.9 |
+| `E8_64c_cat_s2_w4f8` | D4 | 8P-16P-32P-32-64P | QAT int4 (conv1, fc int8) | 27.8 | 5.02 | 80.4 | **48.3** | 24.0 | 33.2 | 1.29, 3/5 | 0.8 | 24.2 |
+
+Đúng val (float) theo seed: M16_64c: M16_64c_cat 88.2%, M16_64c_cat_s2 87.6%; E8_64c: E8_64c_cat 81.1%, E8_64c_cat_s2 81.8%.
+
+**Theo từng nguồn test** (cùng ngưỡng T; số khung: cat/single 11728, pub_hoang1910 3939):
+
+| Biến thể | Bản số nguyên | cat/single: đúng % | cat/single: rủi ro % | cat/single: độ phủ % | pub_hoang1910: đúng % | pub_hoang1910: rủi ro % | pub_hoang1910: độ phủ % |
+|---|---|---|---|---|---|---|---|
+| `M16_64c_cat` | PTQ int8 | **39.9** | 42.5 | 30.0 | **87.4** | 6.1 | 77.0 |
+| `M16_64c_cat_q8` | QAT int8 | **39.9** | 41.9 | 31.6 | **87.9** | 7.1 | 80.7 |
+| `M16_64c_cat_w4f8` | QAT int4 (conv1, fc int8) | **37.8** | 44.5 | 31.0 | **87.5** | 6.9 | 79.9 |
+| `E8_64c_cat_s2` | PTQ int8 | **37.2** | 33.7 | 24.0 | **83.4** | 8.3 | 69.4 |
+| `E8_64c_cat_s2_q8` | QAT int8 | **37.2** | 36.3 | 24.7 | **83.9** | 8.0 | 71.0 |
+| `E8_64c_cat_s2_w4f8` | QAT int4 (conv1, fc int8) | **36.2** | 35.1 | 22.8 | **84.3** | 5.4 | 70.0 |
+
+## Huấn luyện E8_64c_cat
+
+> Ghi bởi `python model/train.py --arch E8 --img 64 --tag cat` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, cat/single; 40 epoch, lr 0.002, 39.0 phút; seed 2027.
+
+| Mục | Giá trị |
+|---|---|
+| Ảnh vào | 64×64 màu |
+| Tham số (sau gộp BN) | 44,026 |
+| MAC mỗi lần nhìn | 5,023,744 |
+| Đúng val tốt nhất | **0.811** ở epoch 39 |
+
+Đồ thị: `model/figures/train_E8_64c_cat.png`. Tiếp theo: `python model/quantize.py --run E8_64c_cat`.
+
+## Huấn luyện E8_64c_cat_s2
+
+> Ghi bởi `python model/train.py --arch E8 --img 64 --tag cat_s2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, cat/single; 40 epoch, lr 0.002, 38.9 phút; seed 2028.
+
+| Mục | Giá trị |
+|---|---|
+| Ảnh vào | 64×64 màu |
+| Tham số (sau gộp BN) | 44,026 |
+| MAC mỗi lần nhìn | 5,023,744 |
+| Đúng val tốt nhất | **0.818** ở epoch 36 |
+
+Đồ thị: `model/figures/train_E8_64c_cat_s2.png`. Tiếp theo: `python model/quantize.py --run E8_64c_cat_s2`.
+
+## Lượng tử hóa E8_64c_cat_s2
+
+> Ghi bởi `python model/quantize.py --run E8_64c_cat_s2 --wbits 8` – PTQ int8.
+
+| Tầng | Trọng số | f_in | fw | f_out | shift | Khoảng trọng số |
+|---|---|---|---|---|---|---|
+| conv1 | int8 | 8 | 4 | 5 | 7 | -74..87 |
+| conv2 | int8 | 5 | 7 | 5 | 7 | -105..113 |
+| conv3 | int8 | 5 | 8 | 5 | 8 | -112..127 |
+| conv4 | int8 | 5 | 8 | 5 | 8 | -125..108 |
+| conv5 | int8 | 5 | 8 | 6 | 7 | -127..115 |
+| fc | int8 | 6 | 8 | – | – | -127..120 |
+
+43,864 trọng số, khoảng 44.5 KB (kể cả bias int32). Độ chính xác từng khung tập val: float 0.8180, số nguyên 0.8298 (chênh +0.0118); 93.3% khung cùng lớp. golden_int khớp từng bit với cách tính PyTorch: có.
+
+## Huấn luyện E8_64c_cat_s2_q8
+
+> Ghi bởi `python model/train.py --qat --wbits 8 --from E8_64c_cat_s2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, cat/single; 12 epoch, lr 0.0002, 13.6 phút; seed 2027.
+
+| Mục | Giá trị |
+|---|---|
+| Ảnh vào | 64×64 màu |
+| Tham số (sau gộp BN) | 44,026 |
+| MAC mỗi lần nhìn | 5,023,744 |
+| Trọng số | int8 |
+| Đúng val trước QAT (làm tròn thẳng) | 0.830 |
+| Đúng val tốt nhất | **0.824** ở epoch 9 |
+
+Đồ thị: `model/figures/train_E8_64c_cat_s2_q8.png`. Tiếp theo: `python model/quantize.py --run E8_64c_cat_s2_q8`.
+
+## Lượng tử hóa E8_64c_cat_s2_q8
+
+> Ghi bởi `python model/quantize.py --run E8_64c_cat_s2_q8` – QAT.
+
+| Tầng | Trọng số | f_in | fw | f_out | shift | Khoảng trọng số |
+|---|---|---|---|---|---|---|
+| conv1 | int8 | 8 | 4 | 5 | 7 | -74..87 |
+| conv2 | int8 | 5 | 7 | 5 | 7 | -105..113 |
+| conv3 | int8 | 5 | 8 | 5 | 8 | -112..127 |
+| conv4 | int8 | 5 | 8 | 5 | 8 | -126..111 |
+| conv5 | int8 | 5 | 8 | 6 | 7 | -127..115 |
+| fc | int8 | 6 | 8 | – | – | -127..120 |
+
+43,864 trọng số, khoảng 44.5 KB (kể cả bias int32). Độ chính xác từng khung tập val: QAT (làm tròn giả) 0.8243, số nguyên 0.8243 (chênh +0.0000); 100.0% khung cùng lớp. golden_int khớp từng bit với cách tính PyTorch: có.
+
+## Huấn luyện E8_64c_cat_s2_w4f8
+
+> Ghi bởi `python model/train.py --qat --wbits 4 --first-last 8 --from E8_64c_cat_s2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, cat/single; 12 epoch, lr 0.0002, 13.3 phút; seed 2027.
+
+| Mục | Giá trị |
+|---|---|
+| Ảnh vào | 64×64 màu |
+| Tham số (sau gộp BN) | 44,026 |
+| MAC mỗi lần nhìn | 5,023,744 |
+| Trọng số | int4 (conv1, fc int8) |
+| Đúng val trước QAT (làm tròn thẳng) | 0.558 |
+| Đúng val tốt nhất | **0.804** ở epoch 9 |
+
+Đồ thị: `model/figures/train_E8_64c_cat_s2_w4f8.png`. Tiếp theo: `python model/quantize.py --run E8_64c_cat_s2_w4f8`.
+
+## Lượng tử hóa E8_64c_cat_s2_w4f8
+
+> Ghi bởi `python model/quantize.py --run E8_64c_cat_s2_w4f8` – QAT.
+
+| Tầng | Trọng số | f_in | fw | f_out | shift | Khoảng trọng số |
+|---|---|---|---|---|---|---|
+| conv1 | int8 | 8 | 4 | 5 | 7 | -74..87 |
+| conv2 | int4 | 5 | 3 | 5 | 3 | -7..7 |
+| conv3 | int4 | 5 | 4 | 5 | 4 | -7..7 |
+| conv4 | int4 | 5 | 4 | 5 | 4 | -7..7 |
+| conv5 | int4 | 5 | 4 | 6 | 3 | -7..7 |
+| fc | int8 | 6 | 8 | – | – | -127..121 |
+
+43,864 trọng số, khoảng 27.8 KB (kể cả bias int32). Độ chính xác từng khung tập val: QAT (làm tròn giả) 0.8042, số nguyên 0.8042 (chênh +0.0000); 100.0% khung cùng lớp. golden_int khớp từng bit với cách tính PyTorch: có.
+
+## Chọn ngưỡng E8_64c_cat_s2
+
+> Ghi bởi `python model/chon_nguong.py --run E8_64c_cat_s2 --target 0.01` – mô hình golden số nguyên, tập val.
+
+Chọn **T = 1.140, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền). Trên val: đọc sai 0.009, đọc được 0.274, chưa rõ 0.001, thời gian TB 0.86 s, đọc nhầm trên nền 0.
+
+Đường risk–coverage: `model/figures/risk_coverage_E8_64c_cat_s2.png`; ngưỡng: `model/export_E8_64c_cat_s2/nguong.json`.
+
+## Chọn ngưỡng E8_64c_cat_s2_q8
+
+> Ghi bởi `python model/chon_nguong.py --run E8_64c_cat_s2_q8 --target 0.01` – mô hình golden số nguyên, tập val.
+
+Chọn **T = 1.200, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền). Trên val: đọc sai 0.009, đọc được 0.279, chưa rõ 0.001, thời gian TB 0.89 s, đọc nhầm trên nền 0.
+
+Đường risk–coverage: `model/figures/risk_coverage_E8_64c_cat_s2_q8.png`; ngưỡng: `model/export_E8_64c_cat_s2_q8/nguong.json`.
+
+## Chọn ngưỡng E8_64c_cat_s2_w4f8
+
+> Ghi bởi `python model/chon_nguong.py --run E8_64c_cat_s2_w4f8 --target 0.01` – mô hình golden số nguyên, tập val.
+
+Chọn **T = 1.287, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền). Trên val: đọc sai 0.008, đọc được 0.242, chưa rõ 0.001, thời gian TB 0.91 s, đọc nhầm trên nền 0.
+
+Đường risk–coverage: `model/figures/risk_coverage_E8_64c_cat_s2_w4f8.png`; ngưỡng: `model/export_E8_64c_cat_s2_w4f8/nguong.json`.
