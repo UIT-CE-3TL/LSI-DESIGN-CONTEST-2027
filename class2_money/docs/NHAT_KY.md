@@ -477,3 +477,13 @@ Hướng xử lý (để nhóm chọn, xem trao đổi 14/12):
 - Lưu ý khi đọc kết quả D4: phần test tự quay của `cat/single` cắt theo hộp giáo viên (gần "tìm tờ hoàn hảo"); con số thật của thiết bị là cột `chuoi`
   của `doc_mot_to.py` (cắt theo L8).
 
+### 08:50 15/12 – Quyết định: cách dùng chuẩn là tường + đèn cố định, giữ tờ yên (buổi b03)
+
+- Trao đổi với nhóm sau kết quả hướng C: BTC có thể không chụp tại chỗ (Class 2 chấm qua báo cáo + thuyết trình hybrid; demo có thể là video quay sẵn –
+  cần hỏi BTC). Nhóm chọn **cố định một bức tường và đèn** thay vì làm hộp. Claude đồng ý với điều kiện: cố định cả **khoảng cách và cách đưa tờ**
+  (giữ yên 1–2 giây, xoay chậm), vì ngay ở khu b01 với tờ mới t04, cách cầm tay lật nhanh chỉ đúng 61–88% mỗi khung.
+- Phạm vi được nói rõ trong báo cáo: thiết bị đọc tốt trong **điều kiện dùng chuẩn** (nền trơn, đèn riêng, tờ giữ yên); nơi lạ, cầm tay tự do là giới hạn,
+  có số đo từ b01/b02 làm minh chứng.
+- Chuẩn bị: `docs/QUAY_B03.md` (hướng dẫn quay 57 video: 9 mệnh giá × 6 tờ t01–t06 + 3 video nền); `tao_danh_sach.py` thêm 3 dòng nền b03;
+  `prepare_single.py --split-file` (buổi mới dùng `split_b03.csv`, không lẫn bảng cũ). Thử `build_split` với 57 tên b03: 28 train / 10 val / 19 test.
+

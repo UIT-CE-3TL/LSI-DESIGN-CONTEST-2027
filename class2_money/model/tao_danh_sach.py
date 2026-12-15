@@ -8,6 +8,7 @@ Cách chia (docs/DU_LIEU.md mục 2b), mỗi mệnh giá 6 tờ:
     t01, t02, t03 -> train      t04 -> val      t05, t06 -> test
 Video nền (nen_x_<buổi>_thang_<vị trí>):
     b01 (tường, tối, ghế) -> train, riêng b01_ghe -> val      b02 (bếp, ban công) -> test
+    b03 (tường + đèn cố định): nen_x_b03_thang_trong -> train, _trongval -> val, _trongtest -> test
 prepare_single.py đọc 2 file này để tự tạo split.csv (video -> tập).
 """
 
@@ -17,7 +18,9 @@ import csv
 import config
 
 NOTE_SPLIT = {"t01": "train", "t02": "train", "t03": "train", "t04": "val", "t05": "test", "t06": "test"}
-SESSION_SPLIT = [("b01", "train"), ("b02", "test"), ("b01_ghe", "val")]
+SESSION_SPLIT = [("b01", "train"), ("b02", "test"), ("b01_ghe", "val"),
+                 # buổi b03 (15/12, tường + đèn cố định, giữ tờ yên): tờ chia theo mã tờ như trên; ba video nền chia theo tên vị trí
+                 ("b03_trong", "train"), ("b03_trongval", "val"), ("b03_trongtest", "test")]
 
 
 def write(path, header, rows, force):

@@ -47,6 +47,14 @@ bàn, tối) cho train/val; khu `b02` (bếp, ban công) chỉ cho tờ test. C�
   - [x] 2.6c `prepare_single.py` → `single.npz`: 53.618 khung, 124 video; D3 tổng 89.630 khung (train 51.758 / val 13.793 / test 24.079), không rò rỉ
   - (sau đó) Xóa `D:\LSI DESIGN\videos_zip\` nếu cần chỗ (video gốc còn trên Drive và trong WSL)
 
+## Phần 2b – Buổi quay b03 (tường + đèn cố định, giữ tờ yên) – quyết định 15/12
+
+- [ ] 2b.1 Dựng chỗ quay và quay 57 video theo `docs/QUAY_B03.md` (khoảng 20 phút quay)
+- [ ] 2b.2 Đưa lên Drive thư mục `LSI_tien_b03`; Claude kiểm tra tên, số video
+- [ ] 2b.3 Tải về `data/class2_money/videos_b03/`; `tao_danh_sach.py --ghi-de`; `xu_ly_video.py ../data/class2_money/videos_b03 --out ../data/class2_money/frames_b03 --jobs 6`
+- [ ] 2b.4 `soat_dau_cuoi.py --ve --frames ../data/class2_money/frames_b03` → Claude soát → `--ghi`
+- [ ] 2b.5 `prepare_single.py --frames ../data/class2_money/frames_b03 --name single_b03 --split-file split_b03.csv`
+
 ## Phần 3 – Huấn luyện trên laptop
 
 - [x] 3.1 Vòng chung kết trên dữ liệu D3 (D2 + tự quay): `chung_ket.py --only M16_64c,E8_64c --name d3 --tag ck3` (lần 1 lỗi worker Python 3.14, sửa ở patch 19; chạy lại 13/12 tối, log `~/chung_ket_d3.log`)
