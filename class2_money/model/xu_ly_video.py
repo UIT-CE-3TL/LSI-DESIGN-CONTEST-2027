@@ -58,8 +58,8 @@ def sharpness(gray):
 def clean_stem(path):
     """Tên video đã chuẩn hóa: bỏ mọi khoảng trắng, gộp nhiều "_" liền nhau thành một.
     Lý do (19/12): video tải lên Drive từ điện thoại hay bị dính dấu cách khi đổi tên ("100000 _t08_...", " 1000_t07...",
-    "nen_x__b04_..."). Chuẩn hóa ở đây để không phải nhờ người quay đổi tên lại; file gốc giữ nguyên."""
-    return re.sub(r"_+", "_", re.sub(r"\s+", "", path.stem))
+    "nen_x__b04_..."; Drive nén zip còn đổi dấu cách cuối tên thành "_": "..._codinh_"). Chuẩn hóa ở đây để không phải nhờ người quay đổi tên lại; file gốc giữ nguyên."""
+    return re.sub(r"_+", "_", re.sub(r"\s+", "", path.stem)).strip("_")
 
 
 def one_video(args):
