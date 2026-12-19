@@ -1,0 +1,479 @@
+# Nhật ký – Đọc tiền Việt Nam
+
+Ghi theo ngày các quyết định, kết quả thí nghiệm và sự cố. Kết quả chi tiết do script tự ghi sẽ nằm ở `../model/results.md`.
+
+## 10/12/2026
+
+### Đã làm
+
+- Tạo thư mục `class2_money/` trên nhánh `class2-money`: chỉ có tài liệu, chưa có code.
+- Kiểm chứng trên trang tiền giấy của Ngân hàng Nhà nước (sbv.gov.vn, mục "A. Banknotes"): danh sách có 12 mệnh giá tiền giấy; 6 tờ polymer (10.000 – 500.000) và 6 tờ cotton (100 – 5.000), kèm kích thước và màu. Kích thước và màu dùng trong `TONG_QUAN.md` mục 2 lấy từ trang này.
+- Kiểm chứng trên trang cuộc thi: Class 2 (ZERO7) đề tài tự do, bắt buộc báo cáo tổng hợp XC7S25CSGA225-1; hạn báo cáo CN 31/01/2027; thuyết trình T6 05/03/2027, hybrid, 10 phút / tối đa 10 slide + 5 phút hỏi đáp; giám khảo chấm tốc độ, diện tích và cả ý tưởng, tính độc đáo.
+- Tính số tham số và MAC của `M8`, `L8` và các biến thể theo công thức của `class2_vehicle/model/net.py` (`model_spec.md`).
+
+### Đề xuất, chờ nhóm chốt
+
+Xem bảng `TONG_QUAN.md` mục 8. Tóm tắt:
+- 10 lớp: nền + 9 mệnh giá 1.000 – 500.000.
+- Chế độ 1: `M8`, ảnh màu 64×64.
+- Chế độ 2: phương án C (`L8` tìm tờ + `M8` phân loại, chung một lõi); phương án B làm mốc so sánh và dự phòng.
+- INT4 bằng QAT, chỉ dùng nếu giảm ≤ 1 điểm % và không tăng tỉ lệ đọc sai.
+
+### Việc tiếp theo
+
+Xem [`PLAN.md`](PLAN.md), tuần 0.
+
+### Chiều 10/12: nhóm đồng ý, viết code chế độ 1
+
+**Quyết định:** Ngọc Thắng đọc tài liệu và đồng ý; yêu cầu viết luôn code Python và hướng dẫn chạy từ A đến Z, trình bày giống
+`class1_level2/documentation/`, cập nhật nhánh `class2-money` liên tục, đánh dấu tiến độ trong `PLAN.md` và `TONG_QUAN.md` mục 10.
+Các điểm ở `TONG_QUAN.md` mục 8 **chưa chốt riêng từng điểm**; code dùng các giá trị đề xuất (10 lớp, `M8` ảnh màu 64×64, INT8 và thử INT4).
+
+**Đã làm (Claude):**
+- `model/`: `config`, `preprocess`, `make_synthetic` (dữ liệu giả), `xem_khung`, `prepare_single`, `data`, `net`, `qat`, `train`
+  (float + QAT INT8/INT4), `bo_phieu`, `evaluate`, `chon_nguong`, `thi_nghiem`, `quantize`, `golden_int`, `export`, `predict_image`, `report`.
+- `pi/`: `money_reader` (máy trạng thái, backend fake/golden/spi), `chuyen_dong`, `doc_so`, `am_thanh`, `spi_link`.
+- `documentation/`: 11 chương kiểu `class1_level2/documentation/`, chương 08 là hướng dẫn chạy từ A đến Z.
+- Sửa `docs/CAU_TRUC_CODE.md`, `docs/HUONG_DAN_MAY_BAN.md` cho khớp tên lệnh thật (bảng khác biệt: `documentation/10` mục 4).
+
+**Đã chạy (máy của Claude):**
+- `net.py`: `M8_64c` 20.410 tham số, 3.838.976 MAC, đúng như `model_spec.md`.
+- `make_synthetic.py` + `data.py`: 3.552 khung, 222 video; train/val/test 2.560 / 496 / 496 khung; kiểm tra rò rỉ: không có.
+- `pi/doc_so.py`: mọi trường hợp đúng. `money_reader.py --backend fake` trên ảnh giả: chạy đúng máy trạng thái, đọc 9 mệnh giá.
+- `golden_int`, `evaluate --int`, `chon_nguong`, `export`, `predict_image --int`, `money_reader --backend golden`: chạy không lỗi với
+  **tham số ngẫu nhiên** dựng tạm (chỉ để thử đường code; số in ra vô nghĩa, không ghi; đã xóa).
+- Trong lúc thử đã sửa: `export.py` lỗi khi thiếu trường `w_shape`; ảnh kiểm thử RTL đổi sang lấy từ val; dữ liệu giả không bị trộn vào
+  dữ liệu thật; bỏ phiếu xóa cửa sổ phiếu khi tờ rời khung.
+
+**Chưa chạy được:** huấn luyện, QAT, `quantize.py` (cần PyTorch; máy của Claude bị chặn tải PyTorch hôm nay). Sẽ chạy trong một phiên mới
+có PyTorch; nhóm chạy lại trên laptop theo `documentation/08_CHAY_TU_A_DEN_Z.md` Phần A để so.
+
+## 12/12/2026
+
+### Quyết định cách làm việc
+
+- Ngọc Thắng yêu cầu Claude làm tiếp **từ A đến Z**: thử **nhiều kiến trúc** (như vòng chọn B3c của Class 1) rồi chọn
+  những bản tốt nhất; chạy luôn huấn luyện; viết đủ tài liệu kiểu `class1_level2/` và `class2_vehicle/`; lộ trình phần cứng cụ thể.
+- Việc nhóm phải làm bằng tay được chia thành mục nhỏ trong [`VIEC_CUA_BAN.md`](VIEC_CUA_BAN.md). Claude gửi **từng mục một**
+  trong chat; xong mục nào thì đánh `[x]` và ghi nhật ký ở đây.
+- Giao code bằng patch vào `D:\LSI DESIGN\reference\`, nhóm chạy `git am` rồi `git push` trên nhánh `class2-money`.
+
+### Dữ liệu công khai tìm được (chưa kiểm tra giấy phép từng bộ)
+
+Máy của Claude chỉ vào được GitHub (Kaggle, Roboflow, Hugging Face bị chặn), nên dùng các repo GitHub công khai có kèm ảnh:
+
+| Repo | Nội dung | Dùng cho |
+|---|---|---|
+| `anh10010/VND_banknotes_classification_streamlit_app` | khoảng 5.200 ảnh, thư mục theo 9 mệnh giá 1.000 – 500.000 | Chế độ 1 |
+| `Hoang-1910/yolo_vietnamese_currency` | bản xuất Roboflow "Money-Detection-1", khoảng 3.100 ảnh có khung bao | Cắt từng tờ (chế độ 1), nhiều tờ (chế độ 2) |
+| `MonHauVD/nhan_dang_tien_Viet_Nam` | bản xuất Roboflow "Vietnamese Currency v1", khoảng 2.200 ảnh có khung bao | Như trên |
+| `trongdat102/Vietnamese-currency-recognition` | khoảng 4.100 ảnh, 4 thư mục (00000, 10000, 20000, 50000) | Có thể có ảnh nền |
+
+Bộ lớn hơn trên Roboflow/Kaggle (ví dụ BlindTrix "Money_VN_Regconization 2", CC BY 4.0) phải tải từ laptop của nhóm (mục 1.3).
+Các bộ công khai **không có mã tờ, mã buổi quay**: chỉ dùng để so sánh kiến trúc sơ bộ; mô hình đi thi phải chấm trên tập test tự quay.
+
+### Việc nhóm đã làm (theo `VIEC_CUA_BAN.md`)
+
+- 0.1 Lấy nhánh `class2-money`, áp patch checklist, push (commit `447c37b` trên GitHub).
+- 0.2 Môi trường laptop: PyTorch 2.15 (CPU, 4 luồng), OpenCV 5.1, NumPy 2.5; 8 nhân, RAM 7,3 GB; ổ WSL còn 921 GB, ổ D còn 76 GB.
+- 1.1 Tải 4 bộ công khai về `data/class2_money/raw_public/` (4,7 GB kể cả lịch sử git): anh10010 4,0 GB, hoang1910 209 MB,
+  monhauvd 186 MB, trongdat102 274 MB.
+
+### Claude: dữ liệu công khai -> .npz (`model/prepare_public.py`)
+
+- Xem ảnh mẫu: `anh10010` là khung webcam một người giơ tờ trước mặt (rất giống cảnh dùng thật); `trongdat102` cũng là
+  webcam, thư mục `00000` là **nền** (tay không, không tiền); hai bộ Roboflow có khung bao, `monhauvd` nhiều ảnh nhiều tờ trên bàn.
+  Hai bộ webcam bị **lật gương** (chữ số ngược) như webcam selfie; hoang1910 có bản lật ngang do Roboflow tăng cường.
+- Giấy phép: hai bộ Roboflow ghi CC BY 4.0; anh10010, trongdat102 không ghi giấy phép → chỉ thí nghiệm nội bộ, không commit ảnh
+  (kể cả ảnh xem thử `model/figures/public_mau.jpg`, đã thêm vào `.gitignore`).
+- Chia tập: lần đầu gom ảnh gần trùng bằng mã băm cho cả 4 bộ thì **hỏng** (bộ webcam nền giống nhau nên cả lớp dính một nhóm,
+  trongdat102 còn 3 nhóm). Đổi: bộ webcam chia theo khối 60 khung liền nhau, bỏ 8 khung mỗi bên ranh giới hai tập; bộ Roboflow
+  gom theo tên ảnh gốc + ảnh trùng gần tuyệt đối.
+- **Tập test = cả bộ hoang1910** (người khác, máy khác, phòng khác), mô hình không bao giờ thấy khi huấn luyện.
+- Kết quả: 18.841 ảnh 96×96 – train 12.536, val 2.366, test 3.939; lớp nào cũng có ở cả 3 tập; `data.py`: không rò rỉ.
+- Huấn luyện thử `M8_64c` 1 epoch trên máy Claude (2 nhân): 0,6 phút/epoch, đúng val 0,490 sau 1 epoch (chỉ để đo thời gian).
+
+### Claude: nhiều kiến trúc (`config.ARCHS`, `net.py`)
+
+Mô tả kiến trúc đổi sang danh sách tầng (số kênh, có pool không) giống `class1_level2/model/net.py`. 8 họ: `T4`, `M8`, `M12`,
+`M16` (4 conv, đều có pool, khác độ rộng), `D8` (M8 + conv 64 ở 4×4, ý tưởng B3c), `E8` (cặp conv ở 8×8, ý tưởng E2_lite),
+`P5` (5 lần pool, Linear nhỏ), `B3c` (đúng kiến trúc Class 1, ảnh 32×32). `python model/net.py --all` in bảng tham số/MAC.
+
+### Tối 12/12
+
+- 1.2 (nhóm): `prepare_public.py` + `data.py` trên laptop cho **đúng từng con số** như máy Claude (18.841 ảnh; train 12.536 /
+  val 2.366 / test 3.939; không rò rỉ).
+- Claude: vòng sàng lọc 12 biến thể (`thi_nghiem.py --round sang_loc --epochs 15`) chạy trên máy Claude; vì máy Claude chậm
+  (2 nhân, khoảng 1 phút/epoch), 4 mạng lớn nhất chuyển sang laptop (mục 1.4). Nguồn của vòng sàng lọc cố định 4 bộ `pub_*`
+  (`thi_nghiem.ROUND_SOURCES`) để hai máy chạy giống nhau dù sau này thêm bộ BlindTrix.
+- Kết quả đầu tiên: `T4_64c` đúng val 74,6% nhưng **test khác nguồn chỉ 38,9%**, rủi ro một lần nhìn (khung "chắc" mà sai)
+  62,8%. Mạng tí hon học theo phòng/người quay chứ chưa học được tờ tiền. Đây đúng là lý do tập test phải khác nguồn.
+- Chế độ 2, code mới: `prepare_multi.py` (ảnh nhiều tờ có khung bao, cùng cách chia tập với chế độ 1), `make_composite.py`
+  (3.000 ảnh ghép, chỉ dùng để train), `finder.py` (bộ tìm tờ L8: train/eval/quantize/show), `doc_tong.py` (trọn chuỗi: tìm tờ →
+  cắt → phân loại → luật an toàn → tổng tiền). `qat.py`, `golden_int.py`, `quantize.py`, `export.py` hiểu thêm tầng `head`
+  (conv 1×1 từng ô) nên bộ tìm tờ cũng lượng tử hóa int8 và khớp từng bit (đã chạy thử 1 epoch: golden khớp PyTorch: có).
+
+### 20:40 12/12 – Phát hiện ám màu camera, đổi tăng cường màu
+
+- Trên test khác nguồn, `M8_32c` đoán gần như mọi tờ là **50.000** hoặc **20.000** (1.000: 2% đúng, 2.000: 0%, 10.000: 1%).
+  Xem ảnh: bộ hoang1910 **ám hồng tím** (cân bằng trắng của camera khác), nên tờ nào cũng ngả màu giống tờ 50.000. Mạng dựa quá
+  nhiều vào màu tuyệt đối. Bài học cho thiết bị thật: camera Pi sẽ có màu khác điện thoại lúc quay dữ liệu.
+- Thí nghiệm nhanh (`M8_32c`, 15 epoch, cùng dữ liệu):
+
+| Cách | Đúng val | Đúng test khác nguồn |
+|---|---|---|
+| Cũ: lệch màu ±3% | 76,1% | 41,9% |
+| **Lệch cân bằng trắng từng kênh e^u, u ∈ [−0,25; 0,25] + độ bão hòa 0,6–1,3** | 61,5% | **51,1%** |
+| Như trên + cân bằng trắng tự động (gray-world) trên Pi trước khi vào mạng | 67,5% | 45,0% |
+
+- Chốt: bật tăng cường lệch cân bằng trắng làm mặc định (`config.WB_JITTER = 0.25`, `SAT_JITTER = (0.6, 1.3)`; tắt bằng
+  `train.py --wb 0`); không dùng gray-world (xóa luôn màu của tờ tiền). Val giảm vì bài khó hơn, nhưng test khác nguồn mới là
+  thước đo "đem ra ngoài đời".
+- Bỏ kết quả vòng sàng lọc cũ (2 mạng đầu, tăng cường cũ). Chạy lại: `sang_loc_a` (8 mạng nhỏ, máy Claude) và `sang_loc_b`
+  (4 mạng lớn: B3c_32c, E8_64c, M12_64c, M16_64c, laptop nhóm), 20 epoch, cùng nguồn, cùng tăng cường.
+- Roboflow BlindTrix "Money_VN_Regconization 2": 4.030 ảnh gốc, 9 lớp, Object Detection, **CC BY 4.0** (ảnh chụp trang của nhóm).
+
+### 20:50 12/12
+
+- 1.3 (nhóm): tải Roboflow BlindTrix "Money_VN_Regconization 2" **version 2** (YOLOv8): train 9.129 / valid 563 / test 424 ảnh
+  (10.116, đã gồm bản tăng cường của Roboflow), 440 MB, CC BY 4.0; giải nén vào `raw_public/blindtrix/`. Bộ này chỉ có trên laptop
+  (không chép sang máy Claude); dùng ở vòng chung kết chạy trên laptop. `prepare_public.py` đọc tên lớp từ `data.yaml` của từng bộ.
+- Patch 03, 04 đã lên GitHub (`a0e9efd`).
+- Tăng cường ảnh chạy song song (`config.NUM_WORKERS`, `train.py --workers`; mỗi worker, mỗi epoch một seed riêng, lặp lại được).
+  Máy Claude 2 nhân gần như không nhanh hơn (38 → 35 giây/epoch `M8_64c`); laptop 8 nhân dùng `--workers 3`.
+- Chạy lại `sang_loc_a` (8 mạng nhỏ, 20 epoch, tăng cường mới) trên máy Claude.
+- Tài liệu: chương 12 (so sánh kiến trúc), 13 (chế độ 2), 14 (lộ trình phần cứng); cập nhật README, 01, 08 (Phần P, Phần D), 11,
+  `docs/DU_LIEU.md` (dữ liệu công khai, quay bằng nhiều camera và camera Pi), `docs/CAU_TRUC_CODE.md`, `TONG_QUAN.md` mục 10.
+
+### 21:00–21:40 12/12 – Laptop chạy vòng so sánh; Claude: bộ tìm tờ, RTL khối số học
+
+- **Laptop nhanh hơn máy Claude khoảng 10 lần** (`B3c_32c` 8 giây/epoch so với 1–2 phút) → chuyển cả `sang_loc_a` sang laptop
+  (tự chạy sau `sang_loc_b`). Kết quả đầu: `B3c_32c` đúng val 83,1%, **test khác nguồn 57,4%**, rủi ro một lần nhìn 22,5%.
+- Rò rỉ giữa các bộ: so mã băm ảnh gốc với bộ test hoang1910: monhauvd có 2 ảnh trùng gần hẳn (≤ 4/64 bit), anh10010 và trongdat102
+  không có. `prepare_public.py`, `prepare_multi.py` thêm bước bỏ ảnh train/val trùng ảnh test (`TEST_DUP = 4`); áp dụng khi chạy lại
+  sau vòng so sánh (để vòng so sánh dùng cùng một dữ liệu từ đầu đến cuối). BlindTrix (Roboflow, dễ chép ảnh của nhau) sẽ được lọc.
+- **Bộ tìm tờ `L8_96g`** (máy Claude, 30 epoch): lần 1 F1 val 0,851; nhìn ảnh kết quả thấy **tờ lớn cầm sát camera bị tách thành 2 tâm**
+  (đếm thành 2 tờ – nguy hiểm khi tính tổng). Sửa: (1) `finder.detect` gộp hai tâm cách nhau < 0,5 × cạnh tờ; (2) `make_composite.py`
+  thêm tờ lớn (cạnh 55–94/96 điểm ảnh) cho ảnh 1–2 tờ; (3) chấm tâm đúng theo ngưỡng max(1,5 ô; 30% cạnh tờ). Kết quả bản cuối:
+
+| Tập | Tâm tờ F1 | Đếm đúng số tờ | Ghi chú |
+|---|---|---|---|
+| val (monhauvd, nhiều tờ trên bàn) | 0,865 | 62,3% (ảnh 1 tờ 66,7%, 3 tờ 77,8%, 5 tờ 11,1%) | số nguyên int8 F1 0,833 (float 0,838 trước khi đổi cách chấm); golden khớp từng bit |
+| test (hoang1910, một tờ cầm tay) | 0,591 | 48,9% | khác nguồn; dữ liệu train chưa có tờ cầm tay thật → chờ BlindTrix trên laptop |
+
+  Đánh giá: chế độ 2 hiện mới đủ cho tờ trải trên bàn ít tờ; ảnh 5 tờ đếm đúng rất thấp. Cần BlindTrix + ảnh tự chụp (mục 4.1–4.2).
+- **RTL giai đoạn H1 xong sớm** (máy Claude cài được iverilog 12, verilator 5.020, yosys 0.33): `rtl/requant.v`, `rtl/mac9.v`
+  (tham số `WBITS` 8/4), `rtl/argmax_margin.v`, testbench tự kiểm tra, vector do `tb/gen_vectors.py` sinh bằng chính hàm của
+  `golden_int.py`. Kết quả: lint sạch cả 3; requant 100.000/100.000 mẫu; mac9 3.000/3.000 điểm ảnh (≈ 50.000 cửa sổ) cả int8 và int4;
+  argmax_margin 20.000/20.000 nhóm (kể cả bằng điểm). Lỗi lần đầu ở testbench requant (so lệch một chu kỳ), đã sửa bằng cách so theo
+  số thứ tự mẫu.
+- Ước lượng diện tích một làn `mac9` (yosys, 7-series): int8 dùng DSP 9 DSP + 34 LUT; int8 chỉ LUT 1.311 LUT; **int4 chỉ LUT 733 LUT
+  (ít hơn 44%)** → 8 làn int4 không cần DSP ≈ 5.900 LUT (40% chip). Số chính thức chờ Vivado (mục 5.2).
+- `chung_ket.py`: vòng chung kết một lệnh (2 seed → PTQ int8, QAT int8, QAT int4 → chọn ngưỡng → chấm golden) cho laptop.
+
+## 13/12/2026
+
+### Kết quả vòng sàng lọc (laptop, tối 12/12) và chọn mạng
+
+- 1.4 (nhóm): `sang_loc_b` xong tối 12/12. Lệnh tự chờ để chạy `sang_loc_a` bị **kẹt** do lỗi của Claude: `pgrep -f "round sang_loc_b"`
+  khớp với chính dòng lệnh chờ (có chữ đó) nên chờ mãi; nhóm chạy tay `sang_loc_a`, xong 8 mạng trước khi laptop tắt đêm 12/12.
+  Bài học: chờ tiến trình bằng PID (`wait`/`tail --pid`), không bằng `pgrep -f` với chuỗi có trong chính lệnh chờ.
+- Gộp 2 vòng: `thi_nghiem.py` thêm `save_rows` (lưu `model/so_sanh_<vòng>.json`) và `--gop`; 2 bảng của laptop được chuyển sang
+  `so_sanh_sang_loc_a.json`, `so_sanh_sang_loc_b.json` (đọc lại từ `docs/so_sanh_kien_truc.md` của laptop), gộp thành vòng `sang_loc`
+  và hình chung `model/figures/so_sanh_kien_truc.png`.
+
+| Mạng | Đúng val | Đúng test khác nguồn | Rủi ro 1 lần nhìn | Triệu MAC |
+|---|---|---|---|---|
+| **E8_64c** | 83,5% | **69,5%** | **12,1%** | 5,02 |
+| M16_64c | 88,3% | 67,1% | 17,9% | 13,58 |
+| P5_64c | 79,2% | 65,4% | 18,9% | 4,13 |
+| M12_64c | 85,0% | 65,2% | 20,1% | 7,97 |
+| D8_64c | 79,9% | 62,4% | 26,8% | 4,14 |
+| M8_64c | 77,0% | 61,1% | 17,8% | 3,84 |
+| D8_48c | 73,6% | 58,3% | 23,4% | 2,33 |
+| B3c_32c | 83,1% | 57,4% | 22,5% | 4,00 |
+| M8_48c | 72,7% | 55,0% | 37,4% | 2,16 |
+| T4_64c | 60,2% | 52,8% | 22,7% | 1,18 |
+| M8_32c | 68,0% | 52,3% | 30,6% | 0,96 |
+| M8_64g | 52,3% | 43,2% | 7,9% | 3,25 |
+
+- Nhận xét (chi tiết `documentation/12` mục 4): E8 (cặp conv ở 8×8) tốt nhất cả độ đúng lẫn rủi ro, rẻ hơn M16 gần 3 lần; ảnh 64 > 48 > 32;
+  ảnh xám kém hẳn; rộng hơn (M12, M16) đúng val cao nhưng test không hơn; B3c nguyên bản của Class 1 không đủ (57,4%). Lớp khó nhất:
+  5.000 và 10.000 (E8: 42,6%, 48,7%). Ngưỡng chung T = 2,0 quá cao (độ phủ 20–34%, đọc được sau bỏ phiếu ~5%) → chọn T riêng ở vòng chung kết.
+- **Chọn vào vòng chung kết: `E8_64c` (ứng viên chính), `P5_64c` (rẻ), `M16_64c` (mốc trên).**
+- `chung_ket.py` chạy thử trên máy Claude (T4_64c, 1 epoch, 1 seed, QAT 1 epoch): chạy trọn không lỗi (train → PTQ int8 → QAT int8 → QAT int4
+  → chọn ngưỡng → chấm golden; golden khớp PyTorch từng bit). Đã xóa kết quả chạy thử.
+
+### 07:40 13/12 – Phiên bản dữ liệu D1/D2, vòng chung kết bắt đầu
+
+- 1.5a–b (nhóm): patch 06–07 lên GitHub (`b7afc89`); `prepare_public.py` chạy lại có BlindTrix: blindtrix 10.116 ảnh gốc → 2.867 nhóm →
+  17.179 khung (train 13.374 / val 3.805), **không ảnh nào trùng tập test**; monhauvd bỏ 2 ảnh trùng test. Tổng 36.012 khung (gấp đôi),
+  không rò rỉ. Bộ nhiều tờ: blindtrix train 7.979 / val 2.137 ảnh (có 81 + 22 ảnh ≥ 6 tờ).
+- 1.5c (nhóm): `chung_ket.py --only E8_64c,P5_64c,M16_64c` bắt đầu 07:44 trên laptop.
+- Ngọc Thắng yêu cầu: khi dữ liệu thay đổi phải ghi rõ và so sánh công bằng (cùng dữ liệu). Đặt tên phiên bản dữ liệu trong
+  `config.DATA_VERSIONS`: **D1** = 4 bộ GitHub (vòng sàng lọc 12/12); **D2** = D1 + BlindTrix, lọc ảnh trùng test (từ 13/12). Mọi bảng
+  (`thi_nghiem.py`, `chung_ket.py`) có cột "Dữ liệu". Thêm vòng `sang_loc_d2` (12 biến thể, tên `<biến thể>_d2`) và
+  `thi_nghiem.py --doi-chieu sang_loc,sang_loc_d2` (bảng từng biến thể: test D1, test D2, thay đổi, hạng D1 → D2; tập test giống hệt
+  nên so trực tiếp được). Vòng `sang_loc_d2` chạy tự động trên laptop sau vòng chung kết.
+
+### 08:00–12:00 13/12 – Nhóm quay video; Claude: quy trình xử lý video tự quay, biểu đồ
+
+- Vòng chung kết trên laptop (golden số nguyên, dữ liệu D2, 40 epoch, 2 seed): E8_64c xong khoảng 10:00, P5_64c sau đó.
+
+| Mạng | Bản | Đúng val | Đúng test khác nguồn | Rủi ro (ngưỡng chọn trên val) | Đọc sai sau bỏ phiếu (val) |
+|---|---|---|---|---|---|
+| E8_64c | PTQ int8 | 85,5% | 72,6% | 18,0% | 0,7% |
+| E8_64c | **QAT int8** | **86,7%** | **76,2%** | **15,9%** | 0,7% |
+| E8_64c | QAT int4 (conv1, fc int8) | 85,4% | 74,0% | 18,7% | 0,8% |
+| P5_64c | PTQ int8 | 84,0% | 76,3% | 17,1% | 1,0% |
+| P5_64c | QAT int8 | 85,4% | 75,7% | 20,9% | 0,8% |
+| P5_64c | QAT int4 | 83,6% | 72,7% | 24,4% | 0,9% |
+
+  Hai seed của E8 gần như trùng (đúng val float 86,3% và 86,3%) → ổn định. INT4 của E8 giảm 1,3 điểm val và 2,2 điểm test so với QAT
+  int8, **chưa đạt luật** (≤ 1 điểm, không tăng đọc sai) → bản đi thi tạm chốt **QAT int8**, INT4 để làm thí nghiệm diện tích.
+  Lưu ý: vòng chung kết khác vòng sàng lọc ở **cả dữ liệu (D1 → D2) lẫn số epoch (20 → 40)**; phần do dữ liệu sẽ tách được khi có
+  vòng `sang_loc_d2` (cùng 20 epoch, chỉ khác dữ liệu). Rủi ro ở bảng này tính ở ngưỡng chọn riêng, không so với rủi ro ở T = 2,0.
+- Quay video (nhóm): chốt quay **một lần** ở nhà, 6 tờ/mệnh giá (`t01`–`t03` train, `t04` val, `t05`–`t06` test), camera **cố định**
+  ngang ngực quay ra trước (không đeo được trên ngực; không để thấy mặt). Khu `b01` (tường hơi tối, ghế; vài video đầu có bàn, tối) cho
+  train/val; khu `b02` (bếp, ban công) chỉ cho tờ test. Video 30–40 giây, lật nhanh; có video quên tắt vài giây sau khi cất tiền.
+- Code mới cho mục 2.6:
+  - `xu_ly_video.py`: kiểm tra tên mọi video trước, trích 1 khung mỗi 3 khung (song song), cắt ô vuông giữa 256×256, bỏ khung mờ
+    nhòe hẳn (phương sai Laplacian < max(8; 25% trung vị của video)), ghi `frames/thong_ke_khung.csv`.
+  - `danh_dau_nen.py`: mạng E8_64c_ck chấm từng khung; đoạn liên tiếp đoán "nền" ở **đầu và cuối** video (≥ 3 khung) → `khong_co_to.txt`
+    (đổi thành nhãn nền); ảnh kiểm tra `model/out/danh_dau_nen_*.jpg`. Khung nền ở giữa video không tự đánh dấu.
+  - `prepare_single.py`: dòng `<buổi>_<vị trí>` trong `danh_sach_buoi.csv` (ví dụ `b01_ghe,val`) ưu tiên hơn dòng `<buổi>` → video nền
+    ghế vào val dù chỉ quay một buổi.
+  - Thử cả chuỗi bằng 2 video giả (tờ 20.000 + 60 khung nền ở cuối; video nền ghế): tên file kiểm tra đúng (bắt được 1 tên sai còn sót),
+    đánh dấu đúng 60/60 khung nền ở cuối, video nền ghế vào val, 120 khung 20.000 ở train. Đã xóa dữ liệu thử.
+  - `config.DATA_VERSIONS` thêm **D3** = D2 + tự quay (`single.npz`) và **TQ** = chỉ tự quay.
+- `ve_bieu_do.py` + `docs/BIEU_DO.md` (tự sinh): độ đúng 12 kiến trúc (D1, thêm D2 khi có), bản đồ nhiệt từng mệnh giá × kiến trúc,
+  vòng chung kết (độ đúng và rủi ro, hai hình riêng), số khung theo lớp/tập, ma trận nhầm lẫn + ảnh ví dụ (`--run`), diện tích mac9.
+  Bảng màu kiểm bằng công cụ kiểm tra người mù màu (đạt; độ tương phản thấp nên mọi cột đều ghi số).
+
+### 12:00–13:00 13/12 – RTL H2a: `conv_engine` chạy một tầng conv, khớp golden
+
+- `rtl/conv_engine.v`: PAR = 8 làn `mac9` (mỗi làn một kênh ra) + `requant`; nạp trọng số của nhóm 8 kênh ra vào RAM nhỏ từng làn (mỗi chu kỳ
+  có đủ 9 trọng số), đọc cửa sổ 3×3 **tuần tự** (bản H2a, ưu tiên đúng), MaxPool 2×2 lấy max ngay trong thanh ghi (duyệt 4 điểm của ô 2×2).
+  Tham số tầng (C_in, C_out, S, pool, shift, địa chỉ trọng số/bias) đọc từ `layers.mem` của `export.py`.
+- Testbench `tb/tb_conv_engine.v`: đọc `layers.mem`, `all_w.mem`, `all_b.mem`, `testvec/img<i>_input|_conv<n>.mem` của một mạng thật
+  (`E8_64c_rtl`: E8 train 2 epoch chỉ để có trọng số thật; PTQ int8; export 8 ảnh), chạy từng tầng, so từng byte.
+- Lần đầu sai toàn bộ: bộ nhớ trễ **2 chu kỳ** kể từ lúc FSM chọn địa chỉ (thanh ghi địa chỉ + RAM đọc đồng bộ) mà code chỉ chờ 1 → byte vào sai ô
+  cửa sổ. Sửa: cờ hợp lệ đi qua 2 tầng trễ, thêm một nhịp chờ cuối khi đọc cửa sổ. Lần hai: **40/40 PASS** (8 ảnh × 5 tầng conv, có tầng conv
+  không pool của E8). Lint verilator sạch (sau khi đổi tên `inside` – từ khóa SystemVerilog – và ghi rõ độ rộng bit).
+- Tốc độ bản H2a: khoảng 0,97 triệu chu kỳ cho 5 tầng conv (≈ 48 ms @20 MHz, chưa tính fc). Mục tiêu sau H2b (9 ngân hàng nhớ, 1 cửa sổ/chu kỳ):
+  nhanh hơn khoảng 9 lần (≈ 5 ms).
+
+### 14:00 13/12 – Kiểm kê video tự quay trên Google Drive, chuẩn bị tải về
+
+- Lần kiểm 1 (121 video, khoảng 29 GB) thấy 3 lỗi: (1) `train3` có 2 file cùng tên `50000_t03_b01_thang_ghe`, một file trùng từng byte
+  với `100000_t03_b01_thang_ghe` (tải lên hai lần dưới hai tên); (2) `20000_t05_b02_thang_bep` chỉ khoảng 1 MB (hỏng); (3) chưa có video nền.
+- Nhóm sửa; lần kiểm 2: **120 video tiền + 5 video nền = 125 video, khoảng 30 GB**, mỗi thư mục đủ mệnh giá × vị trí, không trùng tên
+  (bảng ở `DU_LIEU.md` mục 8).
+- Phần lớn file trên Drive mất đuôi `.MOV`. `xu_ly_video.py` nay nhận cả file không đuôi nếu 4 byte thứ 5–8 của file là `ftyp`
+  (đầu khối của MOV/MP4); file có đuôi khác (`.zip`, `.csv`) bị bỏ qua.
+- `model/tao_danh_sach.py` (mới): tạo `danh_sach_to.csv` (54 dòng: 9 mệnh giá × `t01`–`t06`) và `danh_sach_buoi.csv`
+  (`b01,train` · `b02,test` · `b01_ghe,val`), không ghi đè file đã có. Thử với danh sách 125 tên: 56 video train, 19 val, 38 test (gồm nền).
+- `prepare_single.py`: bỏ cảnh báo "tờ val nhưng buổi b01 ghi train" (đúng kế hoạch quay một buổi, tờ khác nhau nên không rò rỉ); chỉ còn
+  cảnh báo khi lẫn test với train/val.
+
+### 14:10 13/12 – Kết quả vòng chung kết và vòng sàng lọc D2; chọn ứng viên tạm
+
+- Laptop chạy xong `chung_ket.py --only E8_64c,P5_64c,M16_64c` (D2, 40 epoch × 2 seed, PTQ/QAT8/QAT4, golden số nguyên) rồi
+  `thi_nghiem.py --round sang_loc_d2` (12 mạng, 20 epoch, D2) và `--doi-chieu sang_loc,sang_loc_d2`. Nhóm commit kết quả + log (`8715d28`).
+- **Chung kết** (test = hoang1910): M16_64c đúng test 82,7 / 82,3 / 82,5% (PTQ8 / QAT8 / QAT4), rủi ro 14,4 / 15,8 / 11,8%;
+  E8_64c 72,6 / 76,2 / 74,0%; P5_64c (seed 2) 76,3 / 75,7 / 72,7%. Hai seed lệch ≤ 0,4 điểm val.
+- **Quy tắc INT4**: M16 đạt (−0,2 điểm test, đọc sai 0,6% thấp nhất, 71,3 → 41,4 KB); E8 (−2,2) và P5 (−3,6) không đạt.
+- **Sàng lọc D2 so với D1** (cùng mọi thứ, chỉ khác dữ liệu): M16 +10,2 điểm (67,1 → 77,3%), M12 +8,3; E8 −1,4, P5 +1,1. Hạng 1 đổi từ E8
+  sang M16. Kết luận "rộng hơn không giúp" của vòng D1 không còn đúng khi có thêm dữ liệu → mọi bảng giữ cột Dữ liệu, chốt lại khi có D3.
+- Lớp khó nhất vẫn là 10.000 (M16 sàng lọc D2: 32%); 20.000 và 200.000 phụ thuộc màu (ảnh xám: 12%).
+- "Đọc được sau bỏ phiếu" chỉ 25–40% chuỗi val ở mức đọc sai ≤ 1%: thiết bị an toàn nhưng hay im lặng. Kỳ vọng dữ liệu tự quay nâng con số này
+  (cần đo, chưa có số).
+- **Quyết định tạm:** ứng viên chính `M16_64c_ck_w4f8` (QAT INT4), dự phòng `E8_64c_ck_q8`. Chốt sau khi huấn luyện lại trên D3.
+  Ước lượng phần cứng (chưa tổng hợp): M16 khoảng 9,4 ms conv @20 MHz với H2b 8 làn; INT4 trên LUT khoảng 5,9 nghìn LUT, INT8 trên DSP 72/80 DSP.
+- Biểu đồ: `ve_bieu_do.py` vẽ lại `bd_kien_truc` (D1 cạnh D2), `bd_tung_lop` (D2), thêm `bd_chung_ket` (đưa chú thích lên trên, không đè cột).
+  `documentation/12` mục 5 viết lại đầy đủ (5.1 kết quả, 5.2 D1 → D2, 5.3 quyết định).
+
+### 16:00 13/12 – Video đã về laptop; chuẩn bị huấn luyện D3
+
+- Mục 2.5 xong: 15 file zip (28 GiB) giải nén ra 125 video (28 GB) trong `data/class2_money/videos/LSI_tien/`; `tao_danh_sach.py` tạo
+  `danh_sach_to.csv` (54 dòng) và `danh_sach_buoi.csv` (3 dòng); `xu_ly_video.py --kiem-tra`: 125 tên đúng quy ước.
+- Mục 2.6a bắt đầu 15:57 trên laptop: `xu_ly_video.py --jobs 6`, log `~/xu_ly_video.log`.
+- `chung_ket.py` thêm `--name` và `--tag` để lượt D3 **không ghi đè** lượt D2 (`--name d3 --tag ck3` → `docs/chung_ket_d3.md`,
+  `model/chung_ket_d3.json`, mục "Chung kết D3" trong `results.md`, lượt chạy `<biến thể>_ck3`). Khi tập test có từ 2 nguồn, bảng có thêm
+  phần **theo từng nguồn test** (đúng, rủi ro, độ phủ ở cùng ngưỡng T) – D3 sẽ tách hoang1910 (khác người, khác camera) với tự quay.
+  Thử trên máy Claude với một nguồn test giả (T4, 1 epoch): chạy trọn, bảng từng nguồn đúng định dạng; kiểm tra rò rỉ của `data.py` bắt được
+  lần thử đầu (nguồn giả dùng chung mã tờ với monhauvd). Đã xóa dữ liệu thử.
+- `danh_dau_nen.py` mặc định dùng `M16_64c_ck` (tốt nhất vòng chung kết D2) thay cho `E8_64c_ck`.
+- Sửa lỗi `documentation/12`: patch 12 vô tình chép đôi nội dung chương (mục 1–5 xuất hiện hai lần); nay còn một bản.
+- Checklist: Phần 2 chia 2.6a/b/c; Phần 3 viết lại theo kế hoạch D3 (chung kết M16 + E8 trên D3, chốt mô hình, xuất `.mem`).
+
+### 16:10–17:30 13/12 – RTL H3: cả mạng chạy trên `money_core`, khớp golden từng bit
+
+- `rtl/fc_engine.v` (mới): tầng Linear, **một bộ nhân**, mỗi chu kỳ một tích x[i]·W[k][i]; địa chỉ trọng số chỉ cần tăng dần vì các hàng nằm
+  liền nhau. Khoảng 10,3 nghìn chu kỳ cho fc 1024 → 10 (khoảng 1% thời gian cả mạng).
+- `rtl/money_core.v` (mới): đọc `layers.mem` từng tầng, chạy `conv_engine` (type 0) hoặc `fc_engine` (type 1), hai bộ đệm feature map ping-pong
+  (tầng chẵn đọc A ghi B, tầng lẻ ngược lại), `argmax_margin` cho (lớp, margin). `w_base/9` tính bằng trừ dần (không cần bộ chia).
+- `model/export.py`: hàng trọng số fc trong `all_w.mem` được đệm 0 cho đủ bội số của 9 (1024 → 1026) để mỗi từ ROM 9 trọng số thuộc trọn một hàng.
+- `tb/tb_money_core.v` (mới): nạp ảnh, chạy cả mạng, so 10 logit + (lớp, margin). Kết quả với `E8_64c_rtl` (6 tầng): **8/8 ảnh PASS**,
+  10/10 logit khớp, 985.027 chu kỳ/ảnh (≈ 49 ms @20 MHz). `chay_tb.sh` thêm lint + mô phỏng cả mạng.
+- **Lỗi tài nguyên tìm thấy bằng yosys và đã sửa:** bản đầu cần **90 DSP48 (chip có 80)**: 7 DSP cho phép nhân tính địa chỉ trong `conv_engine`
+  và 9 DSP cho làn `mac9` riêng của fc. Sửa: `conv_engine` tính địa chỉ bằng bộ đếm + phép cộng (vẫn khớp golden cả 5 tầng), fc dùng 1 bộ nhân.
+  Sau sửa: 73 DSP, khoảng 2.900 LUT (20%), 2.130 FF, 24 RAMB36 (53%, chưa gồm ROM trọng số).
+- Rủi ro mới ghi nhận: **BRAM**. ROM trọng số M16 int8 thêm khoảng 16 RAMB36 → khoảng 40/45. Cách giảm: bộ đệm 16 KB (`ABITS = 14`), hoặc INT4.
+
+### 17:30 13/12 – Trích khung xong (mục 2.6a)
+
+- `xu_ly_video.py --jobs 6` trên laptop (15:57 → khoảng 17:30): **125/125 video, 54.168 khung** giữ trên 54.210 khung lấy (1 khung mỗi 3 khung gốc);
+  chỉ 0,1% bị bỏ vì mờ nhòe hẳn. Mỗi video 335–694 khung (một số video quay 60 khung/giây). Video nền: 362–387 khung mỗi video.
+- `danh_dau_nen.py` thêm báo cáo `model/out/danh_dau_nen.csv` và tóm tắt theo nhóm tờ (t01–t03, t04, t05–t06) và theo mệnh giá: trên các khung còn
+  nhãn tiền, mạng M16_64c_ck (chỉ học dữ liệu công khai D2) đọc đúng bao nhiêu, đọc ra mệnh giá khác bao nhiêu. Đây là số đo khoảng cách miền dữ liệu
+  (camera, cách giơ tờ của nhóm so với dữ liệu công khai) **trước** khi học video tự quay; so với kết quả sau khi học D3 để thấy dữ liệu tự quay giúp bao nhiêu.
+
+### 17:40 13/12 – Mạng chỉ học dữ liệu công khai đọc video của nhóm rất kém; đổi cách đánh dấu nền
+
+- `danh_dau_nen.py --run M16_64c_ck` trên 120 video có tiền (52.349 khung), mỗi khung một lần nhìn, chưa ngưỡng, chưa bỏ phiếu, trung bình theo video:
+  | Nhóm tờ | Đúng % | Đọc ra mệnh giá khác % | Số video |
+  |---|---|---|---|
+  | t01–t03 (train) | 41,3 | 44,5 | 65 |
+  | t04 (val) | 42,9 | 38,2 | 19 |
+  | t05–t06 (test, khu b02) | 34,2 | 47,1 | 36 |
+  Theo mệnh giá: 1.000 33%, 2.000 19%, 5.000 29%, 10.000 52%, 20.000 55%, 50.000 37%, 100.000 42%, 200.000 43%, 500.000 44%.
+- So với 82,7% trên bộ hoang1910 (cùng mạng): **khoảng cách miền dữ liệu rất lớn**. Camera của nhóm cố định, quay cả bàn tay và cảnh
+  (tờ chiếm phần nhỏ ô vuông giữa), tờ lật nhanh; dữ liệu công khai phần lớn chụp tờ to, rõ. Đây là lý do chính phải học video tự quay (D3),
+  và là số đo "trước" để so với kết quả "sau" khi học D3.
+- Đánh dấu nền tự động (chỉ 390 khung, 0,7%) **không đáng tin**: xem ảnh kiểm tra thấy khung trống (tường, ghế, đã cất tiền) ở cuối nhiều video
+  vẫn còn nhãn tiền, và một số khung có tờ rõ (ví dụ `2000_t04_b01_thang_ghe`, `50000_t04_b01_thang_tuong`) bị đánh dấu nhầm thành nền.
+  Mạng chưa từng thấy camera này nên không dùng để dán nhãn được.
+- Đổi cách: `model/soat_dau_cuoi.py` (mới) vẽ dải 12 ô đầu + 12 ô cuối của từng video (mỗi ô cách 5 khung, có số vị trí). Claude xem ảnh,
+  ghi bảng `cat_dau_cuoi.csv` (vị trí ô đầu tiên và ô cuối cùng còn thấy tờ). `--ghi` đổi đoạn trống thành **nền**, khung chuyển tiếp giữa ô trống
+  và ô có tờ thì **bỏ** (`bo_khung.txt`, không dùng để học); bản đánh dấu tự động được đổi tên `khong_co_to_tu_dong.txt` (giữ lại, không xóa).
+  `prepare_single.py` đọc thêm `bo_khung.txt`.
+- Giới hạn còn lại (ghi vào báo cáo): khung giữa video lúc tờ lật ra ngoài khung hình vẫn mang nhãn tiền (không soát từng khung).
+
+### 18:10–19:00 13/12 – Soát tay đầu/cuối 120 video; phát hiện một video trùng
+
+- Claude xem 12 ảnh soát (`soat_dau_cuoi.py --ve`; mỗi video 12 ô đầu + 12 ô cuối, cách 5 khung), phóng to phần đuôi từng ảnh để xem kỹ.
+  Kết quả ghi ở `model/cat_dau_cuoi.csv` (có cột ghi chú lý do):
+  - **Đầu video:** gần như mọi video bắt đầu khi tờ đã trong khung; chỉ 4 video có đoạn đầu trống
+    (`10000_t05_bancong`, `2000_t01_tuong`, `500000_t03_tuong`, `50000_t01_tuong`).
+  - **Cuối video:** 41 video có đoạn cuối trống (ghế, tường trống, chỉ còn cánh tay, đi lại tắt máy) – đúng như nhóm báo khi quay.
+  - Tổng: **43/120 video** có sửa; **320 khung đổi thành nền**, **180 khung chuyển tiếp bỏ** (không chắc).
+  - Nguyên tắc: chỉ cắt khi chắc chắn không thấy tờ; khung có một mẩu tờ ở mép khung được giữ nhãn tiền (vẫn là tờ thật). Khi đoạn cuối có mẩu tờ ở mép
+    mà phần lớn là cảnh trống (ví dụ `500000_t06_b02_thang_bep` khung 397), chấp nhận đổi thành nền: im lặng khi tờ gần như ra khỏi khung là hành vi an toàn.
+- **Video trùng:** `20000_t05_b02_thang_bep` và `20000_t06_b02_thang_bep` **giống hệt nhau** (cùng 222.857.064 byte trên Drive, cùng 370 khung, ảnh soát
+  trùng từng ô). Khi sửa video 1 MB bị hỏng lúc chiều, video tờ t06 đã được tải lên lại dưới tên t05. So kích thước cả 125 video trên Drive: chỉ có cặp này trùng.
+  Xử lý: tạm cất thư mục khung của `20000_t05_b02_thang_bep` ra ngoài `frames/` (không dùng); tập test thiếu một video tờ 20.000 t05 ở bếp cho tới khi quay lại.
+- Giới hạn còn lại: khung giữa video lúc tờ lật ra khỏi khung hình vẫn mang nhãn tiền (không soát từng khung; ước lượng từ ảnh soát: ít).
+
+### 18:45 13/12 – Dữ liệu D3 xong; bắt đầu vòng chung kết D3
+
+- Video trùng `20000_t05_b02_thang_bep`: nhóm quyết định **bỏ**, không quay lại (tập test tự quay còn 35 video tiền + 2 video nền).
+- `prepare_single.py`: `split.csv` cho 124 video; `single.npz` **53.618 khung** (320 khung nền từ bảng cắt, 180 khung bỏ).
+- `data.py` với 6 nguồn (D3): **89.630 khung**; train 51.758 / val 13.793 / test 24.079. Mỗi mệnh giá có 4.672–5.899 khung train, nền 4.115.
+  Test gồm khu `b02` của nhóm (bếp 6.733 + ban công 13.407 khung, kể cả nền) và hoang1910. **Kiểm tra rò rỉ: không có.**
+- 18:43: `chung_ket.py --only M16_64c,E8_64c --name d3 --tag ck3` chạy trên laptop (2 seed × 40 epoch + QAT INT8 + QAT INT4 mỗi mạng).
+  Ước lượng từ vòng sàng lọc D2 (M16: 0,8 phút/epoch với khoảng 36 nghìn khung): khoảng 6–8 tiếng.
+
+### 21:30 13/12 – Chung kết D3 lỗi lúc bắt đầu; sửa `train.py`
+
+- `~/chung_ket_d3.log` dừng ở lỗi `_pickle.UnpicklingError: pickle data was truncated` trong `multiprocessing/forkserver.py` (worker của DataLoader).
+- Nguyên nhân: laptop dùng **Python 3.14**, bản này đổi cách tạo tiến trình con mặc định trên Linux từ `fork` sang `forkserver`. Với `forkserver`,
+  mỗi worker nhận bản sao của cả tập ảnh qua pickle; D3 (khoảng 52 nghìn ảnh train 96×96×3 ≈ 1,4 GB) nhân với số worker vượt RAM của WSL
+  (khoảng 7,3 GB) nên dữ liệu gửi sang bị cắt. Với D2 (ít hơn 2,5 lần) chưa lộ lỗi.
+- Sửa: `DataLoader(..., multiprocessing_context="fork")` trên Linux – worker dùng chung bộ nhớ với tiến trình chính (copy-on-write), không chép dữ liệu.
+  Thử trên máy Claude (Python 3.13, 2 worker): chạy bình thường. Chạy lại vòng chung kết D3 từ đầu.
+
+### 06:10 14/12 – Kết quả chung kết D3: hoang1910 tăng, video tự quay ở khu mới vẫn rất thấp
+
+- `chung_ket.py --only M16_64c,E8_64c --name d3 --tag ck3` chạy xong (khoảng 21:35 → 03:00). Kết quả đã commit (`dc4ac17`), bảng tự sinh `docs/chung_ket_d3.md`.
+- Đúng val (float) theo seed: M16 76,7 / 77,7% (chọn seed 2); E8 70,2 / 69,4%. Val nay gồm cả video tự quay (tờ t04, khu b01) nên thấp hơn D2.
+- **Test theo từng nguồn** (golden số nguyên, mỗi khung một lần nhìn):
+  | Mạng | Bản | hoang1910: đúng % (rủi ro %) | Tự quay khu b02: đúng % (rủi ro %) |
+  |---|---|---|---|
+  | M16 | PTQ int8 | **86,5** (6,1) | **38,9** (41,0) |
+  | M16 | QAT int8 | 85,6 (6,5) | 38,6 (46,9) |
+  | M16 | QAT int4 | 85,3 (5,7) | 38,3 (44,4) |
+  | E8 | PTQ int8 | 81,4 (9,9) | 32,4 (33,2) |
+  | E8 | QAT int8 | 81,3 (8,7) | 31,4 (30,9) |
+  | E8 | QAT int4 | 75,5 (14,2) | 27,6 (28,0) |
+- Đọc kết quả:
+  1. Thêm video tự quay **không làm hại** bộ hoang1910, còn tăng (M16 PTQ 82,7 → 86,5%).
+  2. Video tự quay ở **khu mới** (bếp, ban công; tờ t05–t06) chỉ 38,9%, nhích rất ít so với 34,2% khi chưa học (mục 17:40 13/12), dù train có 3 tờ
+     mỗi mệnh giá × 3 vị trí ở khu b01. **Rủi ro 41%** ở ngưỡng chọn trên val: ngưỡng không chuyển được sang khu mới. Đây là vấn đề chính hiện nay.
+  3. M16 vẫn hơn E8 ở mọi cột; INT4 của M16 vẫn đạt quy tắc so với int8 (hoang −0,3 điểm, tự quay −0,3 điểm).
+- Giả thuyết cần kiểm (chưa kết luận): (a) ánh sáng/màu ở bếp, ban công (ngoài trời, ngược sáng) khác khu b01 trong nhà; (b) mạng học thuộc cảnh nền
+  của khu b01 thay vì tờ tiền (tờ chiếm phần nhỏ ô vuông giữa); (c) khung val tự quay lấy từ chính khu b01 nên chọn ngưỡng quá lạc quan.
+- Bước tiếp: `model/phan_tich.py` (mới) – bảng đúng % theo (tập, nguồn, điều kiện), theo mệnh giá trên tự quay, màu/độ sáng trung bình từng điều kiện,
+  ma trận nhầm lẫn tự quay val/test, và ảnh 48 khung đọc sai (không commit) để xem bằng mắt.
+
+### 06:40 14/12 – Phân tích lỗi M16_64c_ck3_s2: mạng dựa vào CẢNH NỀN, không chỉ tờ tiền
+
+`docs/phan_tich_M16_64c_ck3_s2.md` (float, mỗi khung một lần nhìn), ma trận nhầm lẫn `model/figures/nham_M16_64c_ck3_s2_single_{val,test}.png`,
+và 48 khung đọc sai (ảnh của nhóm, không commit). Kết quả chính:
+
+| Tập (tự quay) | Điều kiện | Đúng % | Đọc ra mệnh giá khác % (khung có tiền) | Khung nền đoán đúng % |
+|---|---|---|---|---|
+| val (tờ t04, khu b01) | ghế | 70,5 | 29,3 | 100 |
+| val | tối | 86,6 | 12,4 | 100 |
+| val | tường | 61,2 | 38,7 | 100 |
+| test (tờ t05–t06, khu b02) | bếp | 48,5 | 45,0 | 59,0 |
+| test | **ban công** | **32,9** | 53,5 | **2,7** |
+
+1. **Màu/độ sáng trung bình không lệch nhiều** giữa các khu (R−B từ +25 đến +47 ở train, +29 và +34 ở test; độ sáng 100–178) → giả thuyết
+   "lệch ánh sáng" không phải nguyên nhân chính.
+2. **Cảnh nền mới làm hỏng**: ở ban công, khung KHÔNG có tiền chỉ được đoán đúng là nền 2,7% (cây xanh, đồ phơi màu). Ma trận nhầm lẫn test: cột
+   **100.000 (tờ màu xanh lá)** hút khung của mọi lớp (547–838 khung mỗi lớp), nền bị đoán thành 1.000 (390 khung). Ảnh lỗi: hầu hết là ban công
+   nhiều cây xanh, tờ nhỏ, nghiêng, mờ do lật nhanh. Tờ chỉ chiếm phần nhỏ ô vuông giữa nên màu cảnh nền lấn át màu tờ (học "lối tắt").
+3. **Ngay cùng khu b01, tờ mới (t04) chỉ đúng 61–87%**: nhầm giữa các tờ giống màu (1.000 ↔ 2.000, 20.000 → 5.000, 50.000 → 2.000/1.000/10.000).
+   Train chỉ có 3 tờ thật mỗi mệnh giá → mạng nhớ từng tờ cụ thể.
+4. Hệ quả: chọn ngưỡng trên val (khu cũ) không giữ được rủi ro ở khu mới (rủi ro 41%). Ngày thi là khu hoàn toàn mới → phải giải quyết trước khi chốt mạng.
+
+Hướng xử lý (để nhóm chọn, xem trao đổi 14/12):
+- **A. Cố định cảnh đọc ("hộp đọc tiền")**: camera nhìn vào một khay/hộp có nền trơn và đèn LED cố định, người dùng đặt hoặc đưa tờ vào đúng chỗ. Cảnh nền và ánh
+  sáng luôn như nhau ở mọi nơi → bỏ được nguyên nhân 2; tờ chiếm gần hết khung. Nhiều thiết bị đọc tiền cho người khiếm thị cũng dùng khe/khay.
+  Cần quay lại dữ liệu trong hộp (nhanh vì cảnh cố định).
+- **B. Giữ cách cầm tay, tăng đa dạng dữ liệu**: quay thêm nhiều khu (ngoài trời, cây xanh, nền màu) và nhiều tờ hơn mỗi mệnh giá; tăng cường dữ liệu dán
+  nền ngẫu nhiên. Tốn công quay, kết quả ở khu lạ khó bảo đảm.
+- **C. Cắt sát tờ trước khi phân loại** (dùng bộ tìm tờ L8 của chế độ 2): giảm phần cảnh nền trong ảnh vào; phải chạy thêm một mạng trên FPGA, và bộ tìm tờ
+  cũng chưa học camera này.
+
+### 06:50 14/12 – Nhóm chọn hướng C: tìm tờ → cắt sát → phân loại
+
+- Quyết định của nhóm: **hướng C**. Chế độ 1 cũng đi qua bộ tìm tờ L8 (đã có cho chế độ 2): L8 tìm tâm và cỡ tờ trên ảnh 96×96 xám, Pi cắt ô vuông
+  sát tờ từ khung gốc, bộ phân loại chỉ thấy tờ (ít cảnh nền). Trên FPGA, cùng một lõi `money_core` chạy hai mạng nối tiếp (hai bảng `layers.mem`).
+- Vướng mắc: khung tự quay chưa có HỘP quanh tờ (53 nghìn khung, không gắn tay được). Cách làm: **giáo viên YOLOv8n một lớp "tờ"** học trên bộ
+  công khai có hộp (monhauvd, blindtrix; không dùng hoang1910 vì là test), khởi tạo từ bản học sẵn COCO. Giáo viên chỉ dùng để gắn nhãn, không chạy trên
+  thiết bị. Sau đó người soát ảnh hộp, rồi L8 và bộ phân loại học trên hộp đó.
+- `model/tim_to_yolo.py` (mới): `--tao` (bộ YOLO một lớp, 10% ảnh gốc làm val, theo khóa ảnh gốc để bản tăng cường không lọt sang val), `--hoc`
+  (YOLOv8n, CPU, imgsz 320, 30 epoch), `--gan-nhan` (hộp tin cậy cao nhất mỗi khung → `frames/hop_giao_vien.csv`; in tỉ lệ khung có tiền tìm được hộp và
+  khung nền bị báo có hộp), `--xem` (ảnh soát khung val/test tự quay kèm hộp). Thử trọn trên máy Claude với monhauvd, 1 epoch: chạy đúng (số liệu thử không có ý nghĩa).
+
+### 14:00–15:30 14/12 – Giáo viên YOLO đang học; viết sẵn bước 3.2c, 3.2d
+
+- Laptop: `tim_to_yolo.py --tao` → bộ YOLO một lớp 11.095 ảnh train / 1.215 ảnh val (monhauvd + blindtrix); `--hoc` đang chạy (30 epoch).
+- `model/prepare_hop.py` (mới): từ khung tự quay + hộp giáo viên (conf ≥ 0,4) tạo
+  - `multi/single.npz` cho L8: cả khung 96×96 + hộp, 1 khung mỗi 2 khung; khung có tiền mà giáo viên không thấy hộp thì bỏ; khung nền giữ, không hộp.
+    `prepare_multi.load()` tự gộp nguồn này (nên `finder.py train` học luôn khung tự quay).
+  - `cat/single.npz` cho bộ phân loại: ô cắt sát tờ (cạnh = 1,15 × cạnh dài hộp, như ảnh cắt của các bộ công khai); khung nền → một ô ngẫu nhiên
+    30–80% khung. Đặt trong thư mục con `cat/` để không tự lẫn vào "mọi nguồn" cùng `single.npz`.
+- `config.DATA_VERSIONS`: thêm **D4** = D3 nhưng khung tự quay ở dạng cắt sát tờ (`cat/single`).
+- `model/doc_mot_to.py` (mới): chấm chế độ 1 trọn chuỗi trên video tự quay theo 3 cách cùng một bộ khung: `thang` (phân loại ô vuông giữa – cách cũ),
+  `chuoi` (L8 → tờ lớn nhất → cắt từ khung 256×256 → phân loại; L8 không thấy tờ → im lặng), `hop_gv` (cắt theo hộp giáo viên: trần trên khi tìm tờ
+  hoàn hảo). Bảng theo điều kiện quay: đúng %, đọc ra mệnh giá khác %, khung nền đúng %, độ phủ và rủi ro ở ngưỡng T, tỉ lệ thấy tờ.
+- Thử trọn chuỗi trên máy Claude bằng dữ liệu giả (ảnh monhauvd đặt tên như video tự quay, hộp giả): `prepare_hop` → `finder.py train --tag tq` (1 epoch)
+  → `train.py --sources pub_monhauvd,cat/single` (1 epoch) → `doc_mot_to.py`: chạy đúng (số liệu thử không có ý nghĩa).
+
+### 19:00 14/12 – Giáo viên YOLO xong; soát hộp; lọc hộp nhỏ
+
+- `tim_to_yolo.py --hoc --epochs 12 --imgsz 256` (lần đầu 30 epoch ở 320 quá chậm, khoảng 13 phút/epoch, dừng và chạy lại): val của bộ công khai
+  **P 0,974, R 0,974, mAP50 0,987, mAP50-95 0,837** (1.215 ảnh, 1.873 tờ).
+- `--gan-nhan` (conf ≥ 0,25) trên khung tự quay: khung có tiền tìm được hộp **40.157/51.659 (77,7%)**; khung nền bị báo có hộp **1.689/2.139 (79,0%)**.
+- Soát 120 khung val/test kèm hộp (`giao_vien_01–02.jpg`):
+  - Tờ to, phẳng, rõ: hộp sát và đúng (phần lớn khung ở khu b01).
+  - Lỗi hay gặp: (1) hộp nhỏ trên **nhãn dán tủ lạnh** ở bếp và vật nhỏ ở mép khung (giải thích tỉ lệ báo nhầm cao ở khung nền); (2) tờ mờ, gập, nghiêng mạnh
+    → không có hộp; (3) vài hộp to ôm cả tay lẫn tờ khi tờ sát camera.
+- `prepare_hop.py`: thêm `--canh-min 0.25` – bỏ hộp có cạnh dài < 1/4 cạnh khung (tờ thật trong khung tự quay không nhỏ như vậy) cùng với conf ≥ 0,4.
+  Hộp giáo viên trên khung NỀN không dùng (khung nền luôn là "không có tờ").
+- Lưu ý khi đọc kết quả D4: phần test tự quay của `cat/single` cắt theo hộp giáo viên (gần "tìm tờ hoàn hảo"); con số thật của thiết bị là cột `chuoi`
+  của `doc_mot_to.py` (cắt theo L8).
+
