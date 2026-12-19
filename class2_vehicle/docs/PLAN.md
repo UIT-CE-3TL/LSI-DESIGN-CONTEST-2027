@@ -15,7 +15,8 @@ Vai trò: **A** dữ liệu và mô hình · **B** RTL · **C** tích hợp Pi v
 - [ ] Quay video ở 2–3 cầu vượt/tầng cao (cả nhóm)
 - [x] Tải 21 video Pexels (`VIDEO_VA_GAN_NHAN.md` mục 7) về `data/class2/videos_web/` (A)
 - [x] Công cụ gán nhãn sơ bộ `prelabel.py`: YOLO có sẵn tự đánh dấu tâm xe, người sửa lại bằng `label_points.py` (thêm đổi loại xe, đánh dấu ảnh đã xem) (A)
-- [ ] Trích khung 21 video Pexels, gán sơ bộ, sửa tập test `test_pexels_media` trước (`VIDEO_VA_GAN_NHAN.md` mục 4) (cả nhóm)
+- [x] Trích khung 21 video Pexels (38 khung test, 207 khung huấn luyện), gán sơ bộ, sửa xong tập test `test_pexels_media` (09/12)
+- [ ] Sửa nhãn 207 khung huấn luyện Pexels (`$F/pexels`), chia cho cả nhóm, rồi chuyển `--name pexels_web --view top --tile 720 --point-size 60`
 - [ ] Trích khung + gán nhãn tâm xe bằng `label_points.py`: phần huấn luyện + tập test `test_...` khoảng 150 khung (cả nhóm)
 - [ ] Trình bày lộ trình với thầy Khải
 - [ ] Hỏi BTC: cách dự thi (chỉ nộp báo cáo trước 31/01?), đề tài có hợp lệ cho Class 2 không, Class 2 chấm thế nào, cách demo khi thi hybrid, ý nghĩa jumper JP9/JP11 (C) – Email 2 song ngữ trong `EMAIL_MAU.md`
@@ -33,7 +34,7 @@ Vai trò: **A** dữ liệu và mô hình · **B** RTL · **C** tích hợp Pi v
 - [x] Chạy `thi_nghiem.py`: 96/128, F8/F16, `--balance` (A) – xong tối 08/12, kết quả trong `NHAT_KY.md`
 - [x] Huấn luyện lại với VisDrone train + COCO train (qua đêm 08/12): F8_96g F1 0,409, F16_96g F1 0,437, kết quả trong `NHAT_KY.md` (A)
 - [ ] Thêm UVH-26: F8_96g `--tag uvh` và `--oversample 3 --tag uvh_os3`, so trên cùng tập test (A)
-- [ ] Chốt F8 hay F16 trên tập test Việt Nam `test_pexels_media` (A)
+- [ ] Chốt F8 hay F16 trên tập test Việt Nam `test_pexels_media` (A) – 09/12: F16 0,506 so với F8 0,453 (xe máy 0,234 so với 0,066); chờ kết quả F8_uvh
 - [ ] Chấm trên tập test giống cảnh demo: `evaluate.py --sources test_...` (A)
 - [ ] Dò `--obj-weight`; thử `--oversample` cho xe buýt/xe tải (`--balance` đã thử, không giúp) (A)
 - [ ] Thử vùng quan sát (`--roi`) trên ảnh camera giao thông (A)

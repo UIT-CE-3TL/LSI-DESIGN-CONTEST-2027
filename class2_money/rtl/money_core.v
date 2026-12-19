@@ -1,0 +1,150 @@
+// money_core: chạy CẢ MẠNG phân loại (H3, documentation/14 mục 4) theo bảng mô tả tầng layers.mem của export.py.
+//
+// Gồm: hai bộ đệm feature map A/B (ping-pong, mỗi bộ 2^ABITS byte), conv_engine (tầng type 0), fc_engine (tầng type 1),
+// argmax_margin (lớp + margin). Ảnh vào được ghi vào bộ đệm A qua cổng img_* (thứ tự kênh, hàng, cột: c*S*S + h*S + w).
+// Tầng thứ i đọc bộ đệm (i chẵn: A, i lẻ: B) và ghi sang bộ đệm còn lại. Tầng fc đọc trực tiếp bộ đệm của nó (vector đã trải
+// phẳng sẵn theo (kênh, hàng, cột) vì conv_engine ghi đúng thứ tự đó).
+//
+// Định dạng số: như golden_int.py (uint8 activation, trọng số WBITS bit, bias/tích lũy/logit int32, margin 32 bit không dấu).
+// Bộ nhớ ngoài (ROM trọng số, ROM bias, ROM bảng mô tả tầng): đọc đồng bộ, trễ 1 chu kỳ.
+//   desc: 9 từ 16 bit mỗi tầng: type, in_ch, out_ch, in_size, pool, shift, wbits, w_base, b_base (export.py, layers.mem)
+// Bản này: mọi tầng cùng WBITS (int8). Mạng trộn int4/int8 (w4f8) làm ở H6.
+module money_core #(
+    parameter PAR    = 8,
+    parameter WBITS  = 8,
+    parameter CMAX   = 64,
+    parameter ABITS  = 15          // bộ đệm 32 KB mỗi bộ (đủ cho ảnh 3×64×64 và conv1 16×32×32 của M16)
+) (
+    input  wire                   clk,
+    input  wire                   rst_n,
+    // nạp ảnh vào bộ đệm A
+    input  wire                   img_we,
+    input  wire [ABITS-1:0]       img_addr,
+    input  wire [7:0]             img_data,
+    // điều khiển
+    input  wire                   start,
+    input  wire [3:0]             n_layers,       // số tầng trong layers.mem (E8: 6)
+    output reg                    busy,
+    output reg                    done,           // xung 1 chu kỳ khi có kết quả (res_cls, res_margin giữ tới lần chạy sau)
+    // kết quả
+    output reg  [3:0]             res_cls,
+    output reg  [31:0]            res_margin,
+    output wire                   logit_valid,    // 10 logit (để kiểm thử / bộ tìm tờ)
+    output wire signed [31:0]     logit,
+    // ROM ngoài
+    output reg  [7:0]             desc_addr,
+    input  wire [15:0]            desc_data,
+    output wire [15:0]            w_addr,
+    input  wire [9*WBITS-1:0]     w_data,
+    output wire [15:0]            b_addr,
+    input  wire signed [31:0]     b_data
+);
+    // ---------------- đọc bảng mô tả tầng ----------------
+    localparam S_IDLE = 3'd0, S_DESC = 3'd1, S_RUN = 3'd2, S_WAIT = 3'd3, S_NEXT = 3'd4, S_RES = 3'd5, S_W9 = 3'd6;
+    reg [2:0]  st;
+    reg [3:0]  li;                      // tầng đang chạy
+    reg [3:0]  dk;                      // bước đọc mô tả 0..10
+    reg [15:0] f [0:8];                 // 9 trường mô tả của tầng li
+    reg        dpend, dpend2;
+    reg [3:0]  dk_d, dk_d2;
+
+    wire is_conv = (f[0] == 16'd0);
+    wire use_b   = li[0];               // tầng lẻ đọc B, ghi A
+
+    // ---------------- hai bộ đệm (đọc đồng bộ, trễ 1 chu kỳ) ----------------
+    reg [7:0] buf_a [0:(1<<ABITS)-1];
+    reg [7:0] buf_b [0:(1<<ABITS)-1];
+    reg [7:0] qa, qb;
+    /* verilator lint_off UNUSEDSIGNAL */            // bộ đệm chỉ dùng ABITS bit thấp của địa chỉ 17 bit
+    wire [16:0] cv_raddr, fc_raddr, cv_waddr;
+    /* verilator lint_on UNUSEDSIGNAL */
+    wire        cv_we;
+    wire [7:0]  cv_wdata;
+    wire [ABITS-1:0] raddr = is_conv ? cv_raddr[ABITS-1:0] : fc_raddr[ABITS-1:0];
+    always @(posedge clk) begin
+        qa <= buf_a[raddr];
+        qb <= buf_b[raddr];
+        if (img_we && !busy)      buf_a[img_addr] <= img_data;
+        else if (cv_we && use_b)  buf_a[cv_waddr[ABITS-1:0]] <= cv_wdata;
+        if (cv_we && !use_b)      buf_b[cv_waddr[ABITS-1:0]] <= cv_wdata;
+    end
+    wire [7:0] rdata = use_b ? qb : qa;
+
+    // ---------------- hai bộ tính ----------------
+    reg  [15:0] wbase9;                               // w_base/9 (w_base luôn chia hết cho 9, export.py), tính bằng trừ dần
+    reg  [15:0] wrem;
+    reg         cv_start, fc_start;
+    wire        cv_done, fc_done;
+    wire [15:0] cv_waddr16, fc_waddr16, cv_baddr, fc_baddr;
+    wire        fc_lv, fc_lf;
+    wire signed [31:0] fc_logit;
+    conv_engine #(.PAR(PAR), .WBITS(WBITS), .CMAX(CMAX)) u_conv (
+        .clk(clk), .rst_n(rst_n), .start(cv_start), .c_in(f[1][7:0]), .c_out(f[2][7:0]), .size(f[3][7:0]), .pool(f[4][0]),
+        .shift(f[5][4:0]), .w_word(wbase9), .b_base(f[8]), .done(cv_done),
+        .fin_addr(cv_raddr), .fin_data(rdata), .w_addr(cv_waddr16), .w_data(w_data), .b_addr(cv_baddr), .b_data(b_data),
+        .fout_we(cv_we), .fout_addr(cv_waddr), .fout_data(cv_wdata));
+    fc_engine #(.WBITS(WBITS)) u_fc (
+        .clk(clk), .rst_n(rst_n), .start(fc_start), .n_in(f[1]), .n_out(f[2][7:0]), .w_word(wbase9), .b_base(f[8]),
+        .done(fc_done), .x_addr(fc_raddr), .x_data(rdata), .w_addr(fc_waddr16), .w_data(w_data), .b_addr(fc_baddr),
+        .b_data(b_data), .logit_valid(fc_lv), .logit_first(fc_lf), .logit(fc_logit));
+    assign w_addr = is_conv ? cv_waddr16 : fc_waddr16;
+    assign b_addr = is_conv ? cv_baddr : fc_baddr;
+    assign logit_valid = fc_lv;
+    assign logit = fc_logit;
+
+    wire        a_valid;
+    wire [3:0]  a_cls;
+    wire [31:0] a_margin;
+    reg         got;                                  // đã có kết quả của lần chạy này
+    argmax_margin #(.N_CLASS(10)) u_arg (.clk(clk), .rst_n(rst_n), .in_valid(fc_lv), .in_first(fc_lf), .logit(fc_logit),
+        .out_valid(a_valid), .cls(a_cls), .margin(a_margin));
+
+    // ---------------- điều khiển tầng ----------------
+    integer i;
+    always @(posedge clk) begin
+        if (!rst_n) begin
+            st <= S_IDLE; busy <= 1'b0; done <= 1'b0; li <= 0; dk <= 0; desc_addr <= 0;
+            dpend <= 1'b0; dpend2 <= 1'b0; dk_d <= 0; dk_d2 <= 0; cv_start <= 1'b0; fc_start <= 1'b0;
+            got <= 1'b0; res_cls <= 4'd0; res_margin <= 32'd0; wbase9 <= 16'd0; wrem <= 16'd0;
+            for (i = 0; i < 9; i = i + 1) f[i] <= 16'd0;
+        end else begin
+            done <= 1'b0; cv_start <= 1'b0; fc_start <= 1'b0;
+            dpend2 <= dpend; dk_d2 <= dk_d; dpend <= 1'b0;
+            if (dpend2) f[dk_d2] <= desc_data;
+            if (a_valid) begin res_cls <= a_cls; res_margin <= a_margin; got <= 1'b1; end
+            case (st)
+            S_IDLE: if (start) begin busy <= 1'b1; got <= 1'b0; li <= 0; dk <= 0; st <= S_DESC; end
+
+            S_DESC: begin                       // đọc 9 trường của tầng li (dữ liệu về sau 2 chu kỳ)
+                if (dk < 4'd9) begin
+                    /* verilator lint_off WIDTHTRUNC */
+                    desc_addr <= {4'd0, li} * 8'd9 + {4'd0, dk};
+                    /* verilator lint_on WIDTHTRUNC */
+                    dpend <= 1'b1; dk_d <= dk; dk <= dk + 1;
+                end else if (dk < 4'd11) dk <= dk + 1;   // chờ 2 trường cuối về
+                else begin wbase9 <= 16'd0; wrem <= f[7]; st <= S_W9; end
+            end
+
+            S_W9: begin                         // w_base/9 không cần bộ chia: trừ 9 mỗi chu kỳ (≤ khoảng 4 nghìn chu kỳ/tầng)
+                if (wrem >= 16'd9) begin wrem <= wrem - 16'd9; wbase9 <= wbase9 + 16'd1; end
+                else st <= S_RUN;
+            end
+
+            S_RUN: begin
+                if (is_conv) cv_start <= 1'b1; else fc_start <= 1'b1;
+                st <= S_WAIT;
+            end
+
+            S_WAIT: if (cv_done || fc_done) st <= S_NEXT;
+
+            S_NEXT: begin
+                if (li == n_layers - 1) st <= S_RES;
+                else begin li <= li + 1; dk <= 0; st <= S_DESC; end
+            end
+
+            S_RES: if (got) begin done <= 1'b1; busy <= 1'b0; st <= S_IDLE; end
+            default: st <= S_IDLE;
+            endcase
+        end
+    end
+endmodule

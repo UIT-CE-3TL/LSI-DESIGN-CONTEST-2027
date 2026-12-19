@@ -1,0 +1,540 @@
+>> /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/train.py --arch E8 --img 64 --epochs 40 --tag ck --seed 2027
+Lượt chạy E8_64c_ck: nguồn ['pub_anh10010', 'pub_blindtrix', 'pub_hoang1910', 'pub_monhauvd', 'pub_trongdat102'], train 25904 / val 6169 / test 3939 khung
+E8_64c_ck epoch   1  loss 2.1738  đúng train 0.252  đúng val 0.261  *lưu
+E8_64c_ck epoch   2  loss 2.0046  đúng train 0.305  đúng val 0.353  *lưu
+E8_64c_ck epoch   3  loss 1.8692  đúng train 0.350  đúng val 0.364  *lưu
+E8_64c_ck epoch   4  loss 1.7103  đúng train 0.399  đúng val 0.418  *lưu
+E8_64c_ck epoch   5  loss 1.4878  đúng train 0.474  đúng val 0.330
+E8_64c_ck epoch   6  loss 1.3248  đúng train 0.530  đúng val 0.532  *lưu
+E8_64c_ck epoch   7  loss 1.2113  đúng train 0.570  đúng val 0.434
+E8_64c_ck epoch   8  loss 1.1334  đúng train 0.598  đúng val 0.441
+E8_64c_ck epoch   9  loss 1.0586  đúng train 0.625  đúng val 0.502
+E8_64c_ck epoch  10  loss 1.0128  đúng train 0.648  đúng val 0.599  *lưu
+E8_64c_ck epoch  11  loss 0.9733  đúng train 0.663  đúng val 0.659  *lưu
+E8_64c_ck epoch  12  loss 0.9170  đúng train 0.682  đúng val 0.728  *lưu
+E8_64c_ck epoch  13  loss 0.8878  đúng train 0.692  đúng val 0.633
+E8_64c_ck epoch  14  loss 0.8535  đúng train 0.703  đúng val 0.761  *lưu
+E8_64c_ck epoch  15  loss 0.8220  đúng train 0.714  đúng val 0.748
+E8_64c_ck epoch  16  loss 0.7990  đúng train 0.727  đúng val 0.690
+E8_64c_ck epoch  17  loss 0.7775  đúng train 0.735  đúng val 0.741
+E8_64c_ck epoch  18  loss 0.7633  đúng train 0.740  đúng val 0.783  *lưu
+E8_64c_ck epoch  19  loss 0.7350  đúng train 0.749  đúng val 0.778
+E8_64c_ck epoch  20  loss 0.7186  đúng train 0.756  đúng val 0.779
+E8_64c_ck epoch  21  loss 0.7164  đúng train 0.759  đúng val 0.716
+E8_64c_ck epoch  22  loss 0.6996  đúng train 0.763  đúng val 0.767
+E8_64c_ck epoch  23  loss 0.6667  đúng train 0.773  đúng val 0.803  *lưu
+E8_64c_ck epoch  24  loss 0.6650  đúng train 0.774  đúng val 0.802
+E8_64c_ck epoch  25  loss 0.6520  đúng train 0.779  đúng val 0.804  *lưu
+E8_64c_ck epoch  26  loss 0.6290  đúng train 0.785  đúng val 0.838  *lưu
+E8_64c_ck epoch  27  loss 0.6218  đúng train 0.788  đúng val 0.836
+E8_64c_ck epoch  28  loss 0.6095  đúng train 0.793  đúng val 0.834
+E8_64c_ck epoch  29  loss 0.5965  đúng train 0.801  đúng val 0.826
+E8_64c_ck epoch  30  loss 0.5784  đúng train 0.802  đúng val 0.845  *lưu
+E8_64c_ck epoch  31  loss 0.5908  đúng train 0.803  đúng val 0.850  *lưu
+E8_64c_ck epoch  32  loss 0.5860  đúng train 0.803  đúng val 0.861  *lưu
+E8_64c_ck epoch  33  loss 0.5684  đúng train 0.810  đúng val 0.860
+E8_64c_ck epoch  34  loss 0.5664  đúng train 0.809  đúng val 0.859
+E8_64c_ck epoch  35  loss 0.5560  đúng train 0.817  đúng val 0.863  *lưu
+E8_64c_ck epoch  36  loss 0.5516  đúng train 0.816  đúng val 0.857
+E8_64c_ck epoch  37  loss 0.5565  đúng train 0.814  đúng val 0.863
+E8_64c_ck epoch  38  loss 0.5576  đúng train 0.812  đúng val 0.862
+E8_64c_ck epoch  39  loss 0.5409  đúng train 0.819  đúng val 0.860
+E8_64c_ck epoch  40  loss 0.5407  đúng train 0.820  đúng val 0.863
+
+✓ Xong E8_64c_ck: đúng val tốt nhất 0.863. Checkpoint: model/checkpoints/E8_64c_ck.pt
+>> /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/train.py --arch E8 --img 64 --epochs 40 --tag ck_s2 --seed 2028
+Lượt chạy E8_64c_ck_s2: nguồn ['pub_anh10010', 'pub_blindtrix', 'pub_hoang1910', 'pub_monhauvd', 'pub_trongdat102'], train 25904 / val 6169 / test 3939 khung
+E8_64c_ck_s2 epoch   1  loss 2.1591  đúng train 0.250  đúng val 0.250  *lưu
+E8_64c_ck_s2 epoch   2  loss 2.0084  đúng train 0.301  đúng val 0.323  *lưu
+E8_64c_ck_s2 epoch   3  loss 1.8284  đúng train 0.359  đúng val 0.326  *lưu
+E8_64c_ck_s2 epoch   4  loss 1.6320  đúng train 0.426  đúng val 0.453  *lưu
+E8_64c_ck_s2 epoch   5  loss 1.4307  đúng train 0.493  đúng val 0.555  *lưu
+E8_64c_ck_s2 epoch   6  loss 1.2793  đúng train 0.545  đúng val 0.547
+E8_64c_ck_s2 epoch   7  loss 1.1772  đúng train 0.587  đúng val 0.605  *lưu
+E8_64c_ck_s2 epoch   8  loss 1.1035  đúng train 0.610  đúng val 0.654  *lưu
+E8_64c_ck_s2 epoch   9  loss 1.0364  đúng train 0.632  đúng val 0.674  *lưu
+E8_64c_ck_s2 epoch  10  loss 0.9776  đúng train 0.658  đúng val 0.653
+E8_64c_ck_s2 epoch  11  loss 0.9450  đúng train 0.671  đúng val 0.729  *lưu
+E8_64c_ck_s2 epoch  12  loss 0.9035  đúng train 0.686  đúng val 0.686
+E8_64c_ck_s2 epoch  13  loss 0.8579  đúng train 0.703  đúng val 0.757  *lưu
+E8_64c_ck_s2 epoch  14  loss 0.8385  đúng train 0.711  đúng val 0.747
+E8_64c_ck_s2 epoch  15  loss 0.7983  đúng train 0.724  đúng val 0.769  *lưu
+E8_64c_ck_s2 epoch  16  loss 0.7727  đúng train 0.736  đúng val 0.713
+E8_64c_ck_s2 epoch  17  loss 0.7470  đúng train 0.744  đúng val 0.689
+E8_64c_ck_s2 epoch  18  loss 0.7348  đúng train 0.750  đúng val 0.738
+E8_64c_ck_s2 epoch  19  loss 0.7099  đúng train 0.759  đúng val 0.808  *lưu
+E8_64c_ck_s2 epoch  20  loss 0.6961  đúng train 0.764  đúng val 0.797
+E8_64c_ck_s2 epoch  21  loss 0.6972  đúng train 0.765  đúng val 0.789
+E8_64c_ck_s2 epoch  22  loss 0.6517  đúng train 0.777  đúng val 0.790
+E8_64c_ck_s2 epoch  23  loss 0.6599  đúng train 0.780  đúng val 0.805
+E8_64c_ck_s2 epoch  24  loss 0.6338  đúng train 0.785  đúng val 0.839  *lưu
+E8_64c_ck_s2 epoch  25  loss 0.6188  đúng train 0.792  đúng val 0.835
+E8_64c_ck_s2 epoch  26  loss 0.6157  đúng train 0.793  đúng val 0.823
+E8_64c_ck_s2 epoch  27  loss 0.6044  đúng train 0.798  đúng val 0.849  *lưu
+E8_64c_ck_s2 epoch  28  loss 0.5898  đúng train 0.801  đúng val 0.835
+E8_64c_ck_s2 epoch  29  loss 0.5789  đúng train 0.804  đúng val 0.860  *lưu
+E8_64c_ck_s2 epoch  30  loss 0.5801  đúng train 0.804  đúng val 0.857
+E8_64c_ck_s2 epoch  31  loss 0.5638  đúng train 0.811  đúng val 0.852
+E8_64c_ck_s2 epoch  32  loss 0.5511  đúng train 0.818  đúng val 0.858
+E8_64c_ck_s2 epoch  33  loss 0.5473  đúng train 0.814  đúng val 0.848
+E8_64c_ck_s2 epoch  34  loss 0.5442  đúng train 0.816  đúng val 0.854
+E8_64c_ck_s2 epoch  35  loss 0.5435  đúng train 0.819  đúng val 0.858
+E8_64c_ck_s2 epoch  36  loss 0.5398  đúng train 0.822  đúng val 0.855
+E8_64c_ck_s2 epoch  37  loss 0.5275  đúng train 0.826  đúng val 0.860
+E8_64c_ck_s2 epoch  38  loss 0.5293  đúng train 0.825  đúng val 0.861  *lưu
+E8_64c_ck_s2 epoch  39  loss 0.5320  đúng train 0.821  đúng val 0.863  *lưu
+E8_64c_ck_s2 epoch  40  loss 0.5319  đúng train 0.823  đúng val 0.863
+
+✓ Xong E8_64c_ck_s2: đúng val tốt nhất 0.863. Checkpoint: model/checkpoints/E8_64c_ck_s2.pt
+E8_64c: đúng val (float) theo seed {'E8_64c_ck': 0.8633490030799157, 'E8_64c_ck_s2': 0.8630248014264873} -> chọn E8_64c_ck
+>> /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/quantize.py --run E8_64c_ck
+[1] Gộp BN: sai khác logit lớn nhất 3.21e-06
+[2-3] Tham số từng tầng (PTQ int8):
+   conv1  int8  f_in  8 fw  4 -> f_out  4 shift  8 +pool  trọng số -69..102
+   conv2  int8  f_in  4 fw  7 -> f_out  5 shift  6 +pool  trọng số -83..123
+   conv3  int8  f_in  5 fw  8 -> f_out  5 shift  8 +pool  trọng số -127..127
+   conv4  int8  f_in  5 fw  8 -> f_out  5 shift  8 +pool  trọng số -87..90
+   conv5  int8  f_in  5 fw  8 -> f_out  5 shift  8 +pool  trọng số -126..91
+   fc     int8  f_in  5 fw  8 -> (logit int32)  trọng số -86..92
+[4] Độ chính xác tập val: float 0.8633  số nguyên 0.8554  (chênh -0.0079)
+    golden_int và PyTorch khớp từng bit trên 64 ảnh: CÓ
+    tỉ lệ khung có lớp dự đoán giống nhau (float và số nguyên): 96.1%
+✓ Đã ghi model/export_E8_64c_ck/qparams.npz và mục trong results.md
+>> /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/train.py --qat --wbits 8 --from E8_64c_ck --epochs 12
+Lượt chạy E8_64c_ck_q8: nguồn ['pub_anh10010', 'pub_blindtrix', 'pub_hoang1910', 'pub_monhauvd', 'pub_trongdat102'], train 25904 / val 6169 / test 3939 khung
+Trước QAT (lượng tử hóa thẳng, 8 bit): đúng val 0.855; thang: [{'wbits': 8, 'fw': 4, 'f_out': 4}, {'wbits': 8, 'fw': 7, 'f_out': 5}, {'wbits': 8, 'fw': 8, 'f_out': 5}, {'wbits': 8, 'fw': 8, 'f_out': 5}, {'wbits': 8, 'fw': 8, 'f_out': 5}, {'wbits': 8, 'fw': 8}]
+E8_64c_ck_q8 epoch   1  loss 0.5525  đúng train 0.814  đúng val 0.863  *lưu
+E8_64c_ck_q8 epoch   2  loss 0.5608  đúng train 0.812  đúng val 0.857
+E8_64c_ck_q8 epoch   3  loss 0.5604  đúng train 0.811  đúng val 0.849
+E8_64c_ck_q8 epoch   4  loss 0.5533  đúng train 0.813  đúng val 0.858
+E8_64c_ck_q8 epoch   5  loss 0.5407  đúng train 0.821  đúng val 0.849
+E8_64c_ck_q8 epoch   6  loss 0.5480  đúng train 0.815  đúng val 0.866  *lưu
+E8_64c_ck_q8 epoch   7  loss 0.5414  đúng train 0.819  đúng val 0.866  *lưu
+E8_64c_ck_q8 epoch   8  loss 0.5392  đúng train 0.820  đúng val 0.864
+E8_64c_ck_q8 epoch   9  loss 0.5222  đúng train 0.828  đúng val 0.859
+E8_64c_ck_q8 epoch  10  loss 0.5301  đúng train 0.824  đúng val 0.866
+E8_64c_ck_q8 epoch  11  loss 0.5274  đúng train 0.824  đúng val 0.867  *lưu
+E8_64c_ck_q8 epoch  12  loss 0.5112  đúng train 0.829  đúng val 0.864
+
+✓ Xong E8_64c_ck_q8: đúng val tốt nhất 0.867. Checkpoint: model/checkpoints/E8_64c_ck_q8.pt
+>> /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/quantize.py --run E8_64c_ck_q8
+[1] Mạng QAT (8 bit): đã gộp BN từ lúc QAT, dùng thang cố định của QAT
+[2-3] Tham số từng tầng (QAT):
+   conv1  int8  f_in  8 fw  4 -> f_out  4 shift  8 +pool  trọng số -69..102
+   conv2  int8  f_in  4 fw  7 -> f_out  5 shift  6 +pool  trọng số -83..124
+   conv3  int8  f_in  5 fw  8 -> f_out  5 shift  8 +pool  trọng số -127..127
+   conv4  int8  f_in  5 fw  8 -> f_out  5 shift  8 +pool  trọng số -88..91
+   conv5  int8  f_in  5 fw  8 -> f_out  5 shift  8 +pool  trọng số -127..91
+   fc     int8  f_in  5 fw  8 -> (logit int32)  trọng số -89..94
+[4] Độ chính xác tập val: QAT (làm tròn giả) 0.8668  số nguyên 0.8668  (chênh +0.0000)
+    golden_int và PyTorch khớp từng bit trên 64 ảnh: CÓ
+    tỉ lệ khung có lớp dự đoán giống nhau (QAT (làm tròn giả) và số nguyên): 100.0%
+✓ Đã ghi model/export_E8_64c_ck_q8/qparams.npz và mục trong results.md
+>> /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/train.py --qat --wbits 4 --first-last 8 --from E8_64c_ck --epochs 12
+Lượt chạy E8_64c_ck_w4f8: nguồn ['pub_anh10010', 'pub_blindtrix', 'pub_hoang1910', 'pub_monhauvd', 'pub_trongdat102'], train 25904 / val 6169 / test 3939 khung
+Trước QAT (lượng tử hóa thẳng, 4 bit): đúng val 0.700; thang: [{'wbits': 8, 'fw': 4, 'f_out': 4}, {'wbits': 4, 'fw': 3, 'f_out': 5}, {'wbits': 4, 'fw': 4, 'f_out': 5}, {'wbits': 4, 'fw': 5, 'f_out': 5}, {'wbits': 4, 'fw': 4, 'f_out': 5}, {'wbits': 8, 'fw': 8}]
+E8_64c_ck_w4f8 epoch   1  loss 0.8851  đúng train 0.702  đúng val 0.833  *lưu
+E8_64c_ck_w4f8 epoch   2  loss 0.6372  đúng train 0.786  đúng val 0.841  *lưu
+E8_64c_ck_w4f8 epoch   3  loss 0.6323  đúng train 0.787  đúng val 0.816
+E8_64c_ck_w4f8 epoch   4  loss 0.6295  đúng train 0.785  đúng val 0.841
+E8_64c_ck_w4f8 epoch   5  loss 0.6154  đúng train 0.793  đúng val 0.832
+E8_64c_ck_w4f8 epoch   6  loss 0.6267  đúng train 0.787  đúng val 0.852  *lưu
+E8_64c_ck_w4f8 epoch   7  loss 0.6161  đúng train 0.796  đúng val 0.840
+E8_64c_ck_w4f8 epoch   8  loss 0.6167  đúng train 0.793  đúng val 0.845
+E8_64c_ck_w4f8 epoch   9  loss 0.5927  đúng train 0.802  đúng val 0.840
+E8_64c_ck_w4f8 epoch  10  loss 0.5992  đúng train 0.800  đúng val 0.849
+E8_64c_ck_w4f8 epoch  11  loss 0.5839  đúng train 0.804  đúng val 0.842
+E8_64c_ck_w4f8 epoch  12  loss 0.5569  đúng train 0.814  đúng val 0.854  *lưu
+
+✓ Xong E8_64c_ck_w4f8: đúng val tốt nhất 0.854. Checkpoint: model/checkpoints/E8_64c_ck_w4f8.pt
+>> /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/quantize.py --run E8_64c_ck_w4f8
+[1] Mạng QAT (4 bit): đã gộp BN từ lúc QAT, dùng thang cố định của QAT
+[2-3] Tham số từng tầng (QAT):
+   conv1  int8  f_in  8 fw  4 -> f_out  4 shift  8 +pool  trọng số -69..102
+   conv2  int4  f_in  4 fw  3 -> f_out  5 shift  2 +pool  trọng số -5..7
+   conv3  int4  f_in  5 fw  4 -> f_out  5 shift  4 +pool  trọng số -7..7
+   conv4  int4  f_in  5 fw  5 -> f_out  5 shift  5 +pool  trọng số -7..7
+   conv5  int4  f_in  5 fw  4 -> f_out  5 shift  4 +pool  trọng số -7..6
+   fc     int8  f_in  5 fw  8 -> (logit int32)  trọng số -88..92
+[4] Độ chính xác tập val: QAT (làm tròn giả) 0.8539  số nguyên 0.8539  (chênh +0.0000)
+    golden_int và PyTorch khớp từng bit trên 64 ảnh: CÓ
+    tỉ lệ khung có lớp dự đoán giống nhau (QAT (làm tròn giả) và số nguyên): 100.0%
+✓ Đã ghi model/export_E8_64c_ck_w4f8/qparams.npz và mục trong results.md
+>> /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/chon_nguong.py --run E8_64c_ck
+Đã thử 120 bộ (T, K, N) trên 1546 video tiền + 314 video nền (val).
+Chọn: T = 1.263, K/N = 3/5 – đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền
+  đọc sai 0.007, đọc được 0.249, chưa rõ 0.001, thời gian TB 0.87 s, đọc nhầm trên nền 0
+✓ Đã ghi model/export_E8_64c_ck/nguong.json và risk_coverage_E8_64c_ck.png
+>> /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/chon_nguong.py --run E8_64c_ck_q8
+Đã thử 126 bộ (T, K, N) trên 1546 video tiền + 314 video nền (val).
+Chọn: T = 1.000, K/N = 3/5 – đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền
+  đọc sai 0.007, đọc được 0.283, chưa rõ 0.001, thời gian TB 0.82 s, đọc nhầm trên nền 0
+✓ Đã ghi model/export_E8_64c_ck_q8/nguong.json và risk_coverage_E8_64c_ck_q8.png
+>> /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/chon_nguong.py --run E8_64c_ck_w4f8
+Đã thử 126 bộ (T, K, N) trên 1546 video tiền + 314 video nền (val).
+Chọn: T = 0.962, K/N = 3/5 – đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền
+  đọc sai 0.008, đọc được 0.263, chưa rõ 0.000, thời gian TB 0.87 s, đọc nhầm trên nền 0
+✓ Đã ghi model/export_E8_64c_ck_w4f8/nguong.json và risk_coverage_E8_64c_ck_w4f8.png
+   E8_64c_ck: val 0.855 test 0.726 rủi ro 0.180 đọc sai 0.007
+   E8_64c_ck_q8: val 0.867 test 0.762 rủi ro 0.159 đọc sai 0.007
+   E8_64c_ck_w4f8: val 0.854 test 0.740 rủi ro 0.187 đọc sai 0.008
+✓ Đã ghi docs/chung_ket.md
+>> /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/train.py --arch P5 --img 64 --epochs 40 --tag ck --seed 2027
+Lượt chạy P5_64c_ck: nguồn ['pub_anh10010', 'pub_blindtrix', 'pub_hoang1910', 'pub_monhauvd', 'pub_trongdat102'], train 25904 / val 6169 / test 3939 khung
+P5_64c_ck epoch   1  loss 2.1911  đúng train 0.241  đúng val 0.249  *lưu
+P5_64c_ck epoch   2  loss 2.0190  đúng train 0.298  đúng val 0.298  *lưu
+P5_64c_ck epoch   3  loss 1.8543  đúng train 0.354  đúng val 0.345  *lưu
+P5_64c_ck epoch   4  loss 1.6631  đúng train 0.416  đúng val 0.345
+P5_64c_ck epoch   5  loss 1.4528  đúng train 0.485  đúng val 0.442  *lưu
+P5_64c_ck epoch   6  loss 1.2988  đúng train 0.534  đúng val 0.501  *lưu
+P5_64c_ck epoch   7  loss 1.2146  đúng train 0.569  đúng val 0.551  *lưu
+P5_64c_ck epoch   8  loss 1.1482  đúng train 0.592  đúng val 0.617  *lưu
+P5_64c_ck epoch   9  loss 1.0625  đúng train 0.623  đúng val 0.617  *lưu
+P5_64c_ck epoch  10  loss 1.0112  đúng train 0.643  đúng val 0.643  *lưu
+P5_64c_ck epoch  11  loss 0.9834  đúng train 0.654  đúng val 0.673  *lưu
+P5_64c_ck epoch  12  loss 0.9394  đúng train 0.670  đúng val 0.604
+P5_64c_ck epoch  13  loss 0.9112  đúng train 0.685  đúng val 0.686  *lưu
+P5_64c_ck epoch  14  loss 0.8846  đúng train 0.694  đúng val 0.715  *lưu
+P5_64c_ck epoch  15  loss 0.8514  đúng train 0.706  đúng val 0.717  *lưu
+P5_64c_ck epoch  16  loss 0.8394  đúng train 0.708  đúng val 0.739  *lưu
+P5_64c_ck epoch  17  loss 0.7955  đúng train 0.725  đúng val 0.725
+P5_64c_ck epoch  18  loss 0.7950  đúng train 0.725  đúng val 0.760  *lưu
+P5_64c_ck epoch  19  loss 0.7683  đúng train 0.738  đúng val 0.762  *lưu
+P5_64c_ck epoch  20  loss 0.7571  đúng train 0.739  đúng val 0.737
+P5_64c_ck epoch  21  loss 0.7555  đúng train 0.740  đúng val 0.722
+P5_64c_ck epoch  22  loss 0.7305  đúng train 0.746  đúng val 0.805  *lưu
+P5_64c_ck epoch  23  loss 0.6941  đúng train 0.765  đúng val 0.796
+P5_64c_ck epoch  24  loss 0.6916  đúng train 0.765  đúng val 0.788
+P5_64c_ck epoch  25  loss 0.6838  đúng train 0.766  đúng val 0.772
+P5_64c_ck epoch  26  loss 0.6664  đúng train 0.772  đúng val 0.803
+P5_64c_ck epoch  27  loss 0.6588  đúng train 0.776  đúng val 0.803
+P5_64c_ck epoch  28  loss 0.6480  đúng train 0.780  đúng val 0.817  *lưu
+P5_64c_ck epoch  29  loss 0.6271  đúng train 0.788  đúng val 0.819  *lưu
+P5_64c_ck epoch  30  loss 0.6164  đúng train 0.789  đúng val 0.826  *lưu
+P5_64c_ck epoch  31  loss 0.6258  đúng train 0.787  đúng val 0.828  *lưu
+P5_64c_ck epoch  32  loss 0.6071  đúng train 0.791  đúng val 0.837  *lưu
+P5_64c_ck epoch  33  loss 0.6101  đúng train 0.792  đúng val 0.829
+P5_64c_ck epoch  34  loss 0.5975  đúng train 0.800  đúng val 0.837  *lưu
+P5_64c_ck epoch  35  loss 0.5979  đúng train 0.799  đúng val 0.844  *lưu
+P5_64c_ck epoch  36  loss 0.5831  đúng train 0.805  đúng val 0.837
+P5_64c_ck epoch  37  loss 0.5945  đúng train 0.800  đúng val 0.838
+P5_64c_ck epoch  38  loss 0.5880  đúng train 0.799  đúng val 0.841
+P5_64c_ck epoch  39  loss 0.5822  đúng train 0.803  đúng val 0.838
+P5_64c_ck epoch  40  loss 0.5840  đúng train 0.803  đúng val 0.840
+
+✓ Xong P5_64c_ck: đúng val tốt nhất 0.844. Checkpoint: model/checkpoints/P5_64c_ck.pt
+>> /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/train.py --arch P5 --img 64 --epochs 40 --tag ck_s2 --seed 2028
+Lượt chạy P5_64c_ck_s2: nguồn ['pub_anh10010', 'pub_blindtrix', 'pub_hoang1910', 'pub_monhauvd', 'pub_trongdat102'], train 25904 / val 6169 / test 3939 khung
+P5_64c_ck_s2 epoch   1  loss 2.1710  đúng train 0.246  đúng val 0.193  *lưu
+P5_64c_ck_s2 epoch   2  loss 2.0232  đúng train 0.294  đúng val 0.348  *lưu
+P5_64c_ck_s2 epoch   3  loss 1.8401  đúng train 0.363  đúng val 0.327
+P5_64c_ck_s2 epoch   4  loss 1.6576  đúng train 0.418  đúng val 0.380  *lưu
+P5_64c_ck_s2 epoch   5  loss 1.4290  đúng train 0.500  đúng val 0.442  *lưu
+P5_64c_ck_s2 epoch   6  loss 1.2884  đúng train 0.543  đúng val 0.586  *lưu
+P5_64c_ck_s2 epoch   7  loss 1.1887  đúng train 0.580  đúng val 0.627  *lưu
+P5_64c_ck_s2 epoch   8  loss 1.1013  đúng train 0.609  đúng val 0.586
+P5_64c_ck_s2 epoch   9  loss 1.0563  đúng train 0.627  đúng val 0.656  *lưu
+P5_64c_ck_s2 epoch  10  loss 1.0050  đúng train 0.646  đúng val 0.647
+P5_64c_ck_s2 epoch  11  loss 0.9597  đúng train 0.665  đúng val 0.671  *lưu
+P5_64c_ck_s2 epoch  12  loss 0.9340  đúng train 0.675  đúng val 0.596
+P5_64c_ck_s2 epoch  13  loss 0.8930  đúng train 0.692  đúng val 0.635
+P5_64c_ck_s2 epoch  14  loss 0.8769  đúng train 0.694  đúng val 0.748  *lưu
+P5_64c_ck_s2 epoch  15  loss 0.8387  đúng train 0.708  đúng val 0.689
+P5_64c_ck_s2 epoch  16  loss 0.8136  đúng train 0.720  đúng val 0.705
+P5_64c_ck_s2 epoch  17  loss 0.7996  đúng train 0.726  đúng val 0.730
+P5_64c_ck_s2 epoch  18  loss 0.7797  đúng train 0.730  đúng val 0.683
+P5_64c_ck_s2 epoch  19  loss 0.7663  đúng train 0.737  đúng val 0.754  *lưu
+P5_64c_ck_s2 epoch  20  loss 0.7467  đúng train 0.744  đúng val 0.744
+P5_64c_ck_s2 epoch  21  loss 0.7389  đúng train 0.747  đúng val 0.796  *lưu
+P5_64c_ck_s2 epoch  22  loss 0.7140  đúng train 0.757  đúng val 0.817  *lưu
+P5_64c_ck_s2 epoch  23  loss 0.7137  đúng train 0.757  đúng val 0.790
+P5_64c_ck_s2 epoch  24  loss 0.6922  đúng train 0.761  đúng val 0.815
+P5_64c_ck_s2 epoch  25  loss 0.6730  đúng train 0.772  đúng val 0.813
+P5_64c_ck_s2 epoch  26  loss 0.6655  đúng train 0.773  đúng val 0.796
+P5_64c_ck_s2 epoch  27  loss 0.6661  đúng train 0.775  đúng val 0.811
+P5_64c_ck_s2 epoch  28  loss 0.6454  đúng train 0.781  đúng val 0.809
+P5_64c_ck_s2 epoch  29  loss 0.6421  đúng train 0.782  đúng val 0.813
+P5_64c_ck_s2 epoch  30  loss 0.6301  đúng train 0.790  đúng val 0.835  *lưu
+P5_64c_ck_s2 epoch  31  loss 0.6229  đúng train 0.786  đúng val 0.833
+P5_64c_ck_s2 epoch  32  loss 0.6100  đúng train 0.794  đúng val 0.836  *lưu
+P5_64c_ck_s2 epoch  33  loss 0.6020  đúng train 0.797  đúng val 0.836  *lưu
+P5_64c_ck_s2 epoch  34  loss 0.6098  đúng train 0.792  đúng val 0.840  *lưu
+P5_64c_ck_s2 epoch  35  loss 0.6093  đúng train 0.793  đúng val 0.841  *lưu
+P5_64c_ck_s2 epoch  36  loss 0.6030  đúng train 0.798  đúng val 0.845  *lưu
+P5_64c_ck_s2 epoch  37  loss 0.5923  đúng train 0.800  đúng val 0.846  *lưu
+P5_64c_ck_s2 epoch  38  loss 0.6016  đúng train 0.797  đúng val 0.846
+P5_64c_ck_s2 epoch  39  loss 0.5935  đúng train 0.800  đúng val 0.847  *lưu
+P5_64c_ck_s2 epoch  40  loss 0.6033  đúng train 0.798  đúng val 0.844
+
+✓ Xong P5_64c_ck_s2: đúng val tốt nhất 0.847. Checkpoint: model/checkpoints/P5_64c_ck_s2.pt
+P5_64c: đúng val (float) theo seed {'P5_64c_ck': 0.8438969038742098, 'P5_64c_ck_s2': 0.8474631220619225} -> chọn P5_64c_ck_s2
+>> /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/quantize.py --run P5_64c_ck_s2
+[1] Gộp BN: sai khác logit lớn nhất 7.10e-06
+[2-3] Tham số từng tầng (PTQ int8):
+   conv1  int8  f_in  8 fw  4 -> f_out  5 shift  7 +pool  trọng số -64..72
+   conv2  int8  f_in  5 fw  7 -> f_out  5 shift  7 +pool  trọng số -127..96
+   conv3  int8  f_in  5 fw  7 -> f_out  5 shift  7 +pool  trọng số -68..106
+   conv4  int8  f_in  5 fw  8 -> f_out  6 shift  7 +pool  trọng số -92..121
+   conv5  int8  f_in  6 fw  7 -> f_out  5 shift  8 +pool  trọng số -85..79
+   fc     int8  f_in  5 fw  8 -> (logit int32)  trọng số -110..114
+[4] Độ chính xác tập val: float 0.8475  số nguyên 0.8395  (chênh -0.0079)
+    golden_int và PyTorch khớp từng bit trên 64 ảnh: CÓ
+    tỉ lệ khung có lớp dự đoán giống nhau (float và số nguyên): 96.3%
+✓ Đã ghi model/export_P5_64c_ck_s2/qparams.npz và mục trong results.md
+>> /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/train.py --qat --wbits 8 --from P5_64c_ck_s2 --epochs 12
+Lượt chạy P5_64c_ck_s2_q8: nguồn ['pub_anh10010', 'pub_blindtrix', 'pub_hoang1910', 'pub_monhauvd', 'pub_trongdat102'], train 25904 / val 6169 / test 3939 khung
+Trước QAT (lượng tử hóa thẳng, 8 bit): đúng val 0.840; thang: [{'wbits': 8, 'fw': 4, 'f_out': 5}, {'wbits': 8, 'fw': 7, 'f_out': 5}, {'wbits': 8, 'fw': 7, 'f_out': 5}, {'wbits': 8, 'fw': 8, 'f_out': 6}, {'wbits': 8, 'fw': 7, 'f_out': 5}, {'wbits': 8, 'fw': 8}]
+P5_64c_ck_s2_q8 epoch   1  loss 0.5923  đúng train 0.799  đúng val 0.854  *lưu
+P5_64c_ck_s2_q8 epoch   2  loss 0.6036  đúng train 0.796  đúng val 0.848
+P5_64c_ck_s2_q8 epoch   3  loss 0.5957  đúng train 0.801  đúng val 0.844
+P5_64c_ck_s2_q8 epoch   4  loss 0.6051  đúng train 0.794  đúng val 0.849
+P5_64c_ck_s2_q8 epoch   5  loss 0.5899  đúng train 0.800  đúng val 0.841
+P5_64c_ck_s2_q8 epoch   6  loss 0.5986  đúng train 0.797  đúng val 0.847
+P5_64c_ck_s2_q8 epoch   7  loss 0.5976  đúng train 0.799  đúng val 0.853
+P5_64c_ck_s2_q8 epoch   8  loss 0.5737  đúng train 0.804  đúng val 0.845
+P5_64c_ck_s2_q8 epoch   9  loss 0.5738  đúng train 0.802  đúng val 0.845
+P5_64c_ck_s2_q8 epoch  10  loss 0.5687  đúng train 0.809  đúng val 0.848
+P5_64c_ck_s2_q8 epoch  11  loss 0.5751  đúng train 0.805  đúng val 0.847
+P5_64c_ck_s2_q8 epoch  12  loss 0.5672  đúng train 0.810  đúng val 0.847
+
+✓ Xong P5_64c_ck_s2_q8: đúng val tốt nhất 0.854. Checkpoint: model/checkpoints/P5_64c_ck_s2_q8.pt
+>> /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/quantize.py --run P5_64c_ck_s2_q8
+[1] Mạng QAT (8 bit): đã gộp BN từ lúc QAT, dùng thang cố định của QAT
+[2-3] Tham số từng tầng (QAT):
+   conv1  int8  f_in  8 fw  4 -> f_out  5 shift  7 +pool  trọng số -64..72
+   conv2  int8  f_in  5 fw  7 -> f_out  5 shift  7 +pool  trọng số -127..96
+   conv3  int8  f_in  5 fw  7 -> f_out  5 shift  7 +pool  trọng số -68..106
+   conv4  int8  f_in  5 fw  8 -> f_out  6 shift  7 +pool  trọng số -93..121
+   conv5  int8  f_in  6 fw  7 -> f_out  5 shift  8 +pool  trọng số -85..79
+   fc     int8  f_in  5 fw  8 -> (logit int32)  trọng số -111..114
+[4] Độ chính xác tập val: QAT (làm tròn giả) 0.8539  số nguyên 0.8539  (chênh +0.0000)
+    golden_int và PyTorch khớp từng bit trên 64 ảnh: CÓ
+    tỉ lệ khung có lớp dự đoán giống nhau (QAT (làm tròn giả) và số nguyên): 100.0%
+✓ Đã ghi model/export_P5_64c_ck_s2_q8/qparams.npz và mục trong results.md
+>> /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/train.py --qat --wbits 4 --first-last 8 --from P5_64c_ck_s2 --epochs 12
+Lượt chạy P5_64c_ck_s2_w4f8: nguồn ['pub_anh10010', 'pub_blindtrix', 'pub_hoang1910', 'pub_monhauvd', 'pub_trongdat102'], train 25904 / val 6169 / test 3939 khung
+Trước QAT (lượng tử hóa thẳng, 4 bit): đúng val 0.661; thang: [{'wbits': 8, 'fw': 4, 'f_out': 5}, {'wbits': 4, 'fw': 3, 'f_out': 5}, {'wbits': 4, 'fw': 4, 'f_out': 5}, {'wbits': 4, 'fw': 4, 'f_out': 6}, {'wbits': 4, 'fw': 4, 'f_out': 5}, {'wbits': 8, 'fw': 8}]
+P5_64c_ck_s2_w4f8 epoch   1  loss 0.8051  đúng train 0.728  đúng val 0.818  *lưu
+P5_64c_ck_s2_w4f8 epoch   2  loss 0.6951  đúng train 0.765  đúng val 0.819  *lưu
+P5_64c_ck_s2_w4f8 epoch   3  loss 0.6844  đúng train 0.765  đúng val 0.834  *lưu
+P5_64c_ck_s2_w4f8 epoch   4  loss 0.6796  đúng train 0.765  đúng val 0.825
+P5_64c_ck_s2_w4f8 epoch   5  loss 0.6683  đúng train 0.772  đúng val 0.823
+P5_64c_ck_s2_w4f8 epoch   6  loss 0.6780  đúng train 0.767  đúng val 0.791
+P5_64c_ck_s2_w4f8 epoch   7  loss 0.6769  đúng train 0.767  đúng val 0.802
+P5_64c_ck_s2_w4f8 epoch   8  loss 0.6561  đúng train 0.778  đúng val 0.836  *lưu
+P5_64c_ck_s2_w4f8 epoch   9  loss 0.6463  đúng train 0.779  đúng val 0.832
+P5_64c_ck_s2_w4f8 epoch  10  loss 0.6391  đúng train 0.783  đúng val 0.820
+P5_64c_ck_s2_w4f8 epoch  11  loss 0.6337  đúng train 0.784  đúng val 0.835
+P5_64c_ck_s2_w4f8 epoch  12  loss 0.6131  đúng train 0.793  đúng val 0.830
+
+✓ Xong P5_64c_ck_s2_w4f8: đúng val tốt nhất 0.836. Checkpoint: model/checkpoints/P5_64c_ck_s2_w4f8.pt
+>> /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/quantize.py --run P5_64c_ck_s2_w4f8
+[1] Mạng QAT (4 bit): đã gộp BN từ lúc QAT, dùng thang cố định của QAT
+[2-3] Tham số từng tầng (QAT):
+   conv1  int8  f_in  8 fw  4 -> f_out  5 shift  7 +pool  trọng số -64..72
+   conv2  int4  f_in  5 fw  3 -> f_out  5 shift  3 +pool  trọng số -7..6
+   conv3  int4  f_in  5 fw  4 -> f_out  5 shift  4 +pool  trọng số -7..7
+   conv4  int4  f_in  5 fw  4 -> f_out  6 shift  3 +pool  trọng số -6..7
+   conv5  int4  f_in  6 fw  4 -> f_out  5 shift  5 +pool  trọng số -7..7
+   fc     int8  f_in  5 fw  8 -> (logit int32)  trọng số -111..114
+[4] Độ chính xác tập val: QAT (làm tròn giả) 0.8356  số nguyên 0.8356  (chênh +0.0000)
+    golden_int và PyTorch khớp từng bit trên 64 ảnh: CÓ
+    tỉ lệ khung có lớp dự đoán giống nhau (QAT (làm tròn giả) và số nguyên): 100.0%
+✓ Đã ghi model/export_P5_64c_ck_s2_w4f8/qparams.npz và mục trong results.md
+>> /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/chon_nguong.py --run P5_64c_ck_s2
+Đã thử 120 bộ (T, K, N) trên 1546 video tiền + 314 video nền (val).
+Chọn: T = 0.923, K/N = 3/5 – đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền
+  đọc sai 0.010, đọc được 0.253, chưa rõ 0.001, thời gian TB 0.85 s, đọc nhầm trên nền 0
+✓ Đã ghi model/export_P5_64c_ck_s2/nguong.json và risk_coverage_P5_64c_ck_s2.png
+>> /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/chon_nguong.py --run P5_64c_ck_s2_q8
+Đã thử 126 bộ (T, K, N) trên 1546 video tiền + 314 video nền (val).
+Chọn: T = 0.707, K/N = 3/5 – đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền
+  đọc sai 0.008, đọc được 0.281, chưa rõ 0.001, thời gian TB 0.81 s, đọc nhầm trên nền 0
+✓ Đã ghi model/export_P5_64c_ck_s2_q8/nguong.json và risk_coverage_P5_64c_ck_s2_q8.png
+>> /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/chon_nguong.py --run P5_64c_ck_s2_w4f8
+Đã thử 120 bộ (T, K, N) trên 1546 video tiền + 314 video nền (val).
+Chọn: T = 0.605, K/N = 3/5 – đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền
+  đọc sai 0.009, đọc được 0.279, chưa rõ 0.001, thời gian TB 0.83 s, đọc nhầm trên nền 0
+✓ Đã ghi model/export_P5_64c_ck_s2_w4f8/nguong.json và risk_coverage_P5_64c_ck_s2_w4f8.png
+   P5_64c_ck_s2: val 0.840 test 0.763 rủi ro 0.171 đọc sai 0.010
+   P5_64c_ck_s2_q8: val 0.854 test 0.757 rủi ro 0.209 đọc sai 0.008
+   P5_64c_ck_s2_w4f8: val 0.836 test 0.727 rủi ro 0.244 đọc sai 0.009
+✓ Đã ghi docs/chung_ket.md
+>> /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/train.py --arch M16 --img 64 --epochs 40 --tag ck --seed 2027
+Lượt chạy M16_64c_ck: nguồn ['pub_anh10010', 'pub_blindtrix', 'pub_hoang1910', 'pub_monhauvd', 'pub_trongdat102'], train 25904 / val 6169 / test 3939 khung
+M16_64c_ck epoch   1  loss 2.1542  đúng train 0.258  đúng val 0.287  *lưu
+M16_64c_ck epoch   2  loss 1.9502  đúng train 0.326  đúng val 0.311  *lưu
+M16_64c_ck epoch   3  loss 1.7293  đúng train 0.399  đúng val 0.475  *lưu
+M16_64c_ck epoch   4  loss 1.5268  đúng train 0.466  đúng val 0.424
+M16_64c_ck epoch   5  loss 1.3495  đúng train 0.525  đúng val 0.580  *lưu
+M16_64c_ck epoch   6  loss 1.2068  đúng train 0.576  đúng val 0.608  *lưu
+M16_64c_ck epoch   7  loss 1.0949  đúng train 0.618  đúng val 0.602
+M16_64c_ck epoch   8  loss 1.0067  đúng train 0.655  đúng val 0.540
+M16_64c_ck epoch   9  loss 0.9157  đúng train 0.684  đúng val 0.717  *lưu
+M16_64c_ck epoch  10  loss 0.8596  đúng train 0.705  đúng val 0.677
+M16_64c_ck epoch  11  loss 0.8143  đúng train 0.723  đúng val 0.799  *lưu
+M16_64c_ck epoch  12  loss 0.7673  đúng train 0.737  đúng val 0.801  *lưu
+M16_64c_ck epoch  13  loss 0.7360  đúng train 0.751  đúng val 0.789
+M16_64c_ck epoch  14  loss 0.7102  đúng train 0.763  đúng val 0.810  *lưu
+M16_64c_ck epoch  15  loss 0.6912  đúng train 0.767  đúng val 0.813  *lưu
+M16_64c_ck epoch  16  loss 0.6525  đúng train 0.781  đúng val 0.827  *lưu
+M16_64c_ck epoch  17  loss 0.6237  đúng train 0.794  đúng val 0.843  *lưu
+M16_64c_ck epoch  18  loss 0.6133  đúng train 0.796  đúng val 0.862  *lưu
+M16_64c_ck epoch  19  loss 0.6070  đúng train 0.798  đúng val 0.863  *lưu
+M16_64c_ck epoch  20  loss 0.5818  đúng train 0.810  đúng val 0.846
+M16_64c_ck epoch  21  loss 0.5643  đúng train 0.812  đúng val 0.874  *lưu
+M16_64c_ck epoch  22  loss 0.5462  đúng train 0.821  đúng val 0.873
+M16_64c_ck epoch  23  loss 0.5281  đúng train 0.828  đúng val 0.887  *lưu
+M16_64c_ck epoch  24  loss 0.5214  đúng train 0.829  đúng val 0.893  *lưu
+M16_64c_ck epoch  25  loss 0.4994  đúng train 0.837  đúng val 0.898  *lưu
+M16_64c_ck epoch  26  loss 0.4855  đúng train 0.842  đúng val 0.897
+M16_64c_ck epoch  27  loss 0.4792  đúng train 0.845  đúng val 0.874
+M16_64c_ck epoch  28  loss 0.4675  đúng train 0.849  đúng val 0.893
+M16_64c_ck epoch  29  loss 0.4563  đúng train 0.852  đúng val 0.908  *lưu
+M16_64c_ck epoch  30  loss 0.4437  đúng train 0.854  đúng val 0.907
+M16_64c_ck epoch  31  loss 0.4402  đúng train 0.855  đúng val 0.913  *lưu
+M16_64c_ck epoch  32  loss 0.4289  đúng train 0.861  đúng val 0.917  *lưu
+M16_64c_ck epoch  33  loss 0.4313  đúng train 0.861  đúng val 0.920  *lưu
+M16_64c_ck epoch  34  loss 0.4169  đúng train 0.863  đúng val 0.919
+M16_64c_ck epoch  35  loss 0.4174  đúng train 0.863  đúng val 0.917
+M16_64c_ck epoch  36  loss 0.4026  đúng train 0.872  đúng val 0.920
+M16_64c_ck epoch  37  loss 0.4085  đúng train 0.869  đúng val 0.920  *lưu
+M16_64c_ck epoch  38  loss 0.4109  đúng train 0.867  đúng val 0.922  *lưu
+M16_64c_ck epoch  39  loss 0.4003  đúng train 0.871  đúng val 0.919
+M16_64c_ck epoch  40  loss 0.4102  đúng train 0.868  đúng val 0.922
+
+✓ Xong M16_64c_ck: đúng val tốt nhất 0.922. Checkpoint: model/checkpoints/M16_64c_ck.pt
+>> /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/train.py --arch M16 --img 64 --epochs 40 --tag ck_s2 --seed 2028
+Lượt chạy M16_64c_ck_s2: nguồn ['pub_anh10010', 'pub_blindtrix', 'pub_hoang1910', 'pub_monhauvd', 'pub_trongdat102'], train 25904 / val 6169 / test 3939 khung
+M16_64c_ck_s2 epoch   1  loss 2.1331  đúng train 0.264  đúng val 0.313  *lưu
+M16_64c_ck_s2 epoch   2  loss 1.9476  đúng train 0.328  đúng val 0.387  *lưu
+M16_64c_ck_s2 epoch   3  loss 1.7234  đúng train 0.402  đúng val 0.350
+M16_64c_ck_s2 epoch   4  loss 1.5225  đúng train 0.467  đúng val 0.494  *lưu
+M16_64c_ck_s2 epoch   5  loss 1.3231  đúng train 0.539  đúng val 0.598  *lưu
+M16_64c_ck_s2 epoch   6  loss 1.1683  đúng train 0.593  đúng val 0.578
+M16_64c_ck_s2 epoch   7  loss 1.0596  đúng train 0.631  đúng val 0.646  *lưu
+M16_64c_ck_s2 epoch   8  loss 0.9596  đúng train 0.667  đúng val 0.725  *lưu
+M16_64c_ck_s2 epoch   9  loss 0.9000  đúng train 0.692  đúng val 0.669
+M16_64c_ck_s2 epoch  10  loss 0.8433  đúng train 0.713  đúng val 0.739  *lưu
+M16_64c_ck_s2 epoch  11  loss 0.8079  đúng train 0.723  đúng val 0.776  *lưu
+M16_64c_ck_s2 epoch  12  loss 0.7668  đúng train 0.742  đúng val 0.791  *lưu
+M16_64c_ck_s2 epoch  13  loss 0.7362  đúng train 0.749  đúng val 0.796  *lưu
+M16_64c_ck_s2 epoch  14  loss 0.7060  đúng train 0.762  đúng val 0.845  *lưu
+M16_64c_ck_s2 epoch  15  loss 0.6712  đúng train 0.774  đúng val 0.846  *lưu
+M16_64c_ck_s2 epoch  16  loss 0.6416  đúng train 0.787  đúng val 0.829
+M16_64c_ck_s2 epoch  17  loss 0.6346  đúng train 0.789  đúng val 0.825
+M16_64c_ck_s2 epoch  18  loss 0.6061  đúng train 0.796  đúng val 0.811
+M16_64c_ck_s2 epoch  19  loss 0.5814  đúng train 0.807  đúng val 0.863  *lưu
+M16_64c_ck_s2 epoch  20  loss 0.5640  đúng train 0.810  đúng val 0.854
+M16_64c_ck_s2 epoch  21  loss 0.5603  đúng train 0.816  đúng val 0.872  *lưu
+M16_64c_ck_s2 epoch  22  loss 0.5435  đúng train 0.819  đúng val 0.889  *lưu
+M16_64c_ck_s2 epoch  23  loss 0.5310  đúng train 0.824  đúng val 0.856
+M16_64c_ck_s2 epoch  24  loss 0.5033  đúng train 0.835  đúng val 0.887
+M16_64c_ck_s2 epoch  25  loss 0.4913  đúng train 0.839  đúng val 0.893  *lưu
+M16_64c_ck_s2 epoch  26  loss 0.4884  đúng train 0.840  đúng val 0.869
+M16_64c_ck_s2 epoch  27  loss 0.4769  đúng train 0.843  đúng val 0.906  *lưu
+M16_64c_ck_s2 epoch  28  loss 0.4599  đúng train 0.848  đúng val 0.889
+M16_64c_ck_s2 epoch  29  loss 0.4480  đúng train 0.852  đúng val 0.906
+M16_64c_ck_s2 epoch  30  loss 0.4476  đúng train 0.853  đúng val 0.902
+M16_64c_ck_s2 epoch  31  loss 0.4421  đúng train 0.856  đúng val 0.894
+M16_64c_ck_s2 epoch  32  loss 0.4211  đúng train 0.865  đúng val 0.913  *lưu
+M16_64c_ck_s2 epoch  33  loss 0.4132  đúng train 0.865  đúng val 0.911
+M16_64c_ck_s2 epoch  34  loss 0.4115  đúng train 0.866  đúng val 0.911
+M16_64c_ck_s2 epoch  35  loss 0.4115  đúng train 0.866  đúng val 0.917  *lưu
+M16_64c_ck_s2 epoch  36  loss 0.4142  đúng train 0.868  đúng val 0.920  *lưu
+M16_64c_ck_s2 epoch  37  loss 0.4057  đúng train 0.869  đúng val 0.922  *lưu
+M16_64c_ck_s2 epoch  38  loss 0.4044  đúng train 0.870  đúng val 0.918
+M16_64c_ck_s2 epoch  39  loss 0.4002  đúng train 0.871  đúng val 0.921
+M16_64c_ck_s2 epoch  40  loss 0.3959  đúng train 0.873  đúng val 0.922
+
+✓ Xong M16_64c_ck_s2: đúng val tốt nhất 0.922. Checkpoint: model/checkpoints/M16_64c_ck_s2.pt
+M16_64c: đúng val (float) theo seed {'M16_64c_ck': 0.9221916031771762, 'M16_64c_ck_s2': 0.922029502350462} -> chọn M16_64c_ck
+>> /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/quantize.py --run M16_64c_ck
+[1] Gộp BN: sai khác logit lớn nhất 5.30e-06
+[2-3] Tham số từng tầng (PTQ int8):
+   conv1  int8  f_in  8 fw  4 -> f_out  4 shift  8 +pool  trọng số -79..98
+   conv2  int8  f_in  4 fw  8 -> f_out  5 shift  7 +pool  trọng số -127..127
+   conv3  int8  f_in  5 fw  8 -> f_out  6 shift  7 +pool  trọng số -105..89
+   conv4  int8  f_in  6 fw  8 -> f_out  5 shift  9 +pool  trọng số -127..127
+   fc     int8  f_in  5 fw  8 -> (logit int32)  trọng số -110..104
+[4] Độ chính xác tập val: float 0.9222  số nguyên 0.9254  (chênh +0.0032)
+    golden_int và PyTorch khớp từng bit trên 64 ảnh: CÓ
+    tỉ lệ khung có lớp dự đoán giống nhau (float và số nguyên): 98.4%
+✓ Đã ghi model/export_M16_64c_ck/qparams.npz và mục trong results.md
+>> /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/train.py --qat --wbits 8 --from M16_64c_ck --epochs 12
+Lượt chạy M16_64c_ck_q8: nguồn ['pub_anh10010', 'pub_blindtrix', 'pub_hoang1910', 'pub_monhauvd', 'pub_trongdat102'], train 25904 / val 6169 / test 3939 khung
+Trước QAT (lượng tử hóa thẳng, 8 bit): đúng val 0.925; thang: [{'wbits': 8, 'fw': 4, 'f_out': 4}, {'wbits': 8, 'fw': 8, 'f_out': 5}, {'wbits': 8, 'fw': 8, 'f_out': 6}, {'wbits': 8, 'fw': 8, 'f_out': 5}, {'wbits': 8, 'fw': 8}]
+M16_64c_ck_q8 epoch   1  loss 0.4013  đúng train 0.870  đúng val 0.923  *lưu
+M16_64c_ck_q8 epoch   2  loss 0.4161  đúng train 0.865  đúng val 0.917
+M16_64c_ck_q8 epoch   3  loss 0.4134  đúng train 0.868  đúng val 0.918
+M16_64c_ck_q8 epoch   4  loss 0.4048  đúng train 0.866  đúng val 0.912
+M16_64c_ck_q8 epoch   5  loss 0.4023  đúng train 0.868  đúng val 0.921
+M16_64c_ck_q8 epoch   6  loss 0.3967  đúng train 0.873  đúng val 0.923
+M16_64c_ck_q8 epoch   7  loss 0.3979  đúng train 0.872  đúng val 0.925  *lưu
+M16_64c_ck_q8 epoch   8  loss 0.3915  đúng train 0.873  đúng val 0.920
+M16_64c_ck_q8 epoch   9  loss 0.3777  đúng train 0.877  đúng val 0.924
+M16_64c_ck_q8 epoch  10  loss 0.3783  đúng train 0.879  đúng val 0.926  *lưu
+M16_64c_ck_q8 epoch  11  loss 0.3755  đúng train 0.880  đúng val 0.929  *lưu
+M16_64c_ck_q8 epoch  12  loss 0.3710  đúng train 0.879  đúng val 0.927
+
+✓ Xong M16_64c_ck_q8: đúng val tốt nhất 0.929. Checkpoint: model/checkpoints/M16_64c_ck_q8.pt
+>> /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/quantize.py --run M16_64c_ck_q8
+[1] Mạng QAT (8 bit): đã gộp BN từ lúc QAT, dùng thang cố định của QAT
+[2-3] Tham số từng tầng (QAT):
+   conv1  int8  f_in  8 fw  4 -> f_out  4 shift  8 +pool  trọng số -79..98
+   conv2  int8  f_in  4 fw  8 -> f_out  5 shift  7 +pool  trọng số -127..127
+   conv3  int8  f_in  5 fw  8 -> f_out  6 shift  7 +pool  trọng số -106..89
+   conv4  int8  f_in  6 fw  8 -> f_out  5 shift  9 +pool  trọng số -127..127
+   fc     int8  f_in  5 fw  8 -> (logit int32)  trọng số -111..109
+[4] Độ chính xác tập val: QAT (làm tròn giả) 0.9287  số nguyên 0.9287  (chênh +0.0000)
+    golden_int và PyTorch khớp từng bit trên 64 ảnh: CÓ
+    tỉ lệ khung có lớp dự đoán giống nhau (QAT (làm tròn giả) và số nguyên): 100.0%
+✓ Đã ghi model/export_M16_64c_ck_q8/qparams.npz và mục trong results.md
+>> /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/train.py --qat --wbits 4 --first-last 8 --from M16_64c_ck --epochs 12
+Lượt chạy M16_64c_ck_w4f8: nguồn ['pub_anh10010', 'pub_blindtrix', 'pub_hoang1910', 'pub_monhauvd', 'pub_trongdat102'], train 25904 / val 6169 / test 3939 khung
+Trước QAT (lượng tử hóa thẳng, 4 bit): đúng val 0.907; thang: [{'wbits': 8, 'fw': 4, 'f_out': 4}, {'wbits': 4, 'fw': 4, 'f_out': 5}, {'wbits': 4, 'fw': 5, 'f_out': 6}, {'wbits': 4, 'fw': 4, 'f_out': 5}, {'wbits': 8, 'fw': 8}]
+M16_64c_ck_w4f8 epoch   1  loss 0.4761  đúng train 0.847  đúng val 0.915  *lưu
+M16_64c_ck_w4f8 epoch   2  loss 0.4496  đúng train 0.853  đúng val 0.907
+M16_64c_ck_w4f8 epoch   3  loss 0.4374  đúng train 0.859  đúng val 0.917  *lưu
+M16_64c_ck_w4f8 epoch   4  loss 0.4357  đúng train 0.856  đúng val 0.904
+M16_64c_ck_w4f8 epoch   5  loss 0.4328  đúng train 0.858  đúng val 0.909
+M16_64c_ck_w4f8 epoch   6  loss 0.4293  đúng train 0.862  đúng val 0.918  *lưu
+M16_64c_ck_w4f8 epoch   7  loss 0.4281  đúng train 0.862  đúng val 0.922  *lưu
+M16_64c_ck_w4f8 epoch   8  loss 0.4231  đúng train 0.863  đúng val 0.924  *lưu
+M16_64c_ck_w4f8 epoch   9  loss 0.4049  đúng train 0.869  đúng val 0.920
+M16_64c_ck_w4f8 epoch  10  loss 0.4048  đúng train 0.869  đúng val 0.919
+M16_64c_ck_w4f8 epoch  11  loss 0.3968  đúng train 0.873  đúng val 0.924  *lưu
+M16_64c_ck_w4f8 epoch  12  loss 0.3861  đúng train 0.874  đúng val 0.926  *lưu
+
+✓ Xong M16_64c_ck_w4f8: đúng val tốt nhất 0.926. Checkpoint: model/checkpoints/M16_64c_ck_w4f8.pt
+>> /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/quantize.py --run M16_64c_ck_w4f8
+[1] Mạng QAT (4 bit): đã gộp BN từ lúc QAT, dùng thang cố định của QAT
+[2-3] Tham số từng tầng (QAT):
+   conv1  int8  f_in  8 fw  4 -> f_out  4 shift  8 +pool  trọng số -79..98
+   conv2  int4  f_in  4 fw  4 -> f_out  5 shift  3 +pool  trọng số -7..7
+   conv3  int4  f_in  5 fw  5 -> f_out  6 shift  4 +pool  trọng số -7..7
+   conv4  int4  f_in  6 fw  4 -> f_out  5 shift  5 +pool  trọng số -7..7
+   fc     int8  f_in  5 fw  8 -> (logit int32)  trọng số -111..109
+[4] Độ chính xác tập val: QAT (làm tròn giả) 0.9262  số nguyên 0.9262  (chênh +0.0000)
+    golden_int và PyTorch khớp từng bit trên 64 ảnh: CÓ
+    tỉ lệ khung có lớp dự đoán giống nhau (QAT (làm tròn giả) và số nguyên): 100.0%
+✓ Đã ghi model/export_M16_64c_ck_w4f8/qparams.npz và mục trong results.md
+>> /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/chon_nguong.py --run M16_64c_ck
+Đã thử 126 bộ (T, K, N) trên 1546 video tiền + 314 video nền (val).
+Chọn: T = 0.500, K/N = 3/5 – đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền
+  đọc sai 0.010, đọc được 0.396, chưa rõ 0.000, thời gian TB 0.77 s, đọc nhầm trên nền 0
+✓ Đã ghi model/export_M16_64c_ck/nguong.json và risk_coverage_M16_64c_ck.png
+>> /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/chon_nguong.py --run M16_64c_ck_q8
+Đã thử 126 bộ (T, K, N) trên 1546 video tiền + 314 video nền (val).
+Chọn: T = 0.500, K/N = 3/5 – đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền
+  đọc sai 0.008, đọc được 0.404, chưa rõ 0.000, thời gian TB 0.77 s, đọc nhầm trên nền 0
+✓ Đã ghi model/export_M16_64c_ck_q8/nguong.json và risk_coverage_M16_64c_ck_q8.png
+>> /home/ngoc_thang/projects/lsi-design-contest-2027/class2_money/model/chon_nguong.py --run M16_64c_ck_w4f8
+Đã thử 120 bộ (T, K, N) trên 1546 video tiền + 314 video nền (val).
+Chọn: T = 0.896, K/N = 3/5 – đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền
+  đọc sai 0.006, đọc được 0.369, chưa rõ 0.000, thời gian TB 0.77 s, đọc nhầm trên nền 0
+✓ Đã ghi model/export_M16_64c_ck_w4f8/nguong.json và risk_coverage_M16_64c_ck_w4f8.png
+   M16_64c_ck: val 0.925 test 0.827 rủi ro 0.144 đọc sai 0.010
+   M16_64c_ck_q8: val 0.929 test 0.823 rủi ro 0.158 đọc sai 0.008
+   M16_64c_ck_w4f8: val 0.926 test 0.825 rủi ro 0.118 đọc sai 0.006
+✓ Đã ghi docs/chung_ket.md

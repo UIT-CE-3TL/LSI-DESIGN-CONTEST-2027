@@ -1,0 +1,128 @@
+"""Phân tích lỗi của một lượt chạy theo NGUỒN và ĐIỀU KIỆN quay (vị trí), để hiểu vì sao đúng test tự quay thấp (NHAT_KY 14/12).
+
+Chạy (trong class2_money/):
+    python model/phan_tich.py --run M16_64c_ck3_s2
+
+Ghi:
+    docs/phan_tich_<run>.md                     bảng đúng % theo (tập, nguồn, điều kiện), theo mệnh giá trên tự quay,
+                                                và màu/độ sáng trung bình của ảnh từng điều kiện (tìm lệch ánh sáng)
+    model/figures/nham_<run>_single_val.png     ma trận nhầm lẫn, tự quay, tập val (tờ t04, khu b01)
+    model/figures/nham_<run>_single_test.png    ma trận nhầm lẫn, tự quay, tập test (tờ t05–t06, khu b02)
+    model/out/loi_<run>.jpg                      48 khung tự quay test bị đọc sai (đúng → đoán) – ảnh của nhóm, KHÔNG commit
+"""
+
+import argparse
+
+import cv2
+import numpy as np
+
+import config
+import data
+import evaluate
+
+
+def group_table(ds, res, split_name):
+    src = ds["source"][res["idx"]]
+    cond = ds["cond"][res["idx"]]
+    y, c = res["y"], res["cls"]
+    rows = []
+    for s in sorted(set(src.tolist())):
+        for cd in sorted(set(cond[src == s].tolist())):
+            k = (src == s) & (cond == cd)
+            money = k & (y > 0)
+            bg = k & (y == 0)
+            bg_cell = f"{100 * (c[bg] == 0).mean():.1f}" if bg.any() else "–"
+            wrong = f"{100 * ((c[money] != y[money]) & (c[money] > 0)).mean():.1f}" if money.any() else "–"
+            as_bg = f"{100 * (c[money] == 0).mean():.1f}" if money.any() else "–"
+            rows.append(f"| {split_name} | {s} | {cd} | {int(k.sum())} | **{100 * (c[k] == y[k]).mean():.1f}** | "
+                        f"{wrong} | {as_bg} | {bg_cell} |")
+    return rows
+
+
+def color_table(ds):
+    sel = ds["source"] == "single"
+    rows = []
+    for sp in ("train", "val", "test"):
+        for cd in sorted(set(ds["cond"][sel & (ds["split"] == sp)].tolist())):
+            k = np.where(sel & (ds["split"] == sp) & (ds["cond"] == cd))[0]
+            if not len(k):
+                continue
+            sub = ds["images"][k[:: max(1, len(k) // 400)]].reshape(-1, 3).astype(np.float64)
+            m = sub.mean(0)
+            rows.append(f"| {sp} | {cd} | {len(k)} | {m[0]:.0f} | {m[1]:.0f} | {m[2]:.0f} | {sub.mean():.0f} | "
+                        f"{(m[0] - m[2]):+.0f} |")
+    return rows
+
+
+def error_sheet(ds, res, path, n=48, seed=0):
+    rng = np.random.default_rng(seed)
+    wrong = np.where(res["cls"] != res["y"])[0]
+    if not len(wrong):
+        return
+    pick = rng.choice(wrong, size=min(n, len(wrong)), replace=False)
+    tiles = []
+    for j in pick:
+        im = cv2.cvtColor(ds["images"][res["idx"][j]], cv2.COLOR_RGB2BGR)
+        im = cv2.resize(im, (128, 128), interpolation=cv2.INTER_AREA)
+        txt = f"{config.CLASS_VI[res['y'][j]]}>{config.CLASS_VI[res['cls'][j]]}"
+        cv2.rectangle(im, (0, 0), (127, 14), (0, 0, 0), -1)
+        cv2.putText(im, txt, (2, 11), cv2.FONT_HERSHEY_SIMPLEX, 0.38, (255, 255, 255), 1)
+        tiles.append(np.pad(im, ((1, 1), (1, 1), (0, 0)), constant_values=255))
+    while len(tiles) % 8:
+        tiles.append(np.full_like(tiles[0], 255))
+    sheet = np.concatenate([np.concatenate(tiles[i:i + 8], 1) for i in range(0, len(tiles), 8)], 0)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    cv2.imwrite(str(path), sheet, [cv2.IMWRITE_JPEG_QUALITY, 90])
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--run", default="M16_64c_ck3_s2")
+    a = ap.parse_args()
+    ds = data.load_sources()
+    parts = data.split(ds)
+    model, ck = evaluate.load_model(a.run)
+    pred = evaluate.float_predictor(model, ck["img"], ck["gray"])
+
+    lines = [f"# Phân tích lỗi `{a.run}` theo nguồn và điều kiện quay", "",
+             f"> Tự sinh bởi `python model/phan_tich.py --run {a.run}` (mô hình float, mỗi khung một lần nhìn, chưa ngưỡng).", "",
+             "| Tập | Nguồn | Điều kiện | Số khung | Đúng % | Đọc ra mệnh giá khác % (khung có tiền) | Đoán nền % (khung có tiền) | "
+             "Nền đoán đúng % |", "|---|---|---|---|---|---|---|---|"]
+    res_single = {}
+    for sp in ("val", "test"):
+        res = evaluate.evaluate_frames(ds, parts[sp], pred)
+        lines += group_table(ds, res, sp)
+        k = ds["source"][res["idx"]] == "single"
+        if k.any():
+            sub = {key: (v[k] if isinstance(v, np.ndarray) and len(v) == len(k) else v) for key, v in res.items()}
+            conf = np.zeros((config.NUM_CLASSES, config.NUM_CLASSES), np.int64)
+            np.add.at(conf, (sub["y"], sub["cls"]), 1)
+            sub["conf"] = conf
+            res_single[sp] = sub
+            evaluate.plot_confusion(conf, f"{a.run} – tự quay, {sp}",
+                                    config.FIG_DIR / f"nham_{a.run}_single_{sp}.png")
+    lines += ["", "## Theo mệnh giá, chỉ video tự quay", "", "| Mệnh giá | Đúng % val (t04, b01) | Đúng % test (t05–t06, b02) |",
+              "|---|---|---|"]
+    for c in range(config.NUM_CLASSES):
+        cells = []
+        for sp in ("val", "test"):
+            r = res_single.get(sp)
+            m = (r["y"] == c) if r is not None else None
+            cells.append(f"{100 * (r['cls'][m] == c).mean():.1f}" if r is not None and m.any() else "–")
+        lines.append(f"| {config.CLASS_VI[c]} | {cells[0]} | {cells[1]} |")
+    lines += ["", "## Màu và độ sáng trung bình của ảnh tự quay (ảnh lưu 96×96, giá trị 0–255)", "",
+              "| Tập | Điều kiện | Số khung | R | G | B | Sáng (trung bình RGB) | R − B (ám đỏ +, ám xanh −) |",
+              "|---|---|---|---|---|---|---|---|"] + color_table(ds)
+    lines += ["", f"Ma trận nhầm lẫn: `model/figures/nham_{a.run}_single_val.png`, `model/figures/nham_{a.run}_single_test.png`."]
+    doc = config.CLASS_ROOT / "docs" / f"phan_tich_{a.run}.md"
+    doc.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    if "test" in res_single:
+        error_sheet(ds, {"idx": parts["test"][ds["source"][parts["test"]] == "single"], **{
+            k: res_single["test"][k] for k in ("y", "cls")}}, config.OUT_DIR / f"loi_{a.run}.jpg")
+    print(f"✓ Đã ghi {doc.relative_to(config.CLASS_ROOT)}, ma trận nhầm lẫn trong model/figures/, "
+          f"ảnh khung đọc sai model/out/loi_{a.run}.jpg")
+    print("\n".join(lines[6:]))
+
+
+if __name__ == "__main__":
+    main()
