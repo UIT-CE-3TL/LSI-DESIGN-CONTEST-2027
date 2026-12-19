@@ -52,7 +52,7 @@ bàn, tối) cho train/val; khu `b02` (bếp, ban công) chỉ cho tờ test. C�
 Buổi b03 (nhóm tự quay) **không làm**; bạn của nhóm quay thay theo `HUONG_DAN_QUAY_TIEN_cho_ban.txt` (2 tờ mỗi mệnh giá: t07 → train, t08 → test).
 
 - [x] 2b.1 Bạn quay và tải lên Drive thư mục `LSI_tien_b04` (của bạn, chia sẻ cho nhóm) – 19/12
-- ⏳ 2b.2 Claude kiểm tra: 19/20 video; **thiếu `5000_t08_b04_ban_codinh`**; tên có dấu cách thừa (code tự chuẩn hóa, không cần đổi)
+- [x] 2b.2 Claude kiểm tra: 19 video (bạn chỉ có 1 tờ 5.000 nên không có `5000_t08`); tên có dấu cách thừa (code tự chuẩn hóa) – 19/12
 - [ ] 2b.3 Tải về `data/class2_money/videos_b04/`; `tao_danh_sach.py --ghi-de`; `xu_ly_video.py ../data/class2_money/videos_b04 --out ../data/class2_money/frames_b04 --jobs 6`
 - [ ] 2b.4 `soat_dau_cuoi.py --ve --frames ../data/class2_money/frames_b04` → Claude soát → `--ghi`
 - [ ] 2b.5 `prepare_single.py --frames ../data/class2_money/frames_b04 --name single_b04 --split-file split_b04.csv`

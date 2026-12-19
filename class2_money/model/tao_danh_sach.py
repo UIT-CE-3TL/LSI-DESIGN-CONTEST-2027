@@ -9,7 +9,7 @@ Cách chia (docs/DU_LIEU.md mục 2b), mỗi mệnh giá 6 tờ:
 Video nền (nen_x_<buổi>_thang_<vị trí>):
     b01 (tường, tối, ghế) -> train, riêng b01_ghe -> val      b02 (bếp, ban công) -> test
     b03 (tường + đèn cố định): nen_x_b03_thang_trong -> train, _trongval -> val, _trongtest -> test
-    b04 (bạn quay, tường + đèn cố định): tờ t07 -> train, t08 -> test; nen_x_b04_ban_trong -> train, _trongtay -> test
+    b04 (bạn quay, tường + đèn cố định): tờ t07 -> train, t08 -> test (riêng 5.000 chỉ có 1 tờ: t07 -> test); nen_x_b04_ban_trong -> train, _trongtay -> test
 prepare_single.py đọc 2 file này để tự tạo split.csv (video -> tập).
 """
 
@@ -21,6 +21,10 @@ import config
 NOTE_SPLIT = {"t01": "train", "t02": "train", "t03": "train", "t04": "val", "t05": "test", "t06": "test",
               # buổi b04 (19/12, bạn của nhóm quay ở nhà mình: tường + đèn cố định, giữ tờ yên; 2 tờ mỗi mệnh giá)
               "t07": "train", "t08": "test"}
+# Ngoại lệ theo (mệnh giá, mã tờ). Buổi b04: bạn chỉ có MỘT tờ 5.000 (19/12) -> tờ đó dùng làm test để tập test b04 đủ 9
+# mệnh giá; 5.000 trong train vẫn có từ t01–t03 và dữ liệu công khai. Không có dòng 5000 t08 (tờ không tồn tại).
+NOTE_OVERRIDE = {("5000", "t07"): "test"}
+NOTE_MISSING = {("5000", "t08")}
 SESSION_SPLIT = [("b01", "train"), ("b02", "test"), ("b01_ghe", "val"),
                  # buổi b03 (15/12, tường + đèn cố định, giữ tờ yên): tờ chia theo mã tờ như trên; ba video nền chia theo tên vị trí
                  ("b03_trong", "train"), ("b03_trongval", "val"), ("b03_trongtest", "test"),
@@ -45,7 +49,8 @@ def main():
     a = ap.parse_args()
     config.DATA_DIR.mkdir(parents=True, exist_ok=True)
     denoms = [c for c in config.CLASSES if c != "nen"]
-    notes = [(d, t, s) for d in denoms for t, s in NOTE_SPLIT.items()]
+    notes = [(d, t, NOTE_OVERRIDE.get((d, t), s)) for d in denoms for t, s in NOTE_SPLIT.items()
+             if (d, t) not in NOTE_MISSING]
     write(config.DATA_DIR / "danh_sach_to.csv", ["menh_gia", "ma_to", "tap"], notes, a.ghi_de)
     write(config.DATA_DIR / "danh_sach_buoi.csv", ["ma_buoi", "tap"], SESSION_SPLIT, a.ghi_de)
     print("Tiếp theo: python model/xu_ly_video.py ../data/class2_money/videos --kiem-tra")

@@ -498,3 +498,12 @@ Hướng xử lý (để nhóm chọn, xem trao đổi 14/12):
 - Chia tập buổi b04 (`tao_danh_sach.py`): t07 → train, t08 → test; `nen_x_b04_ban_trong` → train, `nen_x_b04_ban_trongtay` → test
   (thử: 10 train / 10 test). Không có val riêng của b04 (chỉ 2 tờ mỗi mệnh giá) – ngưỡng chọn trên val cũ; ghi rõ là giới hạn.
 
+### 20:40 19/12 – Buổi b04 chỉ có một tờ 5.000
+
+- Bạn quay không có tờ 5.000 thứ hai, nên buổi b04 chốt **19 video**.
+- `tao_danh_sach.py`: thêm `NOTE_OVERRIDE` và `NOTE_MISSING`. Tờ `5000 t07` → **test**, bỏ dòng `5000 t08`.
+  Lý do: giữ tập test b04 đủ 9 mệnh giá để tính được độ chính xác theo từng mệnh giá. Tờ 5.000 trong train vẫn có từ t01–t03 và dữ liệu công khai.
+- Hệ quả, ghi vào phần hạn chế: phần train của b04 không có 5.000. Mô hình chỉ gặp 5.000 trong cảnh tường cố định ở tập test.
+  Vì vậy kết quả 5.000 trên b04 là phép thử khó hơn 8 mệnh giá còn lại; khi so sánh phải ghi chú điều này.
+- Thử chia tập: 9 train / 10 test, tập test có đủ 9 mệnh giá và nền.
+
