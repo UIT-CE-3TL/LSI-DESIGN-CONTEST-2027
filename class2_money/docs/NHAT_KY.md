@@ -539,3 +539,30 @@ Hướng xử lý (để nhóm chọn, xem trao đổi 14/12):
 - `phan_tich.py` thêm `--nguon` và `--hau-to`, để phân tích riêng một nguồn tự quay mà không ghi đè `phan_tich_<run>.md` cũ.
   Đã thử với checkpoint nhỏ và dữ liệu giả trong máy ảo: chạy ra đủ bảng, ma trận nhầm lẫn và ảnh lỗi.
 
+### 21:15 19/12 – Mô hình D3 chấm trên cảnh b04 (chưa học b04)
+
+`phan_tich.py --run M16_64c_ck3_s2 --nguon single_b04 --hau-to b04` → `docs/phan_tich_M16_64c_ck3_s2_b04.md`.
+Đo bằng mô hình float, mỗi khung một lần nhìn, chưa áp ngưỡng margin.
+
+| Tập test | Cảnh | Số khung | Đúng % | Đọc ra mệnh giá khác % | Nền đúng % |
+|---|---|---|---|---|---|
+| tự quay b02 | ban công | 13.407 | 32,9 | 53,5 | 2,7 |
+| tự quay b02 | bếp | 6.733 | 48,5 | 45,0 | 59,0 |
+| **b04** (tờ t08 + tờ 5.000 t07) | tường cố định | 2.119 | **78,1** | 20,6 | – |
+| **b04** | nền có bàn tay | 126 | **98,4** | – | 98,4 |
+
+Theo mệnh giá trên b04, đúng %:
+
+| 1k | 2k | 5k | 10k | 20k | 50k | 100k | 200k | 500k |
+|---|---|---|---|---|---|---|---|---|
+| 77,1 | 67,8 | 92,5 | 85,4 | 83,5 | 76,0 | 80,1 | 92,7 | **47,0** |
+
+Nhận xét:
+- Mô hình chưa học cảnh b04 nhưng đọc tốt hơn hẳn cảnh bếp và ban công.
+  Kết quả này ủng hộ quyết định dùng **cảnh chuẩn (tường trơn + đèn cố định)**: nền trơn bớt nhiễu, mạng không bị kéo theo đồ vật phía sau.
+- Ảnh cháy sáng (46,7% điểm ảnh ≥ 250) chưa làm hỏng việc đọc ở mức đo được.
+- Mệnh giá 500.000 yếu nhất (47%). Cần xem ma trận nhầm lẫn để biết bị đọc nhầm thành mệnh giá nào.
+- Hạn chế:
+  - b04 chỉ có 1 người quay, 1 cảnh, mỗi mệnh giá 1 tờ test.
+  - Chưa tính bỏ phiếu K/N và chưa dùng mô hình số nguyên. Hai việc này làm ở lượt D5 (`chung_ket.py`).
+
