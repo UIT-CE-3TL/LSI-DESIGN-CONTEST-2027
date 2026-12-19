@@ -507,3 +507,17 @@ Hướng xử lý (để nhóm chọn, xem trao đổi 14/12):
   Vì vậy kết quả 5.000 trên b04 là phép thử khó hơn 8 mệnh giá còn lại; khi so sánh phải ghi chú điều này.
 - Thử chia tập: 9 train / 10 test, tập test có đủ 9 mệnh giá và nền.
 
+### 20:50 19/12 – Trích khung và soát đầu/cuối buổi b04
+
+- Zip tải từ Drive đổi dấu cách cuối tên thành `_` (`..._codinh_.mov`). `clean_stem` bỏ thêm `_` ở đầu và cuối tên (patch 30).
+- `xu_ly_video.py --out frames_b04`: 19/19 video, **4.425 khung giữ / 4.686 khung lấy** (bỏ 5,6% vì mờ).
+  Riêng `nen_x_b04_ban_trongtay` bỏ 73/199 khung vì bàn tay cử động.
+- Soát đầu/cuối (2 ảnh soát, 17 video có tiền): mọi khung đầu và cuối đều có tờ, **không cần bảng cắt**.
+  Một ngoại lệ: khung cuối của `10000_t07` chỉ còn mép tờ (1 khung, giữ nguyên).
+- Nhận xét chất lượng (nhìn bằng mắt, chưa đo):
+  - Ảnh **sáng quá**: nền trắng bị cháy sáng, màu tờ nhạt, rõ nhất ở 1.000, 2.000, 20.000.
+  - Nền là mặt trắng sáng, phía dưới có mép bàn gỗ.
+  - Tờ được giữ yên khoảng 1 giây đầu, sau đó xoay khá nhiều.
+  - Vì sáng hơn hẳn b01/b02, nếu dùng làm cảnh chuẩn khi thi thì nên giảm phơi sáng.
+  - Cần đo tỉ lệ điểm ảnh bão hòa để kiểm chứng.
+
