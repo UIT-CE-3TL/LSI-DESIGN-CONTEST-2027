@@ -47,13 +47,15 @@ bàn, tối) cho train/val; khu `b02` (bếp, ban công) chỉ cho tờ test. C�
   - [x] 2.6c `prepare_single.py` → `single.npz`: 53.618 khung, 124 video; D3 tổng 89.630 khung (train 51.758 / val 13.793 / test 24.079), không rò rỉ
   - (sau đó) Xóa `D:\LSI DESIGN\videos_zip\` nếu cần chỗ (video gốc còn trên Drive và trong WSL)
 
-## Phần 2b – Buổi quay b03 (tường + đèn cố định, giữ tờ yên) – quyết định 15/12
+## Phần 2b – Buổi quay b04 (bạn của nhóm quay: tường + đèn cố định, giữ tờ yên) – 17–19/12
 
-- [ ] 2b.1 Dựng chỗ quay và quay 57 video theo `docs/QUAY_B03.md` (khoảng 20 phút quay)
-- [ ] 2b.2 Đưa lên Drive thư mục `LSI_tien_b03`; Claude kiểm tra tên, số video
-- [ ] 2b.3 Tải về `data/class2_money/videos_b03/`; `tao_danh_sach.py --ghi-de`; `xu_ly_video.py ../data/class2_money/videos_b03 --out ../data/class2_money/frames_b03 --jobs 6`
-- [ ] 2b.4 `soat_dau_cuoi.py --ve --frames ../data/class2_money/frames_b03` → Claude soát → `--ghi`
-- [ ] 2b.5 `prepare_single.py --frames ../data/class2_money/frames_b03 --name single_b03 --split-file split_b03.csv`
+Buổi b03 (nhóm tự quay) **không làm**; bạn của nhóm quay thay theo `HUONG_DAN_QUAY_TIEN_cho_ban.txt` (2 tờ mỗi mệnh giá: t07 → train, t08 → test).
+
+- [x] 2b.1 Bạn quay và tải lên Drive thư mục `LSI_tien_b04` (của bạn, chia sẻ cho nhóm) – 19/12
+- ⏳ 2b.2 Claude kiểm tra: 19/20 video; **thiếu `5000_t08_b04_ban_codinh`**; tên có dấu cách thừa (code tự chuẩn hóa, không cần đổi)
+- [ ] 2b.3 Tải về `data/class2_money/videos_b04/`; `tao_danh_sach.py --ghi-de`; `xu_ly_video.py ../data/class2_money/videos_b04 --out ../data/class2_money/frames_b04 --jobs 6`
+- [ ] 2b.4 `soat_dau_cuoi.py --ve --frames ../data/class2_money/frames_b04` → Claude soát → `--ghi`
+- [ ] 2b.5 `prepare_single.py --frames ../data/class2_money/frames_b04 --name single_b04 --split-file split_b04.csv`
 
 ## Phần 3 – Huấn luyện trên laptop
 

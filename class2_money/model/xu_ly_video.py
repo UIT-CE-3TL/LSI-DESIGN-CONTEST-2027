@@ -18,6 +18,7 @@ Tiếp theo: python model/danh_dau_nen.py (đánh dấu đoạn đầu/cuối vi
 
 import argparse
 import csv
+import re
 from multiprocessing import Pool
 from pathlib import Path
 
@@ -54,9 +55,16 @@ def sharpness(gray):
     return float(cv2.Laplacian(gray, cv2.CV_64F).var())
 
 
+def clean_stem(path):
+    """Tên video đã chuẩn hóa: bỏ mọi khoảng trắng, gộp nhiều "_" liền nhau thành một.
+    Lý do (19/12): video tải lên Drive từ điện thoại hay bị dính dấu cách khi đổi tên ("100000 _t08_...", " 1000_t07...",
+    "nen_x__b04_..."). Chuẩn hóa ở đây để không phải nhờ người quay đổi tên lại; file gốc giữ nguyên."""
+    return re.sub(r"_+", "_", re.sub(r"\s+", "", path.stem))
+
+
 def one_video(args):
     path, out_root, step = args
-    stem = path.stem
+    stem = clean_stem(path)
     cap = cv2.VideoCapture(str(path))
     if not cap.isOpened():
         return {"video": stem, "loi": "không mở được video"}
@@ -109,12 +117,12 @@ def main():
     bad, seen = [], {}
     for p in vids:                                       # 1) kiểm tra tên trước khi tốn thời gian trích
         try:
-            prepare_single.parse_video(p.stem)
+            prepare_single.parse_video(clean_stem(p))
         except ValueError as e:
             bad.append(f"{p.relative_to(root)}: {e}")
-        if p.stem in seen:
-            bad.append(f"trùng tên: {p.relative_to(root)} và {seen[p.stem]}")
-        seen[p.stem] = p.relative_to(root)
+        if clean_stem(p) in seen:
+            bad.append(f"trùng tên: {p.relative_to(root)} và {seen[clean_stem(p)]}")
+        seen[clean_stem(p)] = p.relative_to(root)
     print(f"{len(vids)} video trong {root}")
     for b in bad:
         print("  ! " + b)

@@ -9,6 +9,7 @@ Cách chia (docs/DU_LIEU.md mục 2b), mỗi mệnh giá 6 tờ:
 Video nền (nen_x_<buổi>_thang_<vị trí>):
     b01 (tường, tối, ghế) -> train, riêng b01_ghe -> val      b02 (bếp, ban công) -> test
     b03 (tường + đèn cố định): nen_x_b03_thang_trong -> train, _trongval -> val, _trongtest -> test
+    b04 (bạn quay, tường + đèn cố định): tờ t07 -> train, t08 -> test; nen_x_b04_ban_trong -> train, _trongtay -> test
 prepare_single.py đọc 2 file này để tự tạo split.csv (video -> tập).
 """
 
@@ -17,10 +18,14 @@ import csv
 
 import config
 
-NOTE_SPLIT = {"t01": "train", "t02": "train", "t03": "train", "t04": "val", "t05": "test", "t06": "test"}
+NOTE_SPLIT = {"t01": "train", "t02": "train", "t03": "train", "t04": "val", "t05": "test", "t06": "test",
+              # buổi b04 (19/12, bạn của nhóm quay ở nhà mình: tường + đèn cố định, giữ tờ yên; 2 tờ mỗi mệnh giá)
+              "t07": "train", "t08": "test"}
 SESSION_SPLIT = [("b01", "train"), ("b02", "test"), ("b01_ghe", "val"),
                  # buổi b03 (15/12, tường + đèn cố định, giữ tờ yên): tờ chia theo mã tờ như trên; ba video nền chia theo tên vị trí
-                 ("b03_trong", "train"), ("b03_trongval", "val"), ("b03_trongtest", "test")]
+                 ("b03_trong", "train"), ("b03_trongval", "val"), ("b03_trongtest", "test"),
+                 # buổi b04: nền tường trống -> train, nền có bàn tay không cầm tờ -> test
+                 ("b04_trong", "train"), ("b04_trongtay", "test")]
 
 
 def write(path, header, rows, force):

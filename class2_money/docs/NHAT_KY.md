@@ -487,3 +487,14 @@ Hướng xử lý (để nhóm chọn, xem trao đổi 14/12):
 - Chuẩn bị: `docs/QUAY_B03.md` (hướng dẫn quay 57 video: 9 mệnh giá × 6 tờ t01–t06 + 3 video nền); `tao_danh_sach.py` thêm 3 dòng nền b03;
   `prepare_single.py --split-file` (buổi mới dùng `split_b03.csv`, không lẫn bảng cũ). Thử `build_split` với 57 tên b03: 28 train / 10 val / 19 test.
 
+### 20:30 19/12 – Video buổi b04 (bạn của nhóm quay) đã lên Drive
+
+- 17/12: nhóm không tự quay buổi b03; một bạn của nhóm quay thay theo `HUONG_DAN_QUAY_TIEN_cho_ban.txt` (Claude soạn: tường + đèn cố định,
+  1080p 30 khung/giây, tờ cách camera 25–30 cm, giữ yên 3 giây mỗi mặt; 9 mệnh giá × 2 tờ t07, t08 + 2 video nền; tải lên Drive của bạn, chia sẻ cho nhóm).
+- 19/12: thư mục `LSI_tien_b04` có **19/20 video** (video tiền 23–32 MB, video nền 11–14 MB). **Thiếu `5000_t08_b04_ban_codinh`.**
+  Nhiều tên có dấu cách thừa (`100000 _t08_...`, ` 1000_t07_...`, `2000_t08_..._codinh `) hoặc `nen_x__b04_...`.
+- `xu_ly_video.py`: thêm `clean_stem` – bỏ khoảng trắng, gộp `__` thành `_` trước khi kiểm tra tên và đặt tên thư mục khung (file gốc giữ nguyên).
+  Thử với 4 tên lỗi: đều về đúng quy ước.
+- Chia tập buổi b04 (`tao_danh_sach.py`): t07 → train, t08 → test; `nen_x_b04_ban_trong` → train, `nen_x_b04_ban_trongtay` → test
+  (thử: 10 train / 10 test). Không có val riêng của b04 (chỉ 2 tờ mỗi mệnh giá) – ngưỡng chọn trên val cũ; ghi rõ là giới hạn.
+
