@@ -1,0 +1,198 @@
+HƯỚNG DẪN QUAY VIDEO TIỀN VIỆT NAM (giúp đề tài LSI Design Contest 2027)
+Thiết bị đọc tiền cho người khiếm thị – nhóm của Thắng
+=====================================================================
+
+HẠN CHÓT: hết tối THỨ BẢY 19/12/2026 (23:59) – video đã nằm trên Drive.
+Tổng thời gian: khoảng 15 phút dựng chỗ + 10 phút quay + thời gian tải lên.
+
+Có gì không rõ thì nhắn Thắng trước khi quay, đừng đoán.
+
+
+---------------------------------------------------------------------
+PHẦN 0. CẦN CHUẨN BỊ
+---------------------------------------------------------------------
+
+[ ] Điện thoại có camera (quay toàn bộ bằng MỘT điện thoại).
+[ ] Một chỗ kê điện thoại cố định: giá đỡ điện thoại, hoặc dựa vào
+    chồng sách / hộp. Điện thoại phải đứng yên suốt buổi.
+[ ] Một bức tường trơn, một màu (không tranh, không ổ điện, không chữ).
+[ ] Một cái đèn bàn (hoặc đèn LED bất kỳ) để chiếu vào chỗ đưa tờ.
+[ ] Mỗi mệnh giá 2 TỜ THẬT, tổng 18 tờ:
+      1.000 – 2.000 – 5.000 – 10.000 – 20.000 – 50.000 – 100.000 –
+      200.000 – 500.000
+    Mỗi mệnh giá: gọi tờ thứ nhất là "t07", tờ thứ hai là "t08".
+    Dán một mẩu giấy nhớ nhỏ (hoặc kẹp riêng) để không lẫn tờ t07 với
+    t08 của cùng mệnh giá. Tờ cũ, nhàu, mới đều được.
+[ ] Một mẩu băng dính (để đánh dấu chỗ đặt khuỷu tay).
+
+
+---------------------------------------------------------------------
+PHẦN 1. DỰNG CHỖ QUAY (làm MỘT lần, sau đó KHÔNG đổi gì nữa)
+---------------------------------------------------------------------
+
+Quan trọng nhất: cả buổi chỉ dùng MỘT góc tường, MỘT kiểu ánh sáng,
+điện thoại KHÔNG xê dịch. Mạng nơ-ron cần các video giống nhau về cảnh,
+chỉ khác tờ tiền.
+
+1. Chọn góc tường trơn. Trong khung hình chỉ thấy tường (và tay + tờ
+   tiền lúc quay). Không có người đi qua phía sau.
+
+2. Ánh sáng:
+   - Đóng rèm / cửa sổ (ánh nắng đổi theo giờ, làm video lệch màu).
+   - Bật đèn trần trong phòng.
+   - Đặt đèn bàn chiếu XIÊN vào chỗ sẽ đưa tờ tiền (từ bên cạnh hoặc
+     phía trên). Không chiếu thẳng vào camera.
+   - Nhìn trên màn hình điện thoại: tờ tiền không bị loá trắng một
+     mảng (tờ polymer 10.000 trở lên rất dễ loá). Loá thì xoay đèn
+     xiên hơn hoặc đưa đèn ra xa.
+   - Quay hết 20 video trong cùng một lúc, cùng đèn đó. Không quay nửa
+     buổi chiều nửa buổi tối.
+
+3. Điện thoại:
+   - Kê cố định, camera sau nhìn thẳng vào tường, cách tường khoảng
+     60–80 cm, cao ngang ngực.
+   - Quay DỌC hoặc NGANG đều được, nhưng chọn một kiểu và giữ nguyên
+     cho cả 20 video.
+   - Cài đặt quay: 1080p, 30 khung/giây (KHÔNG cần 4K, KHÔNG cần 60
+     khung/giây – file sẽ quá nặng). Tắt đèn flash.
+   - Khoá lấy nét và độ sáng: chạm và GIỮ vào giữa màn hình chỗ tờ tiền
+     sẽ xuất hiện cho tới khi hiện "AE/AF LOCK" (iPhone) hoặc biểu tượng
+     khoá (Android). Nếu máy không có thì bỏ qua.
+   - Không để mặt người trong khung hình.
+
+4. Chỗ đưa tờ:
+   - Tờ tiền cách camera khoảng 25–30 cm, nằm GIỮA khung hình.
+   - Nhìn màn hình: tờ chiếm khoảng 1/2 đến 2/3 bề ngang khung.
+     Thấy trọn cả tờ, không bị cắt mép.
+   - Dán một mẩu băng dính lên bàn / ghế ngay chỗ đặt khuỷu tay, để lần
+     nào cũng đưa tờ vào đúng chỗ đó.
+
+5. Quay thử 5 giây rồi xem lại: tờ to, rõ chữ số, không loá, không mờ.
+   Được thì bắt đầu quay thật (video thử thì xoá đi, đừng tải lên).
+
+
+---------------------------------------------------------------------
+PHẦN 2. CÁCH QUAY MỖI VIDEO (một video = một tờ, khoảng 20 giây)
+---------------------------------------------------------------------
+
+1. Đưa tờ vào đúng chỗ, MẶT TRƯỚC hướng về camera. Bấm QUAY.
+2. Giữ YÊN khoảng 3 giây.
+3. Xoay CHẬM sang MẶT SAU (mất khoảng 1–2 giây), giữ YÊN 3 giây.
+4. Lặp lại bước 2–3 thêm 2 lần nữa (tổng khoảng 20 giây).
+   Thỉnh thoảng nghiêng nhẹ tờ (khoảng 15 độ) hoặc dịch nhẹ lên xuống
+   một chút – nhưng KHÔNG lật nhanh, KHÔNG vẫy tờ.
+5. Cầm tờ bằng mép, ngón tay che ít nhất có thể (đừng che số tiền).
+6. Cất tờ ra khỏi khung rồi mới bấm DỪNG.
+
+Lỗi hay gặp, cần tránh:
+   - Lật tờ nhanh -> ảnh bị nhoè, không dùng được.
+   - Đưa tờ quá sát hoặc quá xa so với mẩu băng dính.
+   - Dời điện thoại giữa chừng (lỡ dời thì kê lại đúng chỗ cũ).
+   - Quay nhầm tờ t07 / t08 (xem lại giấy đánh dấu trước mỗi video).
+
+
+---------------------------------------------------------------------
+PHẦN 3. DANH SÁCH 20 VIDEO CẦN QUAY (đánh dấu [x] khi xong)
+---------------------------------------------------------------------
+
+Tên file phải ĐÚNG Y HỆT bên dưới (chữ thường, dấu gạch dưới "_",
+không dấu cách, không dấu tiếng Việt). Đuôi .MOV / .mp4 giữ nguyên.
+
+18 video tiền (mỗi video 20 giây, cách quay ở Phần 2):
+
+  [ ] 1000_t07_b04_ban_codinh
+  [ ] 1000_t08_b04_ban_codinh
+  [ ] 2000_t07_b04_ban_codinh
+  [ ] 2000_t08_b04_ban_codinh
+  [ ] 5000_t07_b04_ban_codinh
+  [ ] 5000_t08_b04_ban_codinh
+  [ ] 10000_t07_b04_ban_codinh
+  [ ] 10000_t08_b04_ban_codinh
+  [ ] 20000_t07_b04_ban_codinh
+  [ ] 20000_t08_b04_ban_codinh
+  [ ] 50000_t07_b04_ban_codinh
+  [ ] 50000_t08_b04_ban_codinh
+  [ ] 100000_t07_b04_ban_codinh
+  [ ] 100000_t08_b04_ban_codinh
+  [ ] 200000_t07_b04_ban_codinh
+  [ ] 200000_t08_b04_ban_codinh
+  [ ] 500000_t07_b04_ban_codinh
+  [ ] 500000_t08_b04_ban_codinh
+
+2 video nền (KHÔNG có tiền, mỗi video 20 giây, cùng chỗ, cùng đèn):
+
+  [ ] nen_x_b04_ban_trong      : chỉ quay bức tường trống.
+  [ ] nen_x_b04_ban_trongtay   : thỉnh thoảng đưa BÀN TAY KHÔNG cầm gì
+                                 vào đúng chỗ đưa tờ, rồi rút ra.
+
+Mẹo: quay theo đúng thứ tự danh sách trên, mỗi quay xong một video thì
+đánh dấu ngay. Như vậy lúc đổi tên chỉ cần đi theo thứ tự.
+
+
+---------------------------------------------------------------------
+PHẦN 4. TẢI LÊN GOOGLE DRIVE
+---------------------------------------------------------------------
+
+Bạn tự tạo thư mục trên Google Drive của bạn, rồi chia sẻ cho Thắng.
+
+Bước 1 – tạo thư mục:
+  - Điện thoại: mở app Google Drive -> nút "+" (Mới) -> "Thư mục" ->
+    đặt tên đúng: LSI_tien_b04 -> "Tạo".
+  - Máy tính: vào drive.google.com -> "+ Mới" -> "Thư mục mới" ->
+    LSI_tien_b04 -> "Tạo".
+  Tất cả 20 video tải vào THẲNG thư mục này, không tạo thư mục con.
+
+Bước 2 – tải video lên (chọn Cách A hoặc Cách B bên dưới).
+
+Bước 3 – chia sẻ cho Thắng (làm SAU khi đã tải xong):
+  - Điện thoại: mở thư mục LSI_tien_b04 -> dấu ba chấm (⋮) -> "Chia sẻ"
+    -> gõ email: hpnt1912@gmail.com -> quyền "Người chỉnh sửa" -> Gửi.
+  - Máy tính: chuột phải thư mục LSI_tien_b04 -> "Chia sẻ" -> "Chia sẻ"
+    -> gõ hpnt1912@gmail.com -> chọn "Người chỉnh sửa" -> "Gửi".
+  Lưu ý: chỉ chia sẻ cho email trên, KHÔNG bật "Bất kỳ ai có đường
+  liên kết" (trong video có tay và một phần phòng của bạn).
+
+Cách A – tải từ điện thoại (app Google Drive):
+  1. Mở app Google Drive -> vào thư mục LSI_tien_b04 vừa tạo.
+  2. Bấm nút "+" (Mới) -> "Tải lên" -> chọn video trong Ảnh / Thư viện.
+     Có thể chọn nhiều video một lúc.
+  3. Chờ tới khi hết dòng "Đang tải lên". Nên cắm sạc và dùng Wi-Fi,
+     KHÔNG tắt màn hình / thoát app khi đang tải.
+  4. Đổi tên từng file: bấm dấu ba chấm (⋮) cạnh file -> "Đổi tên" ->
+     gõ đúng tên trong Phần 3 (giữ nguyên đuôi .MOV/.mp4 nếu có).
+     Mở video lên xem 2 giây để chắc đúng tờ rồi mới đặt tên.
+
+Cách B – tải từ máy tính (nhanh hơn nếu nhiều video):
+  1. Chép 20 video từ điện thoại sang máy tính (cáp USB hoặc AirDrop).
+  2. Đổi tên trên máy tính cho đúng Phần 3.
+  3. Mở thư mục LSI_tien_b04 trên drive.google.com -> kéo thả cả 20
+     file vào.
+  4. Chờ góc dưới hiện "Đã tải lên xong 20 mục".
+
+TẢI ĐÚNG BẢN GỐC: không nén, không gửi qua Zalo / Messenger rồi mới
+tải (Zalo / Messenger làm giảm chất lượng video).
+
+
+---------------------------------------------------------------------
+PHẦN 5. KIỂM TRA TRƯỚC KHI BÁO XONG
+---------------------------------------------------------------------
+
+Trong thư mục LSI_tien_b04 trên Drive:
+  [ ] Có đúng 20 file (18 video tiền + 2 video nền).
+  [ ] Tên file khớp đúng Phần 3, không có tên trùng nhau.
+  [ ] Mỗi video dài khoảng 15–30 giây.
+  [ ] Mỗi file nặng trên 20 MB. File chỉ vài MB là tải lên bị lỗi ->
+      xoá đi, tải lại.
+  [ ] Mở thử 2–3 video bất kỳ: xem được, tờ rõ, đúng mệnh giá như tên.
+
+  [ ] Đã chia sẻ thư mục cho hpnt1912@gmail.com (Bước 3 ở Phần 4).
+
+Xong thì nhắn Thắng một câu: "Đã up xong 20 video LSI_tien_b04 và đã
+chia sẻ cho hpnt1912@gmail.com".
+Thắng sẽ kiểm tra lại từ xa; nếu có video lỗi sẽ nhờ quay lại riêng
+video đó.
+
+Video chỉ dùng để huấn luyện và kiểm tra mạng nhận dạng tiền cho cuộc
+thi, không đăng công khai.
+
+Cảm ơn bạn rất nhiều!
