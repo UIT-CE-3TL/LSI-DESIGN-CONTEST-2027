@@ -55,7 +55,7 @@ Buổi b03 (nhóm tự quay) **không làm**; bạn của nhóm quay thay theo `
 - [x] 2b.2 Claude kiểm tra: 19 video (bạn chỉ có 1 tờ 5.000 nên không có `5000_t08`); tên có dấu cách thừa (code tự chuẩn hóa) – 19/12
 - [x] 2b.3 (19/12, 4.425 khung giữ / 4.686) Tải về `data/class2_money/videos_b04/`; `tao_danh_sach.py --ghi-de`; `xu_ly_video.py ../data/class2_money/videos_b04 --out ../data/class2_money/frames_b04 --jobs 6`
 - [x] 2b.4 `soat_dau_cuoi.py --ve --frames ../data/class2_money/frames_b04` → Claude soát: **không cần cắt** (19/12)
-- [ ] 2b.5 `prepare_single.py --frames ../data/class2_money/frames_b04 --name single_b04 --split-file split_b04.csv`
+- [x] 2b.5 `prepare_single.py --frames ../data/class2_money/frames_b04 --name single_b04 --split-file split_b04.csv` (4.425 khung; đo cháy sáng: 46,7% điểm ảnh ≥ 250, tự quay cũ 15,6%)
 
 ## Phần 3 – Huấn luyện trên laptop
 
@@ -69,6 +69,10 @@ Buổi b03 (nhóm tự quay) **không làm**; bạn của nhóm quay thay theo `
   - ⏳ 3.2c `prepare_hop.py` (multi/single.npz cho L8, cat/single.npz cho bộ phân loại) → `finder.py train --tag tq` (L8_96g_tq)
   - [ ] 3.2d `chung_ket.py --only M16_64c,E8_64c --name d4 --tag cat --sources ...,cat/single` (dữ liệu D4) →
         `doc_mot_to.py --finder L8_96g_tq --clf <M16 tốt nhất> --thang M16_64c_ck3_s2` (val rồi test): so chuỗi tìm-cắt-phân loại với cách cũ
+- [ ] 3.5 **Buổi b04 (tường + đèn cố định, bạn quay)**
+  - [ ] 3.5a Mô hình D3 cũ chấm trên b04 khi chưa học b04: `phan_tich.py --run M16_64c_ck3_s2 --nguon single_b04 --hau-to b04`
+  - [ ] 3.5b Chung kết D5 = D3 + b04, cùng công thức với D3: `chung_ket.py --only M16_64c,E8_64c --name d5 --tag ck5 --sources <7 nguồn D5>`
+  - [ ] 3.5c So D3 với D5 trên cùng tập test (hoang1910, tự quay b02, b04) → quyết định dùng cảnh b04 làm cảnh chuẩn khi thi hay quay lại với phơi sáng thấp hơn
 - [ ] 3.3 Chốt mô hình (quy tắc INT4, đọc sai, đọc được), xuất `.mem` của L8 và bộ phân loại chốt, commit export đó
 - [ ] 3.4 (Nếu còn thời gian) vòng sàng lọc 12 mạng trên D3 để hoàn thiện bảng so sánh D1 → D2 → D3
 

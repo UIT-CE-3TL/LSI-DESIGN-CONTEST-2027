@@ -521,3 +521,21 @@ Hướng xử lý (để nhóm chọn, xem trao đổi 14/12):
   - Vì sáng hơn hẳn b01/b02, nếu dùng làm cảnh chuẩn khi thi thì nên giảm phơi sáng.
   - Cần đo tỉ lệ điểm ảnh bão hòa để kiểm chứng.
 
+### 21:00 19/12 – Đóng gói b04, đo cháy sáng, chuẩn bị D5
+
+- `prepare_single.py ... --name single_b04 --split-file split_b04.csv`: 4.425 khung, 19 video, không có khung đổi thành nền và không bỏ khung nào.
+- Đo trên 1/10 số khung (ảnh lưu 96×96):
+
+  | Nguồn | Số khung | Độ sáng trung bình (0–255) | Điểm ảnh ≥ 250 |
+  |---|---|---|---|
+  | `single_b04` (bạn quay) | 4.425 | 219 | **46,7%** |
+  | `single` (nhóm tự quay b01, b02) | 53.618 | 161 | 15,6% |
+
+  Số đo khẳng định nhận xét bằng mắt: gần một nửa điểm ảnh của b04 bão hòa. Thông tin màu ở vùng sáng bị mất.
+- **Lưu ý về nguồn mặc định:** `data.available_sources()` lấy mọi file `.npz` trong `data/class2_money/`, nên từ nay lượt chạy không ghi `--sources` sẽ tự gồm `single_b04`.
+  Các lượt D1–D4 đã chạy không đổi, vì checkpoint và `qparams` ghi lại đúng danh sách nguồn lúc học.
+  Mọi lượt mới phải ghi `--sources` rõ ràng.
+- `config.DATA_VERSIONS["D5"]` = D3 + `single_b04`.
+- `phan_tich.py` thêm `--nguon` và `--hau-to`, để phân tích riêng một nguồn tự quay mà không ghi đè `phan_tich_<run>.md` cũ.
+  Đã thử với checkpoint nhỏ và dữ liệu giả trong máy ảo: chạy ra đủ bảng, ma trận nhầm lẫn và ảnh lỗi.
+
