@@ -691,3 +691,26 @@ Nhận xét:
   - `--nguong an_toan` chấm test bằng bộ đó.
   - Hạn chế: val tự quay là cảnh b01 (ghế, tường, tối), không phải cảnh b04, vì b04 không có val.
 
+### 10:55 20/12 – Quét ngưỡng an toàn trên val tự quay, chấm lại test
+
+`kiem_tra_an_toan.py --quet` → `docs/quet_nguong_M16_64c_ck5_s2_w4f8.md`, `export_M16_64c_ck5_s2_w4f8/nguong_an_toan.json`.
+- Val tự quay: 153 lần giơ tờ (tờ t04, buổi b01). Chọn **T = 2, K/N = 4/7**: đọc sai 0,7% (1 lần), đọc được 64,7%, chưa rõ 34,0%, không đọc nhầm trên nền.
+- Đánh đổi thấy rõ trên val: muốn đọc sai bằng 0 cần T ≥ 2,5 (5/5) hoặc T ≥ 3, khi đó đọc được giảm xuống 54% (T = 3, 3/5) rồi 10% (T = 6, 7/7).
+
+Chấm test bằng ngưỡng mới (`--nguong an_toan` → `docs/an_toan_M16_64c_ck5_s2_w4f8_an_toan.md`):
+
+| Nguồn | Ngưỡng | Lần giơ tờ | Đọc sai % | Cận trên 95% | Đọc được % | Chưa rõ % |
+|---|---|---|---|---|---|---|
+| b04 | cũ T = 1,49, 3/5 | 48 | 6,2 | 16,8 | 89,6 | 2,1 |
+| b04 | **mới T = 2, 4/7** | 48 | **4,2** (2 lần) | 14,0 | 89,6 | 4,2 |
+| tự quay b02 | cũ | 402 | 54,0 | 58,8 | 32,3 | 10,0 |
+| tự quay b02 | mới | 402 | 43,0 | 47,9 | 32,6 | 19,2 |
+
+Phân tích:
+- Hai lần đọc sai còn lại trên b04 (500.000 → 20.000, 20.000 → 5.000) có margin cao, nên mạng **tin chắc mà vẫn sai**.
+  Siết thêm ngưỡng chỉ làm giảm đọc được, không sửa được nguồn gốc là các cặp màu gần nhau trên ảnh cháy sáng.
+- **Ngưỡng chọn trên cảnh b01 không chuyển sang cảnh b04 được.** b04 không có tập val riêng (mỗi mệnh giá chỉ 2 tờ). Không được chọn ngưỡng trên test b04, vì làm vậy kết quả sẽ lạc quan giả.
+- **Cỡ mẫu chưa đủ để kiểm chứng mục tiêu 1%.** Dù 0 lần đọc sai, cận trên 95% (Wilson) vẫn là 7,4% với 48 lần giơ tờ, 1,9% với 200 lần, 1,3% với 300 lần. Cần khoảng **370 lần giơ tờ** mới đưa được cận trên xuống 1%.
+  Ở đoạn 5 giây, con số đó tương đương khoảng 31 phút video test trong cảnh chuẩn.
+- Kết luận: muốn chốt ngưỡng và chứng minh an toàn cho cảnh chuẩn cần **dữ liệu cảnh chuẩn có val riêng và đủ dài**. Hướng đề xuất: nhóm tự quay buổi b05 bằng 6 tờ mỗi mệnh giá của mình (t01–t06), ở tường + đèn cố định, **khóa phơi sáng thấp hơn b04**.
+
