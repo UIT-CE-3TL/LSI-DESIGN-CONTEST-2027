@@ -73,7 +73,10 @@ Buổi b03 (nhóm tự quay) **không làm**; bạn của nhóm quay thay theo `
   - [x] 3.5a Mô hình D3 cũ chấm trên b04 khi chưa học b04: `phan_tich.py --run M16_64c_ck3_s2 --nguon single_b04 --hau-to b04` → khung có tiền đúng 78,1%, nền đúng 98,4% (tự quay b02 cùng mô hình: 32,9–48,5%)
   - [x] 3.5b (19–20/12, `8e17615`) Chung kết D5 = D3 + b04, cùng công thức với D3: `chung_ket.py --only M16_64c,E8_64c --name d5 --tag ck5 --sources <7 nguồn D5>`
   - [ ] 3.5c So D3 với D5 trên cùng tập test (hoang1910, tự quay b02, b04) → quyết định dùng cảnh b04 làm cảnh chuẩn khi thi hay quay lại với phơi sáng thấp hơn
-- [ ] 3.3 Chốt mô hình (quy tắc INT4, đọc sai, đọc được), xuất `.mem` của L8 và bộ phân loại chốt, commit export đó
+- [ ] 3.3 **Chốt mô hình: `M16_64c_ck5_s2_w4f8`** (M16, INT4 hỗn hợp: conv1 và fc INT8, dữ liệu D5; nhóm chọn 20/12)
+  - [ ] 3.3a `kiem_tra_an_toan.py`: golden số nguyên + bỏ phiếu, mỗi video cắt thành lần giơ tờ 5 giây → đọc sai theo nguồn, theo mệnh giá, cặp đọc sai (500.000 → 20.000?)
+  - [ ] 3.3b Nếu đọc sai cao: chọn lại ngưỡng T, K/N (ưu tiên đọc sai ≤ 1%) và chấm lại
+  - [ ] 3.3c Xuất `.mem` của mô hình chốt và của L8, commit thư mục export đó (ngoại lệ duy nhất của quy tắc không commit `export_*`)
 - [ ] 3.4 (Nếu còn thời gian) vòng sàng lọc 12 mạng trên D3 để hoàn thiện bảng so sánh D1 → D2 → D3
 
 ## Phần 4 – Chế độ 2 (nhiều tờ, tính tổng)

@@ -640,3 +640,25 @@ Nhận xét:
 - Khi demo, camera Pi nên **khóa phơi sáng ở mức không cháy sáng**. Trong D5 có cả ảnh đủ sáng (tự quay b01, b02, ảnh công khai), nên điều này không làm lệch dữ liệu học.
 - `CLAUDE.md` gốc cập nhật: `class2_money/` là hướng chính, `class2_vehicle/` đã dừng.
 
+### 08:55 20/12 – Chốt mô hình chế độ 1: `M16_64c_ck5_s2_w4f8`
+
+- Nhóm chọn **M16 QAT INT4 hỗn hợp**: trọng số INT4 (−7..7) ở các tầng giữa, conv1 và fc giữ INT8; activation uint8, bộ cộng dồn int32. Dữ liệu D5.
+- Lý do:
+  - Đạt quy tắc INT4: test 48,3% so với PTQ 48,2%, đọc sai sau bỏ phiếu (val) 0,7% so với 0,9%.
+    Mức chênh đọc sai 0,2 điểm chỉ khoảng 3 trên 1.565 video val, nằm trong dao động; nên ghi là "không kém hơn", không ghi là "an toàn hơn".
+  - Trọng số 41,4 KB thay vì 71,3 KB, nên giảm rủi ro thiếu BRAM (XC7S25 có khoảng 202 KB).
+- Hai phương án khác đã cân nhắc:
+  - M16 INT8: đúng b04 cao hơn một chút (85,4%), nhưng ROM trọng số sát giới hạn BRAM.
+  - E8 INT8: RTL đã chạy bit-exact sẵn, 49 ms/khung, nhưng đúng thấp hơn (b04 81,1%).
+  E8 INT4 bị loại vì đọc sai tăng (0,7 → 0,8%).
+- Việc phần cứng phát sinh:
+  - Đọc trọng số 4 bit: 2 trọng số mỗi byte, tách và mở rộng dấu.
+  - Hai độ rộng 8 bit và 4 bit trên cùng một lõi.
+  - M16 tốn khoảng 13,6 triệu MAC so với 5,0 triệu của E8, nên ước khoảng 130 ms/khung ở 20 MHz. Cần đo lại bằng mô phỏng.
+- Cách gọi khi trình bày: "lượng tử hóa hỗn hợp INT4/INT8 có quy tắc chấp nhận". Không gọi là kỹ thuật mới (đã có nhiều công trình công bố).
+  Chưa kiểm chứng các đội thi trước có làm INT4 hay không.
+- Thêm `model/kiem_tra_an_toan.py`:
+  - Chấm golden số nguyên và bỏ phiếu trên tập test tự quay; mỗi video cắt thành các đoạn 5 giây, mỗi đoạn tính là một lần giơ tờ.
+  - Ra tỉ lệ đọc sai kèm cận trên 95% (Wilson), theo mệnh giá, và bảng các cặp đọc sai kèm chênh lệch tiền.
+  - Đã thử trên máy ảo với dữ liệu giả.
+
