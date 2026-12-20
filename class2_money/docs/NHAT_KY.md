@@ -757,3 +757,23 @@ Ngưỡng chọn trên val (mọi nguồn D5, từng khung, mục tiêu sai ≤ 
 - b02 (bếp, ban công) vẫn đọc sai khoảng 42%, chủ yếu bị đọc thành 100.000. Cảnh này nằm ngoài điều kiện dùng đã chốt.
   Báo cáo phải ghi rõ **điều kiện dùng: tường trơn, đèn cố định, camera cố định**.
 
+### 12:40 20/12 – Export mô hình chốt; RTL chạy M16 INT4 khớp từng bit
+
+- `export.py --run M16_64c_ck5_s2_w4f8 --n 20` → `model/export_M16_64c_ck5_s2_w4f8/` (đã commit `00bbbb5`).
+  - Bảng tầng: conv1 INT8 (3→16, 64×64), conv2–conv4 INT4 (16→32→64→64), fc INT8 (1024→10).
+  - `all_w.mem` có 70.596 từ 8 bit; trọng số INT4 được **mở rộng dấu thành 8 bit**, nên ROM chưa tiết kiệm được gì.
+  - Có thêm 3 file ngưỡng: `nguong.json`, `nguong_an_toan.json`, `nguong_theo_lop.json`.
+- **`money_core` hiện tại (WBITS = 8) chạy đúng M16 INT4 mà không cần sửa RTL:** `tb_money_core` cho 2/2 ảnh khớp golden ở cả 5 tầng và 10 logit.
+  - **2.584.201 chu kỳ/ảnh = 129 ms ở 20 MHz**, khoảng 7,7 khung/giây (ước lúc trước là 130 ms). E8 là 985.027 chu kỳ.
+  - Mô phỏng iverilog mất khoảng 5 phút mỗi ảnh. Muốn chạy đủ 20 ảnh nên dùng Verilator.
+- Ước lượng ROM trọng số (từ bảng tầng):
+
+  | Cách lưu | Số bit | RAMB36 (32 Kb dữ liệu) |
+  |---|---|---|
+  | Hiện tại: mọi trọng số 8 bit | 70.596 × 8 = 564.768 | khoảng 18 |
+  | INT4 đóng gói 4 bit (conv1, fc vẫn 8 bit) | 432×8 + 59.904×4 + 10.260×8 = 325.152 | **khoảng 10** |
+
+  Cộng bộ đệm khoảng 24 RAMB36 (ước ở H3 với E8), bản 8 bit chiếm khoảng 42/45 RAMB36, quá sát; bản đóng gói khoảng 34/45.
+  Vì vậy **phải đóng gói INT4 trong ROM** (việc H6, kéo lên làm sớm).
+  Ý tưởng: RAMB36 có sẵn độ rộng 36 bit = đúng 9 trọng số × 4 bit. Tầng INT4 đọc 1 từ 36 bit mỗi lần; tầng INT8 đọc 2 từ liền nhau (72 bit).
+
