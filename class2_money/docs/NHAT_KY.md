@@ -603,3 +603,40 @@ Nhận xét:
 - Dữ liệu xe trong WSL (`data/class2/`, khoảng 27 GB: UVH-26 17 GB, VisDrone, COCO, video) xóa khỏi máy để lấy chỗ (ổ D còn 8,6 GB, ổ C còn 17,8 GB).
 - Cập nhật `README.md` gốc, `class2_vehicle/README.md`, `TONG_QUAN.md` mục 8.
 
+### 08:50 20/12 – M16 D5 trên cảnh b04: đúng theo mệnh giá và ma trận nhầm lẫn
+
+`phan_tich.py --run M16_64c_ck5_s2 --nguon single_b04 --hau-to b04` → `docs/phan_tich_M16_64c_ck5_s2_b04.md`,
+`model/figures/nham_M16_64c_ck5_s2_single_b04_test.png`. Mô hình float, mỗi khung một lần nhìn, cùng cách đo với D3 (mục 21:15 19/12).
+
+| Mệnh giá | D3 (chưa học b04) | D5 | Thay đổi |
+|---|---|---|---|
+| Nền | 98,4 | 97,6 | −0,8 |
+| 1.000 | 77,1 | 89,9 | +12,8 |
+| 2.000 | 67,8 | 70,7 | +2,9 |
+| 5.000 (không có trong train b04) | 92,5 | 93,9 | +1,4 |
+| 10.000 | 85,4 | 90,8 | +5,4 |
+| 20.000 | 83,5 | 84,3 | +0,8 |
+| 50.000 | 76,0 | 70,3 | −5,7 |
+| 100.000 | 80,1 | 93,6 | +13,5 |
+| 200.000 | 92,7 | 97,1 | +4,4 |
+| 500.000 | 47,0 | 64,2 | +17,2 |
+| Mọi khung có tiền | 78,1 | **84,0** | +5,9 |
+
+Nhầm lẫn chính (D5, số khung test):
+
+| Thật | Đoán nhầm thành | Số khung | Tỉ lệ trong mệnh giá |
+|---|---|---|---|
+| 500.000 | 20.000 | 65 / 215 | 30% |
+| 2.000 | 1.000 | 64 / 239 | 27% |
+| 50.000 | 10.000 | 49 / 229 | 21% |
+| 20.000 | 5.000 | 31 / 249 | 12% |
+| 500.000 | 5.000 | 12 / 215 | 6% |
+
+Nhận xét:
+- Lỗi dồn vào **từng cặp mệnh giá có màu gần nhau**: 500.000 với 20.000 (cùng tông xanh), 2.000 với 1.000, 50.000 với 10.000.
+  Ảnh b04 cháy sáng (46,7% điểm ảnh ≥ 250) làm nhạt màu nên các cặp này càng khó tách. Đây là **giả thuyết**, chưa kiểm chứng
+  (muốn kiểm chứng: quay lại vài tờ ở phơi sáng thấp hơn rồi so).
+- Nguy hiểm nhất là nhầm **500.000 thành 20.000**: người dùng mất 480.000 đồng. Phải kiểm tra ngưỡng margin và bỏ phiếu có chặn được cặp này không (mục chốt mô hình).
+- Khi demo, camera Pi nên **khóa phơi sáng ở mức không cháy sáng**. Trong D5 có cả ảnh đủ sáng (tự quay b01, b02, ảnh công khai), nên điều này không làm lệch dữ liệu học.
+- `CLAUDE.md` gốc cập nhật: `class2_money/` là hướng chính, `class2_vehicle/` đã dừng.
+
