@@ -671,3 +671,23 @@ Nhận xét:
   gồm 500.000 → 20.000 và 20.000 → 5.000; tự quay b02 đọc sai 62,2%. Kết luận chung vẫn giữ: **ngưỡng hiện tại (T = 1,49, K/N = 3/5) chưa đủ an toàn**,
   cần làm mục 3.3b.
 
+### 10:10 20/12 – Kiểm tra an toàn `M16_64c_ck5_s2_w4f8` (đoạn 5 giây, đã sửa)
+
+`kiem_tra_an_toan.py` → `docs/an_toan_M16_64c_ck5_s2_w4f8.md`. Chạy golden số nguyên với ngưỡng cũ T = 1,49, K/N = 3/5 (`nguong.json`). Chỉ tính tập test.
+
+| Nguồn | Lần giơ tờ | Đọc sai % | Cận trên 95% | Đọc được % | Chưa rõ % | Đọc nhầm trên nền |
+|---|---|---|---|---|---|---|
+| b04 (cảnh chuẩn) | 48 | **6,2** (3 lần) | 16,8 | 89,6 | 2,1 | 0 / 3 đoạn nền |
+| tự quay b02 (bếp, ban công) | 402 | 54,0 | 58,8 | 32,3 | 10,0 | 11 / 18 đoạn nền |
+
+- Đọc sai trên b04 gồm: 500.000 → 20.000 (hai lần đọc trong cùng lần giơ tờ), 500.000 → 5.000, 20.000 → 5.000. Đúng là các cặp ma trận nhầm lẫn đã chỉ ra.
+- b02: hầu hết bị đọc thành 100.000 (nền cây xanh ở ban công, xem mục 14/12).
+- **Chưa đạt mục tiêu đọc sai ≤ 1%**, kể cả ở cảnh chuẩn.
+- Nguyên nhân về cách chọn ngưỡng: `chon_nguong.py` chọn trên val gồm **mọi nguồn**, mà phần lớn là ảnh công khai. Ảnh công khai là ảnh rời, không thành chuỗi khung, nên ít khi đủ K phiếu và gần như không bao giờ "đọc sai".
+  Kết quả là tỉ lệ đọc sai 0,7% trên val đó lạc quan hơn nhiều so với lúc chạy trên video.
+- Hướng sửa (mục 3.3b): thêm `--quet` vào `kiem_tra_an_toan.py`.
+  - Quét T ∈ {1,5 … 6} × K/N ∈ {3/5, 4/5, 5/5, 4/7, 5/7, 6/7, 7/7, 7/9} trên **val tự quay** (tờ t04, buổi b01, đoạn 5 giây).
+  - Giữ các bộ có đọc sai ≤ 1% và không đọc nhầm trên nền; lấy bộ có đọc được cao nhất. Ghi `export_<run>/nguong_an_toan.json` (không ghi đè `nguong.json`).
+  - `--nguong an_toan` chấm test bằng bộ đó.
+  - Hạn chế: val tự quay là cảnh b01 (ghế, tường, tối), không phải cảnh b04, vì b04 không có val.
+

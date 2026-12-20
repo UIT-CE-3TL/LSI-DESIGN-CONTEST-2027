@@ -8,6 +8,8 @@ rồi chạy đúng thuật toán bo_phieu.py trên chuỗi khung của từng �
 Chạy (trong class2_money/):
     python model/kiem_tra_an_toan.py                                   # M16_64c_ck5_s2_w4f8, nguồn single_b04 + single
     python model/kiem_tra_an_toan.py --run E8_64c_ck5_q8 --doan 3
+    python model/kiem_tra_an_toan.py --quet        # mục 3.3b: quét ngưỡng trên VAL tự quay -> export_<run>/nguong_an_toan.json
+    python model/kiem_tra_an_toan.py --nguong an_toan  # chấm test bằng ngưỡng vừa chọn -> docs/an_toan_<run>_an_toan.md
 
 Ghi docs/an_toan_<run>.md: theo nguồn (đọc sai, đọc được, chưa rõ, im lặng, cận trên 95% của đọc sai), theo mệnh giá,
 và bảng các cặp đọc sai (thật -> đọc ra). Chỉ dùng tập TEST của các nguồn tự quay.
@@ -19,6 +21,7 @@ Giả định (ghi lại trong báo cáo):
 """
 
 import argparse
+import json
 import math
 
 import numpy as np
@@ -50,6 +53,52 @@ def segment_ds(ds, doan, fps_video, buoc):
     return out
 
 
+T_GRID = [1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 5.0, 6.0]
+KN_GRID = [(3, 5), (4, 5), (5, 5), (4, 7), (5, 7), (6, 7), (7, 7), (7, 9)]
+
+
+def quet(ds, pred, a, run, target):
+    """Mục 3.3b: thử mọi (T, K, N) trên tập VAL của các nguồn tự quay (đoạn --doan giây), chọn bộ an toàn.
+    Luật chọn: đọc sai <= target VÀ không đọc nhầm lần nào trên đoạn nền; trong số đó lấy đọc được cao nhất
+    (hòa thì T lớn hơn). Không bộ nào đạt thì lấy bộ có đọc sai thấp nhất và báo rõ."""
+    val = data.split(ds)["val"]
+    if not len(val):
+        raise SystemExit("Các nguồn đã chọn không có tập val.")
+    res = evaluate.evaluate_frames(ds, val, pred)
+    eff_fps = a.fps_video / a.buoc
+    rows = []
+    for T in T_GRID:
+        for K, N in KN_GRID:
+            v = evaluate.simulate_videos(ds, res, T=T, K=K, N=N, fps=eff_fps)
+            k_wrong = sum(r["wrong"] for r in v["rows"] if r["label"] > 0)
+            rows.append({"T": T, "K": K, "N": N, "n": v["n_money"], "doc_sai": v["doc_sai"],
+                         "can_tren": wilson_upper(k_wrong, v["n_money"]), "doc_duoc": v["doc_duoc"],
+                         "chua_ro": v["chua_ro"], "im_lang": v["im_lang"], "t_tb": v["t_tb"], "nham_nen": v["nham_nen"]})
+    ok = [r for r in rows if r["doc_sai"] <= target and r["nham_nen"] == 0]
+    best = max(ok, key=lambda r: (r["doc_duoc"], r["T"])) if ok else min(rows, key=lambda r: (r["doc_sai"], -r["doc_duoc"]))
+    lines = [f"# Quét ngưỡng an toàn `{run}` trên VAL tự quay", "",
+             f"> Tự sinh bởi `python model/kiem_tra_an_toan.py --run {run} --nguon {a.nguon} --quet`. Golden số nguyên; "
+             f"mỗi video val cắt đoạn {a.doan:g} giây = một lần giơ tờ; {res['y'].size} khung val, {rows[0]['n']} lần giơ tờ có tiền. "
+             f"Luật chọn: đọc sai ≤ {100 * target:g}% và không đọc nhầm trên nền, rồi lấy đọc được cao nhất.", "",
+             f"**Chọn: T = {best['T']:g}, K/N = {best['K']}/{best['N']}**" + ("" if ok else
+             " (KHÔNG bộ nào đạt mục tiêu; đây là bộ đọc sai thấp nhất)"), "",
+             "| T | K/N | Đọc sai % | Cận trên 95% % | Đọc được % | Chưa rõ % | Im lặng % | Thời gian TB (s) | Đọc nhầm trên nền |",
+             "|---|---|---|---|---|---|---|---|---|"]
+    for r in rows:
+        mark = "**" if r is best else ""
+        lines.append(f"| {mark}{r['T']:g}{mark} | {mark}{r['K']}/{r['N']}{mark} | {100 * r['doc_sai']:.1f} | {100 * r['can_tren']:.1f} | "
+                     f"{100 * r['doc_duoc']:.1f} | {100 * r['chua_ro']:.1f} | {100 * r['im_lang']:.1f} | {r['t_tb']:.2f} | {r['nham_nen']} |")
+    doc = config.CLASS_ROOT / "docs" / f"quet_nguong_{run}.md"
+    doc.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    out = config.export_dir_for(run) / "nguong_an_toan.json"
+    out.write_text(json.dumps({"T": best["T"], "K": best["K"], "N": best["N"], "dat_muc_tieu": bool(ok),
+                               "chon_tren": f"val {a.nguon}, đoạn {a.doan:g} giây", "muc_tieu_doc_sai": target,
+                               "val": {k: best[k] for k in ("n", "doc_sai", "can_tren", "doc_duoc", "chua_ro", "nham_nen")}},
+                              ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"✓ Đã ghi {doc.relative_to(config.CLASS_ROOT)} và {out.relative_to(config.CLASS_ROOT)}")
+    print("\n".join(lines[4:]))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", default="M16_64c_ck5_s2_w4f8")
@@ -57,19 +106,34 @@ def main():
     ap.add_argument("--doan", type=float, default=5.0, help="độ dài một lần giơ tờ (giây)")
     ap.add_argument("--fps-video", type=float, default=30.0)
     ap.add_argument("--buoc", type=int, default=3, help="xu_ly_video --step")
+    ap.add_argument("--quet", action="store_true", help="quét ngưỡng trên val, ghi nguong_an_toan.json")
+    ap.add_argument("--muc-tieu", type=float, default=0.01, help="tỉ lệ đọc sai tối đa khi --quet")
+    ap.add_argument("--nguong", choices=["cu", "an_toan"], default="cu",
+                    help="cu = nguong.json (chon_nguong.py), an_toan = nguong_an_toan.json (--quet)")
     a = ap.parse_args()
 
     q = config.export_dir_for(a.run) / "qparams.npz"
     meta, layers = golden_int.load_meta(q), golden_int.load_qparams(q)
-    thr, thr_src = evaluate.load_thresholds(a.run)
     pred = evaluate.int_predictor(layers, meta["img"], meta["gray"])
     nguon = [s for s in a.nguon.split(",") if s]
     ds = segment_ds(data.load_sources(nguon), a.doan, a.fps_video, a.buoc)
+    if a.quet:
+        quet(ds, pred, a, a.run, a.muc_tieu)
+        return
+    if a.nguong == "an_toan":
+        f = config.export_dir_for(a.run) / "nguong_an_toan.json"
+        if not f.exists():
+            raise SystemExit(f"Chưa có {f}. Chạy trước: python model/kiem_tra_an_toan.py --run {a.run} --quet")
+        d = json.loads(f.read_text(encoding="utf-8"))
+        thr, thr_src = {"T": d["T"], "K": d["K"], "N": d["N"]}, str(f.relative_to(config.CLASS_ROOT))
+    else:
+        thr, thr_src = evaluate.load_thresholds(a.run)
     test = data.split(ds)["test"]
     eff_fps = a.fps_video / a.buoc
 
     lines = [f"# Kiểm tra an toàn `{a.run}` (golden số nguyên + bỏ phiếu)", "",
-             f"> Tự sinh bởi `python model/kiem_tra_an_toan.py --run {a.run} --nguon {a.nguon} --doan {a.doan:g}`. "
+             f"> Tự sinh bởi `python model/kiem_tra_an_toan.py --run {a.run} --nguon {a.nguon} --doan {a.doan:g}"
+             f"{' --nguong an_toan' if a.nguong == 'an_toan' else ''}`. "
              f"Ngưỡng T = {thr['T']:.2f}, K/N = {thr['K']}/{thr['N']} (từ {thr_src}). Mỗi video cắt thành đoạn {a.doan:g} giây = "
              f"một lần giơ tờ; {eff_fps:g} lần nhìn/giây. Chỉ tập test.", "",
              "## Theo nguồn", "",
@@ -111,7 +175,7 @@ def main():
         lines.append("Không có lần đọc sai nào.")
     lines += ["", "Ghi chú: \"đọc sai\" = trong một lần giơ tờ, thiết bị đọc ra ít nhất một mệnh giá khác mệnh giá thật. "
               "\"Lần đọc nhầm trên nền\" = số lần thiết bị đọc một mệnh giá khi trước camera không có tiền."]
-    doc = config.CLASS_ROOT / "docs" / f"an_toan_{a.run}.md"
+    doc = config.CLASS_ROOT / "docs" / f"an_toan_{a.run}{'_an_toan' if a.nguong == 'an_toan' else ''}.md"
     doc.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"✓ Đã ghi {doc.relative_to(config.CLASS_ROOT)}")
     print("\n".join(lines[4:]))
