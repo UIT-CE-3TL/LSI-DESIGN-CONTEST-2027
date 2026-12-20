@@ -1,0 +1,19 @@
+{
+  "run": "M16_64c_ck5_s2_w4f8",
+  "model": "golden số nguyên",
+  "split": "val",
+  "target": 0.01,
+  "T": 1.485,
+  "K": 3,
+  "N": 5,
+  "leave": 3,
+  "unsure": 12,
+  "val": {
+    "doc_sai": 0.007028753993610224,
+    "doc_duoc": 0.3207667731629393,
+    "chua_ro": 0.0006389776357827476,
+    "t_tb": 0.8534313725490196,
+    "nham_nen": 0
+  },
+  "note": "đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền"
+}
