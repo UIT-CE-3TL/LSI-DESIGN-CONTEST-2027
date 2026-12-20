@@ -777,3 +777,33 @@ Ngưỡng chọn trên val (mọi nguồn D5, từng khung, mục tiêu sai ≤ 
   Vì vậy **phải đóng gói INT4 trong ROM** (việc H6, kéo lên làm sớm).
   Ý tưởng: RAMB36 có sẵn độ rộng 36 bit = đúng 9 trọng số × 4 bit. Tầng INT4 đọc 1 từ 36 bit mỗi lần; tầng INT8 đọc 2 từ liền nhau (72 bit).
 
+### 13:30 20/12 – ROM trọng số INT4 đóng gói: 20/20 ảnh khớp từng bit, 33/45 RAMB36
+
+**Thiết kế**
+- `export.py` xuất thêm `weights/all_w36.mem`. Mỗi dòng 36 bit, đúng độ rộng một cổng RAMB36 của Spartan-7.
+  - Tầng int4: 1 dòng = 1 từ 9 trọng số, trọng số j ở bit 4j..4j+3.
+  - Tầng int8: 1 từ = 2 dòng liền nhau (dòng chẵn bit 35..0, dòng lẻ bit 71..36).
+  - M16 w4f8: 9.032 dòng = 325.152 bit, so với 564.768 bit nếu lưu mọi trọng số 8 bit (giảm 42%).
+  - Đã đối chiếu từng trọng số của `all_w36.mem` với `all_w.mem`: khớp hết.
+- `money_core.v`: cổng ROM đổi thành 2 cổng × 36 bit (`w_addr_a/b`, `w_q_a/b`).
+  - Đổi địa chỉ từ → dòng vật lý: `dòng = pbase + (int8 ? 2·lệch : lệch)`. `pbase` cộng dồn khi chuyển tầng bằng phép trừ và dịch, **không cần bộ nhân** (giữ nguyên 73 DSP).
+  - Khối giải nén mở rộng dấu int4 thành 8 bit, nên `conv_engine`, `fc_engine` và `mac9` **không phải sửa**. Độ trễ ROM vẫn 1 chu kỳ.
+- `rtl/wrom36.v`: ROM 2 cổng, nạp `all_w36.mem` bằng `$readmemh`.
+
+**Kiểm chứng**
+- Verilator lint sạch (`money_core`, `wrom36`).
+- `tb_money_core` dùng ROM đóng gói: **20/20 ảnh kiểm thử khớp golden** (5 tầng, 10 logit, lớp, margin); 2.584.200 chu kỳ/ảnh = 129 ms ở 20 MHz.
+- Mô phỏng bằng Verilator 5 (`--binary`): 20 ảnh mất khoảng 29 giây (iverilog khoảng 5 phút mỗi ảnh). `tb/chay_tb.sh` tự dùng Verilator 5 nếu có; mặc định chạy mô hình chốt.
+
+**Ước lượng tài nguyên (yosys 0.33, chưa phải Vivado)**
+
+| | money_core | wrom36 | Tổng | XC7S25 |
+|---|---|---|---|---|
+| DSP48E1 | 73 | 0 | 73 | 80 (91%) |
+| LUT | khoảng 3.050 | khoảng 220 | khoảng 3.270 | 14.600 (22%) |
+| FF | 2.167 | 8 | khoảng 2.180 | 29.200 (7%) |
+| RAMB36E1 | 24 | 9 | **33** | 45 (73%) |
+
+- Nếu không đóng gói, ROM 8 bit tốn khoảng 18 RAMB36, tổng khoảng 42/45. Đóng gói **tiết kiệm khoảng 9 RAMB36**. Đây là lợi ích phần cứng đo được của việc chọn INT4.
+- Còn lại cho H4 (khối SPI, ROM bias, ROM bảng tầng, `money_top`, file `.xdc`, tổng hợp Vivado): khoảng 12 RAMB36, khoảng 11.000 LUT, 7 DSP.
+

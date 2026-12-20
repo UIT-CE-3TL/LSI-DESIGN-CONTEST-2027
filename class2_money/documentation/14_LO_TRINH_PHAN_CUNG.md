@@ -117,7 +117,7 @@ Thứ tự trường trong `layers.mem` (`export.py`): `type` (0 conv, 1 fc, 2 h
 | **H3** Cả mạng | 28/12–03/01 (**xong sớm 13/12**: `money_core` = điều khiển tầng + `conv_engine` + `fc_engine` + `argmax_margin`, E8 8/8 ảnh khớp từng bit; yosys 73/80 DSP) | `layer_ctrl` (trong `money_core`), `fc_engine`, `argmax_margin`, ROM | Chạy tb cả mạng; `yosys` ước lượng | 20 ảnh khớp mọi tầng + (lớp, margin) |
 | **H4** Tổng hợp | 04–10/01 | `spi_slave`, `money_top`, `.xdc` theo bảng chân ZERO7 | **Vivado** tổng hợp + implement cho `xc7s25csga225-1`, gửi báo cáo utilization/timing | Vừa chip, timing đạt 20 MHz (thử 50/100 MHz bằng MMCM) |
 | **H5** Lên board | 11–17/01 | Script Pi gửi ảnh qua SPI, so golden | Nạp bitstream (JTAG), chạy script trên Pi, chụp kết quả | 100 ảnh: (lớp, margin) trên board = golden |
-| **H3b** Mô hình chốt (20/12) | 20/12 | `money_core` chạy **M16_64c_ck5_s2_w4f8** (trọng số INT4 lưu dạng từ 8 bit) | `tb_money_core` | **Xong 20/12**: 2/2 ảnh khớp từng bit, 2.584.201 chu kỳ/ảnh = 129 ms ở 20 MHz |
+| **H3b** Mô hình chốt (20/12) | 20/12 | `money_core` chạy **M16_64c_ck5_s2_w4f8**; **ROM trọng số INT4 đóng gói** 36 bit (`wrom36.v`, `all_w36.mem`) | `tb_money_core` (Verilator) | **Xong 20/12**: 20/20 ảnh khớp từng bit, 2.584.200 chu kỳ/ảnh = 129 ms ở 20 MHz; yosys: 73 DSP, khoảng 3.270 LUT, 33/45 RAMB36 |
 | **H6** Đo + mở rộng | 18–24/01 | Biến thể INT4/LUT, chạy `L8` trên cùng lõi, `0x12` nếu kịp | Tổng hợp từng biến thể, đo chu kỳ, `report_power`, đo công suất Pi | Bảng tốc độ/diện tích/công suất cho báo cáo |
 | **H7** Báo cáo | 25–31/01 | Viết phần phần cứng | Báo cáo tổng hợp XC7S25 (bắt buộc), nộp | **CN 31/01** |
 

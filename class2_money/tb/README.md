@@ -6,7 +6,8 @@
 
 ```bash
 # Trong class2_money/
-bash tb/chay_tb.sh                 # sinh vector + lint + mô phỏng mọi khối đã có (cả mạng: 2 ảnh; N_IMG=8 bash tb/chay_tb.sh cho 8 ảnh)
+bash tb/chay_tb.sh                 # sinh vector + lint + mô phỏng mọi khối đã có; cả mạng chạy mô hình chốt M16 w4f8:
+                                   #   Verilator 5 (--binary) 20 ảnh khoảng 30 giây; iverilog 2 ảnh khoảng 10 phút (N_IMG=… để đổi)
 bash tb/uoc_luong_mac9.sh          # ước lượng LUT/DSP một làn mac9 (int8/int4, có/không DSP) bằng yosys
 iverilog -g2001 -o sim rtl/<module>.v tb/tb_<module>.v && vvp sim
 verilator --lint-only -Wall rtl/<file>.v

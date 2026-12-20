@@ -18,7 +18,12 @@ Thứ tự phần tử (rất quan trọng khi viết RTL):
 
 Kết quả trong model/export_<run>/:
     weights/<tầng>_w.mem, weights/<tầng>_b.mem      trọng số, bias từng tầng
-    weights/all_w.mem, weights/all_b.mem            mọi tầng nối liền (một ROM trọng số cho cả lõi)
+    weights/all_w.mem, weights/all_b.mem            mọi tầng nối liền (một ROM trọng số cho cả lõi), mỗi dòng 1 trọng số
+    weights/all_w36.mem                             ROM ĐÓNG GÓI cho money_core (20/12): mỗi dòng 36 bit (9 chữ số hex).
+                                                    Tầng int4: 1 dòng = 1 từ 9 trọng số, trọng số j ở bit 4j..4j+3.
+                                                    Tầng int8: 1 từ 9 trọng số (72 bit, trọng số j ở bit 8j..8j+7) chiếm
+                                                    2 dòng liền nhau: dòng chẵn = bit 35..0, dòng lẻ = bit 71..36.
+                                                    36 bit = đúng độ rộng một cổng RAMB36 của Spartan-7.
     layers.mem, layers.json                         BẢNG MÔ TẢ TẦNG cho layer_ctrl (xem README.md sinh ra)
     testvec/img<i>_input.mem, _conv1 … _conv4 (sau pool), _fc (10 logit), _result (lớp, margin)
     testvec/labels.csv                              nhãn thật, lớp và margin golden của từng ảnh kiểm thử
@@ -55,6 +60,26 @@ def rom_weights(L):
     w = w.reshape(w.shape[0], -1)
     pad = (-w.shape[1]) % 9
     return np.pad(w, ((0, 0), (0, pad))).ravel()
+
+
+def rom36_rows(layers):
+    """Các dòng 36 bit của ROM đóng gói (xem đầu file). Trả về list số nguyên Python (không giới hạn bit)."""
+    rows = []
+    for L in layers:
+        words = rom_weights(L).astype(np.int64).reshape(-1, 9)
+        bits = int(L["wbits"])
+        if bits not in (4, 8):
+            raise SystemExit(f"Tầng {L['name']}: ROM đóng gói chỉ hỗ trợ int4/int8, gặp int{bits}")
+        mask = (1 << bits) - 1
+        for wv in words:
+            v = 0
+            for j, x in enumerate(wv):
+                v |= (int(x) & mask) << (bits * j)
+            if bits == 4:
+                rows.append(v)
+            else:
+                rows += [v & ((1 << 36) - 1), v >> 36]
+    return rows
 
 
 def layer_descriptors(layers, img, in_ch):
@@ -95,6 +120,11 @@ def main():
         write_mem(wdir / f"{L['name']}_b.mem", L["b"], 32)
     write_mem(wdir / "all_w.mem", np.concatenate([rom_weights(L) for L in layers]), wb)
     write_mem(wdir / "all_b.mem", np.concatenate([L["b"].ravel() for L in layers]), 32)
+    r36 = rom36_rows(layers)
+    (wdir / "all_w36.mem").write_text("\n".join(f"{v:09x}" for v in r36) + "\n")
+    print(f"  ROM đóng gói all_w36.mem: {len(r36)} dòng × 36 bit = {36 * len(r36)} bit "
+          f"(khoảng {-(-len(r36) // 1024)} RAMB36 ở chế độ 1024×36); all_w.mem 8 bit/trọng số: "
+          f"{8 * sum(rom_weights(L).size for L in layers)} bit")
     desc = layer_descriptors(layers, img, in_ch)
     (out_dir / "layers.json").write_text(json.dumps(desc, indent=2, ensure_ascii=False), encoding="utf-8")
     write_mem(out_dir / "layers.mem", [[r[k] for k in DESC_FIELDS] for r in desc], 16)
