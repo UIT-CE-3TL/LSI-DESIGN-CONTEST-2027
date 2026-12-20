@@ -728,3 +728,32 @@ Phân tích:
   - Mục tiêu 2% cho từng khung là **tham số thiết kế, chọn trước** (sau bỏ phiếu 4/7, tỉ lệ đọc sai sẽ thấp hơn nhiều). Không chỉnh tham số này theo kết quả test.
   - Đã thử trên máy ảo với mô hình nhỏ và dữ liệu giả: chạy đúng, ngưỡng dict hoạt động trong `mo_phong`.
 
+### 12:20 20/12 – Ngưỡng theo mệnh giá: kết quả và chốt bộ ngưỡng
+
+`kiem_tra_an_toan.py --theo-lop` → `docs/nguong_theo_lop_M16_64c_ck5_s2_w4f8.md`, `export_M16_64c_ck5_s2_w4f8/nguong_theo_lop.json`.
+
+Ngưỡng chọn trên val (mọi nguồn D5, từng khung, mục tiêu sai ≤ 2% trong số khung chắc). Mệnh giá không ghi trong bảng giữ T = 2:
+
+| Mệnh giá đọc ra | Sai % ở T = 2 | T riêng | Sai % ở T riêng |
+|---|---|---|---|
+| 1.000 | 3,0 | 2,75 | 1,1 |
+| 5.000 | 5,3 | 3,25 | 1,1 |
+| 10.000 | 2,7 | 2,5 | 1,7 |
+
+**So sánh ba bộ ngưỡng trên cùng test** (golden số nguyên, đoạn 5 giây, K/N chung):
+
+| Bộ ngưỡng | Chọn trên | b04: lần giơ tờ | b04: đọc sai % (cận trên 95%) | b04: đọc được % | b04: chưa rõ % | b02: đọc sai % | b02: đọc được % |
+|---|---|---|---|---|---|---|---|
+| Cũ: T = 1,49, 3/5 | val mọi nguồn, theo video | 48 | 6,2 (16,8) | 89,6 | 2,1 | 54,0 | 32,3 |
+| An toàn chung: T = 2, 4/7 | val tự quay b01, đoạn 5 s | 48 | 4,2 (14,0) | 89,6 | 4,2 | 43,0 | 32,6 |
+| **Theo mệnh giá: T = 2 (1k 2,75; 5k 3,25; 10k 2,5), 4/7** | val mọi nguồn, từng khung | 48 | **2,1 (10,9)** | 87,5 | 8,3 | 41,8 | 30,3 |
+
+- **Chốt bộ "theo mệnh giá".** Đọc sai trên cảnh chuẩn giảm từ 6,2% xuống 2,1% (3 lần còn 1 lần), đọc được chỉ giảm 2 điểm.
+  Pi mặc định dùng bộ này: `money_reader.py --run M16_64c_ck5_s2_w4f8 --nguong-file nguong_theo_lop.json`.
+- Hai lỗi 20.000 → 5.000 và 500.000 → 5.000 đã bị chặn, nhờ ngưỡng riêng của 5.000 (3,25).
+- Lỗi còn lại: **500.000 → 20.000** (−480.000 đồng). Ngưỡng của 20.000 giữ ở 2, vì trên val, các khung "chắc" đọc ra 20.000 chỉ sai 1,7%: tập val không có kiểu nhầm này.
+  Kiểu nhầm này có lẽ gắn với ảnh cháy sáng của b04. **Không nâng tay ngưỡng của 20.000 theo kết quả test**, vì làm vậy là chọn ngưỡng trên test và số liệu sẽ lạc quan giả. Ghi vào phần hạn chế.
+- Cỡ mẫu: 1/48 lần giơ tờ, cận trên 95% là 10,9%. **Chưa chứng minh được mục tiêu ≤ 1%** (cần khoảng 370 lần thử).
+- b02 (bếp, ban công) vẫn đọc sai khoảng 42%, chủ yếu bị đọc thành 100.000. Cảnh này nằm ngoài điều kiện dùng đã chốt.
+  Báo cáo phải ghi rõ **điều kiện dùng: tường trơn, đèn cố định, camera cố định**.
+

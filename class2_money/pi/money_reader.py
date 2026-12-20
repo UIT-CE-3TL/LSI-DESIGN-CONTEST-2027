@@ -116,8 +116,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--source", default="camera")
     ap.add_argument("--backend", default="fake", choices=["fake", "golden", "spi"])
-    ap.add_argument("--run", default="M8_64c", help="lượt chạy có export_<run>/qparams.npz và nguong.json")
-    ap.add_argument("--nguong-file", default="nguong.json",
+    ap.add_argument("--run", default="M16_64c_ck5_s2_w4f8",  # mô hình chốt 20/12
+                    help="lượt chạy có export_<run>/qparams.npz và nguong.json")
+    ap.add_argument("--nguong-file", default="nguong_theo_lop.json",  # bộ ngưỡng chốt 20/12
                     help="file ngưỡng trong export_<run>/: nguong.json, nguong_an_toan.json hoặc nguong_theo_lop.json")
     ap.add_argument("--fps", type=float, default=config.FRAME_FPS,
                     help="nguồn là thư mục/video: số khung mỗi giây để giả lập thời gian")

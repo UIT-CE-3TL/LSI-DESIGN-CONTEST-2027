@@ -76,8 +76,8 @@ Buổi b03 (nhóm tự quay) **không làm**; bạn của nhóm quay thay theo `
 - [ ] 3.3 **Chốt mô hình: `M16_64c_ck5_s2_w4f8`** (M16, INT4 hỗn hợp: conv1 và fc INT8, dữ liệu D5; nhóm chọn 20/12)
   - [x] 3.3a (20/12: b04 đọc sai 6,2% trên 48 lần giơ tờ, cận trên 16,8% → **chưa đạt**) `kiem_tra_an_toan.py`: golden số nguyên + bỏ phiếu, mỗi video cắt thành lần giơ tờ 5 giây → đọc sai theo nguồn, theo mệnh giá, cặp đọc sai (500.000 → 20.000?)
   - [x] 3.3b (20/12: chọn T = 2, K/N = 4/7 trên val b01; test b04 đọc sai 4,2%, cận trên 14% → vẫn chưa đạt) Quét ngưỡng trên **val tự quay** (`kiem_tra_an_toan.py --quet` → `nguong_an_toan.json`), rồi chấm test bằng ngưỡng mới (`--nguong an_toan`)
-  - [ ] 3.3b-2 (nhóm chọn KHÔNG quay thêm, 20/12) Ngưỡng riêng cho từng mệnh giá đọc ra, chọn trên val: `kiem_tra_an_toan.py --theo-lop` → `nguong_theo_lop.json`, rồi `--nguong theo_lop` chấm test
-  - [ ] 3.3c Xuất `.mem` của mô hình chốt và của L8, commit thư mục export đó (ngoại lệ duy nhất của quy tắc không commit `export_*`)
+  - [x] 3.3b-2 (20/12: b04 đọc sai 2,1%, cận trên 10,9%, đọc được 87,5% → **chốt bộ ngưỡng này**) (nhóm chọn KHÔNG quay thêm, 20/12) Ngưỡng riêng cho từng mệnh giá đọc ra, chọn trên val: `kiem_tra_an_toan.py --theo-lop` → `nguong_theo_lop.json`, rồi `--nguong theo_lop` chấm test
+  - [ ] 3.3c Xuất `.mem` của mô hình chốt (`export.py --run M16_64c_ck5_s2_w4f8`), commit thư mục export đó (ngoại lệ duy nhất của quy tắc không commit `export_*`; L8 đã có `export_L8_96g/`)
 - [ ] 3.4 (Nếu còn thời gian) vòng sàng lọc 12 mạng trên D3 để hoàn thiện bảng so sánh D1 → D2 → D3
 
 ## Phần 4 – Chế độ 2 (nhiều tờ, tính tổng)
