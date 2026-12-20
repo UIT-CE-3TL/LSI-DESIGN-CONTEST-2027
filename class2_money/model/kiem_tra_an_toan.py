@@ -40,9 +40,11 @@ def wilson_upper(k, n, z=1.96):
     return (c + r) / den
 
 
-def segment_ds(ds, doan, fps_video):
-    """Bản sao nông của ds với cột video = '<video>#<số đoạn>' (mỗi đoạn dài doan giây)."""
-    seg = (ds["frame"] // int(round(doan * fps_video))).astype(np.int64)
+def segment_ds(ds, doan, fps_video, buoc):
+    """Bản sao nông của ds với cột video = '<video>#<số đoạn>' (mỗi đoạn dài doan giây).
+    Cột frame là THỨ TỰ khung đã trích (prepare_single.py), mỗi khung cách nhau buoc khung video, nên một đoạn
+    doan giây = doan * fps_video / buoc khung. (Sửa 20/12: bản đầu chia cho fps_video nên mỗi đoạn dài gấp buoc lần.)"""
+    seg = (ds["frame"] // max(1, int(round(doan * fps_video / buoc)))).astype(np.int64)
     out = dict(ds)
     out["video"] = np.char.add(np.char.add(ds["video"].astype(str), "#"), seg.astype(str))
     return out
@@ -62,7 +64,7 @@ def main():
     thr, thr_src = evaluate.load_thresholds(a.run)
     pred = evaluate.int_predictor(layers, meta["img"], meta["gray"])
     nguon = [s for s in a.nguon.split(",") if s]
-    ds = segment_ds(data.load_sources(nguon), a.doan, a.fps_video)
+    ds = segment_ds(data.load_sources(nguon), a.doan, a.fps_video, a.buoc)
     test = data.split(ds)["test"]
     eff_fps = a.fps_video / a.buoc
 

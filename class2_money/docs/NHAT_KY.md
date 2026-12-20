@@ -662,3 +662,12 @@ Nhận xét:
   - Ra tỉ lệ đọc sai kèm cận trên 95% (Wilson), theo mệnh giá, và bảng các cặp đọc sai kèm chênh lệch tiền.
   - Đã thử trên máy ảo với dữ liệu giả.
 
+### 09:20 20/12 – Sửa lỗi cắt đoạn trong `kiem_tra_an_toan.py`
+
+- Lần chạy đầu cho b04 chỉ 18 lần giơ tờ (2 đoạn mỗi video), trong khi mỗi video dài khoảng 20–26 giây.
+- Nguyên nhân: cột `frame` là **thứ tự khung đã trích**, không phải số khung gốc của video. Mỗi khung trích cách nhau 3 khung gốc, nên một đoạn 5 giây là 50 khung, không phải 150.
+  Lần chạy đầu thực chất cắt đoạn 15 giây. Đã sửa.
+- Kết quả lần chạy lỗi (đoạn 15 giây) chỉ dùng tham khảo: b04 đọc sai 2/18 lần giơ tờ (11,1%, cận trên 95% là 32,8%),
+  gồm 500.000 → 20.000 và 20.000 → 5.000; tự quay b02 đọc sai 62,2%. Kết luận chung vẫn giữ: **ngưỡng hiện tại (T = 1,49, K/N = 3/5) chưa đủ an toàn**,
+  cần làm mục 3.3b.
+
