@@ -20,7 +20,7 @@ Nguồn khung hình (--source): camera | đường dẫn video | thư mục ản
 Ví dụ (trong class2_money/):
     python3 pi/money_reader.py --source camera --backend fake
     python3 pi/money_reader.py --source ../data/class2_money/synthetic_png --backend golden --run M8_64c --no-sound
-    python3 pi/money_reader.py --source camera --backend spi --run M8_64c --spi-mhz 5 --log pi/log.csv
+    python3 pi/money_reader.py --source camera --backend spi --run M16_64c_ck5_s2_w4f8 --spi-mhz 4 --log pi/log.csv
 """
 
 import argparse
@@ -130,7 +130,7 @@ def main():
     ap.add_argument("--T", type=float, default=None)
     ap.add_argument("--K", type=int, default=None)
     ap.add_argument("--N", type=int, default=None)
-    ap.add_argument("--spi-mhz", type=float, default=5.0)
+    ap.add_argument("--spi-mhz", type=float, default=4.0)
     ap.add_argument("--frames", type=int, default=0, help="dừng sau N khung (0 = không giới hạn)")
     ap.add_argument("--log", default=None, help="ghi từng khung vào file CSV")
     a = ap.parse_args()

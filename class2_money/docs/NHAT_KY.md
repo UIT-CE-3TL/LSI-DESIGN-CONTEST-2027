@@ -807,3 +807,26 @@ Ngưỡng chọn trên val (mọi nguồn D5, từng khung, mục tiêu sai ≤ 
 - Nếu không đóng gói, ROM 8 bit tốn khoảng 18 RAMB36, tổng khoảng 42/45. Đóng gói **tiết kiệm khoảng 9 RAMB36**. Đây là lợi ích phần cứng đo được của việc chọn INT4.
 - Còn lại cho H4 (khối SPI, ROM bias, ROM bảng tầng, `money_top`, file `.xdc`, tổng hợp Vivado): khoảng 12 RAMB36, khoảng 11.000 LUT, 7 DSP.
 
+### 15:00 20/12 – H4 phần RTL: `spi_slave`, `money_top`, file chân `.xdc`; 20/20 ảnh qua SPI khớp golden
+
+**Khối mới**
+- `rtl/spi_slave.v`: SPI chế độ 0 theo đúng giao thức `pi/spi_link.py`.
+  - Lệnh RUN 0x10: Pi gửi ảnh theo hàng (R, G, B xen kẽ); khối này đổi sang thứ tự (kênh, hàng, cột) của bộ đệm (địa chỉ = kênh·4096 + điểm), rồi phát `start` sau byte cuối.
+  - Các lệnh khác: STATUS 0x02, RESULT 0x03 (lớp, margin, số chu kỳ), LOGITS 0x04.
+  - Lấy mẫu SCLK bằng clk 20 MHz qua 2 flip-flop đồng bộ. MISO đổi bit ngay sau khi dò được cạnh lên, nên **SCLK ≤ 4 MHz** (còn khoảng 100 ns dư). `spi_link.py` và `money_reader.py` mặc định đổi sang 4 MHz.
+- `rtl/rom_sync.v`: ROM 1 cổng, dùng cho bias và bảng tầng.
+- `rtl/money_top.v`: ghép `spi_slave`, `money_core`, `wrom36`, 2 ROM, thanh ghi 10 logit, bộ đếm chu kỳ, reset khi bật nguồn (16 chu kỳ). MISO thả nổi khi CE0 không chọn. LED D5 sáng khi đang tính, D6 sáng khi có kết quả.
+- `rtl/rom/`: bản sao `all_w36.mem`, `all_b.mem`, `layers.mem` của mô hình chốt. `export.py --rtl` chép lại khi đổi mô hình.
+- `vivado/constraints/money_top.xdc`: B13 (clk 20 MHz), A6/A7/A8/D9 (SPI0), R3/R2 (LED).
+  - Cổng SPI để false path, vì đã có mạch đồng bộ.
+  - **IOSTANDARD LVCMOS33 và CFGBVS là giả định**, cần đối chiếu với `Zero7.xdc` của BTC trước khi nạp board.
+- `vivado/scripts/synth_xc7s25.tcl`: thêm đối số thứ 4 `impl`, để chạy tiếp opt, place, route, báo cáo sau route (utilization, timing, power, DRC) và tạo bitstream.
+
+**Kiểm chứng**
+- Lint sạch cả `money_top`.
+- `tb/tb_money_top.v` giả lập Pi làm SPI master 4 MHz: gửi RUN với 12.288 byte, hỏi STATUS, đọc RESULT và LOGITS.
+  **20/20 ảnh khớp golden** (lớp, margin, 10 logit). FPGA báo 2.584.200 chu kỳ. Mô phỏng Verilator mất khoảng 4 giây cho 3 ảnh.
+  `tb/chay_tb.sh` đã gồm bài này.
+- Yosys ước lượng cả `money_top`: **73 DSP48, khoảng 3.670 LUT, khoảng 2.890 FF, 33 RAMB36**, vừa XC7S25. Số chính thức phải lấy từ Vivado.
+- Thời gian một lần đọc ước tính: gửi ảnh khoảng 25 ms (12.289 byte ở 4 MHz) + tính 129 ms + đọc kết quả dưới 1 ms, tổng **khoảng 155 ms/khung, khoảng 6,5 khung/giây**.
+

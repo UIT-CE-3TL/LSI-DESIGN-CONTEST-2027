@@ -17,6 +17,9 @@ fixed-point ở comment đầu module. Chuẩn để so khớp: `../model/golden
 | Bản H2b: 9 ngân hàng nhớ đọc cửa sổ trong 1 chu kỳ (`window_gen`) | H2 | chưa viết – nhanh hơn khoảng 9 lần |
 | `fc_engine.v` (tầng Linear, 1 bộ nhân, mỗi chu kỳ 1 tích) | H3 | ✅ Lint sạch; khớp 10/10 logit của 8/8 ảnh (qua `money_core`); khoảng 10,3 nghìn chu kỳ cho fc 1024 → 10 |
 | `money_core.v` (điều khiển tầng theo `layers.mem` + 2 bộ đệm ping-pong + `conv_engine` + `fc_engine` + `argmax_margin`) | H3 | ✅ **Cả mạng E8 (6 tầng) khớp golden từng bit: 8/8 ảnh, 10/10 logit, (lớp, margin) đúng**; 985.027 chu kỳ/ảnh (≈ 49 ms @20 MHz). Ước lượng yosys: 73 DSP48, khoảng 2.900 LUT, 2.130 FF, 24 RAMB36 (chưa gồm ROM trọng số). **20/12: ROM trọng số đóng gói 36 bit, 2 cổng (int4: 1 dòng mỗi từ, int8: 2 dòng), giải nén int4 trong `money_core`. Mô hình chốt `M16_64c_ck5_s2_w4f8` khớp golden 20/20 ảnh**, 2.584.200 chu kỳ/ảnh (129 ms @20 MHz) |
+| `spi_slave.v` (SPI chế độ 0 theo `pi/spi_link.py`: RUN 0x10 đổi thứ tự RGB theo hàng → kênh, hàng, cột; STATUS 0x02; RESULT 0x03; LOGITS 0x04) | H4 (20/12) | ✅ Lint sạch; kiểm qua `tb_money_top` |
+| `rom_sync.v` (ROM 1 cổng cho bias và bảng tầng) | H4 (20/12) | ✅ Lint sạch |
+| `money_top.v` (top trên ZERO7: `spi_slave` + `money_core` + 3 ROM + 10 logit + bộ đếm chu kỳ + reset khi bật nguồn; ROM nạp từ `rtl/rom/`) | H4 (20/12) | ✅ **`tb_money_top`: Pi giả lập gửi ảnh qua SPI 4 MHz, 20/20 ảnh khớp golden** (lớp, margin, 10 logit, số chu kỳ 2.584.200). Yosys: 73 DSP, khoảng 3.670 LUT, khoảng 2.890 FF, 33 RAMB36. Chờ Vivado |
 | `wrom36.v` (ROM trọng số đóng gói, 2 cổng × 36 bit, nạp `all_w36.mem`) | H6 (kéo lên 20/12) | ✅ Lint sạch; yosys suy ra 9 RAMB36E1 cho M16 w4f8 (bản lưu 8 bit cần khoảng 18) |
 | ROM trọng số / bias / mô tả tầng (`$readmemh`) | H4 | testbench đang đóng vai ROM; ROM thật nằm trong `money_top` |
 | `spi_slave`, `cycle_counter`, `money_top` | H4 | chưa viết |

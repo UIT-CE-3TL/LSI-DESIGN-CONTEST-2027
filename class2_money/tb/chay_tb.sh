@@ -36,6 +36,15 @@ if [ -f "$EXPORT/layers.mem" ]; then
         # iverilog: M16 khoảng 5 phút mỗi ảnh -> mặc định 2 ảnh
         iverilog -g2001 -o tb/build/sim_core $CORE && vvp -n tb/build/sim_core +dir=$EXPORT +n=${N_IMG:-2} | grep -E "PASS|FAIL"
     fi
+    # khối top (H4): Pi giả lập gửi ảnh qua SPI 4 MHz, đọc kết quả; ROM nạp từ rtl/rom/ (bản sao export của mô hình chốt)
+    TOPF="rtl/money_top.v rtl/spi_slave.v rtl/rom_sync.v rtl/wrom36.v rtl/money_core.v rtl/conv_engine.v rtl/fc_engine.v rtl/mac9.v rtl/requant.v rtl/argmax_margin.v"
+    (cd rtl/rom && verilator --lint-only -Wall --top-module money_top $(for f in $TOPF; do echo ../../$f; done)) && echo "lint money_top: sạch"
+    if [ "$(verilator --version | awk '{print int($2)}')" -ge 5 ]; then
+        verilator --binary --timing -O3 -Wno-fatal -Wno-lint -Wno-style --top-module tb_money_top -Mdir tb/build/vtop $TOPF tb/tb_money_top.v \
+            > tb/build/vtop.log 2>&1 && tb/build/vtop/Vtb_money_top +n=${N_IMG:-20} | grep -E "PASS money_top|FAIL"
+    else
+        echo "(bỏ qua tb_money_top: cần Verilator 5)"
+    fi
 else
     echo "(bỏ qua conv_engine, money_core: chưa có $EXPORT – xem rtl/README.md cách tạo)"
 fi

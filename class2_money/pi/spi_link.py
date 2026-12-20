@@ -39,7 +39,8 @@ def parse_result(raw):
 class SpiLink:
     """Gửi ảnh và đọc (lớp, margin) qua /dev/spidev0.0."""
 
-    def __init__(self, speed_hz=5_000_000, bus=0, device=0, timeout_s=0.5):
+    def __init__(self, speed_hz=4_000_000, bus=0, device=0, timeout_s=0.5):
+        # 4 MHz: spi_slave lấy mẫu SCLK bằng clk 20 MHz (cần clk ≥ 4 × SCLK); ảnh 12.289 byte mất khoảng 25 ms
         import spidev                                   # chỉ có trên Pi: sudo apt install python3-spidev
         self.spi = spidev.SpiDev()
         self.spi.open(bus, device)

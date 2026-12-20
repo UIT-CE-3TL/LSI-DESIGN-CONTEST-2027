@@ -102,6 +102,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True)
     ap.add_argument("--n", type=int, default=20, help="số ảnh làm vector kiểm thử")
+    ap.add_argument("--rtl", action="store_true",
+                    help="chép all_w36.mem, all_b.mem, layers.mem sang rtl/rom/ (ROM mà money_top và Vivado nạp)")
     ap.add_argument("--split", default="val", choices=["val", "test"], help="lấy ảnh kiểm thử từ tập nào (mặc định val để không đụng tập test trước cổng quyết định)")
     a = ap.parse_args()
     out_dir = config.export_dir_for(a.run)
@@ -128,6 +130,14 @@ def main():
     desc = layer_descriptors(layers, img, in_ch)
     (out_dir / "layers.json").write_text(json.dumps(desc, indent=2, ensure_ascii=False), encoding="utf-8")
     write_mem(out_dir / "layers.mem", [[r[k] for k in DESC_FIELDS] for r in desc], 16)
+    if a.rtl:
+        import shutil
+        rom = config.CLASS_ROOT / "rtl" / "rom"
+        rom.mkdir(parents=True, exist_ok=True)
+        for f in (wdir / "all_w36.mem", wdir / "all_b.mem", out_dir / "layers.mem"):
+            shutil.copy(f, rom / f.name)
+        (rom / "MO_HINH.txt").write_text(f"{a.run}\n{len(desc)} tầng\n", encoding="utf-8")
+        print(f"  Đã chép ROM của {a.run} sang {rom.relative_to(config.CLASS_ROOT)}/ (money_top: N_LAYERS = {len(desc)})")
 
     # 2) Vector kiểm thử: lấy đều các lớp từ tập test, không tăng cường, qua golden model
     ds = data.load_sources(meta["sources"])
