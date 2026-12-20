@@ -71,7 +71,7 @@ Buổi b03 (nhóm tự quay) **không làm**; bạn của nhóm quay thay theo `
         `doc_mot_to.py --finder L8_96g_tq --clf <M16 tốt nhất> --thang M16_64c_ck3_s2` (val rồi test): so chuỗi tìm-cắt-phân loại với cách cũ
 - [ ] 3.5 **Buổi b04 (tường + đèn cố định, bạn quay)**
   - [x] 3.5a Mô hình D3 cũ chấm trên b04 khi chưa học b04: `phan_tich.py --run M16_64c_ck3_s2 --nguon single_b04 --hau-to b04` → khung có tiền đúng 78,1%, nền đúng 98,4% (tự quay b02 cùng mô hình: 32,9–48,5%)
-  - [ ] 3.5b Chung kết D5 = D3 + b04, cùng công thức với D3: `chung_ket.py --only M16_64c,E8_64c --name d5 --tag ck5 --sources <7 nguồn D5>`
+  - [x] 3.5b (19–20/12, `8e17615`) Chung kết D5 = D3 + b04, cùng công thức với D3: `chung_ket.py --only M16_64c,E8_64c --name d5 --tag ck5 --sources <7 nguồn D5>`
   - [ ] 3.5c So D3 với D5 trên cùng tập test (hoang1910, tự quay b02, b04) → quyết định dùng cảnh b04 làm cảnh chuẩn khi thi hay quay lại với phơi sáng thấp hơn
 - [ ] 3.3 Chốt mô hình (quy tắc INT4, đọc sai, đọc được), xuất `.mem` của L8 và bộ phân loại chốt, commit export đó
 - [ ] 3.4 (Nếu còn thời gian) vòng sàng lọc 12 mạng trên D3 để hoàn thiện bảng so sánh D1 → D2 → D3

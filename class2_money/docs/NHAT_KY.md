@@ -566,3 +566,40 @@ Nhận xét:
   - b04 chỉ có 1 người quay, 1 cảnh, mỗi mệnh giá 1 tờ test.
   - Chưa tính bỏ phiếu K/N và chưa dùng mô hình số nguyên. Hai việc này làm ở lượt D5 (`chung_ket.py`).
 
+### 07:00 20/12 – Kết quả chung kết D5 (D3 + b04)
+
+`chung_ket.py --only M16_64c,E8_64c --name d5 --tag ck5 --sources <7 nguồn D5>` chạy từ 21:16 19/12 tới khoảng 07:00 20/12.
+Công thức giống hệt D3: 40 epoch, 2 seed, PTQ / QAT8 / QAT4, golden số nguyên. Bảng tự sinh: `docs/chung_ket_d5.md`.
+
+So sánh trên **cùng nguồn test**, golden số nguyên. Mỗi ô ghi % khung đúng, trong ngoặc là % rủi ro ở ngưỡng T.
+
+| Biến thể | Dữ liệu | hoang1910 | tự quay b02 | b04 (tường cố định) |
+|---|---|---|---|---|
+| M16 PTQ | D3 | 86,5 (6,1) | 38,9 (41,0) | 79,2* |
+| M16 PTQ | D5 | 85,9 (6,7) | 36,9 (51,3) | **83,3 (4,2)** |
+| M16 QAT4 | D3 | 85,3 (5,7) | 38,3 (44,4) | – |
+| M16 QAT4 | D5 | 86,7 (5,4) | 36,8 (50,6) | **83,3 (3,4)** |
+| E8 PTQ | D3 | 81,4 (9,9) | 32,4 (33,2) | – |
+| E8 PTQ | D5 | 80,4 (9,6) | 31,9 (39,0) | 79,3 (5,3) |
+
+\* Ô có dấu sao là mô hình **float**, chưa áp ngưỡng (`phan_tich_M16_64c_ck3_s2_b04.md`: 78,1% khung tiền, 98,4% khung nền, gộp theo số khung).
+Số này không cùng cách đo với các ô khác, nên chỉ dùng làm mốc tham khảo.
+
+Nhận xét:
+- **Cột "Đúng test %" chung của hai bảng không so được với nhau**, vì D5 có thêm 2.245 khung test b04 dễ đọc. Phải so theo từng nguồn như bảng trên.
+- Thêm b04 (4.425 khung, khoảng 5% dữ liệu) giúp chính cảnh b04: rủi ro một lần nhìn chỉ 3,4–4,3%, độ phủ 61–67%.
+  Đây là cảnh duy nhất của dữ liệu tự quay mà rủi ro một lần nhìn xuống dưới 10%.
+- hoang1910 gần như không đổi (±1 điểm).
+- Tự quay b02 (bếp, ban công) giảm 2 điểm và rủi ro tăng (41 → 51%). Ngưỡng T chọn trên val mới (1,23 → 1,50) nên số này phản ánh cả việc đổi ngưỡng, không chỉ đổi mô hình.
+  Dù sao b02 vẫn là cảnh không dùng khi thi (đã chốt dùng cảnh chuẩn).
+- Quy tắc INT4: M16 QAT4 trên D5 đạt test 48,3% so với PTQ 48,2%, đọc sai sau bỏ phiếu 0,7% so với 0,9%. **Đạt** (giảm ≤ 1 điểm, đọc sai không tăng).
+- Hạn chế: b04 chỉ có 1 người quay, 1 cảnh, mỗi mệnh giá 1 tờ test. Ngưỡng T và K/N chọn trên val cũ (b01), không có val của cảnh b04.
+
+### 07:55 20/12 – Bỏ hẳn hướng đếm xe
+
+- Nhóm quyết định **bỏ hẳn hướng đếm xe** (`class2_vehicle/`). Trước đây hướng này được giữ làm dự phòng (TONG_QUAN mục 8, câu 1).
+  Class 1 B3c vẫn là dự phòng cuối.
+- Code `class2_vehicle/` **giữ nguyên** trong repo để tham khảo, vì `class2_money/` dùng lại quy trình của nó.
+- Dữ liệu xe trong WSL (`data/class2/`, khoảng 27 GB: UVH-26 17 GB, VisDrone, COCO, video) xóa khỏi máy để lấy chỗ (ổ D còn 8,6 GB, ổ C còn 17,8 GB).
+- Cập nhật `README.md` gốc, `class2_vehicle/README.md`, `TONG_QUAN.md` mục 8.
+
