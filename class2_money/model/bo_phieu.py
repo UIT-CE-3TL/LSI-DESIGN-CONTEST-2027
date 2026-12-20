@@ -14,6 +14,9 @@ Ví dụ:
     bp = BoPhieu(T=2.0, K=5, N=7)
     for lop, margin in ket_qua_tung_khung:
         su_kien = bp.cap_nhat(lop, margin)      # None, ("doc", lớp) hoặc ("chua_ro", None)
+
+Ngưỡng theo lớp (20/12, kiem_tra_an_toan.py --theo-lop): T có thể là dict {lớp: ngưỡng}. Lớp nào không có trong dict
+dùng ngưỡng của khóa 0 (ngưỡng chung). Ví dụ bp = BoPhieu(T={0: 2.0, 5: 3.5}, K=4, N=7): đọc ra 20.000 cần margin ≥ 3,5.
 """
 
 from collections import deque
@@ -29,6 +32,12 @@ class BoPhieu:
         self.T, self.K, self.N, self.leave, self.unsure = T, K, N, leave, unsure
         self.reset()
 
+    def nguong(self, lop):
+        """Ngưỡng margin để một lần nhìn ra lớp `lop` được tính là "chắc"."""
+        if isinstance(self.T, dict):
+            return self.T.get(lop, self.T[0])
+        return self.T
+
     def reset(self):
         self.window = deque(maxlen=self.N)  # mỗi phần tử: lớp nếu "chắc", -1 nếu không chắc, 0 nếu nền
         self.spoken = None                  # mệnh giá vừa đọc (để không đọc lặp)
@@ -42,7 +51,7 @@ class BoPhieu:
         if lop == config.BG:
             vote = 0
         else:
-            vote = lop if margin >= self.T else -1
+            vote = lop if margin >= self.nguong(lop) else -1
         self.window.append(vote)
 
         if vote == 0:                       # nền: đếm để biết tờ đã rời khung chưa

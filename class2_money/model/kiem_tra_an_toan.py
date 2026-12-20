@@ -10,6 +10,8 @@ Chạy (trong class2_money/):
     python model/kiem_tra_an_toan.py --run E8_64c_ck5_q8 --doan 3
     python model/kiem_tra_an_toan.py --quet        # mục 3.3b: quét ngưỡng trên VAL tự quay -> export_<run>/nguong_an_toan.json
     python model/kiem_tra_an_toan.py --nguong an_toan  # chấm test bằng ngưỡng vừa chọn -> docs/an_toan_<run>_an_toan.md
+    python model/kiem_tra_an_toan.py --theo-lop     # ngưỡng RIÊNG cho từng mệnh giá đọc ra, chọn trên val -> nguong_theo_lop.json
+    python model/kiem_tra_an_toan.py --nguong theo_lop # chấm test bằng ngưỡng theo lớp -> docs/an_toan_<run>_theo_lop.md
 
 Ghi docs/an_toan_<run>.md: theo nguồn (đọc sai, đọc được, chưa rõ, im lặng, cận trên 95% của đọc sai), theo mệnh giá,
 và bảng các cặp đọc sai (thật -> đọc ra). Chỉ dùng tập TEST của các nguồn tự quay.
@@ -41,6 +43,12 @@ def wilson_upper(k, n, z=1.96):
     c = p + z * z / (2 * n)
     r = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
     return (c + r) / den
+
+
+def fmt_T(T):
+    if isinstance(T, dict):
+        return f"{T[0]:g} (chung); riêng: " + ", ".join(f"{config.CLASS_VI[k]} {v:g}" for k, v in sorted(T.items()) if k)
+    return f"{T:.2f}"
 
 
 def segment_ds(ds, doan, fps_video, buoc):
@@ -99,6 +107,54 @@ def quet(ds, pred, a, run, target):
     print("\n".join(lines[4:]))
 
 
+T_LOP_GRID = [round(2.0 + 0.25 * i, 2) for i in range(33)]       # 2,0 … 10,0
+
+
+def theo_lop(pred, a, meta, base, target_frame):
+    """Ngưỡng riêng cho từng mệnh giá đọc ra (mục 3.3b, 20/12).
+    Lý do: các lần đọc sai còn lại rơi vào vài mệnh giá (20.000, 5.000 nhận nhầm 500.000), tin chắc mà vẫn sai, nên một
+    ngưỡng chung phải rất cao mới chặn được và làm mọi mệnh giá khác khó đọc theo.
+    Cách chọn, CHỈ dùng tập VAL của mọi nguồn D5 (khung rời, không cần chuỗi):
+      với mỗi lớp c, xét các khung val mà mạng đoán c; tỉ lệ sai trong số khung có margin >= T là e_c(T).
+      T_c = ngưỡng nhỏ nhất (không dưới ngưỡng chung) sao cho e_c(T_c) <= target_frame và còn >= 20 khung "chắc".
+      Không ngưỡng nào đạt thì lấy ngưỡng lớn nhất trong lưới (lớp đó gần như không đọc được – ghi rõ trong bảng).
+    K/N giữ như ngưỡng an toàn chung (nguong_an_toan.json)."""
+    ds_all = data.load_sources(meta["sources"])
+    val = data.split(ds_all)["val"]
+    res = evaluate.evaluate_frames(ds_all, val, pred)
+    y, c, m = res["y"], res["cls"], res["margin"]
+    T_lop, rows = {}, []
+    for k in range(1, config.NUM_CLASSES):
+        sel = c == k
+        def err(T):
+            s_ = sel & (m >= T)
+            return (float((y[s_] != k).mean()) if s_.any() else 0.0), int(s_.sum())
+        e0, n0 = err(base["T"])
+        pick = next((T for T in T_LOP_GRID if T >= base["T"] and err(T)[0] <= target_frame and err(T)[1] >= 20), None)
+        T_k = pick if pick is not None else T_LOP_GRID[-1]
+        e1, n1 = err(T_k)
+        T_lop[k] = T_k
+        rows.append((k, int(sel.sum()), n0, e0, T_k, n1, e1, pick is not None))
+    del ds_all
+    out = config.export_dir_for(a.run) / "nguong_theo_lop.json"
+    out.write_text(json.dumps({"T": base["T"], "K": base["K"], "N": base["N"], "T_lop": {str(k): v for k, v in T_lop.items()},
+                               "chon_tren": f"val mọi nguồn {meta['sources']}, từng khung", "muc_tieu_sai_tung_khung": target_frame},
+                              ensure_ascii=False, indent=2), encoding="utf-8")
+    lines = [f"# Ngưỡng theo mệnh giá `{a.run}` (chọn trên val)", "",
+             f"> Tự sinh bởi `python model/kiem_tra_an_toan.py --run {a.run} --theo-lop`. Golden số nguyên, {len(val)} khung val "
+             f"của mọi nguồn D5. Ngưỡng chung T = {base['T']:g}, K/N = {base['K']}/{base['N']} (nguong_an_toan.json). "
+             f"Mục tiêu: trong số khung \"chắc\" của mỗi mệnh giá, tỉ lệ sai ≤ {100 * target_frame:g}%.", "",
+             "| Mệnh giá đọc ra | Khung val đoán ra | Khung chắc ở T chung | Sai % ở T chung | **T riêng** | Khung chắc ở T riêng | Sai % ở T riêng | Đạt |",
+             "|---|---|---|---|---|---|---|---|"]
+    for k, n_all, n0, e0, T_k, n1, e1, ok in rows:
+        lines.append(f"| {config.CLASS_VI[k]} | {n_all} | {n0} | {100 * e0:.1f} | **{T_k:g}** | {n1} | {100 * e1:.1f} | "
+                     f"{'✓' if ok else '✗ (lấy T lớn nhất)'} |")
+    doc = config.CLASS_ROOT / "docs" / f"nguong_theo_lop_{a.run}.md"
+    doc.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"✓ Đã ghi {doc.relative_to(config.CLASS_ROOT)} và {out.relative_to(config.CLASS_ROOT)}")
+    print("\n".join(lines[4:]))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", default="M16_64c_ck5_s2_w4f8")
@@ -108,24 +164,34 @@ def main():
     ap.add_argument("--buoc", type=int, default=3, help="xu_ly_video --step")
     ap.add_argument("--quet", action="store_true", help="quét ngưỡng trên val, ghi nguong_an_toan.json")
     ap.add_argument("--muc-tieu", type=float, default=0.01, help="tỉ lệ đọc sai tối đa khi --quet")
-    ap.add_argument("--nguong", choices=["cu", "an_toan"], default="cu",
-                    help="cu = nguong.json (chon_nguong.py), an_toan = nguong_an_toan.json (--quet)")
+    ap.add_argument("--nguong", choices=["cu", "an_toan", "theo_lop"], default="cu",
+                    help="cu = nguong.json (chon_nguong.py), an_toan = nguong_an_toan.json (--quet), "
+                         "theo_lop = nguong_theo_lop.json (--theo-lop)")
+    ap.add_argument("--theo-lop", action="store_true", help="chọn ngưỡng riêng cho từng mệnh giá trên val")
+    ap.add_argument("--muc-tieu-khung", type=float, default=0.02, help="tỉ lệ sai tối đa trong khung chắc, khi --theo-lop")
     a = ap.parse_args()
 
     q = config.export_dir_for(a.run) / "qparams.npz"
     meta, layers = golden_int.load_meta(q), golden_int.load_qparams(q)
     pred = evaluate.int_predictor(layers, meta["img"], meta["gray"])
+    if a.theo_lop:
+        f = config.export_dir_for(a.run) / "nguong_an_toan.json"
+        if not f.exists():
+            raise SystemExit(f"Chưa có {f}. Chạy trước: python model/kiem_tra_an_toan.py --run {a.run} --quet")
+        theo_lop(pred, a, meta, json.loads(f.read_text(encoding="utf-8")), a.muc_tieu_khung)
+        return
     nguon = [s for s in a.nguon.split(",") if s]
     ds = segment_ds(data.load_sources(nguon), a.doan, a.fps_video, a.buoc)
     if a.quet:
         quet(ds, pred, a, a.run, a.muc_tieu)
         return
-    if a.nguong == "an_toan":
-        f = config.export_dir_for(a.run) / "nguong_an_toan.json"
+    if a.nguong in ("an_toan", "theo_lop"):
+        f = config.export_dir_for(a.run) / f"nguong_{a.nguong}.json"
         if not f.exists():
-            raise SystemExit(f"Chưa có {f}. Chạy trước: python model/kiem_tra_an_toan.py --run {a.run} --quet")
+            raise SystemExit(f"Chưa có {f}. Chạy trước --quet (an_toan) hoặc --theo-lop (theo_lop).")
         d = json.loads(f.read_text(encoding="utf-8"))
-        thr, thr_src = {"T": d["T"], "K": d["K"], "N": d["N"]}, str(f.relative_to(config.CLASS_ROOT))
+        T = {0: d["T"], **{int(k): v for k, v in d["T_lop"].items()}} if "T_lop" in d else d["T"]
+        thr, thr_src = {"T": T, "K": d["K"], "N": d["N"]}, str(f.relative_to(config.CLASS_ROOT))
     else:
         thr, thr_src = evaluate.load_thresholds(a.run)
     test = data.split(ds)["test"]
@@ -133,8 +199,8 @@ def main():
 
     lines = [f"# Kiểm tra an toàn `{a.run}` (golden số nguyên + bỏ phiếu)", "",
              f"> Tự sinh bởi `python model/kiem_tra_an_toan.py --run {a.run} --nguon {a.nguon} --doan {a.doan:g}"
-             f"{' --nguong an_toan' if a.nguong == 'an_toan' else ''}`. "
-             f"Ngưỡng T = {thr['T']:.2f}, K/N = {thr['K']}/{thr['N']} (từ {thr_src}). Mỗi video cắt thành đoạn {a.doan:g} giây = "
+             f"{'' if a.nguong == 'cu' else ' --nguong ' + a.nguong}`. "
+             f"Ngưỡng T = {fmt_T(thr['T'])}, K/N = {thr['K']}/{thr['N']} (từ {thr_src}). Mỗi video cắt thành đoạn {a.doan:g} giây = "
              f"một lần giơ tờ; {eff_fps:g} lần nhìn/giây. Chỉ tập test.", "",
              "## Theo nguồn", "",
              "| Nguồn | Lần giơ tờ có tiền | **Đọc sai %** | Cận trên 95% đọc sai % | Đọc được (đúng) % | Chưa rõ % | Im lặng % | "
@@ -175,7 +241,7 @@ def main():
         lines.append("Không có lần đọc sai nào.")
     lines += ["", "Ghi chú: \"đọc sai\" = trong một lần giơ tờ, thiết bị đọc ra ít nhất một mệnh giá khác mệnh giá thật. "
               "\"Lần đọc nhầm trên nền\" = số lần thiết bị đọc một mệnh giá khi trước camera không có tiền."]
-    doc = config.CLASS_ROOT / "docs" / f"an_toan_{a.run}{'_an_toan' if a.nguong == 'an_toan' else ''}.md"
+    doc = config.CLASS_ROOT / "docs" / f"an_toan_{a.run}{'' if a.nguong == 'cu' else '_' + a.nguong}.md"
     doc.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"✓ Đã ghi {doc.relative_to(config.CLASS_ROOT)}")
     print("\n".join(lines[4:]))

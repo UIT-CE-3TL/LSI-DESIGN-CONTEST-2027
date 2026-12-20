@@ -100,10 +100,12 @@ def make_backend(name, run, spi_mhz):
 def load_thresholds(run, a):
     import json
     thr = {"T": config.MARGIN_T, "K": config.VOTE_K, "N": config.VOTE_N}
-    f = config.export_dir_for(run) / "nguong.json"
+    f = config.export_dir_for(run) / a.nguong_file
     if f.exists():
         d = json.loads(f.read_text(encoding="utf-8"))
         thr.update(T=d["T"], K=d["K"], N=d["N"])
+        if "T_lop" in d:                    # ngưỡng theo lớp (kiem_tra_an_toan.py --theo-lop): {0: chung, lớp: riêng}
+            thr["T"] = {0: d["T"], **{int(k): v for k, v in d["T_lop"].items()}}
     for k in ("T", "K", "N"):
         if getattr(a, k) is not None:
             thr[k] = getattr(a, k)
@@ -115,6 +117,8 @@ def main():
     ap.add_argument("--source", default="camera")
     ap.add_argument("--backend", default="fake", choices=["fake", "golden", "spi"])
     ap.add_argument("--run", default="M8_64c", help="lượt chạy có export_<run>/qparams.npz và nguong.json")
+    ap.add_argument("--nguong-file", default="nguong.json",
+                    help="file ngưỡng trong export_<run>/: nguong.json, nguong_an_toan.json hoặc nguong_theo_lop.json")
     ap.add_argument("--fps", type=float, default=config.FRAME_FPS,
                     help="nguồn là thư mục/video: số khung mỗi giây để giả lập thời gian")
     ap.add_argument("--cho-fps", type=float, default=5.0, help="camera: tốc độ xét chuyển động ở trạng thái CHỜ")

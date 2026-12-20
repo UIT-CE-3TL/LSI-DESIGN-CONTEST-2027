@@ -714,3 +714,17 @@ Phân tích:
   Ở đoạn 5 giây, con số đó tương đương khoảng 31 phút video test trong cảnh chuẩn.
 - Kết luận: muốn chốt ngưỡng và chứng minh an toàn cho cảnh chuẩn cần **dữ liệu cảnh chuẩn có val riêng và đủ dài**. Hướng đề xuất: nhóm tự quay buổi b05 bằng 6 tờ mỗi mệnh giá của mình (t01–t06), ở tường + đèn cố định, **khóa phơi sáng thấp hơn b04**.
 
+### 11:10 20/12 – Không quay thêm; thêm ngưỡng theo mệnh giá
+
+- Nhóm quyết định **không quay buổi b05**. Hệ quả ghi vào phần hạn chế: cảnh chuẩn không có tập val riêng, và test cảnh chuẩn chỉ có 48 lần giơ tờ.
+  Vì vậy báo cáo phải ghi đọc sai kèm cận trên 95%, không được khẳng định "≤ 1%".
+- Thêm **ngưỡng riêng cho từng mệnh giá đọc ra**:
+  - `bo_phieu.py`: T có thể là dict `{lớp: ngưỡng}`; lớp không có trong dict dùng ngưỡng chung (khóa 0). Pi (`money_reader.py --nguong-file`) đọc được khóa `T_lop`.
+  - `kiem_tra_an_toan.py --theo-lop`:
+    - Trên **val của mọi nguồn D5**, chấm từng khung (khoảng 13.800 khung, nhiều hơn nhiều so với 153 lần giơ tờ của val tự quay).
+    - Với mỗi lớp c, chọn T_c nhỏ nhất (không thấp hơn ngưỡng chung T = 2) sao cho trong các khung "chắc" đoán ra c, tỉ lệ sai ≤ 2%, và còn ít nhất 20 khung.
+    - K/N giữ 4/7. Ghi `export_<run>/nguong_theo_lop.json`.
+  - Lý do: lỗi còn lại dồn vào vài lớp nhận nhầm (20.000 và 5.000 nhận nhầm 500.000). Một ngưỡng chung muốn chặn được các lỗi này thì phải rất cao, làm mọi mệnh giá khác khó đọc theo.
+  - Mục tiêu 2% cho từng khung là **tham số thiết kế, chọn trước** (sau bỏ phiếu 4/7, tỉ lệ đọc sai sẽ thấp hơn nhiều). Không chỉnh tham số này theo kết quả test.
+  - Đã thử trên máy ảo với mô hình nhỏ và dữ liệu giả: chạy đúng, ngưỡng dict hoạt động trong `mo_phong`.
+
