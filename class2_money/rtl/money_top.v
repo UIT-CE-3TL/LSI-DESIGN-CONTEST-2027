@@ -13,9 +13,9 @@ module money_top #(
     parameter S          = 64,
     parameter LOG2SS     = 12,
     parameter N_LAYERS   = 5,
-    parameter W_DEPTH    = 9216,
+    parameter W_NBANK    = 9,             // số bank ROM trọng số (rtl/rom/MO_HINH.txt)
     parameter W_AW       = 14,
-    parameter W_FILE     = "all_w36.mem",
+    parameter W_PREFIX   = "all_w36",     // file all_w36_b0.mem … all_w36_b<W_NBANK-1>.mem
     parameter B_FILE     = "all_b.mem",
     parameter D_FILE     = "layers.mem"
 ) (
@@ -61,7 +61,7 @@ module money_top #(
     wire [15:0] desc_q;
     wire [35:0] w_qa, w_qb;
     wire [31:0] b_q;
-    wrom36 #(.DEPTH(W_DEPTH), .AW(W_AW), .INIT_FILE(W_FILE)) u_wrom (
+    wrom36 #(.NBANK(W_NBANK), .AW(W_AW), .PREFIX(W_PREFIX)) u_wrom (
         .clk(clk), .addr_a(w_addr_a[W_AW-1:0]), .addr_b(w_addr_b[W_AW-1:0]), .q_a(w_qa), .q_b(w_qb));
     rom_sync #(.W(32), .DEPTH(256), .AW(8), .INIT_FILE(B_FILE)) u_brom (.clk(clk), .addr(b_addr[7:0]), .q(b_q));
     rom_sync #(.W(16), .DEPTH(64), .AW(6), .INIT_FILE(D_FILE)) u_drom (.clk(clk), .addr(desc_addr[5:0]), .q(desc_q));

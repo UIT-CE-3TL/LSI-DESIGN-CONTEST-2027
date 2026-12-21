@@ -63,8 +63,8 @@ module money_core #(
     wire use_b   = li[0];               // tầng lẻ đọc B, ghi A
 
     // ---------------- hai bộ đệm (đọc đồng bộ, trễ 1 chu kỳ) ----------------
-    reg [7:0] buf_a [0:(1<<ABITS)-1];
-    reg [7:0] buf_b [0:(1<<ABITS)-1];
+    (* ram_style = "block" *) reg [7:0] buf_a [0:(1<<ABITS)-1];
+    (* ram_style = "block" *) reg [7:0] buf_b [0:(1<<ABITS)-1];
     reg [7:0] qa, qb;
     /* verilator lint_off UNUSEDSIGNAL */            // bộ đệm chỉ dùng ABITS bit thấp của địa chỉ 17 bit
     wire [16:0] cv_raddr, fc_raddr, cv_waddr;
@@ -72,12 +72,20 @@ module money_core #(
     wire        cv_we;
     wire [7:0]  cv_wdata;
     wire [ABITS-1:0] raddr = is_conv ? cv_raddr[ABITS-1:0] : fc_raddr[ABITS-1:0];
+    // Mỗi bộ đệm đúng 1 cổng ghi + 1 cổng đọc đồng bộ để Vivado đặt vào BRAM (21/12: bản cũ ghi buf_a từ 2 nhánh
+    // if/else-if với 2 địa chỉ khác nhau, Vivado coi là 2 cổng ghi và chuyển sang LUTRAM, vượt 5.000 ô của XC7S25).
+    wire             wa_img  = img_we && !busy;
+    wire             wa_en   = wa_img || (cv_we && use_b);
+    wire [ABITS-1:0] wa_addr = wa_img ? img_addr : cv_waddr[ABITS-1:0];
+    wire [7:0]       wa_data = wa_img ? img_data : cv_wdata;
+    wire             wb_en   = cv_we && !use_b;
     always @(posedge clk) begin
+        if (wa_en) buf_a[wa_addr] <= wa_data;
         qa <= buf_a[raddr];
+    end
+    always @(posedge clk) begin
+        if (wb_en) buf_b[cv_waddr[ABITS-1:0]] <= cv_wdata;
         qb <= buf_b[raddr];
-        if (img_we && !busy)      buf_a[img_addr] <= img_data;
-        else if (cv_we && use_b)  buf_a[cv_waddr[ABITS-1:0]] <= cv_wdata;
-        if (cv_we && !use_b)      buf_b[cv_waddr[ABITS-1:0]] <= cv_wdata;
     end
     wire [7:0] rdata = use_b ? qb : qa;
 

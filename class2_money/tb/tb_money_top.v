@@ -16,7 +16,7 @@ module tb_money_top;
     reg sclk = 1'b0, mosi = 1'b0, cs_n = 1'b1;
     wire miso, led_busy, led_done;
 
-    money_top #(.W_FILE({DIR, "weights/all_w36.mem"}), .B_FILE({DIR, "weights/all_b.mem"}), .D_FILE({DIR, "layers.mem"})) dut (
+    money_top #(.W_PREFIX({DIR, "weights/all_w36"}), .B_FILE({DIR, "weights/all_b.mem"}), .D_FILE({DIR, "layers.mem"})) dut (
         .clk(clk), .spi_sclk(sclk), .spi_mosi(mosi), .spi_cs_n(cs_n), .spi_miso(miso), .led_busy(led_busy), .led_done(led_done));
 
     reg [7:0]  img [0:65535];

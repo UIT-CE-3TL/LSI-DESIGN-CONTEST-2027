@@ -20,6 +20,7 @@ Kết quả trong model/export_<run>/:
     weights/<tầng>_w.mem, weights/<tầng>_b.mem      trọng số, bias từng tầng
     weights/all_w.mem, weights/all_b.mem            mọi tầng nối liền (một ROM trọng số cho cả lõi), mỗi dòng 1 trọng số
     weights/all_w36.mem                             ROM ĐÓNG GÓI cho money_core (20/12): mỗi dòng 36 bit (9 chữ số hex).
+    weights/all_w36_b<k>.mem                        cùng ROM chia bank 1.024 dòng cho wrom36.v (21/12, mỗi bank 1 RAMB36)
                                                     Tầng int4: 1 dòng = 1 từ 9 trọng số, trọng số j ở bit 4j..4j+3.
                                                     Tầng int8: 1 từ 9 trọng số (72 bit, trọng số j ở bit 8j..8j+7) chiếm
                                                     2 dòng liền nhau: dòng chẵn = bit 35..0, dòng lẻ = bit 71..36.
@@ -124,6 +125,11 @@ def main():
     write_mem(wdir / "all_b.mem", np.concatenate([L["b"].ravel() for L in layers]), 32)
     r36 = rom36_rows(layers)
     (wdir / "all_w36.mem").write_text("\n".join(f"{v:09x}" for v in r36) + "\n")
+    nbank = -(-len(r36) // 1024)                       # wrom36: mỗi bank 1.024 dòng = 1 RAMB36 (1K×36)
+    for k in range(nbank):
+        part = r36[1024 * k: 1024 * (k + 1)]
+        part = part + [0] * (1024 - len(part))
+        (wdir / f"all_w36_b{k}.mem").write_text("\n".join(f"{v:09x}" for v in part) + "\n")
     print(f"  ROM đóng gói all_w36.mem: {len(r36)} dòng × 36 bit = {36 * len(r36)} bit "
           f"(khoảng {-(-len(r36) // 1024)} RAMB36 ở chế độ 1024×36); all_w.mem 8 bit/trọng số: "
           f"{8 * sum(rom_weights(L).size for L in layers)} bit")
@@ -134,10 +140,13 @@ def main():
         import shutil
         rom = config.CLASS_ROOT / "rtl" / "rom"
         rom.mkdir(parents=True, exist_ok=True)
-        for f in (wdir / "all_w36.mem", wdir / "all_b.mem", out_dir / "layers.mem"):
+        files = [wdir / "all_b.mem", out_dir / "layers.mem"] + sorted(wdir.glob("all_w36_b*.mem"))
+        for f in files:
             shutil.copy(f, rom / f.name)
-        (rom / "MO_HINH.txt").write_text(f"{a.run}\n{len(desc)} tầng\n", encoding="utf-8")
-        print(f"  Đã chép ROM của {a.run} sang {rom.relative_to(config.CLASS_ROOT)}/ (money_top: N_LAYERS = {len(desc)})")
+        nb = len(list(wdir.glob("all_w36_b*.mem")))
+        (rom / "MO_HINH.txt").write_text(f"{a.run}\n{len(desc)} tầng\n{nb} bank ROM trọng số\n", encoding="utf-8")
+        print(f"  Đã chép ROM của {a.run} sang {rom.relative_to(config.CLASS_ROOT)}/ "
+              f"(money_top: N_LAYERS = {len(desc)}, W_NBANK = {nb})")
 
     # 2) Vector kiểm thử: lấy đều các lớp từ tập test, không tăng cường, qua golden model
     ds = data.load_sources(meta["sources"])

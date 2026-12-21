@@ -830,3 +830,28 @@ Ngưỡng chọn trên val (mọi nguồn D5, từng khung, mục tiêu sai ≤ 
 - Yosys ước lượng cả `money_top`: **73 DSP48, khoảng 3.670 LUT, khoảng 2.890 FF, 33 RAMB36**, vừa XC7S25. Số chính thức phải lấy từ Vivado.
 - Thời gian một lần đọc ước tính: gửi ảnh khoảng 25 ms (12.289 byte ở 4 MHz) + tính 129 ms + đọc kết quả dưới 1 ms, tổng **khoảng 155 ms/khung, khoảng 6,5 khung/giây**.
 
+### 17:30 21/12 – Vivado lần 1: tổng hợp xong, place lỗi vượt LUTRAM; sửa bộ đệm và ROM
+
+Lượt chạy tối 20/12 (`D:\LSI2027\money_h4`, Vivado 2025.2): `synth_design` và `opt_design` xong, **`place_design` dừng ở DRC UTLZ-1**.
+Thiết kế cần 13.056 ô LUTRAM (RAMD64E), XC7S25 chỉ có 5.000.
+
+Bảng utilization sau tổng hợp (`reports/money_top_utilization_hier.rpt`):
+
+| Khối | LUT tổng | LUTRAM | FF | RAMB36 | DSP |
+|---|---|---|---|---|---|
+| money_top | 21.309 | 13.056 | 2.666 | 26 | 72 |
+| ↳ money_core (riêng phần điều khiển + bộ đệm) | 12.432 | **12.288** | 240 | 8 | 0 |
+| ↳ conv_engine | 7.341 | 768 | 1.535 | 0 | 72 |
+| ↳ wrom36 | 72 | 0 | 0 | **18** | 0 |
+
+Nguyên nhân và cách sửa:
+1. **Bộ đệm `buf_a` thành LUTRAM.** `buf_a` được ghi từ 2 nhánh `if / else if` với 2 địa chỉ khác nhau (ảnh từ SPI và kết quả conv). Vivado coi đó là RAM 2 cổng ghi nên không đặt được vào BRAM.
+   Yosys không gặp lỗi này, nên lần ước lượng trước không phát hiện ra.
+   Sửa: gộp thành **một cổng ghi** (`wa_en`, `wa_addr`, `wa_data` chọn trước bằng mux). Mỗi bộ đệm một `always` riêng và gắn `(* ram_style = "block" *)`.
+2. **ROM trọng số 18 RAMB36 thay vì 9.** Mảng 9.216 dòng được Vivado làm tròn độ sâu lên 16.384 dòng.
+   Sửa: `wrom36.v` **chia 9 bank × 1.024 dòng** (mỗi bank đúng 1 RAMB36 ở chế độ 1K×36 hai cổng), mỗi bank nạp từ file riêng `all_w36_b<k>.mem`.
+   `export.py` ghi các file này, `--rtl` chép chúng sang `rtl/rom/`. Đổi lại cần thêm bộ chọn 9:1 ở đầu ra (yosys ước khoảng 1.280 LUT).
+- `conv_engine` (RAM trọng số của các làn, 768 LUTRAM) giữ nguyên: cần 8 cổng đọc cùng lúc, còn 768 ô LUTRAM thì vừa giới hạn.
+- Kiểm chứng lại: lint sạch; `tb_money_core` 20/20 ảnh và `tb_money_top` 20/20 ảnh qua SPI khớp golden; yosys: `wrom36` = 9 RAMB36.
+- Bài học: **số ước lượng của yosys không thay được Vivado.** Lần ước trước (33 RAMB36, 0 LUTRAM) sai vì yosys suy luận bộ nhớ khác Vivado.
+
