@@ -5,7 +5,7 @@
 //                     +---(lớp, margin, số chu kỳ, 10 logit)---+
 //
 // Chân (docs/hardware.md, file vivado/constraints/money_top.xdc): clk 20 MHz ở B13; SPI0 của Pi: MOSI A6, MISO A7, SCLK A8,
-// CE0 D9; LED D5 (R3) sáng khi đang tính, LED D6 (R2) sáng khi có kết quả.
+// CE0 D9; LED D3 xanh dương (A10) sáng khi đang tính, LED D9 xanh lá (B10) sáng khi có kết quả (bank 15, 3,3 V).
 // Reset: mạch tự reset khi bật nguồn (đếm 16 chu kỳ sau khi FPGA cấu hình xong), rst_n đồng bộ, tích cực mức thấp.
 // Định dạng số: như money_core (uint8 activation, trọng số int4/int8 đóng gói, bias/logit int32, margin 32 bit không dấu).
 // ROM nạp từ các file .mem của export.py (mặc định mô hình chốt M16_64c_ck5_s2_w4f8, bản sao trong rtl/rom/).

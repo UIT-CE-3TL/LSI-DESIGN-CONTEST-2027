@@ -19,3 +19,9 @@ python3 pi/money_reader.py --source camera --backend golden --run M8_64c # mô h
 ```
 
 Ba backend giống `class2_vehicle/`: `fake` để làm phần mềm Pi trước khi có mô hình, `golden` chạy mô hình số nguyên trên CPU Pi (kết quả giống hệt FPGA, chậm hơn), `spi` chạy thật trên FPGA.
+
+## Kiểm tra FPGA thật (H5, 21/12)
+
+`python3 pi/kiem_tra_fpga.py` đọc STATUS. Thêm `--n 20` để gửi 20 ảnh kiểm thử của mô hình chốt (`model/export_M16_64c_ck5_s2_w4f8/testvec/`) và so với golden.
+Cần bật SPI (`sudo raspi-config`) và thêm `spidev.bufsiz=65536` vào `/boot/firmware/cmdline.txt`.
+

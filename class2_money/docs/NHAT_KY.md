@@ -879,3 +879,22 @@ Chia theo khối: `money_core` 3.386 LUT / 24 RAMB36 / 72 DSP, trong đó `conv_
 - **Bitstream** `vivado/build/money_top.bit` đã tạo (nén). **Chưa nạp board:** phải đối chiếu IOSTANDARD và CFGBVS với `Zero7.xdc` và kiểm tra jumper JP9/JP11 trước.
 - So sánh với tổng ước lượng ban đầu: còn trống 12 RAMB36, khoảng 10.600 LUT, 8 DSP. Phần dư này đủ cho L8 (chế độ 2) dùng chung lõi, hoặc cho bộ đệm ảnh lớn hơn.
 
+### 18:00 21/12 – Chuẩn bị chạy trên board (H5): đối chiếu chân, script kiểm tra trên Pi
+
+Nhóm đã có board ZERO7. Máy chưa có file `Zero7.xdc` mẫu, nên Claude đối chiếu bằng hai tài liệu của BTC có trong `D:\LSI2027\docs\`:
+`Initialize_20260618_EN.pdf` và `ZERO7FPGA_Connection-table_261109_001.pdf`.
+
+- Trang 31 của `Initialize` (ảnh xem trước của `Zero7.xdc`) ghi "Clock (20MHz, 3.3V) … PACKAGE_PIN B13". Clock nằm ở bank 15, nên **bank 15 dùng 3,3 V**, và **LVCMOS33 đúng** cho clock, SPI (A6, A7, A8, D9) và các chân GPIO dùng chung với Pi.
+- Bảng chân: chân **CFGBVS (H5) nối VCC3V3**, vậy `CFGBVS VCCO` và `CONFIG_VOLTAGE 3.3` là đúng.
+- JP9 và JP11 (CUT) chỉ nối A6 và A8 sang chân QSPI flash (H15, F5/K12). Đường từ A6, A7, A8, D9 tới header J6 của Pi vẫn nối thẳng, nên **SPI dùng được mà không phải hàn jumper**.
+- **Bank 34** (LED riêng D5/D6 ở R3/R2) không ghi điện áp trong tài liệu. Để tránh đặt sai chuẩn I/O, **LED chuyển sang D3 xanh dương (A10) và D9 xanh lá (B10)** ở bank 15.
+  Hai chân này dùng chung với GPIO6 và GPIO13 của Pi; Pi phải để hai chân đó ở chế độ vào (mặc định đã vậy).
+  Vì đổi chân nên phải chạy lại Vivado.
+- Nạp bitstream: dùng cáp **JTAG-H53** nối chân JTAG của ZERO7 với PC; Hardware Manager đặt JTAG clock 3 MHz (Initialize trang 42–49).
+- Thêm `pi/kiem_tra_fpga.py`, chạy trên Pi:
+  - Bước 1: đọc STATUS 5 lần (phải ra 0x0 hoặc 0x1).
+  - Bước 2 (`--n 20`): gửi 20 ảnh kiểm thử, so lớp, margin và 10 logit với golden, đo thời gian một ảnh.
+  - Đã thử phần đọc file trên máy ảo (không có spidev).
+- Lưu ý driver: `spidev.writebytes2` cắt dữ liệu theo `bufsiz`, mặc định 4096 byte. Một ảnh 12.289 byte sẽ thành 4 giao dịch, CE0 nhả giữa các giao dịch, và `spi_slave` sẽ bắt đầu lại từ đầu.
+  Vì vậy **bắt buộc thêm `spidev.bufsiz=65536`** vào `/boot/firmware/cmdline.txt`.
+

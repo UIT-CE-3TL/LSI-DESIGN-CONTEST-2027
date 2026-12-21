@@ -88,9 +88,13 @@ Buổi b03 (nhóm tự quay) **không làm**; bạn của nhóm quay thay theo `
 
 ## Phần 5 – Phần cứng (lộ trình: `documentation/14_LO_TRINH_PHAN_CUNG.md`)
 
-- [ ] 5.1 Cài `iverilog`, `verilator`, `yosys` trong WSL; chạy `bash tb/chay_tb.sh` (3 khối số học đầu tiên phải PASS)
-- [ ] 5.2 Mở Vivado trên Windows, tổng hợp thử `mac9` cho `xc7s25csga225-1` (int8 / int4), gửi báo cáo utilization
-- (các mục sau chia khi tới giai đoạn H2–H7)
+- [x] 5.1 Cài `iverilog`, `verilator`, `yosys` trong WSL; chạy `bash tb/chay_tb.sh` (20/12: mọi khối PASS, Verilator 5.032)
+- [x] 5.2 (thay bằng tổng hợp cả `money_top`) Vivado route đạt timing 20 MHz, có bitstream – 21/12
+- [x] 5.3 H4: `spi_slave`, `money_top`, `money_top.xdc`; Vivado: 3.950 LUT, 33/45 RAMB36, 72/80 DSP, WNS +28,9 ns – 21/12
+- [ ] 5.4 **H5 chạy trên board** (21/12)
+  - [ ] 5.4a Đối chiếu chân với tài liệu BTC (Claude làm 21/12: bank 15 = 3,3 V, CFGBVS = VCC3V3; LED chuyển sang D3/D9 ở bank 15) → chép lại sang `D:\LSI2027\money_h4`, chạy lại Vivado
+  - [ ] 5.4b Nạp bitstream bằng Hardware Manager (cáp JTAG-H53, JTAG 3 MHz, theo `Initialize_20260618_EN.pdf` trang 42–49)
+  - [ ] 5.4c Pi: bật SPI, `spidev.bufsiz=65536`, `python3 pi/kiem_tra_fpga.py` (STATUS) rồi `--n 20` (20 ảnh khớp golden)
 
 ## Phần 6 – Raspberry Pi và demo
 
