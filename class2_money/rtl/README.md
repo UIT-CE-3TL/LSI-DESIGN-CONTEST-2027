@@ -46,6 +46,21 @@ yosys -q -p "read_verilog rtl/mac9.v rtl/requant.v rtl/argmax_margin.v rtl/conv_
              synth_xilinx -family xc7 -top money_core; stat"
 ```
 
+**Số chính thức Vivado 2025.2 sau place & route (21/12, `money_top`, `reports/vivado_money_top/`):**
+
+| Tài nguyên | Dùng | XC7S25 có | Tỉ lệ |
+|---|---|---|---|
+| LUT (logic) | 3.950 | 14.600 | 27,1% |
+| LUT làm bộ nhớ | 0 | 5.000 | 0% |
+| FF | 2.288 | 29.200 | 7,8% |
+| RAMB36 | 33 (bộ đệm 16, RAM trọng số các làn 8, ROM trọng số 9) | 45 | 73,3% |
+| DSP48E1 | 72 | 80 | 90,0% |
+| IOB | 7 | 150 | 4,7% |
+| Timing ở 20 MHz | WNS +28,946 ns, WHS +0,085 ns, mọi ràng buộc đạt | | |
+| Công suất (ước lượng) | 0,108 W (động 0,045 W, tĩnh 0,063 W) | | |
+
+Bảng cũ dưới đây là ước lượng bằng yosys (20/12), chỉ giữ để so sánh: yosys không bắt được lỗi LUTRAM của `buf_a` (xem nhật ký 21/12).
+
 Bảng cập nhật 20/12: `money_core` có ROM đóng gói 36 bit, cộng thêm ROM `wrom36` của mô hình chốt M16 w4f8. Ước lượng bằng yosys 0.33, chưa phải số Vivado.
 
 | Tài nguyên | `money_core` (PAR 8, bộ đệm 2 × 32 KB) | `wrom36` (M16 w4f8, 9.032 × 36 bit) | Tổng | XC7S25 có | Tỉ lệ |

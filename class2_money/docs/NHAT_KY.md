@@ -855,3 +855,27 @@ Nguyên nhân và cách sửa:
 - Kiểm chứng lại: lint sạch; `tb_money_core` 20/20 ảnh và `tb_money_top` 20/20 ảnh qua SPI khớp golden; yosys: `wrom36` = 9 RAMB36.
 - Bài học: **số ước lượng của yosys không thay được Vivado.** Lần ước trước (33 RAMB36, 0 LUTRAM) sai vì yosys suy luận bộ nhớ khác Vivado.
 
+### 17:30 21/12 – Vivado lần 2: place & route xong, đạt timing, có bitstream (H4 xong)
+
+Chạy lại sau patch 45 (Vivado 2025.2, `D:\LSI2027\money_h4`): tổng hợp, opt, place, phys_opt, route, `write_bitstream` đều xong.
+Kết thúc với 0 Critical Warning, 0 Error. Báo cáo chép vào `class2_money/reports/vivado_money_top/`.
+
+| Tài nguyên (sau route) | Dùng | XC7S25 | Tỉ lệ | Ước lượng yosys 20/12 |
+|---|---|---|---|---|
+| LUT | 3.950 | 14.600 | 27,1% | khoảng 3.670 |
+| LUT làm bộ nhớ | **0** | 5.000 | 0% | 0 (lần 1 của Vivado: 13.056) |
+| FF | 2.288 | 29.200 | 7,8% | khoảng 2.890 |
+| RAMB36 | **33** | 45 | 73,3% | 33 |
+| DSP48E1 | 72 | 80 | 90,0% | 73 |
+| IOB | 7 | 150 | 4,7% | |
+
+Chia theo khối: `money_core` 3.386 LUT / 24 RAMB36 / 72 DSP, trong đó `conv_engine` 2.735 LUT, 8 RAMB36 và 72 DSP (8 làn × 9); `spi_slave` khoảng 400 LUT; `wrom36` 9 RAMB36.
+
+- **Timing ở 20 MHz đạt:** WNS +28,946 ns, WHS +0,085 ns, 0 điểm cuối vi phạm.
+  - Đường dài nhất là **mạng reset** từ bộ reset khi bật nguồn tới chân RSTP của DSP: 20,6 ns, gần như toàn bộ là dây nối (fanout lớn).
+  - Theo slack, thiết kế chạy được tới khoảng 47 MHz. Nếu muốn tăng clock, việc đầu tiên là nhân bản hoặc pipeline mạng reset.
+- **Công suất (ước lượng, không có file hoạt động chuyển mạch):** 0,108 W, gồm động 0,045 W và tĩnh 0,063 W. Nhiệt độ mối nối 25,4 °C.
+- **DRC sau route:** 0 lỗi. Có 72 cảnh báo DPIP-1 "Input pipelining": đầu vào B của DSP chưa có thanh ghi. Đây là gợi ý hiệu năng, không phải lỗi, và không cần sửa ở 20 MHz.
+- **Bitstream** `vivado/build/money_top.bit` đã tạo (nén). **Chưa nạp board:** phải đối chiếu IOSTANDARD và CFGBVS với `Zero7.xdc` và kiểm tra jumper JP9/JP11 trước.
+- So sánh với tổng ước lượng ban đầu: còn trống 12 RAMB36, khoảng 10.600 LUT, 8 DSP. Phần dư này đủ cho L8 (chế độ 2) dùng chung lõi, hoặc cho bộ đệm ảnh lớn hơn.
+
