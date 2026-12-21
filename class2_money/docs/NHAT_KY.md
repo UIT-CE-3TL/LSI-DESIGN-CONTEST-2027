@@ -898,3 +898,17 @@ Nhóm đã có board ZERO7. Máy chưa có file `Zero7.xdc` mẫu, nên Claude �
 - Lưu ý driver: `spidev.writebytes2` cắt dữ liệu theo `bufsiz`, mặc định 4096 byte. Một ảnh 12.289 byte sẽ thành 4 giao dịch, CE0 nhả giữa các giao dịch, và `spi_slave` sẽ bắt đầu lại từ đầu.
   Vì vậy **bắt buộc thêm `spidev.bufsiz=65536`** vào `/boot/firmware/cmdline.txt`.
 
+### 22:00 21/12 – Hướng dẫn toàn bộ dự án trong một file
+
+- Thêm `documentation/00_HUONG_DAN_TOAN_BO.md`: điểm vào duy nhất, cập nhật tới mục 5.4a. Nội dung 21 mục:
+  bài toán, hệ thống, dữ liệu, tiền xử lý, sàng lọc kiến trúc, huấn luyện, lượng tử hóa, an toàn, kết quả, các hướng đã bỏ, RTL, kiểm chứng, Vivado, Pi, chạy lại A–Z, cấu trúc repo, hạn chế, việc tiếp theo, câu hỏi giám khảo, thuật ngữ.
+  Có 7 sơ đồ mermaid, 10 hình và hơn 60 bảng; mọi số ghi rõ nguồn.
+- Thêm `model/ve_bieu_do_huong_dan.py`, vẽ 5 hình `model/figures/hd_*.png`:
+  - theo mệnh giá trên b04, D3 so với D5;
+  - ba bộ ngưỡng;
+  - tài nguyên Vivado;
+  - chu kỳ và MAC theo tầng;
+  - theo nguồn, D3 so với D5.
+  Số trong hình chép từ các bảng tự sinh, mỗi hàm ghi tên file nguồn.
+- `README.md` và `documentation/README.md` trỏ tới file mới. Ghi chú: các chương 01–14 viết lúc mạng còn là `M8`, mạng chốt là `M16`.
+
