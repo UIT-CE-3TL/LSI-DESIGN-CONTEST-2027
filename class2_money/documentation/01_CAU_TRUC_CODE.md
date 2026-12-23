@@ -29,7 +29,7 @@ class2_money/
 │   ├── bo_phieu.py           thuật toán bỏ phiếu K/N khung. Pi dùng CHUNG file này
 │   ├── evaluate.py           chấm theo khung và mô phỏng bỏ phiếu theo video
 │   ├── chon_nguong.py        chọn ngưỡng T và K/N trên tập val, vẽ risk–coverage
-│   ├── thi_nghiem.py         so sánh 12 biến thể (vòng sang_loc_a / sang_loc_b) -> docs/so_sanh_kien_truc.md
+│   ├── thi_nghiem.py         so sánh 12 biến thể (vòng sang_loc_a / sang_loc_b) -> docs/ket_qua/so_sanh_kien_truc.md
 │   ├── finder.py           ◆ bộ tìm tờ L8 (lưới 12×12): train / eval / quantize / show
 │   ├── doc_tong.py         ◆ trọn chuỗi chế độ 2: tìm tờ -> cắt -> phân loại -> luật an toàn -> tổng tiền
 │   ├── quantize.py           mạng float/QAT -> số nguyên, kiểm tra khớp từng bit
@@ -48,7 +48,7 @@ class2_money/
 │   ├── doc_so.py             số tiền -> từ tiếng Việt ("một trăm mười nghìn đồng")
 │   ├── am_thanh.py           ghép file .wav từng từ và phát bằng aplay
 │   └── spi_link.py           giao thức SPI với FPGA
-├── rtl/, tb/                 Verilog và testbench (chưa có, xem ../docs/PHAN_CUNG.md)
+├── rtl/, tb/                 Verilog và testbench (chưa có, xem ../docs/thiet_ke/PHAN_CUNG.md)
 data/class2_money/            [KHÔNG commit, ở gốc repo] video, khung, .npz, âm thanh
 ```
 
@@ -117,20 +117,20 @@ Hai điểm quan trọng:
 
 | Lệnh | Tên lượt |
 |---|---|
-| `python model/train.py` | `M8_64c` (M8, 64×64, **c**olor) |
-| `python model/train.py --gray` | `M8_64g` (**g**ray) |
-| `python model/train.py --arch M16 --img 64` | `M16_64c` |
-| `python model/train.py --qat --wbits 8 --from M8_64c` | `M8_64c_q8` |
-| `python model/train.py --qat --wbits 4 --from M8_64c` | `M8_64c_w4` |
-| `python model/train.py --qat --wbits 4 --first-last 8 --from M8_64c` | `M8_64c_w4f8` (conv1 và fc giữ int8) |
-| `python model/quantize.py --run M8_64c --wbits 4` (lượng tử hóa thẳng) | ghi vào `export_M8_64c_ptq4/` |
+| `python model/huan_luyen/train.py` | `M8_64c` (M8, 64×64, **c**olor) |
+| `python model/huan_luyen/train.py --gray` | `M8_64g` (**g**ray) |
+| `python model/huan_luyen/train.py --arch M16 --img 64` | `M16_64c` |
+| `python model/huan_luyen/train.py --qat --wbits 8 --from M8_64c` | `M8_64c_q8` |
+| `python model/huan_luyen/train.py --qat --wbits 4 --from M8_64c` | `M8_64c_w4` |
+| `python model/huan_luyen/train.py --qat --wbits 4 --first-last 8 --from M8_64c` | `M8_64c_w4f8` (conv1 và fc giữ int8) |
+| `python model/luong_tu/quantize.py --run M8_64c --wbits 4` (lượng tử hóa thẳng) | ghi vào `export_M8_64c_ptq4/` |
 
 ## 6. Commit gì, không commit gì
 
 | Commit | Không commit |
 |---|---|
-| Code, tài liệu, `model/results.md`, `model/figures/*.png` | `data/` (video, khung, `.npz`, âm thanh) |
-| `model/export_<run>/` của mô hình được chọn (vài chục KB) | `model/checkpoints/`, `model/out/`, `pi/captures/`, `pi/log*.csv` |
+| Code, tài liệu, `model/results.md`, `figures/so_do/*.png` | `data/` (video, khung, `.npz`, âm thanh) |
+| `model/exports/export_<run>/` của mô hình được chọn (vài chục KB) | `model/checkpoints/`, `model/out/`, `pi/captures/`, `pi/log*.csv` |
 
 Các thư mục bên phải đã có trong `.gitignore`.
 

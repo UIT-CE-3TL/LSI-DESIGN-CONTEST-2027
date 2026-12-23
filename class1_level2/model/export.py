@@ -12,7 +12,7 @@ Thứ tự phần tử (rất quan trọng khi viết RTL):
     trọng số fc    W[o][k]           k = c*16 + h*4 + w  (giống torch.flatten)
     ảnh / feature  X[c][h][w]        (kênh, hàng, cột)
 
-Kết quả trong model/export/:
+Kết quả trong model/exports/export/:
     weights/<tầng>_w.mem, weights/<tầng>_b.mem
     testvec/img<i>_input.mem, img<i>_conv1.mem, ..., img<i>_fc.mem  (đầu ra từng tầng)
     testvec/labels.csv           nhãn thật, dự đoán của golden model
@@ -44,7 +44,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=20, help="số ảnh test làm vector kiểm thử")
     ap.add_argument("--arch", default=config.CHOSEN_ARCH,
-                    help="A–D: ghi vào model/export/ ; kiến trúc mới: model/export_<arch>/")
+                    help="A–D: ghi vào model/exports/export/ ; kiến trúc mới: model/exports/export_<arch>/")
     args = ap.parse_args()
     n, out_dir = args.n, config.export_dir_for(args.arch)
 

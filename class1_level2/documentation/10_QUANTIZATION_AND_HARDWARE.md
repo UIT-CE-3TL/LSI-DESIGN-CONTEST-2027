@@ -92,7 +92,7 @@ f = floor( log2( q_max / max|v| ) )
 | Trọng số int16 (conv1) | 32.767 | `max|W'|` của conv1 |
 | Activation uint8 | 255 | `a_max` (phân vị 99,99%) |
 
-Ví dụ số thật (conv1 của E2, `model/export_E2_lite+cinic60_kdft/qparams.json`):
+Ví dụ số thật (conv1 của E2, `model/exports/export_E2_lite+cinic60_kdft/qparams.json`):
 - **Trọng số (int16):** `fw = 11`. Trọng số lớn nhất sau lượng tử là −29.645 ⇒ |W'| ≈ 14,475 ⇒ `log2(32.767/14,475) = 11,14` ⇒ `fw = 11`.
 - **Activation:** `a_max = 5,955` ⇒ `f_out = floor(log2(255/5,955)) = floor(5,420) = 5`. Mỗi bước activation = 1/32, và giá trị lớn nhất
   biểu diễn được là 255/32 = 7,97.
@@ -200,7 +200,7 @@ huấn luyện có lượng tử hoá (QAT); lượng tử hoá sau huấn luy�
 - fc: `W[o][k]` với `k = c·(H·W) + h·W + w`.
 - Ảnh / feature map: `X[c][h][w]`.
 
-**Nội dung một thư mục export** (ví dụ `model/export_E2_lite+cinic60_kdft/`):
+**Nội dung một thư mục export** (ví dụ `model/exports/export_E2_lite+cinic60_kdft/`):
 
 | File | Nội dung |
 |---|---|

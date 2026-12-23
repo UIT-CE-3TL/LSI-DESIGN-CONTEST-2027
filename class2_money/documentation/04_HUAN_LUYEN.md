@@ -2,16 +2,16 @@
 
 ← [03_MO_HINH_M8.md](03_MO_HINH_M8.md) · [Mục lục](README.md) · [05_BO_PHIEU_AN_TOAN.md](05_BO_PHIEU_AN_TOAN.md) →
 
-Code: `model/train.py`, `model/qat.py`. Lý do thiết kế: `../docs/HUAN_LUYEN_DANH_GIA.md` mục 1–2.
+Code: `model/huan_luyen/train.py`, `model/chung/qat.py`. Lý do thiết kế: `../docs/thiet_ke/HUAN_LUYEN_DANH_GIA.md` mục 1–2.
 
 ---
 
 ## 1. Hai bước
 
 ```text
-Bước A – float:   python model/train.py                                → checkpoints/M8_64c.pt
-Bước B – QAT:     python model/train.py --qat --wbits 8 --from M8_64c  → checkpoints/M8_64c_q8.pt
-                  python model/train.py --qat --wbits 4 --from M8_64c  → checkpoints/M8_64c_w4.pt
+Bước A – float:   python model/huan_luyen/train.py                                → checkpoints/M8_64c.pt
+Bước B – QAT:     python model/huan_luyen/train.py --qat --wbits 8 --from M8_64c  → checkpoints/M8_64c_q8.pt
+                  python model/huan_luyen/train.py --qat --wbits 4 --from M8_64c  → checkpoints/M8_64c_w4.pt
 ```
 
 Bước B là **tùy chọn với INT8** (lượng tử hóa thẳng từ float thường đủ tốt) nhưng **cần thiết với INT4** (chỉ có 15 mức −7..7, làm tròn

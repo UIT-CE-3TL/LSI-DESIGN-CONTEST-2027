@@ -33,7 +33,7 @@
 | Ảnh thật (108 ảnh, qua tiền xử lý 32×32) | 91,7% ± 5 (khoảng tin cậy 95%) |
 | Phép nhân–cộng / ảnh | 4,0 triệu (E/E2/E3d: 11,6–19,8 triệu) |
 | Trọng số | ~104 KB (conv1 int16, còn lại int8; bias int32); BRAM ước lượng ~55% |
-| File cho RTL | `model/export_B3c_c4x4_128+cinic_ft/` (`.mem`, `params.npz`, testvec) |
+| File cho RTL | `model/exports/export_B3c_c4x4_128+cinic_ft/` (`.mem`, `params.npz`, testvec) |
 | Huấn luyện lại | `python model/kiem_chung.py B3c` (xem `docs/KIEM_CHUNG.md`) |
 
 Lý do chọn: cuộc thi chấm chủ yếu tốc độ. B3c ít phép tính nhất trong các mô hình >85% – nhanh gấp ~3–5 lần

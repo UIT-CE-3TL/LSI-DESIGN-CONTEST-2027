@@ -3,7 +3,7 @@
 ← [12_SO_SANH_KIEN_TRUC.md](12_SO_SANH_KIEN_TRUC.md) · [Mục lục](README.md) · [14_LO_TRINH_PHAN_CUNG.md](14_LO_TRINH_PHAN_CUNG.md) →
 
 Người dùng trải vài tờ trước camera; thiết bị đọc "hai tờ năm mươi nghìn, một tờ mười nghìn, tổng một trăm mười nghìn đồng".
-Thiết kế chọn phương án **C** ở [`../docs/model_spec.md`](../docs/model_spec.md) mục 4: **bộ tìm tờ `L8`** chỉ ra tâm và cỡ từng tờ,
+Thiết kế chọn phương án **C** ở [`../docs/thiet_ke/model_spec.md`](../docs/thiet_ke/model_spec.md) mục 4: **bộ tìm tờ `L8`** chỉ ra tâm và cỡ từng tờ,
 Pi cắt từng tờ, **bộ phân loại** của chế độ 1 đọc từng tờ. Hai mạng chạy trên cùng một lõi FPGA (chỉ khác bảng trọng số).
 
 ```
@@ -18,10 +18,10 @@ khung camera ──cắt vuông, thu 96×96──► L8 (FPGA) ──lưới 12�
 
 | File | Làm gì | Lệnh (trong `class2_money/`) |
 |---|---|---|
-| `model/prepare_multi.py` | Ảnh có khung bao của 2 bộ Roboflow → `data/class2_money/multi/<bộ>.npz` (ảnh 96×96, khung bao, đường dẫn ảnh gốc). **Cùng cách chia nhóm, chia tập với `prepare_public.py`**: ảnh nằm ở val/test của bộ tìm tờ thì các tờ cắt từ nó cũng nằm ở val/test của bộ phân loại | `python model/prepare_multi.py` |
-| `model/make_composite.py` | 3.000 ảnh ghép: dán 1–5 tờ (cắt từ ảnh train) lên ảnh nền thật (train). **Chỉ để huấn luyện** | `python model/make_composite.py` |
-| `model/finder.py` | Bộ tìm tờ `L8`: `train`, `eval`, `quantize` (int8, khớp từng bit), `show` (vẽ kết quả) | `python model/finder.py train` |
-| `model/doc_tong.py` | Trọn chuỗi chế độ 2 trên ảnh thật, ra tỉ lệ đọc đúng / **sai** tổng / từ chối | `python model/doc_tong.py --finder L8_96g --clf <mạng chốt>` |
+| `model/du_lieu/prepare_multi.py` | Ảnh có khung bao của 2 bộ Roboflow → `data/class2_money/multi/<bộ>.npz` (ảnh 96×96, khung bao, đường dẫn ảnh gốc). **Cùng cách chia nhóm, chia tập với `prepare_public.py`**: ảnh nằm ở val/test của bộ tìm tờ thì các tờ cắt từ nó cũng nằm ở val/test của bộ phân loại | `python model/du_lieu/prepare_multi.py` |
+| `model/du_lieu/make_composite.py` | 3.000 ảnh ghép: dán 1–5 tờ (cắt từ ảnh train) lên ảnh nền thật (train). **Chỉ để huấn luyện** | `python model/du_lieu/make_composite.py` |
+| `model/che_do_2/finder.py` | Bộ tìm tờ `L8`: `train`, `eval`, `quantize` (int8, khớp từng bit), `show` (vẽ kết quả) | `python model/che_do_2/finder.py train` |
+| `model/che_do_2/doc_tong.py` | Trọn chuỗi chế độ 2 trên ảnh thật, ra tỉ lệ đọc đúng / **sai** tổng / từ chối | `python model/che_do_2/doc_tong.py --finder L8_96g --clf <mạng chốt>` |
 
 ## 2. Bộ tìm tờ `L8`
 
@@ -60,7 +60,7 @@ Chỉ số báo cáo: **đọc đúng tổng**, **đọc sai tổng** (phải g�
 | `multi/composite` | train 3.000 | Ảnh ghép, chỉ train |
 
 Chưa có ảnh thật nhiều tờ **cầm tay / trải trên tay** như cảnh dùng thật, và chưa có tập test nhiều tờ khác nguồn. Việc của nhóm:
-`../docs/VIEC_CUA_BAN.md` mục 4.1–4.3 (chụp từng tờ trên nền trơn để ghép, chụp ảnh nhiều tờ thật làm test).
-Kết quả chạy được ghi ở `../model/results.md` (mục "Bộ tìm tờ …", "Chế độ 2 – …") và [`../docs/NHAT_KY.md`](../docs/NHAT_KY.md).
+`../docs/quan_ly/VIEC_CUA_BAN.md` mục 4.1–4.3 (chụp từng tờ trên nền trơn để ghép, chụp ảnh nhiều tờ thật làm test).
+Kết quả chạy được ghi ở `../model/results.md` (mục "Bộ tìm tờ …", "Chế độ 2 – …") và [`../docs/quan_ly/NHAT_KY.md`](../docs/quan_ly/NHAT_KY.md).
 
 ← [12_SO_SANH_KIEN_TRUC.md](12_SO_SANH_KIEN_TRUC.md) · [Mục lục](README.md) · [14_LO_TRINH_PHAN_CUNG.md](14_LO_TRINH_PHAN_CUNG.md) →

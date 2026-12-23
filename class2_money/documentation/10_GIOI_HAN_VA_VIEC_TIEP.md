@@ -10,7 +10,7 @@
 
 | Đã chạy | Kết quả |
 |---|---|
-| `net.py` cho `M8`, `M16`, các cỡ ảnh | khớp số trong `../docs/model_spec.md` (20.410 tham số, 3.838.976 MAC cho `M8_64c`) |
+| `net.py` cho `M8`, `M16`, các cỡ ảnh | khớp số trong `../docs/thiet_ke/model_spec.md` (20.410 tham số, 3.838.976 MAC cho `M8_64c`) |
 | `make_synthetic.py` | 3.552 khung, 222 video; train/val/test = 2.560 / 496 / 496 khung |
 | `data.py`, `data.py --save-aug` | chia tập đúng theo tờ và buổi; "rò rỉ: KHÔNG CÓ"; ảnh tăng cường nhìn hợp lý |
 | `pi/doc_so.py` | mọi trường hợp tự kiểm tra đúng, kể cả câu chế độ 2 |
@@ -52,15 +52,15 @@
 | Nguồn dữ liệu mặc định | mọi `.npz` | mọi `.npz` **trừ** `synthetic` (trừ khi chỉ có `synthetic`) |
 | Bỏ phiếu khi tờ rời khung | quên mệnh giá vừa đọc | quên mệnh giá **và xóa cửa sổ phiếu** (phiếu của tờ cũ không cộng cho tờ mới) |
 
-`../docs/HUONG_DAN_MAY_BAN.md` và `../docs/CAU_TRUC_CODE.md` đã sửa theo cột "Code làm".
+`../docs/huong_dan/HUONG_DAN_MAY_BAN.md` và `../docs/thiet_ke/CAU_TRUC_CODE.md` đã sửa theo cột "Code làm".
 
-## 5. Việc tiếp theo (theo `../docs/PLAN.md`)
+## 5. Việc tiếp theo (theo `../docs/quan_ly/PLAN.md`)
 
 1. Chạy Phần A của chương 08 trên máy có PyTorch; đối chiếu kết quả giữa máy Claude và laptop nhóm.
 2. Gom tiền mẫu, điền `danh_sach_to.csv`, quay đợt 1.
 3. Ghi âm từng từ.
 4. Chế độ 2 (`L8`, `make_composite.py`, `label_notes.py`, `tach_to.py`): viết sau khi chế độ 1 chạy trên dữ liệu thật.
-5. RTL: theo `../docs/PHAN_CUNG.md`, kiểm tra với `export_<run>/testvec/`.
+5. RTL: theo `../docs/thiet_ke/PHAN_CUNG.md`, kiểm tra với `export_<run>/testvec/`.
 
 ---
 

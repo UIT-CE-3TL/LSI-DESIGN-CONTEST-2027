@@ -49,16 +49,16 @@ bằng số nguyên (trọng số INT4/INT8), trả về lớp và độ chênh 
 
 | Hạng mục | Kết quả | Nguồn |
 |---|---|---|
-| Mô hình chốt | `M16_64c_ck5_s2_w4f8`: 4 conv 3×3 (16-32-64-64 kênh) + Linear 1024→10, 70.762 tham số, 13,58 triệu MAC | `model/export_M16_64c_ck5_s2_w4f8/README.md` |
+| Mô hình chốt | `M16_64c_ck5_s2_w4f8`: 4 conv 3×3 (16-32-64-64 kênh) + Linear 1024→10, 70.762 tham số, 13,58 triệu MAC | `model/exports/export_M16_64c_ck5_s2_w4f8/README.md` |
 | Lượng tử hóa | Trọng số **INT4** ở conv2–conv4, **INT8** ở conv1 và fc; activation uint8; thang lũy thừa của 2 | như trên |
-| Trọng số | 41,4 KB (INT8 toàn bộ: 71,3 KB) | `docs/chung_ket_d5.md` |
-| Đúng từng khung, test ảnh công khai khác nguồn (hoang1910) | **86,7 %** (golden số nguyên) | `docs/chung_ket_d5.md` |
+| Trọng số | 41,4 KB (INT8 toàn bộ: 71,3 KB) | `docs/ket_qua/chung_ket_d5.md` |
+| Đúng từng khung, test ảnh công khai khác nguồn (hoang1910) | **86,7 %** (golden số nguyên) | `docs/ket_qua/chung_ket_d5.md` |
 | Đúng từng khung, test cảnh chuẩn b04 (tường + đèn cố định) | **83,3 %** | như trên |
-| Đọc sai sau bỏ phiếu, test b04, 48 lần giơ tờ | **2,1 %** (1 lần; cận trên 95 % là 10,9 %), đọc đúng 87,5 % | `docs/an_toan_M16_64c_ck5_s2_w4f8_theo_lop.md` |
+| Đọc sai sau bỏ phiếu, test b04, 48 lần giơ tờ | **2,1 %** (1 lần; cận trên 95 % là 10,9 %), đọc đúng 87,5 % | `docs/ket_qua/an_toan_M16_64c_ck5_s2_w4f8_theo_lop.md` |
 | RTL so với golden Python | **20/20 ảnh khớp từng bit** (5 tầng, 10 logit), cả qua SPI | `tb/chay_tb.sh` |
 | Thời gian tính một ảnh | 2.584.200 chu kỳ = **129 ms ở 20 MHz** (cộng gửi ảnh SPI khoảng 25 ms) | `tb_money_core`, `tb_money_top` |
 | Vivado 2025.2 sau route | 3.951 LUT (27 %), 2.288 FF (8 %), **33/45 RAMB36**, **72/80 DSP**, 0 LUTRAM; WNS **+32,0 ns** ở chu kỳ 50 ns; 0,108 W (ước lượng) | `reports/vivado_money_top/` |
-| Trạng thái | Đã có bitstream; **chưa nạp board** (mục 5.4b, 5.4c) | `docs/VIEC_CUA_BAN.md` |
+| Trạng thái | Đã có bitstream; **chưa nạp board** (mục 5.4b, 5.4c) | `docs/quan_ly/VIEC_CUA_BAN.md` |
 
 **Điều kiện dùng đã chốt:** tường trơn, đèn cố định, camera cố định, tờ giơ yên trước camera. Ở cảnh nhà bếp, ban công (nền rối)
 thiết bị còn đọc sai nhiều (mục 9.3), nên báo cáo phải ghi rõ điều kiện này.
@@ -107,8 +107,8 @@ flowchart LR
     subgraph PI["Raspberry Pi 5"]
         direction TB
         P1["Lấy khung hình"] --> P2["Phát hiện chuyển động<br/>(trạng thái CHỜ)"]
-        P2 --> P3["Cắt ô vuông giữa<br/>thu về 64×64 RGB<br/>(model/preprocess.py)"]
-        P5["Bỏ phiếu K/N + ngưỡng margin<br/>(model/bo_phieu.py)"] --> P6["Ghép câu tiếng Việt<br/>(pi/doc_so.py)"]
+        P2 --> P3["Cắt ô vuông giữa<br/>thu về 64×64 RGB<br/>(model/chung/preprocess.py)"]
+        P5["Bỏ phiếu K/N + ngưỡng margin<br/>(model/chung/bo_phieu.py)"] --> P6["Ghép câu tiếng Việt<br/>(pi/doc_so.py)"]
     end
     P3 -- "SPI0, 4 MHz<br/>lệnh RUN + 12.288 byte" --> FPGA
     subgraph FPGA["ZERO7: FPGA XC7S25, 20 MHz"]
@@ -173,7 +173,7 @@ Không làm: tiền giả, tiền xu, ngoại tệ (coi như nền).
 
 ### 3.2 Nguồn dữ liệu
 
-**Ảnh công khai** (`model/prepare_public.py`, file `data/class2_money/pub_*.npz`, không commit):
+**Ảnh công khai** (`model/du_lieu/prepare_public.py`, file `data/class2_money/pub_*.npz`, không commit):
 
 | Bộ | Ảnh gốc | Kiểu | Giấy phép | Vai trò |
 |---|---|---|---|---|
@@ -196,7 +196,7 @@ Bộ không ghi giấy phép chỉ dùng thí nghiệm nội bộ, **không đư
 Buổi `b03` dự kiến nhóm tự quay đã bỏ; `b04` do một bạn quay theo hướng dẫn `HUONG_DAN_QUAY_TIEN_cho_ban.txt`.
 
 **Tên video** theo quy ước `<mệnh giá>_<tờ>_<buổi>_<người>_<cảnh>`, ví dụ `20000_t07_b04_ban_codinh`, `nen_x_b04_ban_trong`. Biểu thức
-kiểm tra (`model/prepare_single.py`):
+kiểm tra (`model/du_lieu/prepare_single.py`):
 
 ```python
 NAME_RE = r"^(?P<denom>nen|\d+)_(?P<note>t\d+|x)_(?P<session>b\d+)_(?P<who>[^_]+)(?:_(?P<cond>.+))?$"
@@ -242,14 +242,14 @@ So sánh công bằng: khi đổi dữ liệu thì **đặt tên phiên bản m�
 | D4 | như D3 nhưng khung tự quay cắt sát tờ theo hộp YOLO | – | thử hướng C, bỏ (mục 10.1) |
 | **D5** | D3 + `single_b04` | **53.938 / 13.793 / 26.324** | dữ liệu của mô hình chốt |
 
-![Số khung theo lớp và tập (D1)](../model/figures/bd_du_lieu.png)
+![Số khung theo lớp và tập (D1)](../figures/so_do/bd_du_lieu.png)
 
-*Hình 3.1 – Số khung theo lớp của D1 (`model/ve_bieu_do.py`). Mỗi batch huấn luyện lấy khoảng 1/4 là nền, phần còn lại chia đều
+*Hình 3.1 – Số khung theo lớp của D1 (`model/ve_hinh/ve_bieu_do.py`). Mỗi batch huấn luyện lấy khoảng 1/4 là nền, phần còn lại chia đều
 9 mệnh giá (`config.BG_SHARE`), nên lớp ít ảnh vẫn được học đủ.*
 
 ### 3.6 Chất lượng ảnh buổi b04
 
-Đo trên 1/10 số khung (`docs/NHAT_KY.md` 21:00 19/12):
+Đo trên 1/10 số khung (`docs/quan_ly/NHAT_KY.md` 21:00 19/12):
 
 | Nguồn | Độ sáng trung bình (0–255) | Điểm ảnh ≥ 250 |
 |---|---|---|
@@ -259,21 +259,21 @@ So sánh công bằng: khi đổi dữ liệu thì **đặt tên phiên bản m�
 Ảnh b04 cháy sáng làm nhạt màu, là giả thuyết cho các cặp nhầm cùng tông màu (mục 9.4). Khi demo, camera Pi nên **khóa phơi sáng ở mức
 không cháy**.
 
-Chi tiết: [`docs/DU_LIEU.md`](../docs/DU_LIEU.md), [`02_DU_LIEU.md`](02_DU_LIEU.md).
+Chi tiết: [`docs/thiet_ke/DU_LIEU.md`](../docs/thiet_ke/DU_LIEU.md), [`02_DU_LIEU.md`](02_DU_LIEU.md).
 
 ---
 
 ## 4. Tiền xử lý ảnh
 
 Pi và Python phải xử lý ảnh **giống hệt nhau**, nếu không ảnh gửi sang FPGA khác ảnh mô hình đã học. Cả hai cùng import
-`model/preprocess.py`:
+`model/chung/preprocess.py`:
 
 ```
 khung camera (H, W, 3) --cắt ô vuông giữa--> (s, s, 3) --thu về 96 (lưu trong .npz)--> --thu về 64 (đưa vào mạng)-->
 ```
 
 ```python
-# model/preprocess.py (trích nguyên văn)
+# model/chung/preprocess.py (trích nguyên văn)
 def crop_center_square(frame, roi=None):
     h, w = frame.shape[:2]
     if roi is None:
@@ -288,7 +288,7 @@ def prepare_input(frame_rgb, img_size, gray, roi=None):
     return to_net(resize(sq, config.STORE_SIZE), img_size, gray), roi   # 96 rồi 64, bilinear của Pillow
 ```
 
-Lúc huấn luyện, bước cuối thay bằng tăng cường ngẫu nhiên (`model/data.py`): cắt ngẫu nhiên, xoay, lật, đổi sáng, **lệch cân bằng trắng
+Lúc huấn luyện, bước cuối thay bằng tăng cường ngẫu nhiên (`model/chung/data.py`): cắt ngẫu nhiên, xoay, lật, đổi sáng, **lệch cân bằng trắng
 từng kênh** (`WB_JITTER = 0.25`) và đổi độ bão hòa. Lý do: bộ test `hoang1910` ám hồng tím. Thí nghiệm 12/12 trên `M8_32c`: tắt lệch màu
 được 41,9 % trên test khác nguồn, bật được 51,1 %.
 
@@ -301,7 +301,7 @@ từng kênh** (`WB_JITTER = 0.25`) và đổi độ bão hòa. Lý do: bộ tes
 ### 5.1 Các họ kiến trúc
 
 Ràng buộc chung của repo: chỉ Conv 3×3, ReLU, MaxPool 2×2, Linear; ra 10 logit, phần cứng lấy argmax. Định nghĩa trong
-`model/config.py`, mỗi phần tử là `(số kênh ra, có pool không)`:
+`model/chung/config.py`, mỗi phần tử là `(số kênh ra, có pool không)`:
 
 ```python
 ARCHS = {
@@ -321,22 +321,22 @@ seed thứ 2, QAT INT4 (`w4`) giữ conv1 và fc INT8 (`f8`).
 
 ### 5.2 Sàng lọc trên ảnh công khai
 
-![Sàng lọc 12 kiến trúc](../model/figures/bd_kien_truc.png)
+![Sàng lọc 12 kiến trúc](../figures/so_do/bd_kien_truc.png)
 
 *Hình 5.1 – Đúng trên test khác nguồn (`hoang1910`) của 12 kiến trúc, dữ liệu D1 (xanh) và D2 (cam), mô hình float
-(`docs/so_sanh_kien_truc.md`). Mạng rộng hơn tận dụng thêm dữ liệu tốt hơn: M16 tăng từ 67,1 % lên 77,3 % khi thêm BlindTrix, E8 gần
+(`docs/ket_qua/so_sanh_kien_truc.md`). Mạng rộng hơn tận dụng thêm dữ liệu tốt hơn: M16 tăng từ 67,1 % lên 77,3 % khi thêm BlindTrix, E8 gần
 như không tăng.*
 
 Hai mạng vào chung kết: **M16** (đúng nhất) và **E8** (nhẹ nhất trong nhóm khá: 5,0 triệu MAC).
 
 ### 5.3 Vòng chung kết: ba bản số nguyên mỗi mạng
 
-![Chung kết D2](../model/figures/bd_chung_ket.png)
+![Chung kết D2](../figures/so_do/bd_chung_ket.png)
 
 *Hình 5.2 – Chung kết đầu (D2): PTQ INT8, QAT INT8, QAT INT4 (conv1, fc INT8). Mọi số là golden số nguyên. M16 INT4 có rủi ro một lần
 nhìn thấp nhất (11,8 %).*
 
-Kết quả chung kết D5 (dữ liệu chốt), `docs/chung_ket_d5.md`:
+Kết quả chung kết D5 (dữ liệu chốt), `docs/ket_qua/chung_ket_d5.md`:
 
 | Biến thể | Bản số nguyên | Trọng số KB | Triệu MAC | Đúng test % | hoang1910 % | b04 % | Đọc sai sau bỏ phiếu (val) % |
 |---|---|---|---|---|---|---|---|
@@ -382,13 +382,13 @@ flowchart LR
 
 Padding 1 ở mọi conv nên cạnh không đổi trước pool. MAC = cạnh vào² × kênh ra × kênh vào × 9 (fc: 1024 × 10).
 
-Chi tiết: [`12_SO_SANH_KIEN_TRUC.md`](12_SO_SANH_KIEN_TRUC.md), [`docs/model_spec.md`](../docs/model_spec.md).
+Chi tiết: [`12_SO_SANH_KIEN_TRUC.md`](12_SO_SANH_KIEN_TRUC.md), [`docs/thiet_ke/model_spec.md`](../docs/thiet_ke/model_spec.md).
 
 ---
 
 ## 6. Huấn luyện
 
-| Tham số (`model/config.py`) | Giá trị |
+| Tham số (`model/chung/config.py`) | Giá trị |
 |---|---|
 | Bộ tối ưu | AdamW, lr 2e-3, weight decay 1e-4 |
 | Epoch | 40 (float) + 12 (QAT, lr 2e-4) |
@@ -398,24 +398,24 @@ Chi tiết: [`12_SO_SANH_KIEN_TRUC.md`](12_SO_SANH_KIEN_TRUC.md), [`docs/model_s
 
 ```bash
 # trong class2_money/ (WSL, venv ~/eda-venv)
-python model/train.py --arch M16 --img 64 --epochs 40 --tag ck5 --seed 2027 \
+python model/huan_luyen/train.py --arch M16 --img 64 --epochs 40 --tag ck5 --seed 2027 \
     --sources pub_anh10010,pub_blindtrix,pub_hoang1910,pub_monhauvd,pub_trongdat102,single,single_b04
 # vòng chung kết đầy đủ (2 seed × PTQ, QAT8, QAT4, chọn ngưỡng, golden số nguyên): khoảng 10 giờ trên CPU laptop
-nohup python model/chung_ket.py --only M16_64c,E8_64c --name d5 --tag ck5 \
+nohup python model/huan_luyen/chung_ket.py --only M16_64c,E8_64c --name d5 --tag ck5 \
     --sources pub_anh10010,pub_blindtrix,pub_hoang1910,pub_monhauvd,pub_trongdat102,single,single_b04 > ~/chung_ket_d5.log 2>&1 &
 ```
 
 **Luôn ghi `--sources` rõ ràng.** `data.available_sources()` tự lấy mọi file `.npz` trong `data/class2_money/`, nên thiếu `--sources` sẽ
 lẫn nguồn mới vào mà không biết.
 
-![Đường học M16 D5](../model/figures/train_M16_64c_ck5_s2.png)
+![Đường học M16 D5](../figures/huan_luyen/train_M16_64c_ck5_s2.png)
 
 *Hình 6.1 – Loss và độ đúng theo epoch của `M16_64c_ck5_s2` (float), tự sinh bởi `train.py`.*
 
 Trên Python 3.14 của laptop, DataLoader nhiều tiến trình phải dùng `multiprocessing_context="fork"` (mặc định `forkserver` gây lỗi
 "pickle data was truncated" khi dữ liệu lớn); `train.py` đã sửa.
 
-Chi tiết: [`04_HUAN_LUYEN.md`](04_HUAN_LUYEN.md), [`docs/HUAN_LUYEN_DANH_GIA.md`](../docs/HUAN_LUYEN_DANH_GIA.md).
+Chi tiết: [`04_HUAN_LUYEN.md`](04_HUAN_LUYEN.md), [`docs/thiet_ke/HUAN_LUYEN_DANH_GIA.md`](../docs/thiet_ke/HUAN_LUYEN_DANH_GIA.md).
 
 ---
 
@@ -441,7 +441,7 @@ y     = clamp((acc + 2^(s−1)) >> s, 0, 255)      với s = f_in + fw − f_out
 y_out = max của ô 2×2                                                        (MaxPool)
 ```
 
-Code chuẩn (`model/golden_int.py`), là "đáp án" cho mọi testbench:
+Code chuẩn (`model/chung/golden_int.py`), là "đáp án" cho mọi testbench:
 
 ```python
 def requant_relu(acc, shift):
@@ -453,7 +453,7 @@ def requant_relu(acc, shift):
 **Ví dụ tính tay.** Tầng conv2 của mô hình chốt có `shift = 4`. Một điểm có `acc = 1.000` thì `y = (1.000 + 8) >> 4 = 1.008 / 16 = 63`
 (lấy phần nguyên). Nếu `acc = −50` thì `(−50 + 8) >> 4 = −3`, sau clamp còn 0 (ReLU).
 
-Tham số thật của mô hình chốt (`model/export_M16_64c_ck5_s2_w4f8/README.md`):
+Tham số thật của mô hình chốt (`model/exports/export_M16_64c_ck5_s2_w4f8/README.md`):
 
 | Tầng | Trọng số | f_in | fw | f_out | shift |
 |---|---|---|---|---|---|
@@ -474,10 +474,10 @@ Tham số thật của mô hình chốt (`model/export_M16_64c_ck5_s2_w4f8/READM
 ### 7.4 Xuất cho RTL
 
 ```bash
-python model/export.py --run M16_64c_ck5_s2_w4f8 --n 20 --rtl
+python model/luong_tu/export.py --run M16_64c_ck5_s2_w4f8 --n 20 --rtl
 ```
 
-| File (`model/export_M16_64c_ck5_s2_w4f8/`) | Nội dung |
+| File (`model/exports/export_M16_64c_ck5_s2_w4f8/`) | Nội dung |
 |---|---|
 | `qparams.npz` | Trọng số, bias, shift của mọi tầng (golden đọc file này) |
 | `layers.mem`, `layers.json` | Bảng mô tả tầng: type, in_ch, out_ch, in_size, pool, shift, wbits, w_base, b_base (9 từ 16 bit mỗi tầng) |
@@ -503,7 +503,7 @@ Chi tiết: [`06_LUONG_TU_HOA_PHAN_CUNG.md`](06_LUONG_TU_HOA_PHAN_CUNG.md).
    "chưa rõ, đưa lại gần" một lần.
 
 ```python
-# model/bo_phieu.py – dùng chung cho Pi và cho chấm điểm
+# model/chung/bo_phieu.py – dùng chung cho Pi và cho chấm điểm
 bp = BoPhieu(T={0: 2.0, 1: 2.75, 3: 3.25, 4: 2.5}, K=4, N=7)   # ngưỡng chốt (mục 8.4)
 for lop, margin in ket_qua_tung_khung:
     su_kien = bp.cap_nhat(lop, margin)      # None, ("doc", lớp) hoặc ("chua_ro", None)
@@ -530,7 +530,7 @@ Lần 2 mạng đoán 500.000 nhưng margin 1,2 < 2 nên không được tính. 
 | Đọc được | % lần giơ tờ mà thiết bị nói đúng mệnh giá |
 | Đọc nhầm trên nền | Số lần thiết bị nói mệnh giá khi trước camera không có tiền |
 
-`model/kiem_tra_an_toan.py` cắt mỗi video thành các **đoạn 5 giây**, mỗi đoạn là một lần giơ tờ (bộ bỏ phiếu bắt đầu lại), rồi chạy
+`model/danh_gia/kiem_tra_an_toan.py` cắt mỗi video thành các **đoạn 5 giây**, mỗi đoạn là một lần giơ tờ (bộ bỏ phiếu bắt đầu lại), rồi chạy
 đúng `bo_phieu.py` trên **golden số nguyên** (kết quả bằng FPGA). Mục tiêu đề xuất: đọc sai ≤ 1 %.
 
 ### 8.3 Cỡ mẫu và cận trên 95 %
@@ -560,7 +560,7 @@ Muốn **chứng minh** đọc sai ≤ 1 % cần khoảng 370 lần giơ tờ kh
 | An toàn chung: T = 2, 4/7 (`--quet`) | val tự quay b01, đoạn 5 s | 4,2 % (14,0 %) | 89,6 % | 4,2 % | 43,0 % |
 | **Theo mệnh giá** (`--theo-lop`) | val mọi nguồn D5, từng khung | **2,1 % (10,9 %)** | 87,5 % | 8,3 % | 41,8 % |
 
-![So sánh ba bộ ngưỡng](../model/figures/hd_nguong.png)
+![So sánh ba bộ ngưỡng](../figures/so_do/hd_nguong.png)
 
 *Hình 8.1 – Đọc sai (trái, có cận trên 95 %) và đọc đúng (phải) trên test b04, 48 lần giơ tờ, golden số nguyên
 (`docs/an_toan_M16_64c_ck5_s2_w4f8*.md`).*
@@ -583,15 +583,15 @@ K/N = 4/7. Ngưỡng riêng của 5.000 chặn được hai lỗi 20.000 → 5.0
 Lệnh:
 
 ```bash
-python model/kiem_tra_an_toan.py --quet               # quét 64 bộ (T, K/N) trên val tự quay -> nguong_an_toan.json
-python model/kiem_tra_an_toan.py --theo-lop           # ngưỡng theo mệnh giá trên val -> nguong_theo_lop.json
-python model/kiem_tra_an_toan.py --nguong theo_lop    # chấm test bằng bộ đó -> docs/an_toan_<run>_theo_lop.md
+python model/danh_gia/kiem_tra_an_toan.py --quet               # quét 64 bộ (T, K/N) trên val tự quay -> nguong_an_toan.json
+python model/danh_gia/kiem_tra_an_toan.py --theo-lop           # ngưỡng theo mệnh giá trên val -> nguong_theo_lop.json
+python model/danh_gia/kiem_tra_an_toan.py --nguong theo_lop    # chấm test bằng bộ đó -> docs/ket_qua/an_toan_<run>_theo_lop.md
 ```
 
 **Không chọn ngưỡng trên test.** Lỗi 500.000 → 20.000 còn lại có margin cao (mô hình tin chắc mà sai) và không xuất hiện trên val, nên
 ngưỡng của 20.000 giữ ở 2. Nâng tay theo test thì số liệu sẽ lạc quan giả.
 
-Chi tiết: [`05_BO_PHIEU_AN_TOAN.md`](05_BO_PHIEU_AN_TOAN.md), [`docs/quet_nguong_M16_64c_ck5_s2_w4f8.md`](../docs/quet_nguong_M16_64c_ck5_s2_w4f8.md).
+Chi tiết: [`05_BO_PHIEU_AN_TOAN.md`](05_BO_PHIEU_AN_TOAN.md), [`docs/ket_qua/quet_nguong_M16_64c_ck5_s2_w4f8.md`](../docs/ket_qua/quet_nguong_M16_64c_ck5_s2_w4f8.md).
 
 ---
 
@@ -599,14 +599,14 @@ Chi tiết: [`05_BO_PHIEU_AN_TOAN.md`](05_BO_PHIEU_AN_TOAN.md), [`docs/quet_nguo
 
 ### 9.1 Theo nguồn test
 
-![Theo nguồn test D3 và D5](../model/figures/hd_nguon_d3_d5.png)
+![Theo nguồn test D3 và D5](../figures/so_do/hd_nguon_d3_d5.png)
 
-*Hình 9.1 – M16 PTQ INT8, golden số nguyên, đúng từng khung theo nguồn test (`docs/chung_ket_d3.md`, `docs/chung_ket_d5.md`). Thêm b04
+*Hình 9.1 – M16 PTQ INT8, golden số nguyên, đúng từng khung theo nguồn test (`docs/ket_qua/chung_ket_d3.md`, `docs/ket_qua/chung_ket_d5.md`). Thêm b04
 vào train không làm hỏng nguồn khác (hoang1910 −0,6 điểm, b02 −2 điểm).*
 
 ### 9.2 Theo mệnh giá trên cảnh chuẩn b04
 
-![Theo mệnh giá trên b04](../model/figures/hd_b04_menh_gia.png)
+![Theo mệnh giá trên b04](../figures/so_do/hd_b04_menh_gia.png)
 
 *Hình 9.2 – Mô hình float, một lần nhìn, cùng cách đo cho D3 (chưa từng thấy cảnh b04) và D5 (`docs/phan_tich_M16_64c_ck*_b04.md`).
 Khung có tiền đọc đúng: 78,1 % → 84,0 %. Mạng chưa học cảnh b04 vẫn đọc tốt hơn hẳn cảnh bếp, ban công, đó là bằng chứng cho quyết
@@ -626,7 +626,7 @@ camera cố định**.
 
 ### 9.4 Các cặp nhầm còn lại
 
-![Ma trận nhầm lẫn b04](../model/figures/nham_M16_64c_ck5_s2_single_b04_test.png)
+![Ma trận nhầm lẫn b04](../figures/nham_lan/nham_M16_64c_ck5_s2_single_b04_test.png)
 
 *Hình 9.3 – Ma trận nhầm lẫn M16 D5 trên test b04 (float, từng khung).*
 
@@ -650,7 +650,7 @@ Ghi lại để trả lời giám khảo "đã thử gì khác?" và để khôn
 
 Ý tưởng: thay vì cắt ô vuông giữa, dùng bộ tìm tờ để cắt sát tờ rồi mới phân loại. Giáo viên YOLOv8n (một lớp "tờ", chỉ dùng để gán
 nhãn, không chạy trên thiết bị) đạt mAP50 0,987 trên val công khai, nhưng trên khung tự quay có tới 79 % khung nền bị gán nhầm hộp
-(miếng dán tủ lạnh). Kết quả đọc đúng trên mọi khung (`docs/doc_mot_to_test.md`, `doc_mot_to_val.md`):
+(miếng dán tủ lạnh). Kết quả đọc đúng trên mọi khung (`docs/ket_qua/doc_mot_to_test.md`, `doc_mot_to_val.md`):
 
 | Cách | val | test bếp | test ban công |
 |---|---|---|---|
@@ -748,7 +748,7 @@ Quy ước: Verilog-2001, một module mỗi file, reset đồng bộ tích cự
 Thứ tự vòng lặp của `conv_engine`: nhóm 8 kênh ra → nạp trọng số và bias của nhóm → từng điểm ra (nếu pool: 4 điểm của ô 2×2) → từng
 kênh vào. Cửa sổ 3×3 đọc tuần tự 9 byte (khoảng 10 chu kỳ mỗi cửa sổ, bản H2a). Mỗi chu kỳ 8 làn nhân 9 cặp = 72 MAC.
 
-![Chu kỳ và MAC theo tầng](../model/figures/hd_chu_ky_tang.png)
+![Chu kỳ và MAC theo tầng](../figures/so_do/hd_chu_ky_tang.png)
 
 *Hình 11.1 – Trái: số chu kỳ từng tầng đo bằng `tb_conv_engine` (ms ở 20 MHz). Phải: số MAC. conv2 và conv3 chiếm 68 % thời gian. Hiệu
 suất khoảng 13,58 triệu MAC / 2,58 triệu chu kỳ = 5,3 MAC/chu kỳ trên 72 bộ nhân, vì đọc cửa sổ tuần tự. Bản H2b (9 bank, 1 chu kỳ mỗi
@@ -812,7 +812,7 @@ ngay sau khi dò được cạnh lên; trễ dò khoảng 150 ns. Với **SCLK �
 **Ràng buộc driver.** `spidev.writebytes2` cắt dữ liệu theo `bufsiz` (mặc định 4.096 byte). Một ảnh 12.289 byte sẽ thành 4 giao dịch, CE0
 nhả giữa chừng, FPGA bắt đầu lại từ đầu. **Bắt buộc** thêm `spidev.bufsiz=65536` vào `/boot/firmware/cmdline.txt`.
 
-Chi tiết: [`14_LO_TRINH_PHAN_CUNG.md`](14_LO_TRINH_PHAN_CUNG.md), [`docs/PHAN_CUNG.md`](../docs/PHAN_CUNG.md), [`rtl/README.md`](../rtl/README.md).
+Chi tiết: [`14_LO_TRINH_PHAN_CUNG.md`](14_LO_TRINH_PHAN_CUNG.md), [`docs/thiet_ke/PHAN_CUNG.md`](../docs/thiet_ke/PHAN_CUNG.md), [`rtl/README.md`](../rtl/README.md).
 
 ---
 
@@ -873,7 +873,7 @@ cd D:\LSI2027\money_h4
 
 ### 13.2 Kết quả chính thức (sau route, 21/12)
 
-![Tài nguyên XC7S25](../model/figures/hd_tai_nguyen.png)
+![Tài nguyên XC7S25](../figures/so_do/hd_tai_nguyen.png)
 
 *Hình 13.1 – Tài nguyên sau route (`reports/vivado_money_top/money_top_route_utilization.rpt`).*
 
@@ -964,56 +964,65 @@ Windows có Vivado 2025.2 ở `D:\fpga\2025.2`. Mọi lệnh Python chạy trong
 | Bước | Lệnh | Ra gì | Thời gian |
 |---|---|---|---|
 | A. Môi trường | `source ~/eda-venv/bin/activate`; cài `iverilog`, `verilator` (≥ 5), `yosys` | | một lần |
-| B. Dữ liệu công khai | `python model/prepare_public.py` | `pub_*.npz` | vài phút |
-| C. Video tự quay | `python model/xu_ly_video.py ../data/class2_money/videos_b04 --out ../data/class2_money/frames_b04 --jobs 6` | khung `.jpg` | vài phút |
-| D. Soát đầu/cuối | `python model/soat_dau_cuoi.py --frames <thư mục khung> --ve`, rồi `--ghi model/cat_dau_cuoi.csv` | ảnh soát, nhãn nền | |
-| E. Chia tập | `python model/tao_danh_sach.py --ghi-de` | `danh_sach_to.csv`, `danh_sach_buoi.csv` | giây |
-| F. Đóng gói | `python model/prepare_single.py --frames ../data/class2_money/frames_b04 --name single_b04 --split-file split_b04.csv` | `single_b04.npz` | phút |
-| G. Chung kết | `nohup python model/chung_ket.py --only M16_64c,E8_64c --name d5 --tag ck5 --sources …` | `docs/chung_ket_d5.md`, `export_*` | khoảng 10 giờ |
-| H. Phân tích | `python model/phan_tich.py --run M16_64c_ck5_s2 --nguon single_b04 --hau-to b04` | bảng theo nguồn, mệnh giá, ma trận nhầm | phút |
-| I. An toàn | `python model/kiem_tra_an_toan.py --quet`; `--theo-lop`; `--nguong theo_lop` | `nguong_*.json`, `docs/an_toan_*.md` | 5–10 phút mỗi lệnh |
-| J. Xuất RTL | `python model/export.py --run M16_64c_ck5_s2_w4f8 --n 20 --rtl` | `export_…/`, `rtl/rom/` | phút |
+| B. Dữ liệu công khai | `python model/du_lieu/prepare_public.py` | `pub_*.npz` | vài phút |
+| C. Video tự quay | `python model/du_lieu/xu_ly_video.py ../data/class2_money/videos_b04 --out ../data/class2_money/frames_b04 --jobs 6` | khung `.jpg` | vài phút |
+| D. Soát đầu/cuối | `python model/du_lieu/soat_dau_cuoi.py --frames <thư mục khung> --ve`, rồi `--ghi model/ket_qua/cat_dau_cuoi.csv` | ảnh soát, nhãn nền | |
+| E. Chia tập | `python model/du_lieu/tao_danh_sach.py --ghi-de` | `danh_sach_to.csv`, `danh_sach_buoi.csv` | giây |
+| F. Đóng gói | `python model/du_lieu/prepare_single.py --frames ../data/class2_money/frames_b04 --name single_b04 --split-file split_b04.csv` | `single_b04.npz` | phút |
+| G. Chung kết | `nohup python model/huan_luyen/chung_ket.py --only M16_64c,E8_64c --name d5 --tag ck5 --sources …` | `docs/ket_qua/chung_ket_d5.md`, `export_*` | khoảng 10 giờ |
+| H. Phân tích | `python model/danh_gia/phan_tich.py --run M16_64c_ck5_s2 --nguon single_b04 --hau-to b04` | bảng theo nguồn, mệnh giá, ma trận nhầm | phút |
+| I. An toàn | `python model/danh_gia/kiem_tra_an_toan.py --quet`; `--theo-lop`; `--nguong theo_lop` | `nguong_*.json`, `docs/an_toan_*.md` | 5–10 phút mỗi lệnh |
+| J. Xuất RTL | `python model/luong_tu/export.py --run M16_64c_ck5_s2_w4f8 --n 20 --rtl` | `export_…/`, `rtl/rom/` | phút |
 | K. Mô phỏng RTL | `bash tb/chay_tb.sh` | mọi dòng PASS | khoảng 5 phút |
 | L. Vivado | mục 13.1 | `reports/`, `money_top.bit` | 15–30 phút |
 | M. Nạp board | Hardware Manager, JTAG-H53, JTAG 3 MHz, Program Device chọn `money_top.bit` (không cần file `.ltx`) | DONE sáng | phút |
 | N. Pi | mục 14 | 20/20 khớp golden, thời gian thật | phút |
-| O. Hình cho tài liệu | `python model/ve_bieu_do.py`; `python model/ve_bieu_do_huong_dan.py` | `model/figures/bd_*.png`, `hd_*.png` | giây |
+| O. Hình cho tài liệu | `python model/ve_hinh/ve_bieu_do.py`; `python model/ve_hinh/ve_bieu_do_huong_dan.py` | `figures/so_do/bd_*.png`, `hd_*.png` | giây |
 
 Bitstream nạp qua JTAG nằm trong SRAM của FPGA, **tắt nguồn là mất**; nạp vào flash để tự chạy khi bật nguồn làm ở bước demo.
 
 Hướng dẫn chi tiết từng bước có ảnh chụp màn hình lệnh: [`08_CHAY_TU_A_DEN_Z.md`](08_CHAY_TU_A_DEN_Z.md) (phần cũ, viết cho M8) và
-[`docs/VIEC_CUA_BAN.md`](../docs/VIEC_CUA_BAN.md) (checklist theo từng mục nhỏ, cập nhật nhất).
+[`docs/quan_ly/VIEC_CUA_BAN.md`](../docs/quan_ly/VIEC_CUA_BAN.md) (checklist theo từng mục nhỏ, cập nhật nhất).
 
 ---
 
 ## 16. Cấu trúc repo và quy ước
 
 ```
-LSI-DESIGN-CONTEST-2027/ (nhánh class2-money)
-├── class2_money/                     # dự án này (hướng chính)
+LSI-DESIGN-CONTEST-2027/ (nhánh main)
+├── class2_money/                         # dự án này (hướng chính)
 │   ├── README.md
-│   ├── model/                        # Python: dữ liệu, huấn luyện, lượng tử hóa, golden, đánh giá, an toàn, export
-│   │   ├── config.py                 # mọi tham số, kiến trúc, phiên bản dữ liệu
-│   │   ├── export_M16_64c_ck5_s2_w4f8/   # mô hình chốt (export duy nhất được commit)
-│   │   └── figures/                  # hình (bd_* tự sinh từ kết quả, hd_* cho file này)
-│   ├── pi/                           # chương trình Raspberry Pi
-│   ├── rtl/                          # Verilog; rtl/rom/ = ROM của mô hình đang nạp
-│   ├── tb/                           # testbench + chay_tb.sh
-│   ├── reports/vivado_money_top/     # báo cáo Vivado chính thức
-│   ├── docs/                         # thiết kế, nhật ký, checklist, bảng tự sinh
-│   └── documentation/                # tài liệu học (file này là 00)
-├── class1_level2/                    # dự phòng: Class 1, B3c
-├── vivado/                           # script tổng hợp, file .xdc
-└── data/                             # dữ liệu (KHÔNG commit)
+│   ├── documentation/                    # tài liệu học (file này là 00; 01–14 viết lúc mạng còn là M8)
+│   ├── docs/
+│   │   ├── thiet_ke/                     # tổng quan, dữ liệu, đặc tả mô hình, phần cứng, huấn luyện, cấu trúc code, demo
+│   │   ├── huong_dan/                    # hướng dẫn trên máy, hướng dẫn quay, lộ trình báo cáo
+│   │   ├── quan_ly/                      # PLAN, NHAT_KY (nhật ký), VIEC_CUA_BAN (checklist)
+│   │   └── ket_qua/                      # bảng TỰ SINH bởi script (không sửa tay)
+│   ├── model/                            # Python, chia theo việc (bảng: model/README.md)
+│   │   ├── duong_dan.py                  # cho script ở thư mục con import lẫn nhau
+│   │   ├── chung/                        # config, preprocess, data, net, qat, golden_int, evaluate, report, bo_phieu
+│   │   ├── du_lieu/  huan_luyen/  luong_tu/  danh_gia/  ve_hinh/  che_do_2/
+│   │   ├── exports/export_M16_64c_ck5_s2_w4f8/   # mô hình chốt (export duy nhất được commit)
+│   │   ├── ket_qua/                      # chung_ket*.json, so_sanh_*.json, logs/
+│   │   └── results.md                    # bảng kết quả thí nghiệm
+│   ├── figures/                          # hình: so_do/, huan_luyen/, rui_ro/, nham_lan/
+│   ├── pi/                               # chương trình Raspberry Pi
+│   ├── rtl/                              # Verilog; rtl/rom/ = ROM của mô hình đang nạp
+│   ├── tb/                               # testbench + chay_tb.sh
+│   └── reports/vivado_money_top/         # báo cáo Vivado chính thức
+├── class1_level2/                        # dự phòng: Class 1, B3c (export gom ở model/exports/)
+├── docs/                                 # tài liệu chung: chip, board, thể lệ, cài đặt
+├── vivado/                               # script tổng hợp, file .xdc
+└── data/                                 # dữ liệu (KHÔNG commit)
 ```
 
 | Quy ước | Nội dung |
 |---|---|
 | Không commit | dữ liệu, video, ảnh tự quay, checkpoint, `.vcd`, thư mục build Vivado, `export_*` (trừ mô hình chốt) |
 | Tên lượt chạy | `<kiến trúc>_<cỡ ảnh><c\|g>_<tag>[_s2][_q8\|_w4f8]` (mục 5.1) |
-| Bảng tự sinh | `docs/chung_ket*.md`, `an_toan_*.md`, `phan_tich_*.md`, `quet_nguong_*.md`, `nguong_theo_lop_*.md`: không sửa tay |
-| Nhật ký | mọi quyết định và kết quả ghi theo ngày ở `docs/NHAT_KY.md` |
-| Checklist | việc nhóm làm bằng tay ở `docs/VIEC_CUA_BAN.md`, chia mục nhỏ, đánh dấu `[x]` khi xong |
+| Bảng tự sinh | mọi file trong `docs/ket_qua/` (`chung_ket*.md`, `an_toan_*.md`, `phan_tich_*.md`, `quet_nguong_*.md`, `nguong_theo_lop_*.md`, …): không sửa tay |
+| Nhật ký | mọi quyết định và kết quả ghi theo ngày ở `docs/quan_ly/NHAT_KY.md` |
+| Checklist | việc nhóm làm bằng tay ở `docs/quan_ly/VIEC_CUA_BAN.md`, chia mục nhỏ, đánh dấu `[x]` khi xong |
 | Quy trình cập nhật | Claude soạn patch (`git format-patch`) vào `D:\LSI DESIGN\reference\`; nhóm chạy `git am "<patch>"` rồi `git push` |
 
 ---
@@ -1111,12 +1120,12 @@ gantt
 |---|---|
 | [`../README.md`](../README.md) | Giới thiệu thư mục |
 | [`README.md`](README.md) | Mục lục tài liệu học 01–14 |
-| [`../docs/TONG_QUAN.md`](../docs/TONG_QUAN.md) | Bài toán, ý nghĩa, các điểm đã chốt (mục 8), câu hỏi giám khảo (mục 9) |
-| [`../docs/NHAT_KY.md`](../docs/NHAT_KY.md) | Nhật ký quyết định và kết quả theo ngày (chi tiết nhất) |
-| [`../docs/VIEC_CUA_BAN.md`](../docs/VIEC_CUA_BAN.md) | Checklist việc nhóm làm, mục nào đang làm |
-| [`../docs/DU_LIEU.md`](../docs/DU_LIEU.md) | Dữ liệu, quy ước quay và đặt tên |
-| [`../docs/chung_ket_d5.md`](../docs/chung_ket_d5.md) | Bảng chung kết D5 (tự sinh) |
-| [`../docs/an_toan_M16_64c_ck5_s2_w4f8_theo_lop.md`](../docs/an_toan_M16_64c_ck5_s2_w4f8_theo_lop.md) | Kiểm tra an toàn với ngưỡng chốt (tự sinh) |
+| [`../docs/thiet_ke/TONG_QUAN.md`](../docs/thiet_ke/TONG_QUAN.md) | Bài toán, ý nghĩa, các điểm đã chốt (mục 8), câu hỏi giám khảo (mục 9) |
+| [`../docs/quan_ly/NHAT_KY.md`](../docs/quan_ly/NHAT_KY.md) | Nhật ký quyết định và kết quả theo ngày (chi tiết nhất) |
+| [`../docs/quan_ly/VIEC_CUA_BAN.md`](../docs/quan_ly/VIEC_CUA_BAN.md) | Checklist việc nhóm làm, mục nào đang làm |
+| [`../docs/thiet_ke/DU_LIEU.md`](../docs/thiet_ke/DU_LIEU.md) | Dữ liệu, quy ước quay và đặt tên |
+| [`../docs/ket_qua/chung_ket_d5.md`](../docs/ket_qua/chung_ket_d5.md) | Bảng chung kết D5 (tự sinh) |
+| [`../docs/ket_qua/an_toan_M16_64c_ck5_s2_w4f8_theo_lop.md`](../docs/ket_qua/an_toan_M16_64c_ck5_s2_w4f8_theo_lop.md) | Kiểm tra an toàn với ngưỡng chốt (tự sinh) |
 | [`12_SO_SANH_KIEN_TRUC.md`](12_SO_SANH_KIEN_TRUC.md) | So sánh kiến trúc, cách đọc bảng chung kết |
 | [`14_LO_TRINH_PHAN_CUNG.md`](14_LO_TRINH_PHAN_CUNG.md) | Lộ trình phần cứng H1–H7 |
 | [`../rtl/README.md`](../rtl/README.md) | Bảng module RTL, tài nguyên |

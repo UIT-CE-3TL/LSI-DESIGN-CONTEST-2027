@@ -9,4 +9,4 @@ scikit-learn   # confusion matrix
 tqdm           # thanh tiến trình khi huấn luyện
 # brevitas     # (tuỳ chọn) huấn luyện có lượng tử hóa
 cocotb
-# ultralytics  # chỉ cho class2_money/model/tim_to_yolo.py (giáo viên YOLO gán nhãn hộp tờ): pip install ultralytics
+# ultralytics  # chỉ cho class2_money/model/du_lieu/tim_to_yolo.py (giáo viên YOLO gán nhãn hộp tờ): pip install ultralytics

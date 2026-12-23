@@ -2,7 +2,7 @@
 
 ← [08_CHAY_TU_A_DEN_Z.md](08_CHAY_TU_A_DEN_Z.md) · [Mục lục](README.md) · [10_GIOI_HAN_VA_VIEC_TIEP.md](10_GIOI_HAN_VA_VIEC_TIEP.md) →
 
-Code: `pi/`. Thiết kế: `../docs/TONG_QUAN.md` mục 4 (trạng thái), `../docs/PHAN_CUNG.md` mục 3 (SPI).
+Code: `pi/`. Thiết kế: `../docs/thiet_ke/TONG_QUAN.md` mục 4 (trạng thái), `../docs/thiet_ke/PHAN_CUNG.md` mục 3 (SPI).
 
 ---
 
@@ -18,7 +18,7 @@ FPGA chỉ làm phần nặng nhất (3,8 triệu phép nhân-cộng mỗi khung
 
 **Về điện năng:** Pi 5 chỉ là nền tảng thử nghiệm (prototype) vì board ZERO7 được thiết kế để gắn lên Pi. Pi tốn điện hơn nhiều so với một
 vi điều khiển nhỏ. Trạng thái CHỜ (dưới đây) giảm phần CNN, nhưng không biến Pi thành thiết bị tiết kiệm điện. Điểm này đã ghi trong
-`../docs/TONG_QUAN.md` và trong danh sách câu hỏi giám khảo.
+`../docs/thiet_ke/TONG_QUAN.md` và trong danh sách câu hỏi giám khảo.
 
 ## 2. Máy trạng thái (`money_reader.py`)
 
@@ -109,7 +109,7 @@ $ python3 pi/am_thanh.py 110000              # thử đọc "một trăm mười
 
 ## 9. SPI (`spi_link.py`)
 
-Bản đề xuất, khớp `../docs/PHAN_CUNG.md` mục 3. Pi là master, chế độ SPI 0, mỗi lệnh một giao dịch:
+Bản đề xuất, khớp `../docs/thiet_ke/PHAN_CUNG.md` mục 3. Pi là master, chế độ SPI 0, mỗi lệnh một giao dịch:
 
 | Lệnh | Pi gửi | FPGA trả |
 |---|---|---|

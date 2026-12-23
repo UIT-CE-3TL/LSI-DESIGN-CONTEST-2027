@@ -2,7 +2,7 @@
 
 ← [05_BO_PHIEU_AN_TOAN.md](05_BO_PHIEU_AN_TOAN.md) · [Mục lục](README.md) · [07_DANH_GIA.md](07_DANH_GIA.md) →
 
-Code: `model/qat.py`, `model/quantize.py`, `model/golden_int.py`, `model/export.py`. Thiết kế phần cứng: `../docs/PHAN_CUNG.md`.
+Code: `model/chung/qat.py`, `model/luong_tu/quantize.py`, `model/chung/golden_int.py`, `model/luong_tu/export.py`. Thiết kế phần cứng: `../docs/thiet_ke/PHAN_CUNG.md`.
 
 ---
 
@@ -65,9 +65,9 @@ Nếu một tầng có `shift ≤ 0`, script in cảnh báo: golden vẫn tính 
 Lệnh:
 
 ```bash
-$ python model/quantize.py --run M8_64c              # PTQ int8 -> export_M8_64c/
-$ python model/quantize.py --run M8_64c --wbits 4    # PTQ int4 -> export_M8_64c_ptq4/ (để so với QAT)
-$ python model/quantize.py --run M8_64c_w4           # QAT int4 -> export_M8_64c_w4/
+$ python model/luong_tu/quantize.py --run M8_64c              # PTQ int8 -> export_M8_64c/
+$ python model/luong_tu/quantize.py --run M8_64c --wbits 4    # PTQ int4 -> export_M8_64c_ptq4/ (để so với QAT)
+$ python model/luong_tu/quantize.py --run M8_64c_w4           # QAT int4 -> export_M8_64c_w4/
 ```
 
 Kết quả phải có dòng `golden_int và PyTorch khớp từng bit trên 64 ảnh: CÓ`. Nếu `KHÔNG`, đừng đi tiếp: có lỗi ở cách làm tròn.
@@ -77,7 +77,7 @@ Kết quả phải có dòng `golden_int và PyTorch khớp từng bit trên 64 
 Đây là **đáp án chuẩn** cho RTL: Verilog phải cho kết quả **giống từng bit**. Chỉ dùng NumPy, nên chạy được trên Pi (backend `golden`).
 
 ```bash
-$ python model/golden_int.py --run M8_64c            # độ chính xác số nguyên trên val + khoảng giá trị từng tầng
+$ python model/chung/golden_int.py --run M8_64c            # độ chính xác số nguyên trên val + khoảng giá trị từng tầng
 ```
 
 Dòng "khoảng giá trị từng tầng" cho biết activation có bị bão hòa (nhiều giá trị 255) hay quá nhỏ (toàn 0, 1, 2) không. Đây là cách phát
@@ -86,10 +86,10 @@ hiện thang `f_out` chọn sai.
 ## 6. Xuất cho Verilog (`export.py`)
 
 ```bash
-$ python model/export.py --run M8_64c                # mặc định 20 ảnh kiểm thử lấy đều các lớp từ tập val
+$ python model/luong_tu/export.py --run M8_64c                # mặc định 20 ảnh kiểm thử lấy đều các lớp từ tập val
 ```
 
-Trong `model/export_<run>/`:
+Trong `model/exports/export_<run>/`:
 
 | File | Nội dung | Định dạng |
 |---|---|---|
@@ -115,7 +115,7 @@ chạy được `M8`, `M16`, hay `L8` của chế độ 2 chỉ bằng cách đ�
 
 - Trọng số −7..7 (15 mức), lưu 4 bit: bộ nhớ trọng số giảm một nửa, và phép nhân 4×8 bit có thể làm bằng LUT thay vì DSP.
 - `export.py` ghi trọng số int4 bằng **1 chữ số hex** mỗi dòng. Tầng nào int4, tầng nào int8 ghi trong trường `wbits` của bảng mô tả tầng.
-- Bảng so sánh cần điền ở cổng 27/12 (`../docs/model_spec.md` mục 5): float / PTQ int8 / QAT int8 / PTQ int4 / QAT int4 / QAT int4 có
+- Bảng so sánh cần điền ở cổng 27/12 (`../docs/thiet_ke/model_spec.md` mục 5): float / PTQ int8 / QAT int8 / PTQ int4 / QAT int4 / QAT int4 có
   conv1 và fc int8. **Chưa có số.**
 
 ---

@@ -2,7 +2,7 @@
 
 ← [01_CAU_TRUC_CODE.md](01_CAU_TRUC_CODE.md) · [Mục lục](README.md) · [03_MO_HINH_M8.md](03_MO_HINH_M8.md) →
 
-Cách quay video, chọn tờ, ghi âm: `../docs/DU_LIEU.md`. Chương này nói **code xử lý dữ liệu thế nào**.
+Cách quay video, chọn tờ, ghi âm: `../docs/thiet_ke/DU_LIEU.md`. Chương này nói **code xử lý dữ liệu thế nào**.
 
 ---
 
@@ -42,8 +42,8 @@ Dữ liệu giả cố ý có đúng cấu trúc của dữ liệu thật, để
 | Cặp dễ nhầm | 20.000 và 500.000 cố ý cho màu gần nhau |
 
 ```bash
-$ python model/make_synthetic.py          # khoảng 20 giây
-$ python model/data.py                    # thống kê
+$ python model/du_lieu/make_synthetic.py          # khoảng 20 giây
+$ python model/chung/data.py                    # thống kê
 ```
 
 Thống kê thật của lần chạy ngày 10/12 (seed 2027):
@@ -79,10 +79,10 @@ dừng và báo tên đó. Phần `ghi_chu` thành cột `cond` (không có thì
 ### 3.2 Trích khung
 
 ```bash
-$ python model/xu_ly_video.py ../data/class2_money/videos
+$ python model/du_lieu/xu_ly_video.py ../data/class2_money/videos
 ```
 
-- Từ 23/12/2026 dùng `model/xu_ly_video.py` (một lệnh cho cả thư mục, tự cắt ô vuông giữa khung, bỏ khung mờ). Script trích khung cũ của hướng đếm xe đã gỡ khỏi repo.
+- Từ 23/12/2026 dùng `model/du_lieu/xu_ly_video.py` (một lệnh cho cả thư mục, tự cắt ô vuông giữa khung, bỏ khung mờ). Script trích khung cũ của hướng đếm xe đã gỡ khỏi repo.
 - Mặc định lấy 1 khung mỗi 3 khung (`--step`), 4 tiến trình.
 - Tên khung: `<tên video>_<số khung 6 chữ số>.jpg`, nên `prepare_single.py` đọc lại được tên video.
 
@@ -91,7 +91,7 @@ $ python model/xu_ly_video.py ../data/class2_money/videos
 Đầu và cuối video thường chưa có tờ trong khung. Nếu để nhãn "20.000" cho những khung đó, mạng sẽ học sai.
 
 ```bash
-$ python model/xem_khung.py ../data/class2_money/frames/b01
+$ python model/du_lieu/xem_khung.py ../data/class2_money/frames/b01
 ```
 
 Phím `n`/`Space` khung sau, `p` khung trước, `x` đánh dấu (viền đỏ), `v` sang video kế, `q` lưu và thoát. Kết quả ở
@@ -113,8 +113,8 @@ chính xác test sẽ đẹp giả. Tương tự với cùng một buổi quay (
 3. Khung trong `khong_co_to.txt` đổi thành lớp 0 nhưng vẫn ở cùng tập với video của nó.
 
 ```bash
-$ python model/prepare_single.py                 # mặc định đọc data/class2_money/frames/, ghi single.npz
-$ python model/data.py                           # PHẢI thấy "Kiểm tra rò rỉ: KHÔNG CÓ"
+$ python model/du_lieu/prepare_single.py                 # mặc định đọc data/class2_money/frames/, ghi single.npz
+$ python model/chung/data.py                           # PHẢI thấy "Kiểm tra rò rỉ: KHÔNG CÓ"
 ```
 
 `train.py` cũng gọi `data.check_leak()` và **dừng** nếu một tờ hoặc một video nằm ở hai tập.
@@ -150,10 +150,10 @@ Chỉ dùng khi huấn luyện. Mỗi lần bốc một khung, ảnh 96×96 đư
 Xem ảnh mẫu:
 
 ```bash
-$ python model/data.py --save-aug            # ghi model/figures/tang_cuong_mau.png
+$ python model/chung/data.py --save-aug            # ghi figures/so_do/tang_cuong_mau.png
 ```
 
-![Ảnh tăng cường mẫu trên dữ liệu giả](../model/figures/tang_cuong_mau.png)
+![Ảnh tăng cường mẫu trên dữ liệu giả](../figures/so_do/tang_cuong_mau.png)
 
 ## 6. Bốc mẫu cân bằng (`data.balanced_sampler`)
 

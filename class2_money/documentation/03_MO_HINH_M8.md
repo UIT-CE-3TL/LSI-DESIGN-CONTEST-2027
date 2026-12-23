@@ -2,7 +2,7 @@
 
 ← [02_DU_LIEU.md](02_DU_LIEU.md) · [Mục lục](README.md) · [04_HUAN_LUYEN.md](04_HUAN_LUYEN.md) →
 
-Code: `model/net.py`. Lý do chọn kích thước: `../docs/model_spec.md`.
+Code: `model/chung/net.py`. Lý do chọn kích thước: `../docs/thiet_ke/model_spec.md`.
 
 ---
 
@@ -28,7 +28,7 @@ vì BN đã có; lúc lượng tử hóa, BN được gộp vào conv và sinh r
 
 ## 2. Bảng tham số và MAC
 
-In bằng `python model/net.py` (chạy được cả khi chưa cài PyTorch):
+In bằng `python model/chung/net.py` (chạy được cả khi chưa cài PyTorch):
 
 ```text
 M8, ảnh 64x64 màu -> 10 logit
@@ -64,7 +64,7 @@ M8, ảnh 64x64 màu -> 10 logit
 
 ## 3. Các biến thể trong `thi_nghiem.py`
 
-Số lấy từ `python model/net.py --arch … --img … [--gray]`:
+Số lấy từ `python model/chung/net.py --arch … --img … [--gray]`:
 
 | Lượt | Ảnh vào | Tham số | MAC | Cận dưới @32 làn | SPI 5 MHz |
 |---|---|---|---|---|---|
@@ -74,7 +74,7 @@ Số lấy từ `python model/net.py --arch … --img … [--gray]`:
 | `M8_96c` | 96×96 màu | 26.810 | 8.637.696 | 13,5 ms | 44,2 ms |
 | `M16_64c` | 64×64 màu | 70.762 | 13.576.192 | 21,2 ms | 19,7 ms |
 
-Cách chọn (`../docs/model_spec.md` mục 2): ít đọc sai nhất trước, rồi độ chính xác, rồi ít MAC. Ảnh xám rẻ hơn nhiều về SPI nhưng có
+Cách chọn (`../docs/thiet_ke/model_spec.md` mục 2): ít đọc sai nhất trước, rồi độ chính xác, rồi ít MAC. Ảnh xám rẻ hơn nhiều về SPI nhưng có
 thể mất phân biệt 20.000 / 500.000 (hai tờ phân biệt chủ yếu bằng màu): chỉ thí nghiệm mới trả lời được.
 
 ## 4. Bộ nhớ trên FPGA (ước lượng)

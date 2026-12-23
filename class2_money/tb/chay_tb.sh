@@ -13,8 +13,8 @@ iverilog -g2001 -o tb/build/sim_requant rtl/requant.v tb/tb_requant.v && vvp -n 
 iverilog -g2001 -o tb/build/sim_mac9_w8 rtl/mac9.v tb/tb_mac9.v && vvp -n tb/build/sim_mac9_w8 | grep -E "PASS|FAIL"
 iverilog -g2001 -P tb_mac9.WBITS=4 -o tb/build/sim_mac9_w4 rtl/mac9.v tb/tb_mac9.v && vvp -n tb/build/sim_mac9_w4 | grep -E "PASS|FAIL"
 iverilog -g2001 -o tb/build/sim_argmax rtl/argmax_margin.v tb/tb_argmax_margin.v && vvp -n tb/build/sim_argmax | grep -E "PASS|FAIL"
-# conv_engine, money_core: cần một thư mục export (EXPORT=model/export_<run>/). Mặc định là mô hình chốt (commit trong repo).
-EXPORT=${EXPORT:-model/export_M16_64c_ck5_s2_w4f8/}
+# conv_engine, money_core: cần một thư mục export (EXPORT=model/exports/export_<run>/). Mặc định là mô hình chốt (commit trong repo).
+EXPORT=${EXPORT:-model/exports/export_M16_64c_ck5_s2_w4f8/}
 if [ -f "$EXPORT/layers.mem" ]; then
     verilator --lint-only -Wall rtl/conv_engine.v rtl/mac9.v rtl/requant.v --top-module conv_engine && echo "lint conv_engine: sạch"
     n=$(python -c "import json;print(sum(1 for r in json.load(open('$EXPORT/layers.json')) if r['type']==0))")

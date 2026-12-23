@@ -175,9 +175,9 @@ Vì mỗi lớp có đúng 1.000 ảnh test (dữ liệu cân bằng), macro-F1 
 | `model/results.md` – "Đánh giá chi tiết (float) – <run>" | đánh giá | `evaluate.py` 84–100 → `report.update_section` | Markdown | accuracy từng lớp, ma trận nhầm lẫn |
 | `model/results.md` – "Lượng tử hoá (int8) – <run>" | lượng tử hoá | `quantize.py` 209–224 | Markdown | float vs số nguyên, khớp bit, bảng f_in/fw/f_out/shift |
 | `model/results.md` – "5 mô hình chính (đang dùng)" + nhãn ✅/⚠️ | kiểm chứng | `kiem_chung.write_results_summary`, `label_sections` | Markdown | tóm tắt và đánh dấu nguồn số liệu |
-| `model/export*/qparams.npz` | lượng tử hoá | `quantize.save_qparams` | NumPy npz: `w0, b0, …` + `meta` | golden, export, predict_image |
-| `model/export*/qparams.json` | lượng tử hoá | như trên | JSON | người đọc / người viết RTL |
-| `model/export*/weights/*.mem`, `testvec/*.mem`, `labels.csv`, `README.md` | xuất | `export.py` | hex bù 2 / CSV / Markdown | RTL (`$readmemh`) và testbench |
+| `model/exports/export*/qparams.npz` | lượng tử hoá | `quantize.save_qparams` | NumPy npz: `w0, b0, …` + `meta` | golden, export, predict_image |
+| `model/exports/export*/qparams.json` | lượng tử hoá | như trên | JSON | người đọc / người viết RTL |
+| `model/exports/export*/weights/*.mem`, `testvec/*.mem`, `labels.csv`, `README.md` | xuất | `export.py` | hex bù 2 / CSV / Markdown | RTL (`$readmemh`) và testbench |
 | `model/kiem_chung_log.json` | kiểm chứng | `kiem_chung.save_log` | JSON | trạng thái, máy, ngày; bước đã xong (để chạy tiếp) |
 | `docs/so_sanh_5_mo_hinh.md` | kiểm chứng / `kiem_chung.py bang` | `kiem_chung.write_doc` | Markdown (tự sinh, không sửa tay) | bảng so sánh 5 mô hình |
 | `model/figures/so_sanh_5_mo_hinh.png` | như trên | `kiem_chung.draw_figure` | PNG | hình accuracy theo MAC |

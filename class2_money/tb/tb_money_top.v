@@ -6,7 +6,7 @@
 //         rtl/*.v tb/tb_money_top.v && tb/build/vtop/Vtb_money_top +n=3
 `timescale 1ns / 1ps
 module tb_money_top;
-    parameter DIR = "model/export_M16_64c_ck5_s2_w4f8/";
+    parameter DIR = "model/exports/export_M16_64c_ck5_s2_w4f8/";
     parameter S = 64;
     localparam NB = S * S * 3;
     localparam HALF = 125;                         // nửa chu kỳ SCLK (ns): 4 MHz

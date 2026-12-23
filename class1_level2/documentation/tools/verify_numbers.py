@@ -3,7 +3,7 @@
 Chạy từ thư mục gốc repo, venv đang bật:
     python documentation/tools/verify_numbers.py            # tham số, MAC, kích thước tensor (vài giây)
     python documentation/tools/verify_numbers.py --golden   # + accuracy số nguyên của golden model (vài phút,
-                                                            #   cần data/cifar4.npz và model/export*/qparams.npz)
+                                                            #   cần data/cifar4.npz và model/exports/export*/qparams.npz)
 
 Mọi số "mong đợi" bên dưới là số đã ghi trong tài liệu. Script in OK / SAI cho từng mục.
 """

@@ -2,7 +2,7 @@
 
 ## Huấn luyện B3c_32c
 
-> Ghi bởi `python model/train.py --arch B3c --img 32` – nguồn pub_anh10010, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 2.6 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --arch B3c --img 32` – nguồn pub_anh10010, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 2.6 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -11,11 +11,11 @@
 | MAC mỗi lần nhìn | 4,001,792 |
 | Đúng val tốt nhất | **0.831** ở epoch 19 |
 
-Đồ thị: `model/figures/train_B3c_32c.png`. Tiếp theo: `python model/quantize.py --run B3c_32c`.
+Đồ thị: `figures/huan_luyen/train_B3c_32c.png`. Tiếp theo: `python model/luong_tu/quantize.py --run B3c_32c`.
 
 ## So sánh kiến trúc – sang_loc_b
 
-> Ghi bởi `python model/thi_nghiem.py --gop sang_loc_b --name sang_loc_b` (20 epoch mỗi biến thể) lúc 2026-12-13 00:44. Mô hình float; nguồn pub_anh10010, pub_hoang1910, pub_monhauvd, pub_trongdat102. Ngưỡng "chắc" T = 2.0 (margin logit), bỏ phiếu K/N = 5/7. Xếp theo độ chính xác test.
+> Ghi bởi `python model/huan_luyen/thi_nghiem.py --gop sang_loc_b --name sang_loc_b` (20 epoch mỗi biến thể) lúc 2026-12-13 00:44. Mô hình float; nguồn pub_anh10010, pub_hoang1910, pub_monhauvd, pub_trongdat102. Ngưỡng "chắc" T = 2.0 (margin logit), bỏ phiếu K/N = 5/7. Xếp theo độ chính xác test.
 
 | Biến thể | Dữ liệu | Tầng | Vai trò | Đúng val % | Đúng **test** % (nguồn khác) | Rủi ro 1 lần nhìn % (test) | Độ phủ % (test) | Đọc sai sau bỏ phiếu % (val) | Đọc được % (val) | Tham số | Triệu MAC | KB int8 | ms @20 MHz, 32 làn | Phút train |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -35,7 +35,7 @@
 
 ## Huấn luyện E8_64c
 
-> Ghi bởi `python model/train.py --arch E8 --img 64` – nguồn pub_anh10010, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 6.1 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --arch E8 --img 64` – nguồn pub_anh10010, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 6.1 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -44,11 +44,11 @@
 | MAC mỗi lần nhìn | 5,023,744 |
 | Đúng val tốt nhất | **0.835** ở epoch 20 |
 
-Đồ thị: `model/figures/train_E8_64c.png`. Tiếp theo: `python model/quantize.py --run E8_64c`.
+Đồ thị: `figures/huan_luyen/train_E8_64c.png`. Tiếp theo: `python model/luong_tu/quantize.py --run E8_64c`.
 
 ## Huấn luyện M12_64c
 
-> Ghi bởi `python model/train.py --arch M12 --img 64` – nguồn pub_anh10010, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 6.3 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --arch M12 --img 64` – nguồn pub_anh10010, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 6.3 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -57,11 +57,11 @@
 | MAC mỗi lần nhìn | 7,970,304 |
 | Đúng val tốt nhất | **0.850** ở epoch 19 |
 
-Đồ thị: `model/figures/train_M12_64c.png`. Tiếp theo: `python model/quantize.py --run M12_64c`.
+Đồ thị: `figures/huan_luyen/train_M12_64c.png`. Tiếp theo: `python model/luong_tu/quantize.py --run M12_64c`.
 
 ## Huấn luyện M16_64c
 
-> Ghi bởi `python model/train.py --arch M16 --img 64` – nguồn pub_anh10010, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 7.4 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --arch M16 --img 64` – nguồn pub_anh10010, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 7.4 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -70,11 +70,11 @@
 | MAC mỗi lần nhìn | 13,576,192 |
 | Đúng val tốt nhất | **0.883** ở epoch 15 |
 
-Đồ thị: `model/figures/train_M16_64c.png`. Tiếp theo: `python model/quantize.py --run M16_64c`.
+Đồ thị: `figures/huan_luyen/train_M16_64c.png`. Tiếp theo: `python model/luong_tu/quantize.py --run M16_64c`.
 
 ## Huấn luyện T4_64c
 
-> Ghi bởi `python model/train.py --arch T4 --img 64` – nguồn pub_anh10010, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 4.8 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --arch T4 --img 64` – nguồn pub_anh10010, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 4.8 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -83,11 +83,11 @@
 | MAC mỗi lần nhìn | 1,182,208 |
 | Đúng val tốt nhất | **0.602** ở epoch 14 |
 
-Đồ thị: `model/figures/train_T4_64c.png`. Tiếp theo: `python model/quantize.py --run T4_64c`.
+Đồ thị: `figures/huan_luyen/train_T4_64c.png`. Tiếp theo: `python model/luong_tu/quantize.py --run T4_64c`.
 
 ## So sánh kiến trúc – sang_loc_a
 
-> Ghi bởi `python model/thi_nghiem.py --gop sang_loc_a --name sang_loc_a` (20 epoch mỗi biến thể) lúc 2026-12-13 00:44. Mô hình float; nguồn pub_anh10010, pub_hoang1910, pub_monhauvd, pub_trongdat102. Ngưỡng "chắc" T = 2.0 (margin logit), bỏ phiếu K/N = 5/7. Xếp theo độ chính xác test.
+> Ghi bởi `python model/huan_luyen/thi_nghiem.py --gop sang_loc_a --name sang_loc_a` (20 epoch mỗi biến thể) lúc 2026-12-13 00:44. Mô hình float; nguồn pub_anh10010, pub_hoang1910, pub_monhauvd, pub_trongdat102. Ngưỡng "chắc" T = 2.0 (margin logit), bỏ phiếu K/N = 5/7. Xếp theo độ chính xác test.
 
 | Biến thể | Dữ liệu | Tầng | Vai trò | Đúng val % | Đúng **test** % (nguồn khác) | Rủi ro 1 lần nhìn % (test) | Độ phủ % (test) | Đọc sai sau bỏ phiếu % (val) | Đọc được % (val) | Tham số | Triệu MAC | KB int8 | ms @20 MHz, 32 làn | Phút train |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -115,7 +115,7 @@
 
 ## Huấn luyện M8_32c
 
-> Ghi bởi `python model/train.py --arch M8 --img 32` – nguồn pub_anh10010, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 2.2 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --arch M8 --img 32` – nguồn pub_anh10010, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 2.2 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -124,11 +124,11 @@
 | MAC mỗi lần nhìn | 959,744 |
 | Đúng val tốt nhất | **0.680** ở epoch 19 |
 
-Đồ thị: `model/figures/train_M8_32c.png`. Tiếp theo: `python model/quantize.py --run M8_32c`.
+Đồ thị: `figures/huan_luyen/train_M8_32c.png`. Tiếp theo: `python model/luong_tu/quantize.py --run M8_32c`.
 
 ## Huấn luyện M8_48c
 
-> Ghi bởi `python model/train.py --arch M8 --img 48` – nguồn pub_anh10010, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 3.5 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --arch M8 --img 48` – nguồn pub_anh10010, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 3.5 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -137,11 +137,11 @@
 | MAC mỗi lần nhìn | 2,159,424 |
 | Đúng val tốt nhất | **0.727** ở epoch 16 |
 
-Đồ thị: `model/figures/train_M8_48c.png`. Tiếp theo: `python model/quantize.py --run M8_48c`.
+Đồ thị: `figures/huan_luyen/train_M8_48c.png`. Tiếp theo: `python model/luong_tu/quantize.py --run M8_48c`.
 
 ## Huấn luyện D8_48c
 
-> Ghi bởi `python model/train.py --arch D8 --img 48` – nguồn pub_anh10010, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 3.5 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --arch D8 --img 48` – nguồn pub_anh10010, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 3.5 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -150,11 +150,11 @@
 | MAC mỗi lần nhìn | 2,328,192 |
 | Đúng val tốt nhất | **0.736** ở epoch 17 |
 
-Đồ thị: `model/figures/train_D8_48c.png`. Tiếp theo: `python model/quantize.py --run D8_48c`.
+Đồ thị: `figures/huan_luyen/train_D8_48c.png`. Tiếp theo: `python model/luong_tu/quantize.py --run D8_48c`.
 
 ## Huấn luyện M8_64c
 
-> Ghi bởi `python model/train.py --arch M8 --img 64` – nguồn pub_anh10010, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 5.2 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --arch M8 --img 64` – nguồn pub_anh10010, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 5.2 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -163,11 +163,11 @@
 | MAC mỗi lần nhìn | 3,838,976 |
 | Đúng val tốt nhất | **0.770** ở epoch 19 |
 
-Đồ thị: `model/figures/train_M8_64c.png`. Tiếp theo: `python model/quantize.py --run M8_64c`.
+Đồ thị: `figures/huan_luyen/train_M8_64c.png`. Tiếp theo: `python model/luong_tu/quantize.py --run M8_64c`.
 
 ## Huấn luyện M8_64g
 
-> Ghi bởi `python model/train.py --arch M8 --img 64 --gray` – nguồn pub_anh10010, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 5.3 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --arch M8 --img 64 --gray` – nguồn pub_anh10010, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 5.3 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -176,11 +176,11 @@
 | MAC mỗi lần nhìn | 3,249,152 |
 | Đúng val tốt nhất | **0.523** ở epoch 20 |
 
-Đồ thị: `model/figures/train_M8_64g.png`. Tiếp theo: `python model/quantize.py --run M8_64g`.
+Đồ thị: `figures/huan_luyen/train_M8_64g.png`. Tiếp theo: `python model/luong_tu/quantize.py --run M8_64g`.
 
 ## Huấn luyện D8_64c
 
-> Ghi bởi `python model/train.py --arch D8 --img 64` – nguồn pub_anh10010, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 5.2 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --arch D8 --img 64` – nguồn pub_anh10010, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 5.2 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -189,11 +189,11 @@
 | MAC mỗi lần nhìn | 4,139,008 |
 | Đúng val tốt nhất | **0.799** ở epoch 19 |
 
-Đồ thị: `model/figures/train_D8_64c.png`. Tiếp theo: `python model/quantize.py --run D8_64c`.
+Đồ thị: `figures/huan_luyen/train_D8_64c.png`. Tiếp theo: `python model/luong_tu/quantize.py --run D8_64c`.
 
 ## Huấn luyện P5_64c
 
-> Ghi bởi `python model/train.py --arch P5 --img 64` – nguồn pub_anh10010, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 5.2 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --arch P5 --img 64` – nguồn pub_anh10010, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 5.2 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -202,17 +202,17 @@
 | MAC mỗi lần nhìn | 4,131,328 |
 | Đúng val tốt nhất | **0.792** ở epoch 19 |
 
-Đồ thị: `model/figures/train_P5_64c.png`. Tiếp theo: `python model/quantize.py --run P5_64c`.
+Đồ thị: `figures/huan_luyen/train_P5_64c.png`. Tiếp theo: `python model/luong_tu/quantize.py --run P5_64c`.
 
 ## Bộ tìm tờ L8_96g
 
-> Ghi bởi `python model/finder.py train` – 30 epoch, 5.4 phút, seed 2027. Dữ liệu: multi/monhauvd (train/val) + composite.
+> Ghi bởi `python model/che_do_2/finder.py train` – 30 epoch, 5.4 phút, seed 2027. Dữ liệu: multi/monhauvd (train/val) + composite.
 
-F1 tâm tờ tốt nhất trên val: **0.838**. Tiếp theo: `python model/finder.py eval --run L8_96g`.
+F1 tâm tờ tốt nhất trên val: **0.838**. Tiếp theo: `python model/che_do_2/finder.py eval --run L8_96g`.
 
 ## Chấm bộ tìm tờ L8_96g (tập val)
 
-> Ghi bởi `python model/finder.py eval --run L8_96g --split val`.
+> Ghi bởi `python model/che_do_2/finder.py eval --run L8_96g --split val`.
 
 | Chỉ số | Giá trị |
 |---|---|
@@ -223,7 +223,7 @@ F1 tâm tờ tốt nhất trên val: **0.838**. Tiếp theo: `python model/finde
 
 ## Chấm bộ tìm tờ L8_96g (tập test)
 
-> Ghi bởi `python model/finder.py eval --run L8_96g --split test`.
+> Ghi bởi `python model/che_do_2/finder.py eval --run L8_96g --split test`.
 
 | Chỉ số | Giá trị |
 |---|---|
@@ -234,13 +234,13 @@ F1 tâm tờ tốt nhất trên val: **0.838**. Tiếp theo: `python model/finde
 
 ## Lượng tử hóa bộ tìm tờ L8_96g
 
-> Ghi bởi `python model/finder.py quantize --run L8_96g` – PTQ int8.
+> Ghi bởi `python model/che_do_2/finder.py quantize --run L8_96g` – PTQ int8.
 
-F1 tâm tờ trên val: float 0.838, số nguyên 0.833. golden_int khớp từng bit với cách tính PyTorch: có. Tham số ở `model/export_L8_96g/qparams.npz`.
+F1 tâm tờ trên val: float 0.838, số nguyên 0.833. golden_int khớp từng bit với cách tính PyTorch: có. Tham số ở `model/exports/export_L8_96g/qparams.npz`.
 
 ## So sánh kiến trúc – sang_loc
 
-> Ghi bởi `python model/thi_nghiem.py --gop sang_loc_a,sang_loc_b --name sang_loc` (20 epoch mỗi biến thể) lúc 2026-12-13 00:44. Mô hình float; nguồn pub_anh10010, pub_hoang1910, pub_monhauvd, pub_trongdat102. Ngưỡng "chắc" T = 2.0 (margin logit), bỏ phiếu K/N = 5/7. Xếp theo độ chính xác test.
+> Ghi bởi `python model/huan_luyen/thi_nghiem.py --gop sang_loc_a,sang_loc_b --name sang_loc` (20 epoch mỗi biến thể) lúc 2026-12-13 00:44. Mô hình float; nguồn pub_anh10010, pub_hoang1910, pub_monhauvd, pub_trongdat102. Ngưỡng "chắc" T = 2.0 (margin logit), bỏ phiếu K/N = 5/7. Xếp theo độ chính xác test.
 
 | Biến thể | Dữ liệu | Tầng | Vai trò | Đúng val % | Đúng **test** % (nguồn khác) | Rủi ro 1 lần nhìn % (test) | Độ phủ % (test) | Đọc sai sau bỏ phiếu % (val) | Đọc được % (val) | Tham số | Triệu MAC | KB int8 | ms @20 MHz, 32 làn | Phút train |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -276,7 +276,7 @@ F1 tâm tờ trên val: float 0.838, số nguyên 0.833. golden_int khớp từn
 
 ## Huấn luyện E8_64c_ck
 
-> Ghi bởi `python model/train.py --arch E8 --img 64 --tag ck` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 40 epoch, lr 0.002, 23.3 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --arch E8 --img 64 --tag ck` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 40 epoch, lr 0.002, 23.3 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -285,11 +285,11 @@ F1 tâm tờ trên val: float 0.838, số nguyên 0.833. golden_int khớp từn
 | MAC mỗi lần nhìn | 5,023,744 |
 | Đúng val tốt nhất | **0.863** ở epoch 35 |
 
-Đồ thị: `model/figures/train_E8_64c_ck.png`. Tiếp theo: `python model/quantize.py --run E8_64c_ck`.
+Đồ thị: `figures/huan_luyen/train_E8_64c_ck.png`. Tiếp theo: `python model/luong_tu/quantize.py --run E8_64c_ck`.
 
 ## Huấn luyện E8_64c_ck_s2
 
-> Ghi bởi `python model/train.py --arch E8 --img 64 --tag ck_s2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 40 epoch, lr 0.002, 23.0 phút; seed 2028.
+> Ghi bởi `python model/huan_luyen/train.py --arch E8 --img 64 --tag ck_s2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 40 epoch, lr 0.002, 23.0 phút; seed 2028.
 
 | Mục | Giá trị |
 |---|---|
@@ -298,11 +298,11 @@ F1 tâm tờ trên val: float 0.838, số nguyên 0.833. golden_int khớp từn
 | MAC mỗi lần nhìn | 5,023,744 |
 | Đúng val tốt nhất | **0.863** ở epoch 39 |
 
-Đồ thị: `model/figures/train_E8_64c_ck_s2.png`. Tiếp theo: `python model/quantize.py --run E8_64c_ck_s2`.
+Đồ thị: `figures/huan_luyen/train_E8_64c_ck_s2.png`. Tiếp theo: `python model/luong_tu/quantize.py --run E8_64c_ck_s2`.
 
 ## Lượng tử hóa E8_64c_ck
 
-> Ghi bởi `python model/quantize.py --run E8_64c_ck --wbits 8` – PTQ int8.
+> Ghi bởi `python model/luong_tu/quantize.py --run E8_64c_ck --wbits 8` – PTQ int8.
 
 | Tầng | Trọng số | f_in | fw | f_out | shift | Khoảng trọng số |
 |---|---|---|---|---|---|---|
@@ -317,7 +317,7 @@ F1 tâm tờ trên val: float 0.838, số nguyên 0.833. golden_int khớp từn
 
 ## Huấn luyện E8_64c_ck_q8
 
-> Ghi bởi `python model/train.py --qat --wbits 8 --from E8_64c_ck` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 12 epoch, lr 0.0002, 7.5 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --qat --wbits 8 --from E8_64c_ck` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 12 epoch, lr 0.0002, 7.5 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -328,11 +328,11 @@ F1 tâm tờ trên val: float 0.838, số nguyên 0.833. golden_int khớp từn
 | Đúng val trước QAT (làm tròn thẳng) | 0.855 |
 | Đúng val tốt nhất | **0.867** ở epoch 11 |
 
-Đồ thị: `model/figures/train_E8_64c_ck_q8.png`. Tiếp theo: `python model/quantize.py --run E8_64c_ck_q8`.
+Đồ thị: `figures/huan_luyen/train_E8_64c_ck_q8.png`. Tiếp theo: `python model/luong_tu/quantize.py --run E8_64c_ck_q8`.
 
 ## Lượng tử hóa E8_64c_ck_q8
 
-> Ghi bởi `python model/quantize.py --run E8_64c_ck_q8` – QAT.
+> Ghi bởi `python model/luong_tu/quantize.py --run E8_64c_ck_q8` – QAT.
 
 | Tầng | Trọng số | f_in | fw | f_out | shift | Khoảng trọng số |
 |---|---|---|---|---|---|---|
@@ -347,7 +347,7 @@ F1 tâm tờ trên val: float 0.838, số nguyên 0.833. golden_int khớp từn
 
 ## Huấn luyện E8_64c_ck_w4f8
 
-> Ghi bởi `python model/train.py --qat --wbits 4 --first-last 8 --from E8_64c_ck` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 12 epoch, lr 0.0002, 7.6 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --qat --wbits 4 --first-last 8 --from E8_64c_ck` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 12 epoch, lr 0.0002, 7.6 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -358,11 +358,11 @@ F1 tâm tờ trên val: float 0.838, số nguyên 0.833. golden_int khớp từn
 | Đúng val trước QAT (làm tròn thẳng) | 0.700 |
 | Đúng val tốt nhất | **0.854** ở epoch 12 |
 
-Đồ thị: `model/figures/train_E8_64c_ck_w4f8.png`. Tiếp theo: `python model/quantize.py --run E8_64c_ck_w4f8`.
+Đồ thị: `figures/huan_luyen/train_E8_64c_ck_w4f8.png`. Tiếp theo: `python model/luong_tu/quantize.py --run E8_64c_ck_w4f8`.
 
 ## Lượng tử hóa E8_64c_ck_w4f8
 
-> Ghi bởi `python model/quantize.py --run E8_64c_ck_w4f8` – QAT.
+> Ghi bởi `python model/luong_tu/quantize.py --run E8_64c_ck_w4f8` – QAT.
 
 | Tầng | Trọng số | f_in | fw | f_out | shift | Khoảng trọng số |
 |---|---|---|---|---|---|---|
@@ -377,31 +377,31 @@ F1 tâm tờ trên val: float 0.838, số nguyên 0.833. golden_int khớp từn
 
 ## Chọn ngưỡng E8_64c_ck
 
-> Ghi bởi `python model/chon_nguong.py --run E8_64c_ck --target 0.01` – mô hình golden số nguyên, tập val.
+> Ghi bởi `python model/danh_gia/chon_nguong.py --run E8_64c_ck --target 0.01` – mô hình golden số nguyên, tập val.
 
 Chọn **T = 1.263, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền). Trên val: đọc sai 0.007, đọc được 0.249, chưa rõ 0.001, thời gian TB 0.87 s, đọc nhầm trên nền 0.
 
-Đường risk–coverage: `model/figures/risk_coverage_E8_64c_ck.png`; ngưỡng: `model/export_E8_64c_ck/nguong.json`.
+Đường risk–coverage: `figures/rui_ro/risk_coverage_E8_64c_ck.png`; ngưỡng: `model/exports/export_E8_64c_ck/nguong.json`.
 
 ## Chọn ngưỡng E8_64c_ck_q8
 
-> Ghi bởi `python model/chon_nguong.py --run E8_64c_ck_q8 --target 0.01` – mô hình golden số nguyên, tập val.
+> Ghi bởi `python model/danh_gia/chon_nguong.py --run E8_64c_ck_q8 --target 0.01` – mô hình golden số nguyên, tập val.
 
 Chọn **T = 1.000, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền). Trên val: đọc sai 0.007, đọc được 0.283, chưa rõ 0.001, thời gian TB 0.82 s, đọc nhầm trên nền 0.
 
-Đường risk–coverage: `model/figures/risk_coverage_E8_64c_ck_q8.png`; ngưỡng: `model/export_E8_64c_ck_q8/nguong.json`.
+Đường risk–coverage: `figures/rui_ro/risk_coverage_E8_64c_ck_q8.png`; ngưỡng: `model/exports/export_E8_64c_ck_q8/nguong.json`.
 
 ## Chọn ngưỡng E8_64c_ck_w4f8
 
-> Ghi bởi `python model/chon_nguong.py --run E8_64c_ck_w4f8 --target 0.01` – mô hình golden số nguyên, tập val.
+> Ghi bởi `python model/danh_gia/chon_nguong.py --run E8_64c_ck_w4f8 --target 0.01` – mô hình golden số nguyên, tập val.
 
 Chọn **T = 0.962, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền). Trên val: đọc sai 0.008, đọc được 0.263, chưa rõ 0.000, thời gian TB 0.87 s, đọc nhầm trên nền 0.
 
-Đường risk–coverage: `model/figures/risk_coverage_E8_64c_ck_w4f8.png`; ngưỡng: `model/export_E8_64c_ck_w4f8/nguong.json`.
+Đường risk–coverage: `figures/rui_ro/risk_coverage_E8_64c_ck_w4f8.png`; ngưỡng: `model/exports/export_E8_64c_ck_w4f8/nguong.json`.
 
 ## Chung kết
 
-> Ghi bởi `python model/chung_ket.py --only E8_64c,P5_64c,M16_64c` (40 epoch, 2 seed) lúc 2026-12-12 21:47. Mọi số là **golden số nguyên** (= kết quả FPGA). Ngưỡng chọn trên val (`chon_nguong.py`); rủi ro/độ phủ là MỘT lần nhìn trên test ở ngưỡng T đó.
+> Ghi bởi `python model/huan_luyen/chung_ket.py --only E8_64c,P5_64c,M16_64c` (40 epoch, 2 seed) lúc 2026-12-12 21:47. Mọi số là **golden số nguyên** (= kết quả FPGA). Ngưỡng chọn trên val (`chon_nguong.py`); rủi ro/độ phủ là MỘT lần nhìn trên test ở ngưỡng T đó.
 
 | Biến thể | Dữ liệu | Tầng | Bản số nguyên | Trọng số KB | Triệu MAC | Đúng val % | **Đúng test %** | Rủi ro % | Độ phủ % | Ngưỡng T, K/N | Đọc sai sau bỏ phiếu % (val) | Đọc được % (val) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -419,7 +419,7 @@ Chọn **T = 0.962, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 
 ## Huấn luyện P5_64c_ck
 
-> Ghi bởi `python model/train.py --arch P5 --img 64 --tag ck` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 40 epoch, lr 0.002, 23.1 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --arch P5 --img 64 --tag ck` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 40 epoch, lr 0.002, 23.1 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -428,11 +428,11 @@ Chọn **T = 0.962, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 | MAC mỗi lần nhìn | 4,131,328 |
 | Đúng val tốt nhất | **0.844** ở epoch 35 |
 
-Đồ thị: `model/figures/train_P5_64c_ck.png`. Tiếp theo: `python model/quantize.py --run P5_64c_ck`.
+Đồ thị: `figures/huan_luyen/train_P5_64c_ck.png`. Tiếp theo: `python model/luong_tu/quantize.py --run P5_64c_ck`.
 
 ## Huấn luyện P5_64c_ck_s2
 
-> Ghi bởi `python model/train.py --arch P5 --img 64 --tag ck_s2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 40 epoch, lr 0.002, 22.7 phút; seed 2028.
+> Ghi bởi `python model/huan_luyen/train.py --arch P5 --img 64 --tag ck_s2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 40 epoch, lr 0.002, 22.7 phút; seed 2028.
 
 | Mục | Giá trị |
 |---|---|
@@ -441,11 +441,11 @@ Chọn **T = 0.962, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 | MAC mỗi lần nhìn | 4,131,328 |
 | Đúng val tốt nhất | **0.847** ở epoch 39 |
 
-Đồ thị: `model/figures/train_P5_64c_ck_s2.png`. Tiếp theo: `python model/quantize.py --run P5_64c_ck_s2`.
+Đồ thị: `figures/huan_luyen/train_P5_64c_ck_s2.png`. Tiếp theo: `python model/luong_tu/quantize.py --run P5_64c_ck_s2`.
 
 ## Lượng tử hóa P5_64c_ck_s2
 
-> Ghi bởi `python model/quantize.py --run P5_64c_ck_s2 --wbits 8` – PTQ int8.
+> Ghi bởi `python model/luong_tu/quantize.py --run P5_64c_ck_s2 --wbits 8` – PTQ int8.
 
 | Tầng | Trọng số | f_in | fw | f_out | shift | Khoảng trọng số |
 |---|---|---|---|---|---|---|
@@ -460,7 +460,7 @@ Chọn **T = 0.962, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 
 ## Huấn luyện P5_64c_ck_s2_q8
 
-> Ghi bởi `python model/train.py --qat --wbits 8 --from P5_64c_ck_s2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 12 epoch, lr 0.0002, 7.6 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --qat --wbits 8 --from P5_64c_ck_s2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 12 epoch, lr 0.0002, 7.6 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -471,11 +471,11 @@ Chọn **T = 0.962, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 | Đúng val trước QAT (làm tròn thẳng) | 0.840 |
 | Đúng val tốt nhất | **0.854** ở epoch 1 |
 
-Đồ thị: `model/figures/train_P5_64c_ck_s2_q8.png`. Tiếp theo: `python model/quantize.py --run P5_64c_ck_s2_q8`.
+Đồ thị: `figures/huan_luyen/train_P5_64c_ck_s2_q8.png`. Tiếp theo: `python model/luong_tu/quantize.py --run P5_64c_ck_s2_q8`.
 
 ## Lượng tử hóa P5_64c_ck_s2_q8
 
-> Ghi bởi `python model/quantize.py --run P5_64c_ck_s2_q8` – QAT.
+> Ghi bởi `python model/luong_tu/quantize.py --run P5_64c_ck_s2_q8` – QAT.
 
 | Tầng | Trọng số | f_in | fw | f_out | shift | Khoảng trọng số |
 |---|---|---|---|---|---|---|
@@ -490,7 +490,7 @@ Chọn **T = 0.962, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 
 ## Huấn luyện P5_64c_ck_s2_w4f8
 
-> Ghi bởi `python model/train.py --qat --wbits 4 --first-last 8 --from P5_64c_ck_s2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 12 epoch, lr 0.0002, 7.4 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --qat --wbits 4 --first-last 8 --from P5_64c_ck_s2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 12 epoch, lr 0.0002, 7.4 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -501,11 +501,11 @@ Chọn **T = 0.962, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 | Đúng val trước QAT (làm tròn thẳng) | 0.661 |
 | Đúng val tốt nhất | **0.836** ở epoch 8 |
 
-Đồ thị: `model/figures/train_P5_64c_ck_s2_w4f8.png`. Tiếp theo: `python model/quantize.py --run P5_64c_ck_s2_w4f8`.
+Đồ thị: `figures/huan_luyen/train_P5_64c_ck_s2_w4f8.png`. Tiếp theo: `python model/luong_tu/quantize.py --run P5_64c_ck_s2_w4f8`.
 
 ## Lượng tử hóa P5_64c_ck_s2_w4f8
 
-> Ghi bởi `python model/quantize.py --run P5_64c_ck_s2_w4f8` – QAT.
+> Ghi bởi `python model/luong_tu/quantize.py --run P5_64c_ck_s2_w4f8` – QAT.
 
 | Tầng | Trọng số | f_in | fw | f_out | shift | Khoảng trọng số |
 |---|---|---|---|---|---|---|
@@ -520,31 +520,31 @@ Chọn **T = 0.962, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 
 ## Chọn ngưỡng P5_64c_ck_s2
 
-> Ghi bởi `python model/chon_nguong.py --run P5_64c_ck_s2 --target 0.01` – mô hình golden số nguyên, tập val.
+> Ghi bởi `python model/danh_gia/chon_nguong.py --run P5_64c_ck_s2 --target 0.01` – mô hình golden số nguyên, tập val.
 
 Chọn **T = 0.923, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền). Trên val: đọc sai 0.010, đọc được 0.253, chưa rõ 0.001, thời gian TB 0.85 s, đọc nhầm trên nền 0.
 
-Đường risk–coverage: `model/figures/risk_coverage_P5_64c_ck_s2.png`; ngưỡng: `model/export_P5_64c_ck_s2/nguong.json`.
+Đường risk–coverage: `figures/rui_ro/risk_coverage_P5_64c_ck_s2.png`; ngưỡng: `model/exports/export_P5_64c_ck_s2/nguong.json`.
 
 ## Chọn ngưỡng P5_64c_ck_s2_q8
 
-> Ghi bởi `python model/chon_nguong.py --run P5_64c_ck_s2_q8 --target 0.01` – mô hình golden số nguyên, tập val.
+> Ghi bởi `python model/danh_gia/chon_nguong.py --run P5_64c_ck_s2_q8 --target 0.01` – mô hình golden số nguyên, tập val.
 
 Chọn **T = 0.707, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền). Trên val: đọc sai 0.008, đọc được 0.281, chưa rõ 0.001, thời gian TB 0.81 s, đọc nhầm trên nền 0.
 
-Đường risk–coverage: `model/figures/risk_coverage_P5_64c_ck_s2_q8.png`; ngưỡng: `model/export_P5_64c_ck_s2_q8/nguong.json`.
+Đường risk–coverage: `figures/rui_ro/risk_coverage_P5_64c_ck_s2_q8.png`; ngưỡng: `model/exports/export_P5_64c_ck_s2_q8/nguong.json`.
 
 ## Chọn ngưỡng P5_64c_ck_s2_w4f8
 
-> Ghi bởi `python model/chon_nguong.py --run P5_64c_ck_s2_w4f8 --target 0.01` – mô hình golden số nguyên, tập val.
+> Ghi bởi `python model/danh_gia/chon_nguong.py --run P5_64c_ck_s2_w4f8 --target 0.01` – mô hình golden số nguyên, tập val.
 
 Chọn **T = 0.605, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền). Trên val: đọc sai 0.009, đọc được 0.279, chưa rõ 0.001, thời gian TB 0.83 s, đọc nhầm trên nền 0.
 
-Đường risk–coverage: `model/figures/risk_coverage_P5_64c_ck_s2_w4f8.png`; ngưỡng: `model/export_P5_64c_ck_s2_w4f8/nguong.json`.
+Đường risk–coverage: `figures/rui_ro/risk_coverage_P5_64c_ck_s2_w4f8.png`; ngưỡng: `model/exports/export_P5_64c_ck_s2_w4f8/nguong.json`.
 
 ## Huấn luyện M16_64c_ck
 
-> Ghi bởi `python model/train.py --arch M16 --img 64 --tag ck` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 40 epoch, lr 0.002, 32.5 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --arch M16 --img 64 --tag ck` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 40 epoch, lr 0.002, 32.5 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -553,11 +553,11 @@ Chọn **T = 0.605, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 | MAC mỗi lần nhìn | 13,576,192 |
 | Đúng val tốt nhất | **0.922** ở epoch 38 |
 
-Đồ thị: `model/figures/train_M16_64c_ck.png`. Tiếp theo: `python model/quantize.py --run M16_64c_ck`.
+Đồ thị: `figures/huan_luyen/train_M16_64c_ck.png`. Tiếp theo: `python model/luong_tu/quantize.py --run M16_64c_ck`.
 
 ## Huấn luyện M16_64c_ck_s2
 
-> Ghi bởi `python model/train.py --arch M16 --img 64 --tag ck_s2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 40 epoch, lr 0.002, 31.4 phút; seed 2028.
+> Ghi bởi `python model/huan_luyen/train.py --arch M16 --img 64 --tag ck_s2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 40 epoch, lr 0.002, 31.4 phút; seed 2028.
 
 | Mục | Giá trị |
 |---|---|
@@ -566,11 +566,11 @@ Chọn **T = 0.605, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 | MAC mỗi lần nhìn | 13,576,192 |
 | Đúng val tốt nhất | **0.922** ở epoch 37 |
 
-Đồ thị: `model/figures/train_M16_64c_ck_s2.png`. Tiếp theo: `python model/quantize.py --run M16_64c_ck_s2`.
+Đồ thị: `figures/huan_luyen/train_M16_64c_ck_s2.png`. Tiếp theo: `python model/luong_tu/quantize.py --run M16_64c_ck_s2`.
 
 ## Lượng tử hóa M16_64c_ck
 
-> Ghi bởi `python model/quantize.py --run M16_64c_ck --wbits 8` – PTQ int8.
+> Ghi bởi `python model/luong_tu/quantize.py --run M16_64c_ck --wbits 8` – PTQ int8.
 
 | Tầng | Trọng số | f_in | fw | f_out | shift | Khoảng trọng số |
 |---|---|---|---|---|---|---|
@@ -584,7 +584,7 @@ Chọn **T = 0.605, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 
 ## Huấn luyện M16_64c_ck_q8
 
-> Ghi bởi `python model/train.py --qat --wbits 8 --from M16_64c_ck` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 12 epoch, lr 0.0002, 12.0 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --qat --wbits 8 --from M16_64c_ck` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 12 epoch, lr 0.0002, 12.0 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -595,11 +595,11 @@ Chọn **T = 0.605, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 | Đúng val trước QAT (làm tròn thẳng) | 0.925 |
 | Đúng val tốt nhất | **0.929** ở epoch 11 |
 
-Đồ thị: `model/figures/train_M16_64c_ck_q8.png`. Tiếp theo: `python model/quantize.py --run M16_64c_ck_q8`.
+Đồ thị: `figures/huan_luyen/train_M16_64c_ck_q8.png`. Tiếp theo: `python model/luong_tu/quantize.py --run M16_64c_ck_q8`.
 
 ## Lượng tử hóa M16_64c_ck_q8
 
-> Ghi bởi `python model/quantize.py --run M16_64c_ck_q8` – QAT.
+> Ghi bởi `python model/luong_tu/quantize.py --run M16_64c_ck_q8` – QAT.
 
 | Tầng | Trọng số | f_in | fw | f_out | shift | Khoảng trọng số |
 |---|---|---|---|---|---|---|
@@ -613,7 +613,7 @@ Chọn **T = 0.605, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 
 ## Huấn luyện M16_64c_ck_w4f8
 
-> Ghi bởi `python model/train.py --qat --wbits 4 --first-last 8 --from M16_64c_ck` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 12 epoch, lr 0.0002, 12.2 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --qat --wbits 4 --first-last 8 --from M16_64c_ck` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 12 epoch, lr 0.0002, 12.2 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -624,11 +624,11 @@ Chọn **T = 0.605, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 | Đúng val trước QAT (làm tròn thẳng) | 0.907 |
 | Đúng val tốt nhất | **0.926** ở epoch 12 |
 
-Đồ thị: `model/figures/train_M16_64c_ck_w4f8.png`. Tiếp theo: `python model/quantize.py --run M16_64c_ck_w4f8`.
+Đồ thị: `figures/huan_luyen/train_M16_64c_ck_w4f8.png`. Tiếp theo: `python model/luong_tu/quantize.py --run M16_64c_ck_w4f8`.
 
 ## Lượng tử hóa M16_64c_ck_w4f8
 
-> Ghi bởi `python model/quantize.py --run M16_64c_ck_w4f8` – QAT.
+> Ghi bởi `python model/luong_tu/quantize.py --run M16_64c_ck_w4f8` – QAT.
 
 | Tầng | Trọng số | f_in | fw | f_out | shift | Khoảng trọng số |
 |---|---|---|---|---|---|---|
@@ -642,31 +642,31 @@ Chọn **T = 0.605, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 
 ## Chọn ngưỡng M16_64c_ck
 
-> Ghi bởi `python model/chon_nguong.py --run M16_64c_ck --target 0.01` – mô hình golden số nguyên, tập val.
+> Ghi bởi `python model/danh_gia/chon_nguong.py --run M16_64c_ck --target 0.01` – mô hình golden số nguyên, tập val.
 
 Chọn **T = 0.500, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền). Trên val: đọc sai 0.010, đọc được 0.396, chưa rõ 0.000, thời gian TB 0.77 s, đọc nhầm trên nền 0.
 
-Đường risk–coverage: `model/figures/risk_coverage_M16_64c_ck.png`; ngưỡng: `model/export_M16_64c_ck/nguong.json`.
+Đường risk–coverage: `figures/rui_ro/risk_coverage_M16_64c_ck.png`; ngưỡng: `model/exports/export_M16_64c_ck/nguong.json`.
 
 ## Chọn ngưỡng M16_64c_ck_q8
 
-> Ghi bởi `python model/chon_nguong.py --run M16_64c_ck_q8 --target 0.01` – mô hình golden số nguyên, tập val.
+> Ghi bởi `python model/danh_gia/chon_nguong.py --run M16_64c_ck_q8 --target 0.01` – mô hình golden số nguyên, tập val.
 
 Chọn **T = 0.500, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền). Trên val: đọc sai 0.008, đọc được 0.404, chưa rõ 0.000, thời gian TB 0.77 s, đọc nhầm trên nền 0.
 
-Đường risk–coverage: `model/figures/risk_coverage_M16_64c_ck_q8.png`; ngưỡng: `model/export_M16_64c_ck_q8/nguong.json`.
+Đường risk–coverage: `figures/rui_ro/risk_coverage_M16_64c_ck_q8.png`; ngưỡng: `model/exports/export_M16_64c_ck_q8/nguong.json`.
 
 ## Chọn ngưỡng M16_64c_ck_w4f8
 
-> Ghi bởi `python model/chon_nguong.py --run M16_64c_ck_w4f8 --target 0.01` – mô hình golden số nguyên, tập val.
+> Ghi bởi `python model/danh_gia/chon_nguong.py --run M16_64c_ck_w4f8 --target 0.01` – mô hình golden số nguyên, tập val.
 
 Chọn **T = 0.896, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền). Trên val: đọc sai 0.006, đọc được 0.369, chưa rõ 0.000, thời gian TB 0.77 s, đọc nhầm trên nền 0.
 
-Đường risk–coverage: `model/figures/risk_coverage_M16_64c_ck_w4f8.png`; ngưỡng: `model/export_M16_64c_ck_w4f8/nguong.json`.
+Đường risk–coverage: `figures/rui_ro/risk_coverage_M16_64c_ck_w4f8.png`; ngưỡng: `model/exports/export_M16_64c_ck_w4f8/nguong.json`.
 
 ## Huấn luyện T4_64c_d2
 
-> Ghi bởi `python model/train.py --arch T4 --img 64 --tag d2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 10.0 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --arch T4 --img 64 --tag d2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 10.0 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -675,11 +675,11 @@ Chọn **T = 0.896, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 | MAC mỗi lần nhìn | 1,182,208 |
 | Đúng val tốt nhất | **0.634** ở epoch 18 |
 
-Đồ thị: `model/figures/train_T4_64c_d2.png`. Tiếp theo: `python model/quantize.py --run T4_64c_d2`.
+Đồ thị: `figures/huan_luyen/train_T4_64c_d2.png`. Tiếp theo: `python model/luong_tu/quantize.py --run T4_64c_d2`.
 
 ## So sánh kiến trúc – sang_loc_d2
 
-> Ghi bởi `python model/thi_nghiem.py --round sang_loc_d2` (20 epoch mỗi biến thể) lúc 2026-12-12 23:51. Mô hình float; nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102. Ngưỡng "chắc" T = 2.0 (margin logit), bỏ phiếu K/N = 5/7. Xếp theo độ chính xác test.
+> Ghi bởi `python model/huan_luyen/thi_nghiem.py --round sang_loc_d2` (20 epoch mỗi biến thể) lúc 2026-12-12 23:51. Mô hình float; nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102. Ngưỡng "chắc" T = 2.0 (margin logit), bỏ phiếu K/N = 5/7. Xếp theo độ chính xác test.
 
 | Biến thể | Dữ liệu | Tầng | Vai trò | Đúng val % | Đúng **test** % (nguồn khác) | Rủi ro 1 lần nhìn % (test) | Độ phủ % (test) | Đọc sai sau bỏ phiếu % (val) | Đọc được % (val) | Tham số | Triệu MAC | KB int8 | ms @20 MHz, 32 làn | Phút train |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -715,7 +715,7 @@ Chọn **T = 0.896, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 
 ## Huấn luyện M8_32c_d2
 
-> Ghi bởi `python model/train.py --arch M8 --img 32 --tag d2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 4.6 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --arch M8 --img 32 --tag d2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 4.6 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -724,11 +724,11 @@ Chọn **T = 0.896, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 | MAC mỗi lần nhìn | 959,744 |
 | Đúng val tốt nhất | **0.654** ở epoch 18 |
 
-Đồ thị: `model/figures/train_M8_32c_d2.png`. Tiếp theo: `python model/quantize.py --run M8_32c_d2`.
+Đồ thị: `figures/huan_luyen/train_M8_32c_d2.png`. Tiếp theo: `python model/luong_tu/quantize.py --run M8_32c_d2`.
 
 ## Huấn luyện M8_48c_d2
 
-> Ghi bởi `python model/train.py --arch M8 --img 48 --tag d2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 7.4 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --arch M8 --img 48 --tag d2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 7.4 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -737,11 +737,11 @@ Chọn **T = 0.896, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 | MAC mỗi lần nhìn | 2,159,424 |
 | Đúng val tốt nhất | **0.738** ở epoch 18 |
 
-Đồ thị: `model/figures/train_M8_48c_d2.png`. Tiếp theo: `python model/quantize.py --run M8_48c_d2`.
+Đồ thị: `figures/huan_luyen/train_M8_48c_d2.png`. Tiếp theo: `python model/luong_tu/quantize.py --run M8_48c_d2`.
 
 ## Huấn luyện D8_48c_d2
 
-> Ghi bởi `python model/train.py --arch D8 --img 48 --tag d2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 8.1 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --arch D8 --img 48 --tag d2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 8.1 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -750,11 +750,11 @@ Chọn **T = 0.896, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 | MAC mỗi lần nhìn | 2,328,192 |
 | Đúng val tốt nhất | **0.761** ở epoch 18 |
 
-Đồ thị: `model/figures/train_D8_48c_d2.png`. Tiếp theo: `python model/quantize.py --run D8_48c_d2`.
+Đồ thị: `figures/huan_luyen/train_D8_48c_d2.png`. Tiếp theo: `python model/luong_tu/quantize.py --run D8_48c_d2`.
 
 ## Huấn luyện M8_64c_d2
 
-> Ghi bởi `python model/train.py --arch M8 --img 64 --tag d2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 11.0 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --arch M8 --img 64 --tag d2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 11.0 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -763,11 +763,11 @@ Chọn **T = 0.896, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 | MAC mỗi lần nhìn | 3,838,976 |
 | Đúng val tốt nhất | **0.804** ở epoch 17 |
 
-Đồ thị: `model/figures/train_M8_64c_d2.png`. Tiếp theo: `python model/quantize.py --run M8_64c_d2`.
+Đồ thị: `figures/huan_luyen/train_M8_64c_d2.png`. Tiếp theo: `python model/luong_tu/quantize.py --run M8_64c_d2`.
 
 ## Huấn luyện M8_64g_d2
 
-> Ghi bởi `python model/train.py --arch M8 --img 64 --gray --tag d2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 11.0 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --arch M8 --img 64 --gray --tag d2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 11.0 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -776,11 +776,11 @@ Chọn **T = 0.896, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 | MAC mỗi lần nhìn | 3,249,152 |
 | Đúng val tốt nhất | **0.492** ở epoch 19 |
 
-Đồ thị: `model/figures/train_M8_64g_d2.png`. Tiếp theo: `python model/quantize.py --run M8_64g_d2`.
+Đồ thị: `figures/huan_luyen/train_M8_64g_d2.png`. Tiếp theo: `python model/luong_tu/quantize.py --run M8_64g_d2`.
 
 ## Huấn luyện D8_64c_d2
 
-> Ghi bởi `python model/train.py --arch D8 --img 64 --tag d2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 11.0 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --arch D8 --img 64 --tag d2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 11.0 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -789,11 +789,11 @@ Chọn **T = 0.896, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 | MAC mỗi lần nhìn | 4,139,008 |
 | Đúng val tốt nhất | **0.795** ở epoch 20 |
 
-Đồ thị: `model/figures/train_D8_64c_d2.png`. Tiếp theo: `python model/quantize.py --run D8_64c_d2`.
+Đồ thị: `figures/huan_luyen/train_D8_64c_d2.png`. Tiếp theo: `python model/luong_tu/quantize.py --run D8_64c_d2`.
 
 ## Huấn luyện P5_64c_d2
 
-> Ghi bởi `python model/train.py --arch P5 --img 64 --tag d2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 11.0 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --arch P5 --img 64 --tag d2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 11.0 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -802,11 +802,11 @@ Chọn **T = 0.896, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 | MAC mỗi lần nhìn | 4,131,328 |
 | Đúng val tốt nhất | **0.796** ở epoch 19 |
 
-Đồ thị: `model/figures/train_P5_64c_d2.png`. Tiếp theo: `python model/quantize.py --run P5_64c_d2`.
+Đồ thị: `figures/huan_luyen/train_P5_64c_d2.png`. Tiếp theo: `python model/luong_tu/quantize.py --run P5_64c_d2`.
 
 ## Huấn luyện B3c_32c_d2
 
-> Ghi bởi `python model/train.py --arch B3c --img 32 --tag d2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 5.1 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --arch B3c --img 32 --tag d2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 5.1 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -815,11 +815,11 @@ Chọn **T = 0.896, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 | MAC mỗi lần nhìn | 4,001,792 |
 | Đúng val tốt nhất | **0.807** ở epoch 20 |
 
-Đồ thị: `model/figures/train_B3c_32c_d2.png`. Tiếp theo: `python model/quantize.py --run B3c_32c_d2`.
+Đồ thị: `figures/huan_luyen/train_B3c_32c_d2.png`. Tiếp theo: `python model/luong_tu/quantize.py --run B3c_32c_d2`.
 
 ## Huấn luyện E8_64c_d2
 
-> Ghi bởi `python model/train.py --arch E8 --img 64 --tag d2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 11.7 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --arch E8 --img 64 --tag d2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 11.7 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -828,11 +828,11 @@ Chọn **T = 0.896, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 | MAC mỗi lần nhìn | 5,023,744 |
 | Đúng val tốt nhất | **0.820** ở epoch 18 |
 
-Đồ thị: `model/figures/train_E8_64c_d2.png`. Tiếp theo: `python model/quantize.py --run E8_64c_d2`.
+Đồ thị: `figures/huan_luyen/train_E8_64c_d2.png`. Tiếp theo: `python model/luong_tu/quantize.py --run E8_64c_d2`.
 
 ## Huấn luyện M12_64c_d2
 
-> Ghi bởi `python model/train.py --arch M12 --img 64 --tag d2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 13.9 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --arch M12 --img 64 --tag d2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 13.9 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -841,11 +841,11 @@ Chọn **T = 0.896, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 | MAC mỗi lần nhìn | 7,970,304 |
 | Đúng val tốt nhất | **0.856** ở epoch 19 |
 
-Đồ thị: `model/figures/train_M12_64c_d2.png`. Tiếp theo: `python model/quantize.py --run M12_64c_d2`.
+Đồ thị: `figures/huan_luyen/train_M12_64c_d2.png`. Tiếp theo: `python model/luong_tu/quantize.py --run M12_64c_d2`.
 
 ## Huấn luyện M16_64c_d2
 
-> Ghi bởi `python model/train.py --arch M16 --img 64 --tag d2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 16.0 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --arch M16 --img 64 --tag d2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102; 20 epoch, lr 0.002, 16.0 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -854,11 +854,11 @@ Chọn **T = 0.896, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 | MAC mỗi lần nhìn | 13,576,192 |
 | Đúng val tốt nhất | **0.894** ở epoch 20 |
 
-Đồ thị: `model/figures/train_M16_64c_d2.png`. Tiếp theo: `python model/quantize.py --run M16_64c_d2`.
+Đồ thị: `figures/huan_luyen/train_M16_64c_d2.png`. Tiếp theo: `python model/luong_tu/quantize.py --run M16_64c_d2`.
 
 ## Đối chiếu dữ liệu D1 → D2
 
-> Ghi bởi `python model/thi_nghiem.py --doi-chieu sang_loc,sang_loc_d2`. Cùng biến thể, cùng số epoch, cùng seed, cùng tăng cường; chỉ khác dữ liệu. **D1** = 4 bộ công khai GitHub (12/12/2026); test = hoang1910; **D2** = D1 + Roboflow BlindTrix v2, bỏ ảnh train/val trùng ảnh test (13/12/2026); test = hoang1910. Val khác nhau giữa 2 phiên bản (D2 có thêm val của BlindTrix) nên so val chỉ để tham khảo; test giống hệt nhau (hoang1910) nên **cột test so trực tiếp được**.
+> Ghi bởi `python model/huan_luyen/thi_nghiem.py --doi-chieu sang_loc,sang_loc_d2`. Cùng biến thể, cùng số epoch, cùng seed, cùng tăng cường; chỉ khác dữ liệu. **D1** = 4 bộ công khai GitHub (12/12/2026); test = hoang1910; **D2** = D1 + Roboflow BlindTrix v2, bỏ ảnh train/val trùng ảnh test (13/12/2026); test = hoang1910. Val khác nhau giữa 2 phiên bản (D2 có thêm val của BlindTrix) nên so val chỉ để tham khảo; test giống hệt nhau (hoang1910) nên **cột test so trực tiếp được**.
 
 | Biến thể | Triệu MAC | Đúng test % (D1) | Đúng test % (D2) | Thay đổi (điểm) | Rủi ro % (D1) | Rủi ro % (D2) | Đúng val % (D1) | Đúng val % (D2) | Hạng (D1 → D2) |
 |---|---|---|---|---|---|---|---|---|---|
@@ -877,7 +877,7 @@ Chọn **T = 0.896, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 
 ## Huấn luyện M16_64c_ck3
 
-> Ghi bởi `python model/train.py --arch M16 --img 64 --tag ck3` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, single; 40 epoch, lr 0.002, 483.6 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --arch M16 --img 64 --tag ck3` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, single; 40 epoch, lr 0.002, 483.6 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -886,11 +886,11 @@ Chọn **T = 0.896, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 | MAC mỗi lần nhìn | 13,576,192 |
 | Đúng val tốt nhất | **0.767** ở epoch 38 |
 
-Đồ thị: `model/figures/train_M16_64c_ck3.png`. Tiếp theo: `python model/quantize.py --run M16_64c_ck3`.
+Đồ thị: `figures/huan_luyen/train_M16_64c_ck3.png`. Tiếp theo: `python model/luong_tu/quantize.py --run M16_64c_ck3`.
 
 ## Huấn luyện M16_64c_ck3_s2
 
-> Ghi bởi `python model/train.py --arch M16 --img 64 --tag ck3_s2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, single; 40 epoch, lr 0.002, 64.7 phút; seed 2028.
+> Ghi bởi `python model/huan_luyen/train.py --arch M16 --img 64 --tag ck3_s2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, single; 40 epoch, lr 0.002, 64.7 phút; seed 2028.
 
 | Mục | Giá trị |
 |---|---|
@@ -899,11 +899,11 @@ Chọn **T = 0.896, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 | MAC mỗi lần nhìn | 13,576,192 |
 | Đúng val tốt nhất | **0.777** ở epoch 36 |
 
-Đồ thị: `model/figures/train_M16_64c_ck3_s2.png`. Tiếp theo: `python model/quantize.py --run M16_64c_ck3_s2`.
+Đồ thị: `figures/huan_luyen/train_M16_64c_ck3_s2.png`. Tiếp theo: `python model/luong_tu/quantize.py --run M16_64c_ck3_s2`.
 
 ## Lượng tử hóa M16_64c_ck3_s2
 
-> Ghi bởi `python model/quantize.py --run M16_64c_ck3_s2 --wbits 8` – PTQ int8.
+> Ghi bởi `python model/luong_tu/quantize.py --run M16_64c_ck3_s2 --wbits 8` – PTQ int8.
 
 | Tầng | Trọng số | f_in | fw | f_out | shift | Khoảng trọng số |
 |---|---|---|---|---|---|---|
@@ -917,7 +917,7 @@ Chọn **T = 0.896, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 
 ## Huấn luyện M16_64c_ck3_s2_q8
 
-> Ghi bởi `python model/train.py --qat --wbits 8 --from M16_64c_ck3_s2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, single; 12 epoch, lr 0.0002, 22.5 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --qat --wbits 8 --from M16_64c_ck3_s2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, single; 12 epoch, lr 0.0002, 22.5 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -928,11 +928,11 @@ Chọn **T = 0.896, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 | Đúng val trước QAT (làm tròn thẳng) | 0.777 |
 | Đúng val tốt nhất | **0.781** ở epoch 8 |
 
-Đồ thị: `model/figures/train_M16_64c_ck3_s2_q8.png`. Tiếp theo: `python model/quantize.py --run M16_64c_ck3_s2_q8`.
+Đồ thị: `figures/huan_luyen/train_M16_64c_ck3_s2_q8.png`. Tiếp theo: `python model/luong_tu/quantize.py --run M16_64c_ck3_s2_q8`.
 
 ## Lượng tử hóa M16_64c_ck3_s2_q8
 
-> Ghi bởi `python model/quantize.py --run M16_64c_ck3_s2_q8` – QAT.
+> Ghi bởi `python model/luong_tu/quantize.py --run M16_64c_ck3_s2_q8` – QAT.
 
 | Tầng | Trọng số | f_in | fw | f_out | shift | Khoảng trọng số |
 |---|---|---|---|---|---|---|
@@ -946,7 +946,7 @@ Chọn **T = 0.896, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 
 ## Huấn luyện M16_64c_ck3_s2_w4f8
 
-> Ghi bởi `python model/train.py --qat --wbits 4 --first-last 8 --from M16_64c_ck3_s2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, single; 12 epoch, lr 0.0002, 23.4 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --qat --wbits 4 --first-last 8 --from M16_64c_ck3_s2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, single; 12 epoch, lr 0.0002, 23.4 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -957,11 +957,11 @@ Chọn **T = 0.896, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 | Đúng val trước QAT (làm tròn thẳng) | 0.636 |
 | Đúng val tốt nhất | **0.775** ở epoch 9 |
 
-Đồ thị: `model/figures/train_M16_64c_ck3_s2_w4f8.png`. Tiếp theo: `python model/quantize.py --run M16_64c_ck3_s2_w4f8`.
+Đồ thị: `figures/huan_luyen/train_M16_64c_ck3_s2_w4f8.png`. Tiếp theo: `python model/luong_tu/quantize.py --run M16_64c_ck3_s2_w4f8`.
 
 ## Lượng tử hóa M16_64c_ck3_s2_w4f8
 
-> Ghi bởi `python model/quantize.py --run M16_64c_ck3_s2_w4f8` – QAT.
+> Ghi bởi `python model/luong_tu/quantize.py --run M16_64c_ck3_s2_w4f8` – QAT.
 
 | Tầng | Trọng số | f_in | fw | f_out | shift | Khoảng trọng số |
 |---|---|---|---|---|---|---|
@@ -975,31 +975,31 @@ Chọn **T = 0.896, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 
 ## Chọn ngưỡng M16_64c_ck3_s2
 
-> Ghi bởi `python model/chon_nguong.py --run M16_64c_ck3_s2 --target 0.01` – mô hình golden số nguyên, tập val.
+> Ghi bởi `python model/danh_gia/chon_nguong.py --run M16_64c_ck3_s2 --target 0.01` – mô hình golden số nguyên, tập val.
 
 Chọn **T = 1.233, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền). Trên val: đọc sai 0.008, đọc được 0.327, chưa rõ 0.001, thời gian TB 0.84 s, đọc nhầm trên nền 0.
 
-Đường risk–coverage: `model/figures/risk_coverage_M16_64c_ck3_s2.png`; ngưỡng: `model/export_M16_64c_ck3_s2/nguong.json`.
+Đường risk–coverage: `figures/rui_ro/risk_coverage_M16_64c_ck3_s2.png`; ngưỡng: `model/exports/export_M16_64c_ck3_s2/nguong.json`.
 
 ## Chọn ngưỡng M16_64c_ck3_s2_q8
 
-> Ghi bởi `python model/chon_nguong.py --run M16_64c_ck3_s2_q8 --target 0.01` – mô hình golden số nguyên, tập val.
+> Ghi bởi `python model/danh_gia/chon_nguong.py --run M16_64c_ck3_s2_q8 --target 0.01` – mô hình golden số nguyên, tập val.
 
 Chọn **T = 1.325, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền). Trên val: đọc sai 0.009, đọc được 0.332, chưa rõ 0.001, thời gian TB 0.86 s, đọc nhầm trên nền 0.
 
-Đường risk–coverage: `model/figures/risk_coverage_M16_64c_ck3_s2_q8.png`; ngưỡng: `model/export_M16_64c_ck3_s2_q8/nguong.json`.
+Đường risk–coverage: `figures/rui_ro/risk_coverage_M16_64c_ck3_s2_q8.png`; ngưỡng: `model/exports/export_M16_64c_ck3_s2_q8/nguong.json`.
 
 ## Chọn ngưỡng M16_64c_ck3_s2_w4f8
 
-> Ghi bởi `python model/chon_nguong.py --run M16_64c_ck3_s2_w4f8 --target 0.01` – mô hình golden số nguyên, tập val.
+> Ghi bởi `python model/danh_gia/chon_nguong.py --run M16_64c_ck3_s2_w4f8 --target 0.01` – mô hình golden số nguyên, tập val.
 
 Chọn **T = 1.455, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền). Trên val: đọc sai 0.008, đọc được 0.311, chưa rõ 0.001, thời gian TB 0.89 s, đọc nhầm trên nền 0.
 
-Đường risk–coverage: `model/figures/risk_coverage_M16_64c_ck3_s2_w4f8.png`; ngưỡng: `model/export_M16_64c_ck3_s2_w4f8/nguong.json`.
+Đường risk–coverage: `figures/rui_ro/risk_coverage_M16_64c_ck3_s2_w4f8.png`; ngưỡng: `model/exports/export_M16_64c_ck3_s2_w4f8/nguong.json`.
 
 ## Chung kết D3
 
-> Ghi bởi `python model/chung_ket.py --only M16_64c,E8_64c` (40 epoch, 2 seed) lúc 2026-12-13 20:15. Mọi số là **golden số nguyên** (= kết quả FPGA). Ngưỡng chọn trên val (`chon_nguong.py`); rủi ro/độ phủ là MỘT lần nhìn trên test ở ngưỡng T đó.
+> Ghi bởi `python model/huan_luyen/chung_ket.py --only M16_64c,E8_64c` (40 epoch, 2 seed) lúc 2026-12-13 20:15. Mọi số là **golden số nguyên** (= kết quả FPGA). Ngưỡng chọn trên val (`chon_nguong.py`); rủi ro/độ phủ là MỘT lần nhìn trên test ở ngưỡng T đó.
 
 | Biến thể | Dữ liệu | Tầng | Bản số nguyên | Trọng số KB | Triệu MAC | Đúng val % | **Đúng test %** | Rủi ro % | Độ phủ % | Ngưỡng T, K/N | Đọc sai sau bỏ phiếu % (val) | Đọc được % (val) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -1025,7 +1025,7 @@ Chọn **T = 1.455, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 
 ## Huấn luyện E8_64c_ck3
 
-> Ghi bởi `python model/train.py --arch E8 --img 64 --tag ck3` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, single; 40 epoch, lr 0.002, 43.8 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --arch E8 --img 64 --tag ck3` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, single; 40 epoch, lr 0.002, 43.8 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -1034,11 +1034,11 @@ Chọn **T = 1.455, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 | MAC mỗi lần nhìn | 5,023,744 |
 | Đúng val tốt nhất | **0.702** ở epoch 39 |
 
-Đồ thị: `model/figures/train_E8_64c_ck3.png`. Tiếp theo: `python model/quantize.py --run E8_64c_ck3`.
+Đồ thị: `figures/huan_luyen/train_E8_64c_ck3.png`. Tiếp theo: `python model/luong_tu/quantize.py --run E8_64c_ck3`.
 
 ## Huấn luyện E8_64c_ck3_s2
 
-> Ghi bởi `python model/train.py --arch E8 --img 64 --tag ck3_s2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, single; 40 epoch, lr 0.002, 44.7 phút; seed 2028.
+> Ghi bởi `python model/huan_luyen/train.py --arch E8 --img 64 --tag ck3_s2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, single; 40 epoch, lr 0.002, 44.7 phút; seed 2028.
 
 | Mục | Giá trị |
 |---|---|
@@ -1047,11 +1047,11 @@ Chọn **T = 1.455, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 | MAC mỗi lần nhìn | 5,023,744 |
 | Đúng val tốt nhất | **0.694** ở epoch 24 |
 
-Đồ thị: `model/figures/train_E8_64c_ck3_s2.png`. Tiếp theo: `python model/quantize.py --run E8_64c_ck3_s2`.
+Đồ thị: `figures/huan_luyen/train_E8_64c_ck3_s2.png`. Tiếp theo: `python model/luong_tu/quantize.py --run E8_64c_ck3_s2`.
 
 ## Lượng tử hóa E8_64c_ck3
 
-> Ghi bởi `python model/quantize.py --run E8_64c_ck3 --wbits 8` – PTQ int8.
+> Ghi bởi `python model/luong_tu/quantize.py --run E8_64c_ck3 --wbits 8` – PTQ int8.
 
 | Tầng | Trọng số | f_in | fw | f_out | shift | Khoảng trọng số |
 |---|---|---|---|---|---|---|
@@ -1066,7 +1066,7 @@ Chọn **T = 1.455, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 
 ## Huấn luyện E8_64c_ck3_q8
 
-> Ghi bởi `python model/train.py --qat --wbits 8 --from E8_64c_ck3` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, single; 12 epoch, lr 0.0002, 14.6 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --qat --wbits 8 --from E8_64c_ck3` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, single; 12 epoch, lr 0.0002, 14.6 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -1077,11 +1077,11 @@ Chọn **T = 1.455, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 | Đúng val trước QAT (làm tròn thẳng) | 0.704 |
 | Đúng val tốt nhất | **0.708** ở epoch 8 |
 
-Đồ thị: `model/figures/train_E8_64c_ck3_q8.png`. Tiếp theo: `python model/quantize.py --run E8_64c_ck3_q8`.
+Đồ thị: `figures/huan_luyen/train_E8_64c_ck3_q8.png`. Tiếp theo: `python model/luong_tu/quantize.py --run E8_64c_ck3_q8`.
 
 ## Lượng tử hóa E8_64c_ck3_q8
 
-> Ghi bởi `python model/quantize.py --run E8_64c_ck3_q8` – QAT.
+> Ghi bởi `python model/luong_tu/quantize.py --run E8_64c_ck3_q8` – QAT.
 
 | Tầng | Trọng số | f_in | fw | f_out | shift | Khoảng trọng số |
 |---|---|---|---|---|---|---|
@@ -1096,7 +1096,7 @@ Chọn **T = 1.455, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 
 ## Huấn luyện E8_64c_ck3_w4f8
 
-> Ghi bởi `python model/train.py --qat --wbits 4 --first-last 8 --from E8_64c_ck3` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, single; 12 epoch, lr 0.0002, 14.8 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --qat --wbits 4 --first-last 8 --from E8_64c_ck3` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, single; 12 epoch, lr 0.0002, 14.8 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -1107,11 +1107,11 @@ Chọn **T = 1.455, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 | Đúng val trước QAT (làm tròn thẳng) | 0.662 |
 | Đúng val tốt nhất | **0.697** ở epoch 10 |
 
-Đồ thị: `model/figures/train_E8_64c_ck3_w4f8.png`. Tiếp theo: `python model/quantize.py --run E8_64c_ck3_w4f8`.
+Đồ thị: `figures/huan_luyen/train_E8_64c_ck3_w4f8.png`. Tiếp theo: `python model/luong_tu/quantize.py --run E8_64c_ck3_w4f8`.
 
 ## Lượng tử hóa E8_64c_ck3_w4f8
 
-> Ghi bởi `python model/quantize.py --run E8_64c_ck3_w4f8` – QAT.
+> Ghi bởi `python model/luong_tu/quantize.py --run E8_64c_ck3_w4f8` – QAT.
 
 | Tầng | Trọng số | f_in | fw | f_out | shift | Khoảng trọng số |
 |---|---|---|---|---|---|---|
@@ -1126,37 +1126,37 @@ Chọn **T = 1.455, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 
 ## Chọn ngưỡng E8_64c_ck3
 
-> Ghi bởi `python model/chon_nguong.py --run E8_64c_ck3 --target 0.01` – mô hình golden số nguyên, tập val.
+> Ghi bởi `python model/danh_gia/chon_nguong.py --run E8_64c_ck3 --target 0.01` – mô hình golden số nguyên, tập val.
 
 Chọn **T = 1.402, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền). Trên val: đọc sai 0.008, đọc được 0.252, chưa rõ 0.003, thời gian TB 1.08 s, đọc nhầm trên nền 0.
 
-Đường risk–coverage: `model/figures/risk_coverage_E8_64c_ck3.png`; ngưỡng: `model/export_E8_64c_ck3/nguong.json`.
+Đường risk–coverage: `figures/rui_ro/risk_coverage_E8_64c_ck3.png`; ngưỡng: `model/exports/export_E8_64c_ck3/nguong.json`.
 
 ## Chọn ngưỡng E8_64c_ck3_q8
 
-> Ghi bởi `python model/chon_nguong.py --run E8_64c_ck3_q8 --target 0.01` – mô hình golden số nguyên, tập val.
+> Ghi bởi `python model/danh_gia/chon_nguong.py --run E8_64c_ck3_q8 --target 0.01` – mô hình golden số nguyên, tập val.
 
 Chọn **T = 1.451, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền). Trên val: đọc sai 0.009, đọc được 0.251, chưa rõ 0.003, thời gian TB 1.10 s, đọc nhầm trên nền 0.
 
-Đường risk–coverage: `model/figures/risk_coverage_E8_64c_ck3_q8.png`; ngưỡng: `model/export_E8_64c_ck3_q8/nguong.json`.
+Đường risk–coverage: `figures/rui_ro/risk_coverage_E8_64c_ck3_q8.png`; ngưỡng: `model/exports/export_E8_64c_ck3_q8/nguong.json`.
 
 ## Chọn ngưỡng E8_64c_ck3_w4f8
 
-> Ghi bởi `python model/chon_nguong.py --run E8_64c_ck3_w4f8 --target 0.01` – mô hình golden số nguyên, tập val.
+> Ghi bởi `python model/danh_gia/chon_nguong.py --run E8_64c_ck3_w4f8 --target 0.01` – mô hình golden số nguyên, tập val.
 
 Chọn **T = 1.615, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền). Trên val: đọc sai 0.007, đọc được 0.226, chưa rõ 0.003, thời gian TB 1.25 s, đọc nhầm trên nền 0.
 
-Đường risk–coverage: `model/figures/risk_coverage_E8_64c_ck3_w4f8.png`; ngưỡng: `model/export_E8_64c_ck3_w4f8/nguong.json`.
+Đường risk–coverage: `figures/rui_ro/risk_coverage_E8_64c_ck3_w4f8.png`; ngưỡng: `model/exports/export_E8_64c_ck3_w4f8/nguong.json`.
 
 ## Bộ tìm tờ L8_96g_tq
 
-> Ghi bởi `python model/finder.py train` – 30 epoch, 22.3 phút, seed 2027. Dữ liệu: multi/monhauvd (train/val) + composite.
+> Ghi bởi `python model/che_do_2/finder.py train` – 30 epoch, 22.3 phút, seed 2027. Dữ liệu: multi/monhauvd (train/val) + composite.
 
-F1 tâm tờ tốt nhất trên val: **0.663**. Tiếp theo: `python model/finder.py eval --run L8_96g_tq`.
+F1 tâm tờ tốt nhất trên val: **0.663**. Tiếp theo: `python model/che_do_2/finder.py eval --run L8_96g_tq`.
 
 ## Huấn luyện M16_64c_cat
 
-> Ghi bởi `python model/train.py --arch M16 --img 64 --tag cat` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, cat/single; 40 epoch, lr 0.002, 218.5 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --arch M16 --img 64 --tag cat` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, cat/single; 40 epoch, lr 0.002, 218.5 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -1165,11 +1165,11 @@ F1 tâm tờ tốt nhất trên val: **0.663**. Tiếp theo: `python model/finde
 | MAC mỗi lần nhìn | 13,576,192 |
 | Đúng val tốt nhất | **0.882** ở epoch 37 |
 
-Đồ thị: `model/figures/train_M16_64c_cat.png`. Tiếp theo: `python model/quantize.py --run M16_64c_cat`.
+Đồ thị: `figures/huan_luyen/train_M16_64c_cat.png`. Tiếp theo: `python model/luong_tu/quantize.py --run M16_64c_cat`.
 
 ## Huấn luyện M16_64c_cat_s2
 
-> Ghi bởi `python model/train.py --arch M16 --img 64 --tag cat_s2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, cat/single; 40 epoch, lr 0.002, 63.2 phút; seed 2028.
+> Ghi bởi `python model/huan_luyen/train.py --arch M16 --img 64 --tag cat_s2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, cat/single; 40 epoch, lr 0.002, 63.2 phút; seed 2028.
 
 | Mục | Giá trị |
 |---|---|
@@ -1178,11 +1178,11 @@ F1 tâm tờ tốt nhất trên val: **0.663**. Tiếp theo: `python model/finde
 | MAC mỗi lần nhìn | 13,576,192 |
 | Đúng val tốt nhất | **0.876** ở epoch 36 |
 
-Đồ thị: `model/figures/train_M16_64c_cat_s2.png`. Tiếp theo: `python model/quantize.py --run M16_64c_cat_s2`.
+Đồ thị: `figures/huan_luyen/train_M16_64c_cat_s2.png`. Tiếp theo: `python model/luong_tu/quantize.py --run M16_64c_cat_s2`.
 
 ## Lượng tử hóa M16_64c_cat
 
-> Ghi bởi `python model/quantize.py --run M16_64c_cat --wbits 8` – PTQ int8.
+> Ghi bởi `python model/luong_tu/quantize.py --run M16_64c_cat --wbits 8` – PTQ int8.
 
 | Tầng | Trọng số | f_in | fw | f_out | shift | Khoảng trọng số |
 |---|---|---|---|---|---|---|
@@ -1196,7 +1196,7 @@ F1 tâm tờ tốt nhất trên val: **0.663**. Tiếp theo: `python model/finde
 
 ## Huấn luyện M16_64c_cat_q8
 
-> Ghi bởi `python model/train.py --qat --wbits 8 --from M16_64c_cat` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, cat/single; 12 epoch, lr 0.0002, 20.1 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --qat --wbits 8 --from M16_64c_cat` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, cat/single; 12 epoch, lr 0.0002, 20.1 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -1207,11 +1207,11 @@ F1 tâm tờ tốt nhất trên val: **0.663**. Tiếp theo: `python model/finde
 | Đúng val trước QAT (làm tròn thẳng) | 0.877 |
 | Đúng val tốt nhất | **0.882** ở epoch 8 |
 
-Đồ thị: `model/figures/train_M16_64c_cat_q8.png`. Tiếp theo: `python model/quantize.py --run M16_64c_cat_q8`.
+Đồ thị: `figures/huan_luyen/train_M16_64c_cat_q8.png`. Tiếp theo: `python model/luong_tu/quantize.py --run M16_64c_cat_q8`.
 
 ## Lượng tử hóa M16_64c_cat_q8
 
-> Ghi bởi `python model/quantize.py --run M16_64c_cat_q8` – QAT.
+> Ghi bởi `python model/luong_tu/quantize.py --run M16_64c_cat_q8` – QAT.
 
 | Tầng | Trọng số | f_in | fw | f_out | shift | Khoảng trọng số |
 |---|---|---|---|---|---|---|
@@ -1225,7 +1225,7 @@ F1 tâm tờ tốt nhất trên val: **0.663**. Tiếp theo: `python model/finde
 
 ## Huấn luyện M16_64c_cat_w4f8
 
-> Ghi bởi `python model/train.py --qat --wbits 4 --first-last 8 --from M16_64c_cat` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, cat/single; 12 epoch, lr 0.0002, 20.7 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --qat --wbits 4 --first-last 8 --from M16_64c_cat` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, cat/single; 12 epoch, lr 0.0002, 20.7 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -1236,11 +1236,11 @@ F1 tâm tờ tốt nhất trên val: **0.663**. Tiếp theo: `python model/finde
 | Đúng val trước QAT (làm tròn thẳng) | 0.841 |
 | Đúng val tốt nhất | **0.874** ở epoch 12 |
 
-Đồ thị: `model/figures/train_M16_64c_cat_w4f8.png`. Tiếp theo: `python model/quantize.py --run M16_64c_cat_w4f8`.
+Đồ thị: `figures/huan_luyen/train_M16_64c_cat_w4f8.png`. Tiếp theo: `python model/luong_tu/quantize.py --run M16_64c_cat_w4f8`.
 
 ## Lượng tử hóa M16_64c_cat_w4f8
 
-> Ghi bởi `python model/quantize.py --run M16_64c_cat_w4f8` – QAT.
+> Ghi bởi `python model/luong_tu/quantize.py --run M16_64c_cat_w4f8` – QAT.
 
 | Tầng | Trọng số | f_in | fw | f_out | shift | Khoảng trọng số |
 |---|---|---|---|---|---|---|
@@ -1254,31 +1254,31 @@ F1 tâm tờ tốt nhất trên val: **0.663**. Tiếp theo: `python model/finde
 
 ## Chọn ngưỡng M16_64c_cat
 
-> Ghi bởi `python model/chon_nguong.py --run M16_64c_cat --target 0.01` – mô hình golden số nguyên, tập val.
+> Ghi bởi `python model/danh_gia/chon_nguong.py --run M16_64c_cat --target 0.01` – mô hình golden số nguyên, tập val.
 
 Chọn **T = 1.228, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền). Trên val: đọc sai 0.008, đọc được 0.362, chưa rõ 0.001, thời gian TB 0.80 s, đọc nhầm trên nền 0.
 
-Đường risk–coverage: `model/figures/risk_coverage_M16_64c_cat.png`; ngưỡng: `model/export_M16_64c_cat/nguong.json`.
+Đường risk–coverage: `figures/rui_ro/risk_coverage_M16_64c_cat.png`; ngưỡng: `model/exports/export_M16_64c_cat/nguong.json`.
 
 ## Chọn ngưỡng M16_64c_cat_q8
 
-> Ghi bởi `python model/chon_nguong.py --run M16_64c_cat_q8 --target 0.01` – mô hình golden số nguyên, tập val.
+> Ghi bởi `python model/danh_gia/chon_nguong.py --run M16_64c_cat_q8 --target 0.01` – mô hình golden số nguyên, tập val.
 
 Chọn **T = 0.916, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền). Trên val: đọc sai 0.010, đọc được 0.383, chưa rõ 0.000, thời gian TB 0.79 s, đọc nhầm trên nền 0.
 
-Đường risk–coverage: `model/figures/risk_coverage_M16_64c_cat_q8.png`; ngưỡng: `model/export_M16_64c_cat_q8/nguong.json`.
+Đường risk–coverage: `figures/rui_ro/risk_coverage_M16_64c_cat_q8.png`; ngưỡng: `model/exports/export_M16_64c_cat_q8/nguong.json`.
 
 ## Chọn ngưỡng M16_64c_cat_w4f8
 
-> Ghi bởi `python model/chon_nguong.py --run M16_64c_cat_w4f8 --target 0.01` – mô hình golden số nguyên, tập val.
+> Ghi bởi `python model/danh_gia/chon_nguong.py --run M16_64c_cat_w4f8 --target 0.01` – mô hình golden số nguyên, tập val.
 
 Chọn **T = 1.000, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền). Trên val: đọc sai 0.009, đọc được 0.373, chưa rõ 0.000, thời gian TB 0.80 s, đọc nhầm trên nền 0.
 
-Đường risk–coverage: `model/figures/risk_coverage_M16_64c_cat_w4f8.png`; ngưỡng: `model/export_M16_64c_cat_w4f8/nguong.json`.
+Đường risk–coverage: `figures/rui_ro/risk_coverage_M16_64c_cat_w4f8.png`; ngưỡng: `model/exports/export_M16_64c_cat_w4f8/nguong.json`.
 
 ## Chung kết D4
 
-> Ghi bởi `python model/chung_ket.py --only M16_64c,E8_64c` (40 epoch, 2 seed) lúc 2026-12-14 20:19. Mọi số là **golden số nguyên** (= kết quả FPGA). Ngưỡng chọn trên val (`chon_nguong.py`); rủi ro/độ phủ là MỘT lần nhìn trên test ở ngưỡng T đó.
+> Ghi bởi `python model/huan_luyen/chung_ket.py --only M16_64c,E8_64c` (40 epoch, 2 seed) lúc 2026-12-14 20:19. Mọi số là **golden số nguyên** (= kết quả FPGA). Ngưỡng chọn trên val (`chon_nguong.py`); rủi ro/độ phủ là MỘT lần nhìn trên test ở ngưỡng T đó.
 
 | Biến thể | Dữ liệu | Tầng | Bản số nguyên | Trọng số KB | Triệu MAC | Đúng val % | **Đúng test %** | Rủi ro % | Độ phủ % | Ngưỡng T, K/N | Đọc sai sau bỏ phiếu % (val) | Đọc được % (val) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -1304,7 +1304,7 @@ Chọn **T = 1.000, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 
 ## Huấn luyện E8_64c_cat
 
-> Ghi bởi `python model/train.py --arch E8 --img 64 --tag cat` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, cat/single; 40 epoch, lr 0.002, 39.0 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --arch E8 --img 64 --tag cat` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, cat/single; 40 epoch, lr 0.002, 39.0 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -1313,11 +1313,11 @@ Chọn **T = 1.000, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 | MAC mỗi lần nhìn | 5,023,744 |
 | Đúng val tốt nhất | **0.811** ở epoch 39 |
 
-Đồ thị: `model/figures/train_E8_64c_cat.png`. Tiếp theo: `python model/quantize.py --run E8_64c_cat`.
+Đồ thị: `figures/huan_luyen/train_E8_64c_cat.png`. Tiếp theo: `python model/luong_tu/quantize.py --run E8_64c_cat`.
 
 ## Huấn luyện E8_64c_cat_s2
 
-> Ghi bởi `python model/train.py --arch E8 --img 64 --tag cat_s2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, cat/single; 40 epoch, lr 0.002, 38.9 phút; seed 2028.
+> Ghi bởi `python model/huan_luyen/train.py --arch E8 --img 64 --tag cat_s2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, cat/single; 40 epoch, lr 0.002, 38.9 phút; seed 2028.
 
 | Mục | Giá trị |
 |---|---|
@@ -1326,11 +1326,11 @@ Chọn **T = 1.000, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 | MAC mỗi lần nhìn | 5,023,744 |
 | Đúng val tốt nhất | **0.818** ở epoch 36 |
 
-Đồ thị: `model/figures/train_E8_64c_cat_s2.png`. Tiếp theo: `python model/quantize.py --run E8_64c_cat_s2`.
+Đồ thị: `figures/huan_luyen/train_E8_64c_cat_s2.png`. Tiếp theo: `python model/luong_tu/quantize.py --run E8_64c_cat_s2`.
 
 ## Lượng tử hóa E8_64c_cat_s2
 
-> Ghi bởi `python model/quantize.py --run E8_64c_cat_s2 --wbits 8` – PTQ int8.
+> Ghi bởi `python model/luong_tu/quantize.py --run E8_64c_cat_s2 --wbits 8` – PTQ int8.
 
 | Tầng | Trọng số | f_in | fw | f_out | shift | Khoảng trọng số |
 |---|---|---|---|---|---|---|
@@ -1345,7 +1345,7 @@ Chọn **T = 1.000, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 
 ## Huấn luyện E8_64c_cat_s2_q8
 
-> Ghi bởi `python model/train.py --qat --wbits 8 --from E8_64c_cat_s2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, cat/single; 12 epoch, lr 0.0002, 13.6 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --qat --wbits 8 --from E8_64c_cat_s2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, cat/single; 12 epoch, lr 0.0002, 13.6 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -1356,11 +1356,11 @@ Chọn **T = 1.000, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 | Đúng val trước QAT (làm tròn thẳng) | 0.830 |
 | Đúng val tốt nhất | **0.824** ở epoch 9 |
 
-Đồ thị: `model/figures/train_E8_64c_cat_s2_q8.png`. Tiếp theo: `python model/quantize.py --run E8_64c_cat_s2_q8`.
+Đồ thị: `figures/huan_luyen/train_E8_64c_cat_s2_q8.png`. Tiếp theo: `python model/luong_tu/quantize.py --run E8_64c_cat_s2_q8`.
 
 ## Lượng tử hóa E8_64c_cat_s2_q8
 
-> Ghi bởi `python model/quantize.py --run E8_64c_cat_s2_q8` – QAT.
+> Ghi bởi `python model/luong_tu/quantize.py --run E8_64c_cat_s2_q8` – QAT.
 
 | Tầng | Trọng số | f_in | fw | f_out | shift | Khoảng trọng số |
 |---|---|---|---|---|---|---|
@@ -1375,7 +1375,7 @@ Chọn **T = 1.000, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 
 ## Huấn luyện E8_64c_cat_s2_w4f8
 
-> Ghi bởi `python model/train.py --qat --wbits 4 --first-last 8 --from E8_64c_cat_s2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, cat/single; 12 epoch, lr 0.0002, 13.3 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --qat --wbits 4 --first-last 8 --from E8_64c_cat_s2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, cat/single; 12 epoch, lr 0.0002, 13.3 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -1386,11 +1386,11 @@ Chọn **T = 1.000, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 | Đúng val trước QAT (làm tròn thẳng) | 0.558 |
 | Đúng val tốt nhất | **0.804** ở epoch 9 |
 
-Đồ thị: `model/figures/train_E8_64c_cat_s2_w4f8.png`. Tiếp theo: `python model/quantize.py --run E8_64c_cat_s2_w4f8`.
+Đồ thị: `figures/huan_luyen/train_E8_64c_cat_s2_w4f8.png`. Tiếp theo: `python model/luong_tu/quantize.py --run E8_64c_cat_s2_w4f8`.
 
 ## Lượng tử hóa E8_64c_cat_s2_w4f8
 
-> Ghi bởi `python model/quantize.py --run E8_64c_cat_s2_w4f8` – QAT.
+> Ghi bởi `python model/luong_tu/quantize.py --run E8_64c_cat_s2_w4f8` – QAT.
 
 | Tầng | Trọng số | f_in | fw | f_out | shift | Khoảng trọng số |
 |---|---|---|---|---|---|---|
@@ -1405,31 +1405,31 @@ Chọn **T = 1.000, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 
 ## Chọn ngưỡng E8_64c_cat_s2
 
-> Ghi bởi `python model/chon_nguong.py --run E8_64c_cat_s2 --target 0.01` – mô hình golden số nguyên, tập val.
+> Ghi bởi `python model/danh_gia/chon_nguong.py --run E8_64c_cat_s2 --target 0.01` – mô hình golden số nguyên, tập val.
 
 Chọn **T = 1.140, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền). Trên val: đọc sai 0.009, đọc được 0.274, chưa rõ 0.001, thời gian TB 0.86 s, đọc nhầm trên nền 0.
 
-Đường risk–coverage: `model/figures/risk_coverage_E8_64c_cat_s2.png`; ngưỡng: `model/export_E8_64c_cat_s2/nguong.json`.
+Đường risk–coverage: `figures/rui_ro/risk_coverage_E8_64c_cat_s2.png`; ngưỡng: `model/exports/export_E8_64c_cat_s2/nguong.json`.
 
 ## Chọn ngưỡng E8_64c_cat_s2_q8
 
-> Ghi bởi `python model/chon_nguong.py --run E8_64c_cat_s2_q8 --target 0.01` – mô hình golden số nguyên, tập val.
+> Ghi bởi `python model/danh_gia/chon_nguong.py --run E8_64c_cat_s2_q8 --target 0.01` – mô hình golden số nguyên, tập val.
 
 Chọn **T = 1.200, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền). Trên val: đọc sai 0.009, đọc được 0.279, chưa rõ 0.001, thời gian TB 0.89 s, đọc nhầm trên nền 0.
 
-Đường risk–coverage: `model/figures/risk_coverage_E8_64c_cat_s2_q8.png`; ngưỡng: `model/export_E8_64c_cat_s2_q8/nguong.json`.
+Đường risk–coverage: `figures/rui_ro/risk_coverage_E8_64c_cat_s2_q8.png`; ngưỡng: `model/exports/export_E8_64c_cat_s2_q8/nguong.json`.
 
 ## Chọn ngưỡng E8_64c_cat_s2_w4f8
 
-> Ghi bởi `python model/chon_nguong.py --run E8_64c_cat_s2_w4f8 --target 0.01` – mô hình golden số nguyên, tập val.
+> Ghi bởi `python model/danh_gia/chon_nguong.py --run E8_64c_cat_s2_w4f8 --target 0.01` – mô hình golden số nguyên, tập val.
 
 Chọn **T = 1.287, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền). Trên val: đọc sai 0.008, đọc được 0.242, chưa rõ 0.001, thời gian TB 0.91 s, đọc nhầm trên nền 0.
 
-Đường risk–coverage: `model/figures/risk_coverage_E8_64c_cat_s2_w4f8.png`; ngưỡng: `model/export_E8_64c_cat_s2_w4f8/nguong.json`.
+Đường risk–coverage: `figures/rui_ro/risk_coverage_E8_64c_cat_s2_w4f8.png`; ngưỡng: `model/exports/export_E8_64c_cat_s2_w4f8/nguong.json`.
 
 ## Huấn luyện M16_64c_ck5
 
-> Ghi bởi `python model/train.py --arch M16 --img 64 --tag ck5` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, single, single_b04; 40 epoch, lr 0.002, 68.4 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --arch M16 --img 64 --tag ck5` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, single, single_b04; 40 epoch, lr 0.002, 68.4 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -1438,11 +1438,11 @@ Chọn **T = 1.287, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 | MAC mỗi lần nhìn | 13,576,192 |
 | Đúng val tốt nhất | **0.780** ở epoch 40 |
 
-Đồ thị: `model/figures/train_M16_64c_ck5.png`. Tiếp theo: `python model/quantize.py --run M16_64c_ck5`.
+Đồ thị: `figures/huan_luyen/train_M16_64c_ck5.png`. Tiếp theo: `python model/luong_tu/quantize.py --run M16_64c_ck5`.
 
 ## Huấn luyện M16_64c_ck5_s2
 
-> Ghi bởi `python model/train.py --arch M16 --img 64 --tag ck5_s2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, single, single_b04; 40 epoch, lr 0.002, 73.8 phút; seed 2028.
+> Ghi bởi `python model/huan_luyen/train.py --arch M16 --img 64 --tag ck5_s2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, single, single_b04; 40 epoch, lr 0.002, 73.8 phút; seed 2028.
 
 | Mục | Giá trị |
 |---|---|
@@ -1451,11 +1451,11 @@ Chọn **T = 1.287, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 | MAC mỗi lần nhìn | 13,576,192 |
 | Đúng val tốt nhất | **0.788** ở epoch 38 |
 
-Đồ thị: `model/figures/train_M16_64c_ck5_s2.png`. Tiếp theo: `python model/quantize.py --run M16_64c_ck5_s2`.
+Đồ thị: `figures/huan_luyen/train_M16_64c_ck5_s2.png`. Tiếp theo: `python model/luong_tu/quantize.py --run M16_64c_ck5_s2`.
 
 ## Lượng tử hóa M16_64c_ck5_s2
 
-> Ghi bởi `python model/quantize.py --run M16_64c_ck5_s2 --wbits 8` – PTQ int8.
+> Ghi bởi `python model/luong_tu/quantize.py --run M16_64c_ck5_s2 --wbits 8` – PTQ int8.
 
 | Tầng | Trọng số | f_in | fw | f_out | shift | Khoảng trọng số |
 |---|---|---|---|---|---|---|
@@ -1469,7 +1469,7 @@ Chọn **T = 1.287, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 
 ## Huấn luyện M16_64c_ck5_s2_q8
 
-> Ghi bởi `python model/train.py --qat --wbits 8 --from M16_64c_ck5_s2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, single, single_b04; 12 epoch, lr 0.0002, 25.1 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --qat --wbits 8 --from M16_64c_ck5_s2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, single, single_b04; 12 epoch, lr 0.0002, 25.1 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -1480,11 +1480,11 @@ Chọn **T = 1.287, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 | Đúng val trước QAT (làm tròn thẳng) | 0.770 |
 | Đúng val tốt nhất | **0.793** ở epoch 1 |
 
-Đồ thị: `model/figures/train_M16_64c_ck5_s2_q8.png`. Tiếp theo: `python model/quantize.py --run M16_64c_ck5_s2_q8`.
+Đồ thị: `figures/huan_luyen/train_M16_64c_ck5_s2_q8.png`. Tiếp theo: `python model/luong_tu/quantize.py --run M16_64c_ck5_s2_q8`.
 
 ## Lượng tử hóa M16_64c_ck5_s2_q8
 
-> Ghi bởi `python model/quantize.py --run M16_64c_ck5_s2_q8` – QAT.
+> Ghi bởi `python model/luong_tu/quantize.py --run M16_64c_ck5_s2_q8` – QAT.
 
 | Tầng | Trọng số | f_in | fw | f_out | shift | Khoảng trọng số |
 |---|---|---|---|---|---|---|
@@ -1498,7 +1498,7 @@ Chọn **T = 1.287, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 
 ## Huấn luyện M16_64c_ck5_s2_w4f8
 
-> Ghi bởi `python model/train.py --qat --wbits 4 --first-last 8 --from M16_64c_ck5_s2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, single, single_b04; 12 epoch, lr 0.0002, 25.4 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --qat --wbits 4 --first-last 8 --from M16_64c_ck5_s2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, single, single_b04; 12 epoch, lr 0.0002, 25.4 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -1509,11 +1509,11 @@ Chọn **T = 1.287, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 | Đúng val trước QAT (làm tròn thẳng) | 0.727 |
 | Đúng val tốt nhất | **0.781** ở epoch 10 |
 
-Đồ thị: `model/figures/train_M16_64c_ck5_s2_w4f8.png`. Tiếp theo: `python model/quantize.py --run M16_64c_ck5_s2_w4f8`.
+Đồ thị: `figures/huan_luyen/train_M16_64c_ck5_s2_w4f8.png`. Tiếp theo: `python model/luong_tu/quantize.py --run M16_64c_ck5_s2_w4f8`.
 
 ## Lượng tử hóa M16_64c_ck5_s2_w4f8
 
-> Ghi bởi `python model/quantize.py --run M16_64c_ck5_s2_w4f8` – QAT.
+> Ghi bởi `python model/luong_tu/quantize.py --run M16_64c_ck5_s2_w4f8` – QAT.
 
 | Tầng | Trọng số | f_in | fw | f_out | shift | Khoảng trọng số |
 |---|---|---|---|---|---|---|
@@ -1527,31 +1527,31 @@ Chọn **T = 1.287, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 
 ## Chọn ngưỡng M16_64c_ck5_s2
 
-> Ghi bởi `python model/chon_nguong.py --run M16_64c_ck5_s2 --target 0.01` – mô hình golden số nguyên, tập val.
+> Ghi bởi `python model/danh_gia/chon_nguong.py --run M16_64c_ck5_s2 --target 0.01` – mô hình golden số nguyên, tập val.
 
 Chọn **T = 1.497, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền). Trên val: đọc sai 0.009, đọc được 0.319, chưa rõ 0.001, thời gian TB 0.86 s, đọc nhầm trên nền 0.
 
-Đường risk–coverage: `model/figures/risk_coverage_M16_64c_ck5_s2.png`; ngưỡng: `model/export_M16_64c_ck5_s2/nguong.json`.
+Đường risk–coverage: `figures/rui_ro/risk_coverage_M16_64c_ck5_s2.png`; ngưỡng: `model/exports/export_M16_64c_ck5_s2/nguong.json`.
 
 ## Chọn ngưỡng M16_64c_ck5_s2_q8
 
-> Ghi bởi `python model/chon_nguong.py --run M16_64c_ck5_s2_q8 --target 0.01` – mô hình golden số nguyên, tập val.
+> Ghi bởi `python model/danh_gia/chon_nguong.py --run M16_64c_ck5_s2_q8 --target 0.01` – mô hình golden số nguyên, tập val.
 
 Chọn **T = 1.272, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền). Trên val: đọc sai 0.009, đọc được 0.342, chưa rõ 0.001, thời gian TB 0.82 s, đọc nhầm trên nền 0.
 
-Đường risk–coverage: `model/figures/risk_coverage_M16_64c_ck5_s2_q8.png`; ngưỡng: `model/export_M16_64c_ck5_s2_q8/nguong.json`.
+Đường risk–coverage: `figures/rui_ro/risk_coverage_M16_64c_ck5_s2_q8.png`; ngưỡng: `model/exports/export_M16_64c_ck5_s2_q8/nguong.json`.
 
 ## Chọn ngưỡng M16_64c_ck5_s2_w4f8
 
-> Ghi bởi `python model/chon_nguong.py --run M16_64c_ck5_s2_w4f8 --target 0.01` – mô hình golden số nguyên, tập val.
+> Ghi bởi `python model/danh_gia/chon_nguong.py --run M16_64c_ck5_s2_w4f8 --target 0.01` – mô hình golden số nguyên, tập val.
 
 Chọn **T = 1.485, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền). Trên val: đọc sai 0.007, đọc được 0.321, chưa rõ 0.001, thời gian TB 0.85 s, đọc nhầm trên nền 0.
 
-Đường risk–coverage: `model/figures/risk_coverage_M16_64c_ck5_s2_w4f8.png`; ngưỡng: `model/export_M16_64c_ck5_s2_w4f8/nguong.json`.
+Đường risk–coverage: `figures/rui_ro/risk_coverage_M16_64c_ck5_s2_w4f8.png`; ngưỡng: `model/exports/export_M16_64c_ck5_s2_w4f8/nguong.json`.
 
 ## Chung kết D5
 
-> Ghi bởi `python model/chung_ket.py --only M16_64c,E8_64c` (40 epoch, 2 seed) lúc 2026-12-19 20:33. Mọi số là **golden số nguyên** (= kết quả FPGA). Ngưỡng chọn trên val (`chon_nguong.py`); rủi ro/độ phủ là MỘT lần nhìn trên test ở ngưỡng T đó.
+> Ghi bởi `python model/huan_luyen/chung_ket.py --only M16_64c,E8_64c` (40 epoch, 2 seed) lúc 2026-12-19 20:33. Mọi số là **golden số nguyên** (= kết quả FPGA). Ngưỡng chọn trên val (`chon_nguong.py`); rủi ro/độ phủ là MỘT lần nhìn trên test ở ngưỡng T đó.
 
 | Biến thể | Dữ liệu | Tầng | Bản số nguyên | Trọng số KB | Triệu MAC | Đúng val % | **Đúng test %** | Rủi ro % | Độ phủ % | Ngưỡng T, K/N | Đọc sai sau bỏ phiếu % (val) | Đọc được % (val) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -1577,7 +1577,7 @@ Chọn **T = 1.485, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 
 ## Huấn luyện E8_64c_ck5
 
-> Ghi bởi `python model/train.py --arch E8 --img 64 --tag ck5` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, single, single_b04; 40 epoch, lr 0.002, 45.6 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --arch E8 --img 64 --tag ck5` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, single, single_b04; 40 epoch, lr 0.002, 45.6 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -1586,11 +1586,11 @@ Chọn **T = 1.485, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 | MAC mỗi lần nhìn | 5,023,744 |
 | Đúng val tốt nhất | **0.726** ở epoch 36 |
 
-Đồ thị: `model/figures/train_E8_64c_ck5.png`. Tiếp theo: `python model/quantize.py --run E8_64c_ck5`.
+Đồ thị: `figures/huan_luyen/train_E8_64c_ck5.png`. Tiếp theo: `python model/luong_tu/quantize.py --run E8_64c_ck5`.
 
 ## Huấn luyện E8_64c_ck5_s2
 
-> Ghi bởi `python model/train.py --arch E8 --img 64 --tag ck5_s2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, single, single_b04; 40 epoch, lr 0.002, 46.9 phút; seed 2028.
+> Ghi bởi `python model/huan_luyen/train.py --arch E8 --img 64 --tag ck5_s2` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, single, single_b04; 40 epoch, lr 0.002, 46.9 phút; seed 2028.
 
 | Mục | Giá trị |
 |---|---|
@@ -1599,11 +1599,11 @@ Chọn **T = 1.485, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 | MAC mỗi lần nhìn | 5,023,744 |
 | Đúng val tốt nhất | **0.699** ở epoch 40 |
 
-Đồ thị: `model/figures/train_E8_64c_ck5_s2.png`. Tiếp theo: `python model/quantize.py --run E8_64c_ck5_s2`.
+Đồ thị: `figures/huan_luyen/train_E8_64c_ck5_s2.png`. Tiếp theo: `python model/luong_tu/quantize.py --run E8_64c_ck5_s2`.
 
 ## Lượng tử hóa E8_64c_ck5
 
-> Ghi bởi `python model/quantize.py --run E8_64c_ck5 --wbits 8` – PTQ int8.
+> Ghi bởi `python model/luong_tu/quantize.py --run E8_64c_ck5 --wbits 8` – PTQ int8.
 
 | Tầng | Trọng số | f_in | fw | f_out | shift | Khoảng trọng số |
 |---|---|---|---|---|---|---|
@@ -1618,7 +1618,7 @@ Chọn **T = 1.485, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 
 ## Huấn luyện E8_64c_ck5_q8
 
-> Ghi bởi `python model/train.py --qat --wbits 8 --from E8_64c_ck5` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, single, single_b04; 12 epoch, lr 0.0002, 15.6 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --qat --wbits 8 --from E8_64c_ck5` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, single, single_b04; 12 epoch, lr 0.0002, 15.6 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -1629,11 +1629,11 @@ Chọn **T = 1.485, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 | Đúng val trước QAT (làm tròn thẳng) | 0.710 |
 | Đúng val tốt nhất | **0.728** ở epoch 10 |
 
-Đồ thị: `model/figures/train_E8_64c_ck5_q8.png`. Tiếp theo: `python model/quantize.py --run E8_64c_ck5_q8`.
+Đồ thị: `figures/huan_luyen/train_E8_64c_ck5_q8.png`. Tiếp theo: `python model/luong_tu/quantize.py --run E8_64c_ck5_q8`.
 
 ## Lượng tử hóa E8_64c_ck5_q8
 
-> Ghi bởi `python model/quantize.py --run E8_64c_ck5_q8` – QAT.
+> Ghi bởi `python model/luong_tu/quantize.py --run E8_64c_ck5_q8` – QAT.
 
 | Tầng | Trọng số | f_in | fw | f_out | shift | Khoảng trọng số |
 |---|---|---|---|---|---|---|
@@ -1648,7 +1648,7 @@ Chọn **T = 1.485, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 
 ## Huấn luyện E8_64c_ck5_w4f8
 
-> Ghi bởi `python model/train.py --qat --wbits 4 --first-last 8 --from E8_64c_ck5` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, single, single_b04; 12 epoch, lr 0.0002, 15.3 phút; seed 2027.
+> Ghi bởi `python model/huan_luyen/train.py --qat --wbits 4 --first-last 8 --from E8_64c_ck5` – nguồn pub_anh10010, pub_blindtrix, pub_hoang1910, pub_monhauvd, pub_trongdat102, single, single_b04; 12 epoch, lr 0.0002, 15.3 phút; seed 2027.
 
 | Mục | Giá trị |
 |---|---|
@@ -1659,11 +1659,11 @@ Chọn **T = 1.485, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 | Đúng val trước QAT (làm tròn thẳng) | 0.440 |
 | Đúng val tốt nhất | **0.706** ở epoch 11 |
 
-Đồ thị: `model/figures/train_E8_64c_ck5_w4f8.png`. Tiếp theo: `python model/quantize.py --run E8_64c_ck5_w4f8`.
+Đồ thị: `figures/huan_luyen/train_E8_64c_ck5_w4f8.png`. Tiếp theo: `python model/luong_tu/quantize.py --run E8_64c_ck5_w4f8`.
 
 ## Lượng tử hóa E8_64c_ck5_w4f8
 
-> Ghi bởi `python model/quantize.py --run E8_64c_ck5_w4f8` – QAT.
+> Ghi bởi `python model/luong_tu/quantize.py --run E8_64c_ck5_w4f8` – QAT.
 
 | Tầng | Trọng số | f_in | fw | f_out | shift | Khoảng trọng số |
 |---|---|---|---|---|---|---|
@@ -1678,24 +1678,24 @@ Chọn **T = 1.485, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và khôn
 
 ## Chọn ngưỡng E8_64c_ck5
 
-> Ghi bởi `python model/chon_nguong.py --run E8_64c_ck5 --target 0.01` – mô hình golden số nguyên, tập val.
+> Ghi bởi `python model/danh_gia/chon_nguong.py --run E8_64c_ck5 --target 0.01` – mô hình golden số nguyên, tập val.
 
 Chọn **T = 1.410, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền). Trên val: đọc sai 0.007, đọc được 0.240, chưa rõ 0.001, thời gian TB 0.96 s, đọc nhầm trên nền 0.
 
-Đường risk–coverage: `model/figures/risk_coverage_E8_64c_ck5.png`; ngưỡng: `model/export_E8_64c_ck5/nguong.json`.
+Đường risk–coverage: `figures/rui_ro/risk_coverage_E8_64c_ck5.png`; ngưỡng: `model/exports/export_E8_64c_ck5/nguong.json`.
 
 ## Chọn ngưỡng E8_64c_ck5_q8
 
-> Ghi bởi `python model/chon_nguong.py --run E8_64c_ck5_q8 --target 0.01` – mô hình golden số nguyên, tập val.
+> Ghi bởi `python model/danh_gia/chon_nguong.py --run E8_64c_ck5_q8 --target 0.01` – mô hình golden số nguyên, tập val.
 
 Chọn **T = 1.440, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền). Trên val: đọc sai 0.008, đọc được 0.243, chưa rõ 0.001, thời gian TB 0.96 s, đọc nhầm trên nền 0.
 
-Đường risk–coverage: `model/figures/risk_coverage_E8_64c_ck5_q8.png`; ngưỡng: `model/export_E8_64c_ck5_q8/nguong.json`.
+Đường risk–coverage: `figures/rui_ro/risk_coverage_E8_64c_ck5_q8.png`; ngưỡng: `model/exports/export_E8_64c_ck5_q8/nguong.json`.
 
 ## Chọn ngưỡng E8_64c_ck5_w4f8
 
-> Ghi bởi `python model/chon_nguong.py --run E8_64c_ck5_w4f8 --target 0.01` – mô hình golden số nguyên, tập val.
+> Ghi bởi `python model/danh_gia/chon_nguong.py --run E8_64c_ck5_w4f8 --target 0.01` – mô hình golden số nguyên, tập val.
 
 Chọn **T = 1.544, K/N = 3/5** (đạt mục tiêu đọc sai <= 0.01 và không đọc nhầm trên nền). Trên val: đọc sai 0.008, đọc được 0.224, chưa rõ 0.004, thời gian TB 1.12 s, đọc nhầm trên nền 0.
 
-Đường risk–coverage: `model/figures/risk_coverage_E8_64c_ck5_w4f8.png`; ngưỡng: `model/export_E8_64c_ck5_w4f8/nguong.json`.
+Đường risk–coverage: `figures/rui_ro/risk_coverage_E8_64c_ck5_w4f8.png`; ngưỡng: `model/exports/export_E8_64c_ck5_w4f8/nguong.json`.

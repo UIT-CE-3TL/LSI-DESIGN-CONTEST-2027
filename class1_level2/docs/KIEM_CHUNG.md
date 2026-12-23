@@ -8,9 +8,9 @@ Bảng so sánh tự sinh: [`docs/so_sanh_5_mo_hinh.md`](so_sanh_5_mo_hinh.md).
 
 ## 5 mô hình
 
-| Mã | Vai trò | Lượt chạy cuối (thư mục `model/export*`) | Số AI ghi trước khi kiểm chứng | **Kết quả trên laptop (25–26/11)** |
+| Mã | Vai trò | Lượt chạy cuối (thư mục `model/exports/export*`) | Số AI ghi trước khi kiểm chứng | **Kết quả trên laptop (25–26/11)** |
 |---|---|---|---|---|
-| `B` | Cơ bản (~80%) | `B_16_32_64` (`model/export/`) | 80,00% | ✅ **80,00%** |
+| `B` | Cơ bản (~80%) | `B_16_32_64` (`model/exports/export/`) | 80,00% | ✅ **80,00%** |
 | `B3c` | Nhanh | `B3c_c4x4_128+cinic_ft` | 87,20% | ✅ **87,60%** |
 | `E` | Chính xác cao + mạng thầy | `E_opt_cnn+cinic_ft` | 90,60% | ✅ **90,65%** |
 | `E2` | Cân bằng | `E2_lite+cinic60_kdft` | 90,30% | ✅ **89,60%** |
@@ -143,7 +143,7 @@ Sau **mỗi mô hình** chạy xong:
 |---|---|
 | `model/results.md` | Dòng của từng lượt huấn luyện, mục "Đánh giá chi tiết" và "Lượng tử hoá" của mô hình đó |
 | `model/figures/` | Đường học `train_*.png`, ma trận nhầm lẫn, ảnh đoán sai, hình so sánh `so_sanh_5_mo_hinh.png` |
-| `model/export/` (B) hoặc `model/export_<lượt chạy>/` | `qparams`, file `.mem` trọng số, 20 vector kiểm thử, README cho RTL |
+| `model/exports/export/` (B) hoặc `model/exports/export_<lượt chạy>/` | `qparams`, file `.mem` trọng số, 20 vector kiểm thử, README cho RTL |
 | `docs/so_sanh_5_mo_hinh.md` | Bảng so sánh 5 mô hình, cột trạng thái chuyển thành **✅ Đã kiểm chứng trên máy `<tên máy>` (ngày)** |
 | `model/kiem_chung_log.json` | Trạng thái và bước đã xong của từng mô hình |
 | GitHub | Tự `git commit` + `git push` (thêm `--khong-push` nếu chỉ muốn lưu trên máy) |

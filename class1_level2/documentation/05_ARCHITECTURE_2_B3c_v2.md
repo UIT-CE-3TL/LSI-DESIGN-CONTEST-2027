@@ -6,7 +6,7 @@ File này giải thích **toàn bộ** mô hình B3c: vì sao có kiến trúc n
 nguyên cho FPGA thế nào, và kết quả. **Mỗi con số đều có: công thức → thay số → kết quả → nguồn.** Đọc theo thứ tự từ trên xuống.
 
 **Phiên bản:** nhánh `main`, commit `0e3a0d9` (28/11/2026). Tham số số nguyên lấy từ
-`model/export_B3c_c4x4_128+cinic_ft/qparams.json` / `qparams.npz` – sinh trên laptop `LAPTOP-2RM30BH4` của nhóm.
+`model/exports/export_B3c_c4x4_128+cinic_ft/qparams.json` / `qparams.npz` – sinh trên laptop `LAPTOP-2RM30BH4` của nhóm.
 
 **Ký hiệu nguồn số liệu** (dùng trong cả file):
 
@@ -585,7 +585,7 @@ Lượt 2 tăng thêm 87,67 − 86,65 = **+1,02 điểm**.
 ## 7. Từ số thực sang số nguyên (lượng tử hoá)
 
 Sau huấn luyện, mọi trọng số là số thực (float). FPGA tính số thực rất chậm và tốn chỗ, nhưng tính **số nguyên nhỏ** rất nhanh.
-Phần này đổi toàn bộ mạng sang số nguyên. Code: `model/quantize.py`; kết quả lưu ở `model/export_B3c_c4x4_128+cinic_ft/`.
+Phần này đổi toàn bộ mạng sang số nguyên. Code: `model/quantize.py`; kết quả lưu ở `model/exports/export_B3c_c4x4_128+cinic_ft/`.
 
 ### 7.1. Quy tắc duy nhất: nhân với 2^f rồi làm tròn
 
@@ -853,7 +853,7 @@ f_acc − f_out ─────────────────────�
 
 Phần này đi theo **đúng phép tính của FPGA** (`model/golden_int.py`) trên **ảnh test số 0** (nhãn thật: **cat**). Mọi số 📐 lấy từ
 `qparams.npz` + ảnh trong `data/cifar4.npz`, và **khớp từng giá trị** với vector kiểm thử đã commit
-`model/export_B3c_c4x4_128+cinic_ft/testvec/img00_*.mem` (testbench RTL sau này phải ra đúng các số này).
+`model/exports/export_B3c_c4x4_128+cinic_ft/testvec/img00_*.mem` (testbench RTL sau này phải ra đúng các số này).
 
 Ta không tính cả 4 triệu phép nhân, mà đi theo **một đường nối liền** từ vài pixel tới logit cuối:
 
@@ -1228,7 +1228,7 @@ ví dụ 🧮 SPI 10 MHz: 3.072 × 8 bit ÷ 10⁷ bit/s = 2,46 ms – cùng cỡ
 
 ### 9.5. File tham số cho RTL 📐
 
-`model/export_B3c_c4x4_128+cinic_ft/weights/` (sinh bởi `export.py`) – mỗi dòng một số, hex dạng **bù 2**:
+`model/exports/export_B3c_c4x4_128+cinic_ft/weights/` (sinh bởi `export.py`) – mỗi dòng một số, hex dạng **bù 2**:
 
 | File | Số dòng | Độ rộng | Thứ tự | Dòng đầu |
 |---|---|---|---|---|
@@ -1448,7 +1448,7 @@ và B giảm nhiều hơn (0,81) → **không có dấu hiệu CINIC làm phồn
 | Siêu tham số `opt` | `model/config.py` dòng 42–50; `model/train.py` dòng 167–189 |
 | Tăng cường dữ liệu | `model/data.py` dòng 40–89 |
 | Val / test, thời gian huấn luyện | `model/results.md`, bảng "So sánh kiến trúc (float)" |
-| Thang, shift, a_max, w_range, b_range | `model/export_B3c_c4x4_128+cinic_ft/qparams.json` |
+| Thang, shift, a_max, w_range, b_range | `model/exports/export_B3c_c4x4_128+cinic_ft/qparams.json` |
 | Trọng số / bias số nguyên | `qparams.npz`, `weights/*.mem` |
 | Phép tính số nguyên | `model/golden_int.py` dòng 43–84 |
 | Hành trình ảnh số 0 | `testvec/img00_*.mem` |

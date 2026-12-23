@@ -10,8 +10,8 @@ Các bước:
   5. Kiểm tra: accuracy số nguyên (golden_int.py) và so khớp từng bit với một cách tính thứ hai bằng PyTorch.
 
 Kết quả:
-  model/export/qparams.npz    tham số số nguyên (golden_int.py và export.py đọc file này)
-  model/export/qparams.json   bản dễ đọc (frac bits, shift, khoảng giá trị)
+  model/exports/export/qparams.npz    tham số số nguyên (golden_int.py và export.py đọc file này)
+  model/exports/export/qparams.json   bản dễ đọc (frac bits, shift, khoảng giá trị)
   model/results.md            mục "Lượng tử hoá"
 """
 
@@ -168,7 +168,7 @@ def main():
                     help="số bit trọng số của tầng conv1 (mặc định: 16 nếu tên có +cinic, còn lại 8)")
     args = ap.parse_args()
     arch = args.arch
-    out_dir = config.export_dir_for(arch)        # A–D: model/export/ ; kiến trúc mới: model/export_<arch>/
+    out_dir = config.export_dir_for(arch)        # A–D: model/exports/export/ ; kiến trúc mới: model/exports/export_<arch>/
 
     model = evaluate.load_model(arch)
     x_tr, _, x_te, y_te = data.load_arrays()

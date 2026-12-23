@@ -2,7 +2,7 @@
 
 ← [04_HUAN_LUYEN.md](04_HUAN_LUYEN.md) · [Mục lục](README.md) · [06_LUONG_TU_HOA_PHAN_CUNG.md](06_LUONG_TU_HOA_PHAN_CUNG.md) →
 
-Code: `model/bo_phieu.py` (Pi và `evaluate.py` dùng chung file này). Lý do: `../docs/TONG_QUAN.md` mục 6.
+Code: `model/chung/bo_phieu.py` (Pi và `evaluate.py` dùng chung file này). Lý do: `../docs/thiet_ke/TONG_QUAN.md` mục 6.
 
 ---
 
@@ -26,7 +26,7 @@ margin = 5,3 − 2,1 = 3,2           (logit lớn nhì là của lớp 9)
 ```
 
 - Margin tính trên **logit**, không cần softmax, nên phần cứng tính được bằng hai phép so sánh và một phép trừ (`argmax_margin` trong
-  `../docs/PHAN_CUNG.md`).
+  `../docs/thiet_ke/PHAN_CUNG.md`).
 - FPGA trả margin dạng số nguyên int32. Đổi sang số thực: margin_thực = margin_int / 2^f_logit, với f_logit ghi trong
   `export_<run>/qparams.json`. Ngưỡng T luôn ở đơn vị số thực, nên dùng được cho cả mô hình float lẫn số nguyên.
 
@@ -88,7 +88,7 @@ chọn bộ đọc được nhiều nhất trong các bộ đạt mục tiêu (c
 ## 6. Dùng ở đâu
 
 - `pi/money_reader.py`: mỗi khung camera → `cap_nhat` → nếu có sự kiện thì đọc bằng loa.
-- `model/evaluate.py` (`simulate_videos`): chạy **đúng** thuật toán này trên chuỗi khung của từng video val/test, để đếm số video đọc
+- `model/chung/evaluate.py` (`simulate_videos`): chạy **đúng** thuật toán này trên chuỗi khung của từng video val/test, để đếm số video đọc
   đúng, đọc sai, "chưa rõ". Nhờ dùng chung một file, con số trên laptop đúng với hành vi trên Pi.
 
 ---

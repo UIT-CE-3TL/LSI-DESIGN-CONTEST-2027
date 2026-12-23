@@ -21,7 +21,7 @@
 - [x] **Ngày 9–10 – Lượng tử hóa int8** (`model/quantize.py`). PTQ trước; sụt quá ~2 điểm % thì làm QAT. Ưu tiên scale là lũy thừa của 2.
 - [x] **Ngày 11 – Golden model số nguyên** (`model/golden_int.py`, NumPy): nhân int8, cộng int32, dịch bit, bão hòa.
   *Xong khi:* accuracy khớp với mô hình lượng tử hóa trong PyTorch.
-- [x] **Ngày 12 – Xuất file** (`model/export.py`): trọng số `.mem` (hex) vào `model/export/`, ~20 ảnh test kèm output từng tầng.
+- [x] **Ngày 12 – Xuất file** (`model/export.py`): trọng số `.mem` (hex) vào `model/exports/export/`, ~20 ảnh test kèm output từng tầng.
 - [x] **Ngày 13 – Ảnh thật.** Ảnh chụp/ảnh web resize 32×32 trong `model/real_images/<lớp>/`, đo accuracy.
 - [x] **Ngày 14 – Báo cáo cho thầy.** Báo cáo giai đoạn 1 (LaTeX + PDF, 38 trang): `docs/bao_cao/BaoCao_GiaiDoan1_MoHinhPython.zip`.
 

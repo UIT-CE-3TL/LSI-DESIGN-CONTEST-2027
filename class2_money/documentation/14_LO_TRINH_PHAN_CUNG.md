@@ -3,20 +3,20 @@
 ← [13_CHE_DO_2.md](13_CHE_DO_2.md) · [Mục lục](README.md) · [README.md](README.md) →
 
 Chương này nói **làm phần cứng theo thứ tự nào, ai làm gì, xong mỗi bước thì kiểm tra bằng gì**. Thiết kế khối (vì sao) ở
-[`../docs/PHAN_CUNG.md`](../docs/PHAN_CUNG.md); số học số nguyên ở [06_LUONG_TU_HOA_PHAN_CUNG.md](06_LUONG_TU_HOA_PHAN_CUNG.md).
+[`../docs/thiet_ke/PHAN_CUNG.md`](../docs/thiet_ke/PHAN_CUNG.md); số học số nguyên ở [06_LUONG_TU_HOA_PHAN_CUNG.md](06_LUONG_TU_HOA_PHAN_CUNG.md).
 Mọi con số thời gian ở đây là **ước lượng trên giấy** (công thức ở mục 2), số thật lấy từ mô phỏng, Vivado và board.
 
 Phân công: **Claude** viết RTL + testbench + script, chạy lint/mô phỏng trên máy cloud khi có công cụ; **nhóm** chạy lại mô phỏng trên
-laptop, chạy Vivado trên Windows, nạp board, đo. Việc của nhóm được tách thành mục nhỏ ở [`../docs/VIEC_CUA_BAN.md`](../docs/VIEC_CUA_BAN.md)
+laptop, chạy Vivado trên Windows, nạp board, đo. Việc của nhóm được tách thành mục nhỏ ở [`../docs/quan_ly/VIEC_CUA_BAN.md`](../docs/quan_ly/VIEC_CUA_BAN.md)
 Phần 5, gửi từng mục trong chat.
 
 ---
 
 ## 1. Ranh giới Python ↔ RTL: RTL phải làm đúng cái gì
 
-RTL không cần "hiểu" mạng nơ-ron. Nó chỉ cần cho ra **đúng từng bit** những gì `model/golden_int.py` tính. Python giao cho RTL:
+RTL không cần "hiểu" mạng nơ-ron. Nó chỉ cần cho ra **đúng từng bit** những gì `model/chung/golden_int.py` tính. Python giao cho RTL:
 
-| File (trong `model/export_<run>/`) | Do script nào sinh | RTL dùng để |
+| File (trong `model/exports/export_<run>/`) | Do script nào sinh | RTL dùng để |
 |---|---|---|
 | `qparams.json`, `README.md` | `quantize.py` (bộ phân loại), `finder.py quantize` (bộ tìm tờ) | Biết số tầng, số kênh, `shift`, độ rộng trọng số |
 | `weights/<tầng>_w.mem`, `_b.mem`, `all_w.mem`, `all_b.mem` | `export.py` | Nạp ROM trọng số/bias bằng `$readmemh` |
@@ -147,7 +147,7 @@ Lệnh (trong `class2_money/`): lint `verilator --lint-only -Wall rtl/<file>.v`;
 | C. **INT4 trên LUT** | 9 nhân 4×8 bằng LUT | LUT / làn: kỳ vọng nhỏ hơn rõ so với B |
 | D. INT4, 2 trọng số chung 1 DSP | 5 DSP / làn | cần tự kiểm chứng phần xử lý dấu trên DSP48E1 |
 
-Chỉ dùng INT4 cho bản đi thi khi đạt luật ở `../docs/model_spec.md` mục 5 (độ chính xác giảm ≤ 1 điểm %, không tăng tỉ lệ đọc sai).
+Chỉ dùng INT4 cho bản đi thi khi đạt luật ở `../docs/thiet_ke/model_spec.md` mục 5 (độ chính xác giảm ≤ 1 điểm %, không tăng tỉ lệ đọc sai).
 Dù không dùng, bảng này vẫn là kết quả tốt cho báo cáo.
 
 ## 7. Rủi ro và cách xử lý

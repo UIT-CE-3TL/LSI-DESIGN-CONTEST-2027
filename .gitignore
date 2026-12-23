@@ -45,6 +45,9 @@ runs/
 class2_money/model/out/
 class2_money/pi/captures/
 class2_money/pi/log*.csv
+# Class 2: chỉ commit export của mô hình chốt; export của các lượt thử khác để trên máy
+class2_money/model/exports/*
+!class2_money/model/exports/export_M16_64c_ck5_s2_w4f8/
 
 # ---- OS / editor ----
 .DS_Store
@@ -63,6 +66,6 @@ docs/*.pdf
 
 # Thư mục chứa file chờ xóa (quy ước của nhóm: không xóa thẳng, dời vào đây rồi tự xóa)
 _to_delete/
-class2_money/model/figures/public_mau.jpg
+class2_money/figures/so_do/public_mau.jpg
 class2_money/tb/vec/
 class2_money/tb/build/

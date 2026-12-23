@@ -10,7 +10,7 @@ quả mạch FPGA sẽ cho ra. Quy trình kiểm chứng: [`docs/KIEM_CHUNG.md`]
 
 | | **B**<br>Cơ bản (~80%) | **B3c**<br>★ CHỌN ĐI THI (nhanh) | **E**<br>Chính xác cao (+ mạng thầy cho E2, E3d) | **E2**<br>Cân bằng | **E3d**<br>Thử nghiệm mới (5 conv) |
 |---|---|---|---|---|---|
-| Tên lượt chạy (thư mục `model/export*`) | `B_16_32_64` | `B3c_c4x4_128+cinic_ft` | `E_opt_cnn+cinic_ft` | `E2_lite+cinic60_kdft` | `E3d_deep5+cinic60_kdft` |
+| Tên lượt chạy (thư mục `model/exports/export*`) | `B_16_32_64` | `B3c_c4x4_128+cinic_ft` | `E_opt_cnn+cinic_ft` | `E2_lite+cinic60_kdft` | `E3d_deep5+cinic60_kdft` |
 | **Test số nguyên** (đúng kết quả FPGA) | **80,00%** | **87,60%** | **90,65%** | **89,60%** | **90,25%** |
 | Test số nguyên – trung bình nhiều seed | chưa chạy | **87,06% ± 0,51** (3 seed) | chưa chạy | chưa chạy | chưa chạy |
 | Ảnh thật 108 ảnh (số nguyên, ± khoảng tin cậy 95%) | 82,4% ± 7 | 91,7% ± 5 | 95,4% ± 4 | 97,2% ± 3 | 96,3% ± 4 |

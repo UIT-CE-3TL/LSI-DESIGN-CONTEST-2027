@@ -131,11 +131,11 @@ huấn luyện có **checkpoint, đường học, dòng kết quả và thư m�
 
 | Mã | Kiến trúc (`net.py`) | Lượt chạy cuối | Thư mục tham số số nguyên |
 |---|---|---|---|
-| B | `B_16_32_64` (`ARCHS`, dòng 21) | `B_16_32_64` | `model/export/` |
-| B3c | `B3c_c4x4_128` (`OPT_ARCHS`, dòng 64) | `B3c_c4x4_128+cinic_ft` | `model/export_B3c_c4x4_128+cinic_ft/` |
-| E | `E_opt_cnn` (dòng 56) | `E_opt_cnn+cinic_ft` | `model/export_E_opt_cnn+cinic_ft/` |
-| E2 | `E2_lite` (dòng 66) | `E2_lite+cinic60_kdft` | `model/export_E2_lite+cinic60_kdft/` |
-| E3d | `E3d_deep5` (dòng 69) | `E3d_deep5+cinic60_kdft` | `model/export_E3d_deep5+cinic60_kdft/` |
+| B | `B_16_32_64` (`ARCHS`, dòng 21) | `B_16_32_64` | `model/exports/export/` |
+| B3c | `B3c_c4x4_128` (`OPT_ARCHS`, dòng 64) | `B3c_c4x4_128+cinic_ft` | `model/exports/export_B3c_c4x4_128+cinic_ft/` |
+| E | `E_opt_cnn` (dòng 56) | `E_opt_cnn+cinic_ft` | `model/exports/export_E_opt_cnn+cinic_ft/` |
+| E2 | `E2_lite` (dòng 66) | `E2_lite+cinic60_kdft` | `model/exports/export_E2_lite+cinic60_kdft/` |
+| E3d | `E3d_deep5` (dòng 69) | `E3d_deep5+cinic60_kdft` | `model/exports/export_E3d_deep5+cinic60_kdft/` |
 
 13 thư mục `export_*` còn lại là thí nghiệm do AI chạy trên máy cloud (nhánh `exp/opt-acc-90`), chỉ để tham khảo (`docs/so_sanh_5_mo_hinh.md`,
 mục "Các mô hình khác"). Kể cả `export_E_opt_cnn+cinic/`: lượt trung gian này được huấn luyện lại trên laptop nhưng tham số số nguyên
@@ -166,8 +166,8 @@ của nó vẫn là bản của máy cloud (`kiem_chung.laptop_runs(final_only=T
 | `model/figures/train_<run>.png` | `train.save_curves` | có | đường học |
 | `model/figures/confusion_<run>.png`, `errors_<run>.png` | `evaluate.py` | có | ma trận nhầm lẫn, 16 ảnh sai |
 | `model/results.md` | `train.append_result`, `report.update_section`, `kiem_chung.write_results_summary` | có | nhật ký kết quả |
-| `model/export*/qparams.npz`, `qparams.json` | `quantize.save_qparams` | có | tham số số nguyên |
-| `model/export*/weights/*.mem`, `testvec/*.mem`, `labels.csv`, `README.md` | `export.py` | có | dữ liệu cho RTL |
+| `model/exports/export*/qparams.npz`, `qparams.json` | `quantize.save_qparams` | có | tham số số nguyên |
+| `model/exports/export*/weights/*.mem`, `testvec/*.mem`, `labels.csv`, `README.md` | `export.py` | có | dữ liệu cho RTL |
 | `model/kiem_chung_log.json` | `kiem_chung.save_log` | có | ai chạy, máy nào, khi nào |
 | `docs/so_sanh_5_mo_hinh.md`, `model/figures/so_sanh_5_mo_hinh.png` | `kiem_chung.write_doc`, `draw_figure` | có | bảng + hình so sánh 5 mô hình (tự sinh) |
 

@@ -3,7 +3,7 @@
 Nguồn số liệu (không gõ tay con số nào):
   - Cấu trúc 5 mô hình, lệnh huấn luyện: model/net.py, model/kiem_chung.py (MODELS, ORDER)
   - Tham số / MAC / kích thước tensor: chạy net.build(...) của PyTorch
-  - Thông số lượng tử hoá: model/export*/qparams.json (đã commit)
+  - Thông số lượng tử hoá: model/exports/export*/qparams.json (đã commit)
   - Accuracy, thời gian huấn luyện, ma trận nhầm lẫn: model/results.md, docs/so_sanh_5_mo_hinh.md
 
 Chạy từ thư mục gốc repo (venv có torch + matplotlib):
@@ -141,7 +141,7 @@ def arch_diagram(key):
     H = 92 + n * row_h + (n - 1) * gap + 40
     s = Svg(W, H, f"Kiến trúc {ARCH_NO[key]} – {key} ({run})")
     s.text(W / 2, 30, f"Kiến trúc {ARCH_NO[key]}: {key} – {MODELS[key]['vai_tro']}", 18, weight="bold")
-    s.text(W / 2, 52, f"Lượt chạy: {run}   ·   nguồn: model/net.py + model/export_*/qparams.json", 12, color=INK2)
+    s.text(W / 2, 52, f"Lượt chạy: {run}   ·   nguồn: model/net.py + model/exports/export_*/qparams.json", 12, color=INK2)
     y = 72
     x0, bw = 150, 470                                   # vùng hộp chính
     sx = x0 + bw + 24                                   # cột chú thích bên phải

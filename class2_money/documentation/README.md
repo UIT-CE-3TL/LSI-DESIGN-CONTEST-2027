@@ -7,7 +7,7 @@ số nguyên, và chương trình trên Raspberry Pi chạy thế nào. Cách tr
 - Viết cho sinh viên năm 2; thuật ngữ tiếng Anh để trong ngoặc.
 - Chương 01–11 nói về **chế độ 1** (giơ một tờ); chương 13 là **chế độ 2** (nhiều tờ, tính tổng); chương 12 so sánh nhiều kiến
   trúc; chương 14 là lộ trình phần cứng.
-- Từ 12/12/2026 đã có kết quả trên **4 bộ ảnh tiền Việt công khai** (`model/prepare_public.py`); chưa có video tự quay. Chỗ nào cần số
+- Từ 12/12/2026 đã có kết quả trên **4 bộ ảnh tiền Việt công khai** (`model/du_lieu/prepare_public.py`); chưa có video tự quay. Chỗ nào cần số
   liệu của dữ liệu tự quay thì ghi "chưa có", không đoán.
 - Tài liệu thiết kế (vì sao chọn như vậy) nằm ở `../docs/`; tài liệu này nói **code làm gì và chạy thế nào**.
 
@@ -51,17 +51,17 @@ Mỗi file có thanh điều hướng `← trước · Mục lục · sau →` �
 
 | Mục | Giá trị | Nguồn |
 |---|---|---|
-| Đầu vào | ảnh màu 64×64, uint8, x = pixel/256 | `model/config.py` |
+| Đầu vào | ảnh màu 64×64, uint8, x = pixel/256 | `model/chung/config.py` |
 | Đầu ra | 10 logit: 0 nền, 1..9 = 1.000 … 500.000 đồng | `config.DENOMS` |
-| Mạng | 8 họ trong `config.ARCHS` (T4, M8, M12, M16, D8, E8, P5, B3c); đề xuất ban đầu `M8`: conv 3×3 8-16-32-32, mỗi conv có MaxPool 2×2, Linear 512→10. Mạng chọn: chương 12 | `model/net.py` |
-| Tham số / MAC | 20.410 / 3.838.976 mỗi lần nhìn | `python model/net.py` |
-| Số học | int8 (hoặc int4) trọng số, uint8 activation, int32 bias, thang lũy thừa 2 | `model/qat.py`, `golden_int.py` |
-| Quyết định nói | margin ≥ T trong ít nhất K/N khung gần nhất | `model/bo_phieu.py` |
+| Mạng | 8 họ trong `config.ARCHS` (T4, M8, M12, M16, D8, E8, P5, B3c); đề xuất ban đầu `M8`: conv 3×3 8-16-32-32, mỗi conv có MaxPool 2×2, Linear 512→10. Mạng chọn: chương 12 | `model/chung/net.py` |
+| Tham số / MAC | 20.410 / 3.838.976 mỗi lần nhìn | `python model/chung/net.py` |
+| Số học | int8 (hoặc int4) trọng số, uint8 activation, int32 bias, thang lũy thừa 2 | `model/chung/qat.py`, `golden_int.py` |
+| Quyết định nói | margin ≥ T trong ít nhất K/N khung gần nhất | `model/chung/bo_phieu.py` |
 
 ## Quy ước trong tài liệu
 
 - Số viết kiểu Việt Nam: `20.410` (dấu chấm ngăn nghìn), `0,5%` (dấu phẩy thập phân). Trong lệnh và code giữ kiểu Python (`2e-3`).
 - Lệnh bắt đầu bằng `$` gõ trong terminal Ubuntu (WSL2), không gõ dấu `$`. Mọi lệnh `python model/...` chạy **trong thư mục
   `class2_money/`**.
-- "Golden" = `model/golden_int.py`, tính chỉ bằng số nguyên, cho đúng kết quả FPGA sẽ cho.
+- "Golden" = `model/chung/golden_int.py`, tính chỉ bằng số nguyên, cho đúng kết quả FPGA sẽ cho.
 - **[Lý thuyết]**: kiến thức chung. **[Dự án]**: cách code này làm.

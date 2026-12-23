@@ -12,7 +12,8 @@ REPO_ROOT = CLASS_ROOT.parent                           # thư mục gốc repo
 DATA_DIR = REPO_ROOT / "data"                           # dữ liệu dùng chung (không commit)
 DATA_FILE = DATA_DIR / "cifar4.npz"                     # tạo bởi prepare_cifar4.py
 CKPT_DIR = CLASS_ROOT / "model" / "checkpoints"         # trọng số float (không commit)
-EXPORT_DIR = CLASS_ROOT / "model" / "export"            # tham số số nguyên + file .mem (commit)
+EXPORT_ROOT = CLASS_ROOT / "model" / "exports"          # mọi thư mục export (gom lại 23/12/2026)
+EXPORT_DIR = EXPORT_ROOT / "export"                     # tham số số nguyên + file .mem (commit)
 FIG_DIR = CLASS_ROOT / "model" / "figures"              # hình cho báo cáo (commit)
 RESULTS_FILE = CLASS_ROOT / "model" / "results.md"      # bảng kết quả thí nghiệm
 
@@ -34,7 +35,7 @@ WEIGHT_DECAY = 5e-4         # phạt trọng số lớn (L2 regularization)
 CHOSEN_ARCH = "B_16_32_64"
 
 # ---- ★ MÔ HÌNH CHỌN ĐI THI (chốt 26/11/2026) --------------------------------------------
-# Đưa xuống FPGA: tham số + file .mem ở model/export_B3c_c4x4_128+cinic_ft/ ; conv1 dùng trọng số int16.
+# Đưa xuống FPGA: tham số + file .mem ở model/exports/export_B3c_c4x4_128+cinic_ft/ ; conv1 dùng trọng số int16.
 # Kết quả trên laptop nhóm: test số nguyên 87,06% ± 0,51 (3 seed), ảnh thật 91,7% (108 ảnh), 4,0 triệu MAC/ảnh.
 # Huấn luyện lại: python model/kiem_chung.py B3c   (xem docs/KIEM_CHUNG.md)
 CONTEST_ARCH = "B3c_c4x4_128+cinic_ft"
@@ -52,10 +53,10 @@ OPT_LABEL_SMOOTHING = 0.1
 OPT_CUTOUT = 12             # cạnh ô vuông bị xoá (Cutout) trên ảnh 32x32
 OPT_JITTER = 0.2            # biên độ đổi độ sáng / độ tương phản ngẫu nhiên (±20%)
 
-# Kiến trúc gốc ghi kết quả vào model/export/; kiến trúc mới ghi vào model/export_<tên>/
+# Kiến trúc gốc ghi kết quả vào model/exports/export/; kiến trúc mới ghi vào model/exports/export_<tên>/
 # để không đè lên bộ .mem baseline.
 BASELINE_ARCHS = ("A_8_16_32", "B_16_32_64", "C_32_64_128", "D_16_32_64_noBN")
 
 
 def export_dir_for(arch):
-    return EXPORT_DIR if arch in BASELINE_ARCHS else CLASS_ROOT / "model" / f"export_{arch}"
+    return EXPORT_DIR if arch in BASELINE_ARCHS else EXPORT_ROOT / f"export_{arch}"

@@ -1,4 +1,4 @@
-"""Sinh vector kiểm thử ngẫu nhiên cho các khối số học của RTL, đáp án tính bằng đúng hàm của model/golden_int.py.
+"""Sinh vector kiểm thử ngẫu nhiên cho các khối số học của RTL, đáp án tính bằng đúng hàm của model/chung/golden_int.py.
 
 Chạy (trong class2_money/):   python tb/gen_vectors.py          -> tb/vec/*.mem (không commit, sinh lại được)
 Mỗi dòng .mem là một số hex, đọc bằng $readmemh. Định dạng từng file ghi ở comment của testbench tương ứng.
@@ -9,7 +9,7 @@ import sys
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "model"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "model" / "chung"))   # config, preprocess, bo_phieu, golden_int
 import golden_int  # noqa: E402
 
 OUT = Path(__file__).resolve().parent / "vec"

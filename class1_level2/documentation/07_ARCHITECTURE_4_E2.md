@@ -17,7 +17,7 @@
 | Thời gian huấn luyện (laptop) | 95,3 phút (chưa tính mạng thầy E) |
 
 Mọi số trong file này được tính từ chính code trên nhánh `main` hoặc đọc từ file kết quả đã commit (`model/results.md`,
-`model/export_E2_lite+cinic60_kdft/qparams.json`). Các kết quả là số chạy thật trên laptop
+`model/exports/export_E2_lite+cinic60_kdft/qparams.json`). Các kết quả là số chạy thật trên laptop
 `LAPTOP-2RM30BH4` của nhóm (`model/kiem_chung_log.json`).
 
 ---
@@ -221,7 +221,7 @@ RF_mới = RF_cũ + (K − 1)·j        j_mới = j·S        (bắt đầu RF =
 
 ### 3.6. Lượng tử hoá (số nguyên cho phần cứng)
 
-Thông số lượng tử hoá **đã commit** trong `model/export_E2_lite+cinic60_kdft/qparams.json` (sinh bởi `quantize.py` trên laptop của nhóm):
+Thông số lượng tử hoá **đã commit** trong `model/exports/export_E2_lite+cinic60_kdft/qparams.json` (sinh bởi `quantize.py` trên laptop của nhóm):
 
 | Tầng | Bit W | f_in | fw | f_acc = f_in+fw | f_out | shift = f_acc − f_out | a_max (phân vị 99,99%) | MaxPool |
 |---|---|---|---|---|---|---|---|---|

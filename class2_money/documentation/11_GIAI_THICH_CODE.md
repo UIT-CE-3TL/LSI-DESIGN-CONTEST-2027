@@ -6,11 +6,11 @@ Mỗi file: **làm gì**, rồi **từng khối** bên trong. Đọc kèm code m
 
 ---
 
-## `model/config.py` – mọi hằng số ở một chỗ
+## `model/chung/config.py` – mọi hằng số ở một chỗ
 
 | Khối | Nội dung |
 |---|---|
-| Đường dẫn | `CLASS_ROOT` (= `class2_money/`), `DATA_DIR` (= `data/class2_money/` ở gốc repo), `CKPT_DIR`, `FIG_DIR`, `OUT_DIR`, `RESULTS_FILE`; `export_dir_for(run)` trả `model/export_<run>/` |
+| Đường dẫn | `CLASS_ROOT` (= `class2_money/`), `DATA_DIR` (= `data/class2_money/` ở gốc repo), `CKPT_DIR`, `FIG_DIR`, `OUT_DIR`, `RESULTS_FILE`; `export_dir_for(run)` trả `model/exports/export_<run>/` |
 | Lớp | `DENOMS = [0, 1000, …, 500000]`, `CLASSES` (tên dùng trong tên file: `"nen"`, `"1000"`…), `CLASS_VI` (tên in ra: `"nền"`, `"1.000"`…), `NUM_CLASSES = 10`, `BG = 0`; `class_of("20000")` → 5 |
 | Ảnh | `STORE_SIZE = 96` (ảnh lưu), `IMG_SIZE = 64` (ảnh vào mạng), `GRAYSCALE = False`, `FRAME_FPS = 4` |
 | Kiến trúc | `ARCHS = {"M8": (8,16,32,32), "M16": (16,32,64,64)}`, `N_POOL = 4`; `run_name("M8", 64, False)` → `"M8_64c"` |
@@ -20,7 +20,7 @@ Mỗi file: **làm gì**, rồi **từng khối** bên trong. Đọc kèm code m
 
 Muốn đổi một siêu tham số cho mọi script: sửa ở đây, không sửa trong từng file.
 
-## `model/preprocess.py` – khung hình → ảnh vào mạng
+## `model/chung/preprocess.py` – khung hình → ảnh vào mạng
 
 - `to_gray(rgb)`: Y = (77R + 150G + 29B) >> 8, chỉ dùng số nguyên (FPGA/Pi tính được y hệt).
 - `resize(img, size)`: Pillow bilinear; đã đúng cỡ thì trả nguyên.
@@ -29,7 +29,7 @@ Muốn đổi một siêu tham số cho mọi script: sửa ở đây, không s�
 - `to_net(store, img, gray)`: 96 → `img`, đổi xám nếu cần.
 - `prepare_input(frame, img, gray)`: cả hai bước. **Pi gọi đúng hàm này.**
 
-## `model/make_synthetic.py` – dữ liệu giả
+## `model/du_lieu/make_synthetic.py` – dữ liệu giả
 
 - Hằng số đầu file: `BASE` (màu từng lớp; 20.000 và 500.000 cố ý gần nhau), `LENGTH_MM` (tỉ lệ dài/rộng tờ), `SESSIONS` (buổi → tập,
   độ sáng, kiểu nền), `NOTE_SPLIT` (tờ → tập), `CONDS` (điều kiện).
@@ -42,19 +42,19 @@ Muốn đổi một siêu tham số cho mọi script: sửa ở đây, không s�
 - `make_video(…)`: 16 khung; góc, tỉ lệ, tâm đổi tuyến tính từ đầu đến cuối video (như tay đang di chuyển).
 - `main()`: lặp qua buổi × lớp × tờ × số video, ghi `.npz` và ảnh PNG của tập test.
 
-## `model/xem_khung.py` – đánh dấu khung trống
+## `model/du_lieu/xem_khung.py` – đánh dấu khung trống
 
 Vòng lặp OpenCV: hiển thị khung (phóng `--zoom` lần), viền đỏ nếu đã đánh dấu, đọc phím (`n`, `p`, `x`, `v`, `q`). Khi thoát ghi tên các
 khung đã đánh dấu vào `khong_co_to.txt`.
 
-## `model/prepare_single.py` – khung thật → `.npz`
+## `model/du_lieu/prepare_single.py` – khung thật → `.npz`
 
 - `NAME_RE`, `FRAME_RE`: biểu thức chính quy cho tên video và tên khung.
 - `parse_video(stem)`: tên video → (lớp, mã tờ, buổi, điều kiện). Sai quy ước thì báo lỗi rõ ràng.
 - `build_split(videos, data_dir)`: tạo `split.csv` từ `danh_sach_to.csv` và `danh_sach_buoi.csv`; in vấn đề (tờ chưa có trong danh sách…).
 - `main()`: gom khung theo video → đọc `khong_co_to.txt` → lấy tập từ `split.csv` → `to_store` từng khung → ghi `.npz` có đủ 8 trường.
 
-## `model/data.py` – nạp, chia, tăng cường
+## `model/chung/data.py` – nạp, chia, tăng cường
 
 - `available_sources()`, `load_sources(names)`: nạp và nối các `.npz`; mặc định bỏ `synthetic` nếu có nguồn khác.
 - `split(ds)`: chỉ số khung của train/val/test theo trường `split`.
@@ -67,14 +67,14 @@ khung đã đánh dấu vào `khong_co_to.txt`.
 - `main()`: in thống kê, cảnh báo lớp thiếu ở một tập; `--save-aug` vẽ 8 hàng × 6 cột (cột đầu là ảnh gốc, 5 cột sau là ảnh tăng cường).
 - PyTorch import trong `try`: không có PyTorch vẫn chạy được phần thống kê.
 
-## `model/net.py` – mạng
+## `model/chung/net.py` – mạng
 
 - `MoneyNet`: 4 khối Conv-BN-ReLU-MaxPool + Linear. `forward` = `fc(flatten(features(x)))`.
 - `build(arch, img, gray)`: tạo mạng đúng số kênh vào (1 hoặc 3).
 - `layer_table`: tính tham số và MAC từng tầng **bằng công thức**, không cần PyTorch. `deploy_params`, `total_macs`: cộng lại.
 - `main()`: in bảng, thời gian cận dưới với 16/32/64 làn MAC ở 20 MHz, thời gian SPI.
 
-## `model/qat.py` – gộp BN và làm tròn giả
+## `model/chung/qat.py` – gộp BN và làm tròn giả
 
 - `fold_bn(model)`: duyệt `features` theo nhóm (conv, bn, relu, [pool]), tính W', b'; thêm tầng fc. Trả list dict float64.
 - `round_ste`, `floor_half_ste`: làm tròn ở lượt xuôi, đạo hàm bằng 1 ở lượt ngược (mẹo `x + (round(x) − x).detach()`).
@@ -86,7 +86,7 @@ khung đã đánh dấu vào `khong_co_to.txt`.
 - `choose_qcfg(layers, a_maxes, wbits, first_last_bits)`: (wbits, fw, f_out) cho từng tầng.
 - `quantize_layers(layers, qcfg)`: làm tròn thật ra số nguyên; kiểm tra bias không tràn int32; tính `shift`.
 
-## `model/train.py` – huấn luyện
+## `model/huan_luyen/train.py` – huấn luyện
 
 - `run_epochs(…)`: vòng lặp chung (chương 04 mục 2); lưu checkpoint khi val tốt nhất.
 - `plot(history, run)`: đồ thị loss và độ chính xác.
@@ -97,12 +97,12 @@ khung đã đánh dấu vào `khong_co_to.txt`.
   4. QAT: gộp BN → hiệu chuẩn → chọn thang → đo val trước QAT. Float: `net.build`.
   5. `run_epochs`, vẽ đồ thị, ghi mục vào `results.md`.
 
-## `model/bo_phieu.py` – bỏ phiếu
+## `model/chung/bo_phieu.py` – bỏ phiếu
 
 `BoPhieu.__init__` kiểm tra 1 ≤ K ≤ N; `reset()` xóa trạng thái; `cap_nhat(lop, margin)` như chương 05 mục 3; `mo_phong(chuoi)` chạy trên
 cả chuỗi và trả danh sách sự kiện. Chỉ dùng thư viện chuẩn (`collections.deque`).
 
-## `model/evaluate.py` – chấm
+## `model/chung/evaluate.py` – chấm
 
 - `load_model(run)`: nạp checkpoint float (`MoneyNet`) hoặc QAT (`FoldedNet` + `qcfg`).
 - `float_predictor`, `int_predictor`: tạo hàm `(ds, idx) → logit số thực`. Bản số nguyên chia logit cho 2^f_logit để cùng đơn vị với float.
@@ -112,18 +112,18 @@ cả chuỗi và trả danh sách sự kiện. Chỉ dùng thư viện chuẩn (
 - `frame_table`, `vote_table`, `plot_confusion`: in bảng và vẽ hình.
 - `main()`: chọn float hay `--int`, chấm, in, `--write` thì ghi.
 
-## `model/chon_nguong.py`, `model/thi_nghiem.py`
+## `model/danh_gia/chon_nguong.py`, `model/huan_luyen/thi_nghiem.py`
 
 Xem chương 07 mục 5 và 7. `KN` là danh sách cặp K/N được thử.
 
-## `model/quantize.py` – ra số nguyên
+## `model/luong_tu/quantize.py` – ra số nguyên
 
 - `save_qparams(q_layers, meta, out_dir)`: ghi `qparams.npz` (mảng `w0, b0, w1, …` + `meta` dạng JSON) và `qparams.json` (để đọc bằng mắt).
 - `torch_int_forward(q_layers, x)`: cách tính **thứ hai** bằng PyTorch float64 (conv2d trên số nguyên, rồi cộng nửa, chia, floor, clamp).
   Dùng để so từng bit với `golden_int.py`.
 - `main()`: các bước ở chương 06 mục 4.
 
-## `model/golden_int.py` – đáp án chuẩn cho RTL
+## `model/chung/golden_int.py` – đáp án chuẩn cho RTL
 
 - `load_qparams`, `load_meta`: đọc `qparams.npz`.
 - `requant_relu(acc, shift)`: dịch phải có làm tròn (hoặc dịch trái nếu shift < 0), kẹp 0..255.
@@ -133,18 +133,18 @@ Xem chương 07 mục 5 và 7. `KN` là danh sách cặp K/N được thử.
 - `infer(images, layers, keep)`: chạy từng tầng; `keep=True` giữ đầu ra từng tầng để làm vector kiểm thử.
 - `top2(logits)`: (lớp, margin). `predict`: chạy theo lô 512 ảnh. `logit_scale`: 2^f_logit.
 
-## `model/export.py` – file cho Verilog
+## `model/luong_tu/export.py` – file cho Verilog
 
 - `to_hex(arr, bits)`, `write_mem(path, arr, bits)`: số bù 2 → hex, mỗi dòng một số.
 - `layer_descriptors(layers, img, in_ch)`: tính bảng mô tả tầng (kích thước vào, địa chỉ trọng số…).
 - `main()`: ghi trọng số từng tầng và ROM chung, bảng mô tả tầng, chọn đều ảnh mỗi lớp từ val làm vector kiểm thử, ghi `README.md`.
 
-## `model/predict_image.py`
+## `model/danh_gia/predict_image.py`
 
 Nhận ảnh hoặc thư mục; với mỗi ảnh: `prepare_input` → float hoặc golden (`--int`) → in mệnh giá, margin, "chắc/không chắc" theo T trong
 `nguong.json`; vẽ kết quả lên ảnh lưu vào `model/out/`.
 
-## `model/report.py`
+## `model/chung/report.py`
 
 `update_section(title, body)`: tìm mục `## title` trong `results.md`, thay nội dung; chưa có thì thêm vào cuối. Chạy lại một lệnh sẽ thay
 mục cũ chứ không nhân đôi.
@@ -161,7 +161,7 @@ mục cũ chứ không nhân đôi.
 
 ---
 
-## `model/prepare_public.py` – ảnh tiền Việt công khai → `.npz` (12/12)
+## `model/du_lieu/prepare_public.py` – ảnh tiền Việt công khai → `.npz` (12/12)
 
 - `SOURCES`: tên bộ → (kiểu `folder`/`yolo`, thư mục con, tập mặc định, điều kiện). `hoang1910` là `test` (khác nguồn); bộ khác `trainval`.
 - Bộ `folder` (webcam): `load_folder` xếp file theo số thứ tự (= thứ tự khung video). Mỗi lớp cắt thành khối `BLOCK` = 60 khung (một
@@ -173,14 +173,14 @@ mục cũ chứ không nhân đôi.
   `data.yaml` (`rf_names`), đổi sang chỉ số của mình bằng `denom_class` ("010000", "10k" → lớp 10.000).
 - Cột `video` = nhóm + nhãn, để mỗi chuỗi bỏ phiếu chỉ có một nhãn; cột `split` tính theo nhóm nên không rò rỉ.
 
-## `model/thi_nghiem.py` – so sánh nhiều kiến trúc (viết lại 12/12)
+## `model/huan_luyen/thi_nghiem.py` – so sánh nhiều kiến trúc (viết lại 12/12)
 
 - `VARIANTS`: tên lượt → tham số `train.py`; `ROUNDS`: các vòng (`sang_loc_a` máy Claude, `sang_loc_b` laptop); `ROUND_SOURCES` cố định nguồn.
 - `score_run`: chấm mô hình float trên val (từng khung + `evaluate.simulate_videos`) và test (từng khung + `single_frame_safety`: rủi ro,
-  độ phủ ở ngưỡng `T_REF`). `write_doc` ghi mục trong `results.md`, file tự sinh `docs/so_sanh_kien_truc.md` và hình
+  độ phủ ở ngưỡng `T_REF`). `write_doc` ghi mục trong `results.md`, file tự sinh `docs/ket_qua/so_sanh_kien_truc.md` và hình
   `figures/so_sanh_kien_truc.png` (MAC – độ chính xác test). Ghi lại sau mỗi biến thể nên dừng giữa chừng vẫn có bảng.
 
-## `model/prepare_multi.py`, `model/make_composite.py`, `model/finder.py`, `model/doc_tong.py` – chế độ 2 (12/12)
+## `model/du_lieu/prepare_multi.py`, `model/du_lieu/make_composite.py`, `model/che_do_2/finder.py`, `model/che_do_2/doc_tong.py` – chế độ 2 (12/12)
 
 Xem chương [13_CHE_DO_2.md](13_CHE_DO_2.md). Điểm cần nhớ khi đọc code:
 - `prepare_multi.convert` lặp ảnh **đúng thứ tự, đúng điều kiện** như `prepare_public.convert` nên mã nhóm và tập trùng nhau.

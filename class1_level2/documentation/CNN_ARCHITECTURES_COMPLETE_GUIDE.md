@@ -579,7 +579,7 @@ Chi tiết: [10_QUANTIZATION_AND_HARDWARE.md](10_QUANTIZATION_AND_HARDWARE.md).
 | 7 | Validation | trong `train.py`, cuối mỗi epoch | chọn checkpoint tốt nhất |
 | 8 | Testing | cuối `train.py`; `evaluate.py`; `quantize.py`; `golden_int.py` | test float + số nguyên |
 | 9 | Đánh giá | `evaluate.py`, `quantize.py` | `confusion_*.png`, mục trong `results.md` |
-| 10 | Lưu kết quả | `python model/export.py --arch ...` | `model/export_<run>/` |
+| 10 | Lưu kết quả | `python model/export.py --arch ...` | `model/exports/export_<run>/` |
 | 11 | So sánh | `python model/kiem_chung.py bang --khong-push` | `docs/so_sanh_5_mo_hinh.md` |
 
 Ví dụ trọn bộ cho E2 (đúng các lệnh `kiem_chung.py` gọi; E phải được huấn luyện trước):

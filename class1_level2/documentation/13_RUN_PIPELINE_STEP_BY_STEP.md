@@ -31,7 +31,7 @@ Quy ước: mọi lệnh chạy từ **thư mục gốc repo** (theo `CLAUDE.md`
 | 7 | Validation | `train.py` (`evaluate`) | *(trong train.py)* | chọn checkpoint tốt nhất |
 | 8 | Testing | `train.py`, `evaluate.py`, `quantize.py`, `golden_int.py` | `python model/evaluate.py --arch ...` | test float + số nguyên |
 | 9 | Đánh giá | `evaluate.py`, `quantize.py` | (cùng bước 8) | ma trận nhầm lẫn, results.md |
-| 10 | Lưu kết quả | `export.py`, `report.py` | `python model/export.py --arch ...` | `model/export_<run>/` |
+| 10 | Lưu kết quả | `export.py`, `report.py` | `python model/export.py --arch ...` | `model/exports/export_<run>/` |
 | 11 | So sánh 5 kiến trúc | `kiem_chung.py` | `python model/kiem_chung.py bang` | `docs/so_sanh_5_mo_hinh.md` |
 
 ---
@@ -305,7 +305,7 @@ Dự án đo test **ba lần**, mỗi lần một mục đích:
 | File | `model/evaluate.py`, `model/quantize.py`, `model/golden_int.py` |
 | Đầu vào | `model/checkpoints/<run>.pt`; 4.000 ảnh test CIFAR-4; 2.000 ảnh train để hiệu chuẩn (quantize) |
 | Đầu ra | accuracy float và số nguyên; tham số số nguyên |
-| Lưu ở đâu | `model/results.md`, `model/figures/`, `model/export_<run>/qparams.npz` + `qparams.json` (B: `model/export/`) |
+| Lưu ở đâu | `model/results.md`, `model/figures/`, `model/exports/export_<run>/qparams.npz` + `qparams.json` (B: `model/exports/export/`) |
 | Bước tiếp theo | Bước 9 |
 
 Ví dụ với E2 (B dùng `--conv1-bits 8`, tức bỏ tuỳ chọn này):
@@ -354,9 +354,9 @@ Precision/Recall/F1; file 11 tính thêm từ ma trận nhầm lẫn để tham 
 | Cần làm gì? | Xuất tham số số nguyên ra file `.mem` cho RTL và tạo vector kiểm thử |
 | File | `model/export.py`; `model/report.py` (hàm `update_section` để ghi `results.md`) |
 | Lệnh | `python model/export.py --arch "E2_lite+cinic60_kdft"` |
-| Đầu vào | `model/export_<run>/qparams.npz` + `qparams.json` |
+| Đầu vào | `model/exports/export_<run>/qparams.npz` + `qparams.json` |
 | Đầu ra | `weights/<tầng>_w.mem`, `weights/<tầng>_b.mem`, `testvec/img00_input.mem` … `img19_fc.mem`, `testvec/labels.csv`, `README.md` |
-| Lưu ở đâu | `model/export_<run>/` (B: `model/export/`) |
+| Lưu ở đâu | `model/exports/export_<run>/` (B: `model/exports/export/`) |
 | Bước tiếp theo | Bước 11 |
 
 Tổng hợp **mọi file** dự án tạo ra:
@@ -370,10 +370,10 @@ Tổng hợp **mọi file** dự án tạo ra:
 | `model/figures/train_<run>.png` | `train.py` | có | đường học |
 | `model/figures/confusion_<run>.png`, `errors_<run>.png` | `evaluate.py` | có | ma trận nhầm lẫn, 16 ảnh đoán sai |
 | `model/results.md` | `train.py`, `evaluate.py`, `quantize.py` | có | bảng kết quả của mọi lượt chạy |
-| `model/export*/qparams.npz`, `qparams.json` | `quantize.py` | có | tham số số nguyên (đầu vào của golden và export) |
-| `model/export*/weights/*.mem` | `export.py` | có | nạp vào BRAM của RTL (`$readmemh`) |
-| `model/export*/testvec/*.mem`, `labels.csv` | `export.py` | có | testbench RTL so từng giá trị |
-| `model/export*/README.md` | `export.py` | có | đặc tả định dạng cho người viết RTL |
+| `model/exports/export*/qparams.npz`, `qparams.json` | `quantize.py` | có | tham số số nguyên (đầu vào của golden và export) |
+| `model/exports/export*/weights/*.mem` | `export.py` | có | nạp vào BRAM của RTL (`$readmemh`) |
+| `model/exports/export*/testvec/*.mem`, `labels.csv` | `export.py` | có | testbench RTL so từng giá trị |
+| `model/exports/export*/README.md` | `export.py` | có | đặc tả định dạng cho người viết RTL |
 | `model/kiem_chung_log.json` | `kiem_chung.py` | có | trạng thái + bước đã xong của 5 mô hình |
 | `docs/so_sanh_5_mo_hinh.md`, `model/figures/so_sanh_5_mo_hinh.png` | `kiem_chung.py` | có | bảng + hình so sánh |
 
@@ -463,7 +463,7 @@ python model/nhieu_seed.py E3d
 | File | `model/nhieu_seed.py` (lấy lệnh từ `kiem_chung.MODELS`, thêm `--seed`, đổi tên lượt chạy thành `..._s2`, `..._s3`) |
 | Đầu vào | dữ liệu CIFAR + CINIC; với E2/E3d cần checkpoint mạng thầy `E_opt_cnn+cinic_ft.pt` |
 | Đầu ra | Mục "Nhiều seed – <mã>" trong `model/results.md`: từng seed và trung bình ± độ lệch chuẩn |
-| Lưu ở đâu | `model/results.md`, `model/export_<lượt chạy>_s<seed>/`, checkpoint trong `model/checkpoints/` |
+| Lưu ở đâu | `model/results.md`, `model/exports/export_<lượt chạy>_s<seed>/`, checkpoint trong `model/checkpoints/` |
 
 Script không tự push; hướng dẫn đầy đủ: `docs/KIEM_CHUNG.md` Bước 5.
 

@@ -3,9 +3,9 @@
 Đường đi: khung hình -> (trạng thái CHỜ: chỉ phát hiện chuyển động)
 -> (trạng thái ĐỌC: tiền xử lý -> suy luận -> bỏ phiếu) -> đọc to mệnh giá bằng âm thanh ghi sẵn.
 
-Máy trạng thái (docs/TONG_QUAN.md mục 4):
+Máy trạng thái (docs/thiet_ke/TONG_QUAN.md mục 4):
     TẮT  --(chạy chương trình)-->        CHỜ     camera chậm, so sánh khung liên tiếp, CNN KHÔNG chạy
-    CHỜ  --(chuyển động lớn)-->          ĐỌC     CNN chạy mỗi khung, bỏ phiếu K/N (model/bo_phieu.py)
+    CHỜ  --(chuyển động lớn)-->          ĐỌC     CNN chạy mỗi khung, bỏ phiếu K/N (model/chung/bo_phieu.py)
     ĐỌC  --(chỉ thấy nền --ve-cho giây)--> CHỜ
     CHỜ  --(không có tiền --ngu phút)-->  CHỜ chậm (camera 1 khung/giây)
 Không đọc lặp lại cùng một tờ (bo_phieu.py); không chắc thì nói "chưa rõ, đưa lại gần".
@@ -31,7 +31,7 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "model"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "model" / "chung"))   # config, preprocess, bo_phieu, golden_int
 import bo_phieu  # noqa: E402
 import config  # noqa: E402
 import preprocess  # noqa: E402
@@ -80,7 +80,7 @@ def make_backend(name, run, spi_mhz):
     import golden_int
     qfile = config.export_dir_for(run) / "qparams.npz"
     if not qfile.exists():
-        raise SystemExit(f"Chưa có {qfile}: chạy model/quantize.py --run {run} trên laptop rồi chép sang Pi")
+        raise SystemExit(f"Chưa có {qfile}: chạy model/luong_tu/quantize.py --run {run} trên laptop rồi chép sang Pi")
     meta, layers = golden_int.load_meta(qfile), golden_int.load_qparams(qfile)
     scale = 2.0 ** meta["f_logit"]
     if name == "golden":
@@ -141,7 +141,10 @@ def main():
     loa = Loa(device=a.audio_device, enabled=not a.no_sound)
     motion = PhatHienChuyenDong()
     live = a.source == "camera"
-    print(f"Backend {a.backend}, ảnh {img_size}x{img_size} {'xám' if gray else 'màu'}, ngưỡng T={thr['T']:.2f} "
+    T = thr["T"]                            # một số, hoặc dict {0: chung, lớp: riêng} khi dùng nguong_theo_lop.json
+    t_txt = (f"{T[0]:.2f} (riêng: " + ", ".join(f"{config.CLASS_VI[k]} {v:.2f}" for k, v in sorted(T.items()) if k) + ")"
+             if isinstance(T, dict) else f"{T:.2f}")
+    print(f"Backend {a.backend}, ảnh {img_size}x{img_size} {'xám' if gray else 'màu'}, ngưỡng T={t_txt} "
           f"K/N={thr['K']}/{thr['N']}")
     loa.noi(["thiết bị đã bật"])
 

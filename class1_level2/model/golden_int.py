@@ -18,7 +18,7 @@ Một tầng conv (cho mỗi kênh ra o, vị trí h, w):
 Tầng Linear cuối: logit = Σ Wq × xq + bq (int32), lớp dự đoán = argmax(logit).
 
 Chạy:  python model/golden_int.py      -> accuracy số nguyên trên tập test
-(cần model/export/qparams.npz, tạo bởi: python model/quantize.py)
+(cần model/exports/export/qparams.npz, tạo bởi: python model/quantize.py)
 """
 
 import json
@@ -95,7 +95,7 @@ def main():
     import data
     ap = argparse.ArgumentParser()
     ap.add_argument("--arch", default=config.CHOSEN_ARCH,
-                    help="đọc qparams.npz của kiến trúc này (A–D: model/export/, khác: model/export_<arch>/)")
+                    help="đọc qparams.npz của kiến trúc này (A–D: model/exports/export/, khác: model/exports/export_<arch>/)")
     arch = ap.parse_args().arch
     _, _, x_te, y_te = data.load_arrays()
     layers = load_qparams(config.export_dir_for(arch) / "qparams.npz")

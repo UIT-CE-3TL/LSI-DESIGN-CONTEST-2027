@@ -13,7 +13,7 @@ Hardware CNN designs for the 30th LSI Design Contest in Hokkaido, targeting **AM
 | Trạng thái | Python + an toàn xong; RTL khớp golden từng bit (20/20 ảnh, cả qua SPI); Vivado route đạt timing 20 MHz; có bitstream, **chưa nạp board** | Xong phần Python (số nguyên 87,60%) và báo cáo giai đoạn 1 |
 | Bắt đầu | [`class2_money/documentation/00_HUONG_DAN_TOAN_BO.md`](class2_money/documentation/00_HUONG_DAN_TOAN_BO.md) | [`class1_level2/docs/GIAI_THICH_CODE_PYTHON.md`](class1_level2/docs/GIAI_THICH_CODE_PYTHON.md) |
 
-Báo cáo thầy ngày 25/12/2026: lộ trình chuẩn bị ở [`class2_money/docs/LO_TRINH_BAO_CAO_THAY_2512.md`](class2_money/docs/LO_TRINH_BAO_CAO_THAY_2512.md).
+Báo cáo thầy ngày 25/12/2026: lộ trình chuẩn bị ở [`class2_money/docs/huong_dan/LO_TRINH_BAO_CAO_THAY_2512.md`](class2_money/docs/huong_dan/LO_TRINH_BAO_CAO_THAY_2512.md).
 
 ## Mốc thời gian
 

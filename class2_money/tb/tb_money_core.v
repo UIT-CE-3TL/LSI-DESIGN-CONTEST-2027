@@ -1,8 +1,8 @@
 // Testbench money_core (H3): chạy CẢ MẠNG cho N_IMG ảnh kiểm thử của một thư mục export, so 10 logit và (lớp, margin)
-// với golden số nguyên (model/golden_int.py qua export.py).
+// với golden số nguyên (model/chung/golden_int.py qua export.py).
 // Chạy (trong class2_money/):
 //   iverilog -g2001 -o sim rtl/mac9.v rtl/requant.v rtl/argmax_margin.v rtl/conv_engine.v rtl/fc_engine.v rtl/money_core.v \
-//            tb/tb_money_core.v && vvp sim +dir=model/export_M16_64c_ck5_s2_w4f8/ +n=2
+//            tb/tb_money_core.v && vvp sim +dir=model/exports/export_M16_64c_ck5_s2_w4f8/ +n=2
 // Đọc: layers.mem, weights/all_w36.mem (ROM đóng gói 36 bit, 2 cổng), weights/all_b.mem, testvec/imgXX_input.mem, _fc.mem (10 logit), _result.mem (lớp, margin).
 `timescale 1ns / 1ps
 module tb_money_core;
@@ -52,7 +52,7 @@ module tb_money_core;
     always @(posedge clk) if (logit_valid) begin lgot[nl] <= logit; nl <= nl + 1; end
 
     initial begin
-        if (!$value$plusargs("dir=%s", dir)) dir = "model/export_M16_64c_ck5_s2_w4f8/";
+        if (!$value$plusargs("dir=%s", dir)) dir = "model/exports/export_M16_64c_ck5_s2_w4f8/";
         if (!$value$plusargs("n=%d", n_img)) n_img = 8;
         $sformat(fname, "%0slayers.mem", dir);         $readmemh(fname, desc);
         $sformat(fname, "%0sweights/all_w36.mem", dir); $readmemh(fname, wmem36);

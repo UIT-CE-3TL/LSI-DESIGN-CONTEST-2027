@@ -1,7 +1,7 @@
-// Testbench conv_engine: chạy MỘT tầng conv của mạng đã xuất (python model/export.py --run <run>) và so từng byte với golden.
+// Testbench conv_engine: chạy MỘT tầng conv của mạng đã xuất (python model/luong_tu/export.py --run <run>) và so từng byte với golden.
 // Chạy (trong class2_money/), ví dụ tầng 2 (chỉ số 1) của ảnh 3:
 //   iverilog -g2001 -P tb_conv_engine.LAYER=1 -P tb_conv_engine.IMG=3 -o sim rtl/mac9.v rtl/requant.v rtl/conv_engine.v \
-//            tb/tb_conv_engine.v && vvp sim +dir=model/export_E8_64c_rtl/
+//            tb/tb_conv_engine.v && vvp sim +dir=model/exports/export_E8_64c_rtl/
 // Đọc: layers.mem (9 trường 16 bit mỗi tầng), weights/all_w.mem (1 trọng số mỗi dòng), weights/all_b.mem (int32),
 //      testvec/img<IMG>_input.mem hoặc _conv<LAYER> (đầu vào), testvec/img<IMG>_conv<LAYER+1>.mem (đáp án).
 `timescale 1ns / 1ps
@@ -42,7 +42,7 @@ module tb_conv_engine;
     end
 
     initial begin
-        if (!$value$plusargs("dir=%s", dir)) dir = "model/export_E8_64c_rtl/";
+        if (!$value$plusargs("dir=%s", dir)) dir = "model/exports/export_E8_64c_rtl/";
         $sformat(fname, "%0slayers.mem", dir);            $readmemh(fname, desc);
         $sformat(fname, "%0sweights/all_w.mem", dir);     $readmemh(fname, wmem);
         $sformat(fname, "%0sweights/all_b.mem", dir);     $readmemh(fname, bmem);

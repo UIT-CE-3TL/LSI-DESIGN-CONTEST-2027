@@ -42,7 +42,7 @@ prepare_cinic4.py ──► data/cinic4_extra.npz ─┤
                                         ▼
                     evaluate.py (accuracy số thực, ma trận nhầm lẫn)
                                         ▼
-                    quantize.py ──► model/export_<arch>/qparams.npz/.json  (số nguyên)
+                    quantize.py ──► model/exports/export_<arch>/qparams.npz/.json  (số nguyên)
                                         ▼
                     golden_int.py (accuracy số nguyên = kết quả phần cứng sẽ cho)
                                         ▼
@@ -112,7 +112,7 @@ WEIGHT_DECAY = 5e-4         # phạt trọng số lớn (L2 regularization)
 CHOSEN_ARCH = "B_16_32_64"
 
 # ---- ★ MÔ HÌNH CHỌN ĐI THI (chốt 26/11/2026) --------------------------------------------
-# Đưa xuống FPGA: tham số + file .mem ở model/export_B3c_c4x4_128+cinic_ft/ ; conv1 dùng trọng số int16.
+# Đưa xuống FPGA: tham số + file .mem ở model/exports/export_B3c_c4x4_128+cinic_ft/ ; conv1 dùng trọng số int16.
 # Kết quả trên laptop nhóm: test số nguyên 87,06% ± 0,51 (3 seed), ảnh thật 91,7% (108 ảnh), 4,0 triệu MAC/ảnh.
 # Huấn luyện lại: python model/kiem_chung.py B3c   (xem docs/KIEM_CHUNG.md)
 CONTEST_ARCH = "B3c_c4x4_128+cinic_ft"
@@ -147,7 +147,7 @@ Siêu tham số của **công thức opt** (`--recipe opt`), dùng cho B3c, E, E
 `model/config.py` (dòng 52–58):
 
 ```python
-# Kiến trúc gốc ghi kết quả vào model/export/; kiến trúc mới ghi vào model/export_<tên>/
+# Kiến trúc gốc ghi kết quả vào model/exports/export/; kiến trúc mới ghi vào model/exports/export_<tên>/
 # để không đè lên bộ .mem baseline.
 BASELINE_ARCHS = ("A_8_16_32", "B_16_32_64", "C_32_64_128", "D_16_32_64_noBN")
 
@@ -156,7 +156,7 @@ def export_dir_for(arch):
     return EXPORT_DIR if arch in BASELINE_ARCHS else REPO_ROOT / "model" / f"export_{arch}"
 ```
 
-- 4 kiến trúc gốc (A, B, C, D) ghi kết quả vào `model/export/`. Mọi kiến trúc khác ghi vào thư mục riêng `model/export_<tên>/` để không đè lên nhau. Vì vậy tham số của B3c nằm ở `model/export_B3c_c4x4_128+cinic_ft/`.
+- 4 kiến trúc gốc (A, B, C, D) ghi kết quả vào `model/exports/export/`. Mọi kiến trúc khác ghi vào thư mục riêng `model/exports/export_<tên>/` để không đè lên nhau. Vì vậy tham số của B3c nằm ở `model/exports/export_B3c_c4x4_128+cinic_ft/`.
 
 ---
 
@@ -1379,8 +1379,8 @@ Các bước:
   5. Kiểm tra: accuracy số nguyên (golden_int.py) và so khớp từng bit với một cách tính thứ hai bằng PyTorch.
 
 Kết quả:
-  model/export/qparams.npz    tham số số nguyên (golden_int.py và export.py đọc file này)
-  model/export/qparams.json   bản dễ đọc (frac bits, shift, khoảng giá trị)
+  model/exports/export/qparams.npz    tham số số nguyên (golden_int.py và export.py đọc file này)
+  model/exports/export/qparams.json   bản dễ đọc (frac bits, shift, khoảng giá trị)
   model/results.md            mục "Lượng tử hoá"
 """
 
@@ -1558,7 +1558,7 @@ Với mỗi tầng:
 6. Với tầng conv: chọn thang đầu ra `f_out` sao cho `a_max × 2^f_out ≤ 255` (activation là uint8 không dấu, 0–255). Lượng dịch `shift = f_acc − f_out`: đổi tổng tích lũy từ thang 2^-f_acc về thang 2^-f_out bằng cách dịch phải `shift` bit.
 7. `f_in = f_out`: đầu ra tầng này là đầu vào tầng sau.
 
-Áp vào B3c (lấy từ `model/export_B3c_c4x4_128+cinic_ft/README.md`):
+Áp vào B3c (lấy từ `model/exports/export_B3c_c4x4_128+cinic_ft/README.md`):
 
 | Tầng | f_in | fw | f_acc = f_in + fw | f_out | shift = f_acc − f_out |
 |---|---|---|---|---|---|
@@ -1625,7 +1625,7 @@ def main():
                     help="số bit trọng số của tầng conv1 (mặc định: 16 nếu tên có +cinic, còn lại 8)")
     args = ap.parse_args()
     arch = args.arch
-    out_dir = config.export_dir_for(arch)        # A–D: model/export/ ; kiến trúc mới: model/export_<arch>/
+    out_dir = config.export_dir_for(arch)        # A–D: model/exports/export/ ; kiến trúc mới: model/exports/export_<arch>/
 
     model = evaluate.load_model(arch)
     x_tr, _, x_te, y_te = data.load_arrays()
@@ -1643,7 +1643,7 @@ def main():
 ```
 
 Phần `main`:
-- `export_dir_for(arch)`: với B3c là `model/export_B3c_c4x4_128+cinic_ft/`.
+- `export_dir_for(arch)`: với B3c là `model/exports/export_B3c_c4x4_128+cinic_ft/`.
 - `to_t`: đổi ảnh uint8 sang tensor float64 chia 256.
 - **Kiểm tra bước 1:** chạy 4.000 ảnh test qua mạng gốc (`ref`) và qua mạng đã gộp BN (`fold`), in sai khác logit lớn nhất (phải rất nhỏ) và accuracy số thực.
 
@@ -1743,7 +1743,7 @@ Một tầng conv (cho mỗi kênh ra o, vị trí h, w):
 Tầng Linear cuối: logit = Σ Wq × xq + bq (int32), lớp dự đoán = argmax(logit).
 
 Chạy:  python model/golden_int.py      -> accuracy số nguyên trên tập test
-(cần model/export/qparams.npz, tạo bởi: python model/quantize.py)
+(cần model/exports/export/qparams.npz, tạo bởi: python model/quantize.py)
 """
 
 import json
@@ -1872,7 +1872,7 @@ def main():
     import data
     ap = argparse.ArgumentParser()
     ap.add_argument("--arch", default=config.CHOSEN_ARCH,
-                    help="đọc qparams.npz của kiến trúc này (A–D: model/export/, khác: model/export_<arch>/)")
+                    help="đọc qparams.npz của kiến trúc này (A–D: model/exports/export/, khác: model/exports/export_<arch>/)")
     arch = ap.parse_args().arch
     _, _, x_te, y_te = data.load_arrays()
     layers = load_qparams(config.export_dir_for(arch) / "qparams.npz")
@@ -1891,7 +1891,7 @@ Chạy trực tiếp file: in accuracy số nguyên trên tập test và khoản
 
 **Làm gì:** ghi tham số số nguyên ra file `.mem` (mỗi dòng một số hex) để Verilog đọc bằng `$readmemh`, và tạo **vector kiểm thử**: 20 ảnh test kèm đầu ra đúng của từng tầng, để testbench RTL so sánh.
 
-**Chạy:** `python model/export.py --arch B3c_c4x4_128+cinic_ft`. **Đầu ra** (trong `model/export_<arch>/`): `weights/`, `testvec/`, `README.md`.
+**Chạy:** `python model/export.py --arch B3c_c4x4_128+cinic_ft`. **Đầu ra** (trong `model/exports/export_<arch>/`): `weights/`, `testvec/`, `README.md`.
 
 <details><summary>Phần đầu file <code>model/export.py</code>: docstring và import (dòng 1–29), bấm để xem</summary>
 
@@ -1910,7 +1910,7 @@ Thứ tự phần tử (rất quan trọng khi viết RTL):
     trọng số fc    W[o][k]           k = c*16 + h*4 + w  (giống torch.flatten)
     ảnh / feature  X[c][h][w]        (kênh, hàng, cột)
 
-Kết quả trong model/export/:
+Kết quả trong model/exports/export/:
     weights/<tầng>_w.mem, weights/<tầng>_b.mem
     testvec/img<i>_input.mem, img<i>_conv1.mem, ..., img<i>_fc.mem  (đầu ra từng tầng)
     testvec/labels.csv           nhãn thật, dự đoán của golden model
@@ -1954,7 +1954,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=20, help="số ảnh test làm vector kiểm thử")
     ap.add_argument("--arch", default=config.CHOSEN_ARCH,
-                    help="A–D: ghi vào model/export/ ; kiến trúc mới: model/export_<arch>/")
+                    help="A–D: ghi vào model/exports/export/ ; kiến trúc mới: model/exports/export_<arch>/")
     args = ap.parse_args()
     n, out_dir = args.n, config.export_dir_for(args.arch)
 
@@ -2113,7 +2113,7 @@ def load_32x32(path):
 ```python
 def main():
     # Tuỳ chọn --arch <tên> (mặc định config.CHOSEN_ARCH): dùng cả checkpoint float lẫn qparams số nguyên
-    # của đúng kiến trúc đó (A–D: model/export/, kiến trúc mới: model/export_<tên>/).
+    # của đúng kiến trúc đó (A–D: model/exports/export/, kiến trúc mới: model/exports/export_<tên>/).
     args = sys.argv[1:]
     arch = config.CHOSEN_ARCH
     if "--arch" in args:
@@ -2475,7 +2475,7 @@ def main():
         print("\n" + body.split("\n\n", 1)[1])
     print(f"\n✓ Xong. Kết quả: mục '## Nhiều seed – {key}' trong model/results.md. Nhật ký: {logf}")
     if not args.thu:
-        exports = " ".join(f'"model/export_{seeded(m["run"], s)}"' for s in args.seeds)
+        exports = " ".join(f'"model/exports/export_{seeded(m["run"], s)}"' for s in args.seeds)
         print("Đẩy kết quả lên GitHub:")
         print(f"  git add model/results.md model/figures model/kiem_chung_log.json {exports}")
         print(f'  git commit -m "Thêm seed {" ".join(map(str, args.seeds))} cho {key}"')
@@ -2519,7 +2519,7 @@ Tuỳ chọn:
     --lam-lai      bỏ qua phần đã xong ở lần chạy trước (mặc định: chạy TIẾP từ bước bị dừng)
     --thu          chạy thử: mọi lượt huấn luyện chỉ 1 epoch, không commit/push (để kiểm tra script)
 
-Mỗi mô hình xong là: model/results.md, model/figures/, model/export*/ được ghi đè bằng kết quả của máy bạn,
+Mỗi mô hình xong là: model/results.md, model/figures/, model/exports/export*/ được ghi đè bằng kết quả của máy bạn,
 bảng docs/so_sanh_5_mo_hinh.md + hình model/figures/so_sanh_5_mo_hinh.png được vẽ lại, trạng thái mô hình
 chuyển thành "đã kiểm chứng trên <tên máy>", rồi tự git commit + push.
 """
@@ -2988,7 +2988,7 @@ def write_doc(info, log):
     real, seeds = extra_results()
     table = "\n".join([
         head, sep,
-        row("Tên lượt chạy (thư mục `model/export*`)", lambda k: f"`{MODELS[k]['run']}`"),
+        row("Tên lượt chạy (thư mục `model/exports/export*`)", lambda k: f"`{MODELS[k]['run']}`"),
         row("**Test số nguyên** (đúng kết quả FPGA)", lambda k: f"**{fmt(I[k]['g']['int'])}%**" if I[k]["g"] else "–"),
         row("Test số nguyên – trung bình nhiều seed", lambda k: seeds.get(k, "chưa chạy")),
         row("Ảnh thật 108 ảnh (số nguyên, ± khoảng tin cậy 95%)", lambda k: real.get(k, "–")),
@@ -3438,7 +3438,7 @@ def accuracy_by_subset(x_te, y_te, corr):
 Chạy từ thư mục gốc repo, venv đang bật:
     python documentation/tools/verify_numbers.py            # tham số, MAC, kích thước tensor (vài giây)
     python documentation/tools/verify_numbers.py --golden   # + accuracy số nguyên của golden model (vài phút,
-                                                            #   cần data/cifar4.npz và model/export*/qparams.npz)
+                                                            #   cần data/cifar4.npz và model/exports/export*/qparams.npz)
 
 Mọi số "mong đợi" bên dưới là số đã ghi trong tài liệu. Script in OK / SAI cho từng mục.
 """
@@ -3547,7 +3547,7 @@ Với từng mô hình: dựng mạng, in kích thước từng tầng, kiểm t
 Nguồn số liệu (không gõ tay con số nào):
   - Cấu trúc 5 mô hình, lệnh huấn luyện: model/net.py, model/kiem_chung.py (MODELS, ORDER)
   - Tham số / MAC / kích thước tensor: chạy net.build(...) của PyTorch
-  - Thông số lượng tử hoá: model/export*/qparams.json (đã commit)
+  - Thông số lượng tử hoá: model/exports/export*/qparams.json (đã commit)
   - Accuracy, thời gian huấn luyện, ma trận nhầm lẫn: model/results.md, docs/so_sanh_5_mo_hinh.md
 
 Chạy từ thư mục gốc repo (venv có torch + matplotlib):

@@ -1,10 +1,10 @@
 # RTL – Đọc tiền Việt Nam
 
 Lộ trình đầy đủ (kiến trúc lõi, 10 module, giai đoạn H0–H7, ai làm gì): [`../documentation/14_LO_TRINH_PHAN_CUNG.md`](../documentation/14_LO_TRINH_PHAN_CUNG.md).
-Thiết kế khối, giao thức SPI: [`../docs/PHAN_CUNG.md`](../docs/PHAN_CUNG.md).
+Thiết kế khối, giao thức SPI: [`../docs/thiet_ke/PHAN_CUNG.md`](../docs/thiet_ke/PHAN_CUNG.md).
 
 Quy ước: Verilog-2001, một module mỗi file, tên file = tên module; reset đồng bộ tích cực mức thấp `rst_n`; clock `clk`; ghi định dạng
-fixed-point ở comment đầu module. Chuẩn để so khớp: `../model/golden_int.py`.
+fixed-point ở comment đầu module. Chuẩn để so khớp: `../model/chung/golden_int.py`.
 
 ## Trạng thái
 
@@ -27,13 +27,13 @@ fixed-point ở comment đầu module. Chuẩn để so khớp: `../model/golden
 Kiểm tra lại: `bash tb/chay_tb.sh` (trong `class2_money/`). `conv_engine` cần một thư mục export (vector thật của một mạng):
 
 ```bash
-python model/train.py --arch E8 --img 64 --epochs 2 --tag rtl      # mạng bất kỳ, độ chính xác không quan trọng cho kiểm thử RTL
-python model/quantize.py --run E8_64c_rtl && python model/export.py --run E8_64c_rtl --n 8
+python model/huan_luyen/train.py --arch E8 --img 64 --epochs 2 --tag rtl      # mạng bất kỳ, độ chính xác không quan trọng cho kiểm thử RTL
+python model/luong_tu/quantize.py --run E8_64c_rtl && python model/luong_tu/export.py --run E8_64c_rtl --n 8
 iverilog -g2001 -P tb_conv_engine.LAYER=0 -P tb_conv_engine.IMG=0 -o sim rtl/mac9.v rtl/requant.v rtl/conv_engine.v tb/tb_conv_engine.v
-vvp sim +dir=model/export_E8_64c_rtl/        # LAYER 0..4 = conv1..conv5; IMG 0..7
+vvp sim +dir=model/exports/export_E8_64c_rtl/        # LAYER 0..4 = conv1..conv5; IMG 0..7
 # cả mạng (mỗi ảnh khoảng 2 phút trên iverilog):
 iverilog -g2001 -o sim rtl/mac9.v rtl/requant.v rtl/argmax_margin.v rtl/conv_engine.v rtl/fc_engine.v rtl/money_core.v tb/tb_money_core.v
-vvp sim +dir=model/export_E8_64c_rtl/ +n=8
+vvp sim +dir=model/exports/export_E8_64c_rtl/ +n=8
 ```
 
 Lưu ý `export.py` (13/12): trong `weights/all_w.mem`, mỗi hàng trọng số fc được đệm 0 cho đủ bội số của 9 (1024 → 1026) để mỗi từ ROM

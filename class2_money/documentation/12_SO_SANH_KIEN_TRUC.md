@@ -3,10 +3,10 @@
 ← [11_GIAI_THICH_CODE.md](11_GIAI_THICH_CODE.md) · [Mục lục](README.md) · [13_CHE_DO_2.md](13_CHE_DO_2.md) →
 
 Giống vòng chọn B3c của Class 1 (`class1_level2/docs/so_sanh_mo_hinh.md`): thử **nhiều kiến trúc**, chấm cùng một cách, rồi giữ lại
-vài bản tốt nhất cho vòng sau. Bảng số tự sinh nằm ở [`../docs/so_sanh_kien_truc.md`](../docs/so_sanh_kien_truc.md) (không sửa tay);
+vài bản tốt nhất cho vòng sau. Bảng số tự sinh nằm ở [`../docs/ket_qua/so_sanh_kien_truc.md`](../docs/ket_qua/so_sanh_kien_truc.md) (không sửa tay);
 chương này giải thích **thử gì, chấm thế nào, đọc bảng ra sao, chọn theo luật nào**.
 
-## 1. Các họ kiến trúc (`model/config.py` → `ARCHS`)
+## 1. Các họ kiến trúc (`model/chung/config.py` → `ARCHS`)
 
 Mọi mạng chỉ dùng Conv 3×3 + ReLU, MaxPool 2×2, Linear (đúng quy ước repo), nên **cùng một lõi RTL** chạy được tất cả (chương 14).
 Ký hiệu tầng: `8P` = conv 3×3 ra 8 kênh rồi MaxPool; `64` = conv 64 kênh, không pool.
@@ -21,10 +21,10 @@ Ký hiệu tầng: `8P` = conv 3×3 ra 8 kênh rồi MaxPool; `64` = conv 64 kê
 | `P5` | 8P-16P-32P-32P-64P | 5 lần pool, Linear rất nhỏ (ảnh 64 còn 2×2) | Bớt tham số tầng Linear có hại không? |
 | `B3c` | 16P-32P-64P-128 | **Đúng kiến trúc Class 1**, ảnh 32×32 | Dùng lại nguyên B3c có đủ không? |
 
-Kích thước ảnh vào thử 32, 48, 64 (cạnh phải chia hết cho 2^số lần pool) và ảnh xám (`M8_64g`). `python model/net.py --all` in bảng tham
+Kích thước ảnh vào thử 32, 48, 64 (cạnh phải chia hết cho 2^số lần pool) và ảnh xám (`M8_64g`). `python model/chung/net.py --all` in bảng tham
 số / MAC mọi kiến trúc ở mọi cỡ ảnh.
 
-## 2. Chấm thế nào (`model/thi_nghiem.py`)
+## 2. Chấm thế nào (`model/huan_luyen/thi_nghiem.py`)
 
 Mỗi biến thể được huấn luyện **cùng dữ liệu, cùng tăng cường, cùng seed, cùng số epoch**, rồi chấm mô hình float:
 
@@ -45,19 +45,19 @@ Mạng lớn hơn chỉ được chọn khi hơn **rõ** (vài điểm %, không
 Lần chạy đầu, mạng đúng ~75% trên val nhưng chỉ ~40% trên test khác nguồn. Ma trận nhầm lẫn: gần như mọi tờ của bộ test bị đoán là 50.000
 hoặc 20.000. Xem ảnh thì bộ test **ám hồng tím** (cân bằng trắng của camera khác). Mạng đã học "màu tuyệt đối".
 
-Cách sửa đã thử (chi tiết và số liệu: [`../docs/NHAT_KY.md`](../docs/NHAT_KY.md) 12/12):
+Cách sửa đã thử (chi tiết và số liệu: [`../docs/quan_ly/NHAT_KY.md`](../docs/quan_ly/NHAT_KY.md) 12/12):
 - **Tăng cường lệch cân bằng trắng**: lúc huấn luyện nhân mỗi kênh R, G, B một hệ số ngẫu nhiên e^u, u ∈ [−0,25; 0,25], đổi độ bão hòa
   0,6–1,3 (`config.WB_JITTER`, `SAT_JITTER`, `data.augment`). Test khác nguồn 41,9% → 51,1%. **Dùng từ 12/12.**
 - Cân bằng trắng tự động trên Pi (gray-world) trước khi vào mạng: 45,0%, kém hơn → không dùng.
 
 Ý nghĩa cho thiết bị thật: dữ liệu tự quay phải có **cả video quay bằng chính camera của Pi** (hoặc camera sẽ dùng khi demo), và tập test
-phải quay ở nơi/ánh sáng khác (`../docs/DU_LIEU.md`).
+phải quay ở nơi/ánh sáng khác (`../docs/thiet_ke/DU_LIEU.md`).
 
 ## 4. Kết quả vòng sàng lọc (12/12/2026)
 
 12 biến thể × 20 epoch, cùng 4 bộ công khai, cùng tăng cường (có lệch cân bằng trắng), seed 2027; chạy trên laptop của nhóm (`sang_loc_b`
-4 mạng lớn, `sang_loc_a` 8 mạng nhỏ), gộp bằng `python model/thi_nghiem.py --gop sang_loc_a,sang_loc_b --name sang_loc`.
-Bảng đầy đủ (kể cả độ phủ, đọc được, từng lớp): [`../docs/so_sanh_kien_truc.md`](../docs/so_sanh_kien_truc.md).
+4 mạng lớn, `sang_loc_a` 8 mạng nhỏ), gộp bằng `python model/huan_luyen/thi_nghiem.py --gop sang_loc_a,sang_loc_b --name sang_loc`.
+Bảng đầy đủ (kể cả độ phủ, đọc được, từng lớp): [`../docs/ket_qua/so_sanh_kien_truc.md`](../docs/ket_qua/so_sanh_kien_truc.md).
 
 | Mạng | Tầng | Đúng val % | **Đúng test % (nguồn khác)** | Rủi ro 1 lần nhìn % | Triệu MAC | KB int8 |
 |---|---|---|---|---|---|---|
@@ -74,7 +74,7 @@ Bảng đầy đủ (kể cả độ phủ, đọc được, từng lớp): [`..
 | `M8_32c` | 8P-16P-32P-32P | 68,0 | 52,3 | 30,6 | 0,96 | 16,6 |
 | `M8_64g` (ảnh xám) | 8P-16P-32P-32P | 52,3 | 43,2 | 7,9 | 3,25 | 20,3 |
 
-![So sánh kiến trúc](../model/figures/so_sanh_kien_truc.png)
+![So sánh kiến trúc](../figures/so_do/so_sanh_kien_truc.png)
 
 **Đọc bảng:**
 1. **`E8_64c` đứng đầu cả hai tiêu chí quan trọng nhất**: đúng nhất trên test khác nguồn (69,5%) và rủi ro thấp nhất (12,1%), chỉ với
@@ -95,9 +95,9 @@ Bảng đầy đủ (kể cả độ phủ, đọc được, từng lớp): [`..
 
 ## 5. Vòng chung kết và mạng cuối cùng
 
-Các mạng giữ lại được (`python model/chung_ket.py --only E8_64c,P5_64c,M16_64c`, chạy trên laptop): thêm bộ BlindTrix vào train/val
+Các mạng giữ lại được (`python model/huan_luyen/chung_ket.py --only E8_64c,P5_64c,M16_64c`, chạy trên laptop): thêm bộ BlindTrix vào train/val
 (dữ liệu **D2**), huấn luyện 40 epoch × 2 seed (xem độ dao động), PTQ INT8, QAT INT8, QAT INT4 (conv1, fc giữ INT8), chọn ngưỡng bỏ phiếu
-trên val, chấm bằng golden số nguyên (= FPGA). Bảng tự sinh: [`../docs/chung_ket.md`](../docs/chung_ket.md). **Mạng đi thi chốt bằng
+trên val, chấm bằng golden số nguyên (= FPGA). Bảng tự sinh: [`../docs/ket_qua/chung_ket.md`](../docs/ket_qua/chung_ket.md). **Mạng đi thi chốt bằng
 dữ liệu tự quay** (camera thật, tờ thật), không chỉ bằng dữ liệu công khai.
 
 ### 5.1 Kết quả (12–13/12/2026, dữ liệu D2, test = hoang1910)
@@ -114,7 +114,7 @@ dữ liệu tự quay** (camera thật, tờ thật), không chỉ bằng dữ l
 | `M16_64c` | QAT int8 | 71,3 | 13,58 | 92,9 | 82,3 | 15,8 | 0,8 | 40,4 |
 | `M16_64c` | **QAT int4** | **41,4** | 13,58 | 92,6 | **82,5** | **11,8** | **0,6** | 36,9 |
 
-![Vòng chung kết](../model/figures/bd_chung_ket.png)
+![Vòng chung kết](../figures/so_do/bd_chung_ket.png)
 
 **Đọc bảng:**
 1. **Hai seed gần như trùng nhau** (đúng val float: E8 86,3 / 86,3%; P5 84,4 / 84,7%; M16 92,2 / 92,2%). Dao động do khởi tạo nhỏ hơn
@@ -133,7 +133,7 @@ dữ liệu tự quay** (camera thật, tờ thật), không chỉ bằng dữ l
 
 ### 5.2 Đổi dữ liệu D1 → D2 thì thứ hạng đổi
 
-Chạy lại đúng vòng sàng lọc (12 mạng, 20 epoch, cùng seed, cùng tăng cường) với dữ liệu D2: `python model/thi_nghiem.py --round sang_loc_d2`,
+Chạy lại đúng vòng sàng lọc (12 mạng, 20 epoch, cùng seed, cùng tăng cường) với dữ liệu D2: `python model/huan_luyen/thi_nghiem.py --round sang_loc_d2`,
 rồi `--doi-chieu sang_loc,sang_loc_d2`. Tập test (hoang1910) giống hệt nhau nên cột test so trực tiếp được.
 
 | Mạng | Triệu MAC | Đúng test D1 % | Đúng test D2 % | Thay đổi (điểm) | Hạng D1 → D2 |
@@ -151,7 +151,7 @@ rồi `--doi-chieu sang_loc,sang_loc_d2`. Tập test (hoang1910) giống hệt n
 | `M8_64g` | 3,25 | 43,2 | 51,3 | +8,1 | 12 → 11 |
 | `M8_32c` | 0,96 | 52,3 | 50,3 | −2,0 | 11 → 12 |
 
-![D1 so với D2](../model/figures/bd_kien_truc.png)
+![D1 so với D2](../figures/so_do/bd_kien_truc.png)
 
 - **Thêm dữ liệu có lợi nhất cho mạng rộng** (M16 +10,2, M12 +8,3 điểm). Hai mạng đứng đầu vòng D1 gần như đứng yên (E8 −1,4, P5 +1,1);
   các mạng 8 kênh khác tăng 3–5 điểm. Cách giải thích hợp lý (chưa kiểm chứng riêng, mỗi mạng mới chạy một seed ở vòng này): với D1 ít ảnh,
@@ -163,7 +163,7 @@ rồi `--doi-chieu sang_loc,sang_loc_d2`. Tập test (hoang1910) giống hệt n
 - **Lớp khó vẫn là 10.000** (sàng lọc D2, M16: 32% trên test), rồi 500.000 (63%), 5.000 (67%), 100.000 (70%). Ảnh xám (M8_64g) tụt mạnh ở 20.000 và
   200.000 (12%): hai tờ này phân biệt chủ yếu nhờ màu.
 
-![Từng mệnh giá](../model/figures/bd_tung_lop.png)
+![Từng mệnh giá](../figures/so_do/bd_tung_lop.png)
 
 ### 5.3 Quyết định tạm thời (13/12/2026)
 
@@ -174,7 +174,7 @@ rồi `--doi-chieu sang_loc,sang_loc_d2`. Tập test (hoang1910) giống hệt n
   INT8 trên DSP: 8 làn × 9 = 72/80 DSP. Chọn cách hiện thực ở bước tổng hợp Vivado (mục 5.2 của `VIEC_CUA_BAN.md`).
 - **Chốt cuối sau khi huấn luyện lại với dữ liệu D3** (D2 + video tự quay): chạy lại chung kết M16 và E8 trên D3, chấm bằng tập test tự quay
   (tờ `t05`, `t06`, khu `b02`) và hoang1910.
-  Lệnh: `python model/chung_ket.py --only M16_64c,E8_64c --name d3 --tag ck3` (ghi `docs/chung_ket_d3.md`, không đè lượt D2; bảng có phần
+  Lệnh: `python model/huan_luyen/chung_ket.py --only M16_64c,E8_64c --name d3 --tag ck3` (ghi `docs/ket_qua/chung_ket_d3.md`, không đè lượt D2; bảng có phần
   "theo từng nguồn test").
 
 ← [11_GIAI_THICH_CODE.md](11_GIAI_THICH_CODE.md) · [Mục lục](README.md) · [13_CHE_DO_2.md](13_CHE_DO_2.md) →

@@ -34,7 +34,7 @@ def load_32x32(path):
 
 def main():
     # Tuỳ chọn --arch <tên> (mặc định config.CHOSEN_ARCH): dùng cả checkpoint float lẫn qparams số nguyên
-    # của đúng kiến trúc đó (A–D: model/export/, kiến trúc mới: model/export_<tên>/).
+    # của đúng kiến trúc đó (A–D: model/exports/export/, kiến trúc mới: model/exports/export_<tên>/).
     args = sys.argv[1:]
     arch = config.CHOSEN_ARCH
     if "--arch" in args:

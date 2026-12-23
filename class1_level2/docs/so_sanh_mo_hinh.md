@@ -12,10 +12,10 @@ validation, không theo test. "Số nguyên" = accuracy của `golden_int.py`, t
 
 | Nếu nhóm muốn… | Dùng thư mục | Test số nguyên |
 |---|---|---|
-| **Cân bằng tốc độ – độ chính xác (khuyên dùng)** | **`model/export_E2_lite+cinic60_kdft/`** | **90,30%** |
-| Chính xác nhất, chấp nhận chậm hơn | `model/export_E_opt_cnn+cinic_ft/` | 90,60% |
-| Nhanh, gọn, ít BRAM | `model/export_B3c_c4x4_128+cinic_ft/` | 87,20% |
-| Giữ nguyên thiết kế B gốc | `model/export/` (B gốc) | 80,00% |
+| **Cân bằng tốc độ – độ chính xác (khuyên dùng)** | **`model/exports/export_E2_lite+cinic60_kdft/`** | **90,30%** |
+| Chính xác nhất, chấp nhận chậm hơn | `model/exports/export_E_opt_cnn+cinic_ft/` | 90,60% |
+| Nhanh, gọn, ít BRAM | `model/exports/export_B3c_c4x4_128+cinic_ft/` | 87,20% |
+| Giữ nguyên thiết kế B gốc | `model/exports/export/` (B gốc) | 80,00% |
 
 ## Bảng so sánh chính
 
@@ -64,7 +64,7 @@ Cách đọc: camera chạy ~30 khung/giây = 33 ms/khung. Ở 20 MHz, E (62 ms)
 | `_kd` / `_kdft` | Có distillation (học thêm từ mạng thầy `E_opt_cnn+cinic_ft`) |
 | `_s2` | Chạy lại với seed khác (seed 7) để kiểm tra độ ổn định |
 
-## Tất cả thư mục `model/export*`
+## Tất cả thư mục `model/exports/export*`
 
 "Có `.mem`" = có `weights/*.mem` + `testvec/` cho RTL. "Chỉ qparams" = chỉ có tham số số nguyên để kiểm tra bằng
 `golden_int.py`, muốn có `.mem` thì chạy `python model/export.py --arch <tên>`.

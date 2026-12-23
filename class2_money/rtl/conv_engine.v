@@ -1,5 +1,5 @@
 // conv_engine: chạy MỘT tầng conv 3x3 (+ ReLU + bão hòa uint8, + MaxPool 2x2 nếu có) với PAR làn kênh ra song song.
-// Bản H2a (documentation/14 mục 4): ưu tiên ĐÚNG TỪNG BIT với model/golden_int.py; cửa sổ 3x3 đọc tuần tự 9 byte
+// Bản H2a (documentation/14 mục 4): ưu tiên ĐÚNG TỪNG BIT với model/chung/golden_int.py; cửa sổ 3x3 đọc tuần tự 9 byte
 // (khoảng 10 chu kỳ mỗi cửa sổ). Bản H2b thay phần đọc cửa sổ bằng 9 ngân hàng nhớ (1 chu kỳ mỗi cửa sổ).
 //
 // Định dạng số (giống golden_int.py):

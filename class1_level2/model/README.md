@@ -16,7 +16,7 @@ Tất cả file dưới đây đã viết xong và chạy thử. Hướng dẫn 
 | `evaluate.py` | 6 | Confusion matrix, accuracy từng lớp |
 | `quantize.py` | 8–10 | BN folding, lượng tử hóa int8 (PTQ/QAT) |
 | `golden_int.py` | 11 | Suy luận chỉ bằng số nguyên (NumPy), khớp từng bit với RTL |
-| `export.py` | 12 | Xuất trọng số `.mem` + vector kiểm thử vào `model/export/` |
+| `export.py` | 12 | Xuất trọng số `.mem` + vector kiểm thử vào `model/exports/export/` |
 | `predict_image.py` | 13 | Dự đoán ảnh thật trong `real_images/<lớp>/` |
 | `report.py` | – | Ghi một mục vào `results.md` |
 | `kiem_chung.py` | – | Chạy lại + kiểm chứng 5 mô hình chính, vẽ bảng so sánh (xem dưới) |
@@ -24,7 +24,7 @@ Tất cả file dưới đây đã viết xong và chạy thử. Hướng dẫn 
 | `nhieu_seed.py` | – | Chạy thêm seed cho một mô hình chính, ghi trung bình ± độ lệch vào `results.md` |
 
 Chạy mọi script từ thư mục gốc repo, ví dụ `python model/train.py`.
-Dataset, checkpoint (`*.pt`) không commit; `model/export/` thì commit (file nhỏ, RTL cần dùng).
+Dataset, checkpoint (`*.pt`) không commit; `model/exports/export/` thì commit (file nhỏ, RTL cần dùng).
 
 ## Kiểm chứng 5 mô hình chính (một lệnh)
 
@@ -54,7 +54,7 @@ crop + flip + đổi sáng/tương phản ±20% + Cutout 12×12, batch 128, 100 
 ```bash
 python model/train.py --arch E_opt_cnn --recipe opt   # ~15–20 phút trên 4 CPU
 python model/evaluate.py --arch E_opt_cnn
-python model/quantize.py --arch E_opt_cnn             # ghi vào model/export_E_opt_cnn/
+python model/quantize.py --arch E_opt_cnn             # ghi vào model/exports/export_E_opt_cnn/
 python model/golden_int.py --arch E_opt_cnn
 python model/export.py --arch E_opt_cnn
 ```
@@ -88,12 +88,12 @@ Bảng đầy đủ (kèm ý nghĩa từng thư mục `export_*`): [`docs/so_san
 (conv1 int16: gộp BN làm trọng số conv1 rất lớn, int8 làm mất 1,5–2 điểm %). Mọi mô hình khớp từng bit với golden.
 
 Cách tạo `E2_lite+cinic60_kdft`: 60 epoch trên CIFAR (x2) + 84k ảnh CINIC → tinh chỉnh 15 epoch chỉ trên CIFAR
-(lr 0,005) có distillation từ `E_opt_cnn+cinic_ft` → `quantize.py --conv1-bits 16`. File `.mem`: `model/export_E2_lite+cinic60_kdft/`.
+(lr 0,005) có distillation từ `E_opt_cnn+cinic_ft` → `quantize.py --conv1-bits 16`. File `.mem`: `model/exports/export_E2_lite+cinic60_kdft/`.
 
 Độ ổn định: 5 lượt E2_lite tinh chỉnh (khác seed / số epoch / có-không KD) cho 89,45–90,30% số nguyên, trung bình
 89,86%; nghĩa là E2_lite ≈ 90% chứ chưa chắc chắn > 90% với mọi lần huấn luyện. Distillation không giúp đều
 (seed 7: 89,45% có KD so với 89,65% không KD). Dữ liệu CINIC không giúp mạng cỡ B (`B2+cinic_ft` 83,87%).
 
-Kiến trúc gốc A–D vẫn ghi vào `model/export/`; kiến trúc mới ghi vào `model/export_<tên>/` nên không đè bộ `.mem`
+Kiến trúc gốc A–D vẫn ghi vào `model/exports/export/`; kiến trúc mới ghi vào `model/exports/export_<tên>/` nên không đè bộ `.mem`
 baseline. Pipeline lượng tử hoá hỗ trợ thêm tầng conv **không có MaxPool** (khoá `pool` trong `qparams.json`;
 file `qparams` cũ không có khoá này được hiểu là có pool, nên kết quả baseline không đổi).

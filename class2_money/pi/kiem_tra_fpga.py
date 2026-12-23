@@ -33,7 +33,7 @@ def main():
     ap.add_argument("--spi-mhz", type=float, default=4.0)
     a = ap.parse_args()
 
-    tv = ROOT / "model" / f"export_{a.run}" / "testvec"
+    tv = ROOT / "model" / "exports" / f"export_{a.run}" / "testvec"
     link = SpiLink(speed_hz=int(a.spi_mhz * 1e6))
     st = [link.spi.xfer2([CMD_STATUS, 0])[1] for _ in range(5)]
     print(f"STATUS đọc 5 lần: {[hex(x) for x in st]}")

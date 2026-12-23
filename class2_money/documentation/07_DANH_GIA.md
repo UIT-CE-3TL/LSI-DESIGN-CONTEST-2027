@@ -2,7 +2,7 @@
 
 ← [06_LUONG_TU_HOA_PHAN_CUNG.md](06_LUONG_TU_HOA_PHAN_CUNG.md) · [Mục lục](README.md) · [08_CHAY_TU_A_DEN_Z.md](08_CHAY_TU_A_DEN_Z.md) →
 
-Code: `model/evaluate.py`, `model/chon_nguong.py`, `model/thi_nghiem.py`. Thiết kế: `../docs/HUAN_LUYEN_DANH_GIA.md` mục 3–6.
+Code: `model/chung/evaluate.py`, `model/danh_gia/chon_nguong.py`, `model/huan_luyen/thi_nghiem.py`. Thiết kế: `../docs/thiet_ke/HUAN_LUYEN_DANH_GIA.md` mục 3–6.
 
 ---
 
@@ -45,9 +45,9 @@ Thêm:
 ## 4. Chạy
 
 ```bash
-$ python model/evaluate.py --run M8_64c                    # float, tập val, in bảng
-$ python model/evaluate.py --run M8_64c --int              # golden số nguyên (cần export_M8_64c/qparams.npz)
-$ python model/evaluate.py --run M8_64c --int --write      # ghi results.md + hình ma trận nhầm lẫn
+$ python model/chung/evaluate.py --run M8_64c                    # float, tập val, in bảng
+$ python model/chung/evaluate.py --run M8_64c --int              # golden số nguyên (cần export_M8_64c/qparams.npz)
+$ python model/chung/evaluate.py --run M8_64c --int --write      # ghi results.md + hình ma trận nhầm lẫn
 ```
 
 Ngưỡng bỏ phiếu lấy từ `export_<run>/nguong.json` nếu có, nếu không thì dùng mặc định trong `config.py` (dòng "Ngưỡng bỏ phiếu" in ra
@@ -56,8 +56,8 @@ cho biết đang dùng nguồn nào).
 ## 5. Chọn ngưỡng trên val (`chon_nguong.py`)
 
 ```bash
-$ python model/chon_nguong.py --run M8_64c                 # dùng golden nếu đã có qparams.npz, không thì float
-$ python model/chon_nguong.py --run M8_64c --target 0.005  # mục tiêu đọc sai chặt hơn
+$ python model/danh_gia/chon_nguong.py --run M8_64c                 # dùng golden nếu đã có qparams.npz, không thì float
+$ python model/danh_gia/chon_nguong.py --run M8_64c --target 0.005  # mục tiêu đọc sai chặt hơn
 ```
 
 Cách làm:
@@ -81,7 +81,7 @@ Kết quả: `export_<run>/nguong.json` (Pi và `evaluate.py` tự đọc), hìn
 ## 6. Quy tắc tập test
 
 - Chọn mô hình, chọn ngưỡng, chọn INT8/INT4: **chỉ dùng val**.
-- `--split test` chạy **một lần** ở cổng quyết định (27/12), ghi kết quả vào `results.md` và `../docs/NHAT_KY.md`. Chạy test nhiều lần
+- `--split test` chạy **một lần** ở cổng quyết định (27/12), ghi kết quả vào `results.md` và `../docs/quan_ly/NHAT_KY.md`. Chạy test nhiều lần
   rồi chọn theo test là tự lừa mình.
 - Tập test phải là **ảnh thật** quay bằng **tờ** và **buổi** chưa từng dùng cho train/val.
 - `export.py` lấy ảnh kiểm thử cho RTL từ **val** (mặc định), để không phải đụng tập test.
@@ -89,10 +89,10 @@ Kết quả: `export_<run>/nguong.json` (Pi và `evaluate.py` tự đọc), hìn
 ## 7. So biến thể (`thi_nghiem.py`)
 
 ```bash
-$ python model/thi_nghiem.py                                # M8_64c, M8_64g, M8_48c, M8_96c, M16_64c
-$ python model/thi_nghiem.py --only M8_64c,M8_64g --epochs 20
-$ python model/thi_nghiem.py --skip-train                   # chỉ chấm lại checkpoint đã có
-$ nohup python -u model/thi_nghiem.py > ~/money_tn.log 2>&1 &   # chạy nền, xem bằng tail -f ~/money_tn.log
+$ python model/huan_luyen/thi_nghiem.py                                # M8_64c, M8_64g, M8_48c, M8_96c, M16_64c
+$ python model/huan_luyen/thi_nghiem.py --only M8_64c,M8_64g --epochs 20
+$ python model/huan_luyen/thi_nghiem.py --skip-train                   # chỉ chấm lại checkpoint đã có
+$ nohup python -u model/huan_luyen/thi_nghiem.py > ~/money_tn.log 2>&1 &   # chạy nền, xem bằng tail -f ~/money_tn.log
 ```
 
 Mỗi lượt gọi `train.py` như gõ tay, rồi chấm trên val bằng mô hình float với ngưỡng mặc định. Bảng trong `results.md` liệt kê theo thứ

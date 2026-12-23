@@ -129,7 +129,7 @@ def main():
         print("\n" + body.split("\n\n", 1)[1])
     print(f"\n✓ Xong. Kết quả: mục '## Nhiều seed – {key}' trong model/results.md. Nhật ký: {logf}")
     if not args.thu:
-        exports = " ".join(f'"model/export_{seeded(m["run"], s)}"' for s in args.seeds)
+        exports = " ".join(f'"model/exports/export_{seeded(m["run"], s)}"' for s in args.seeds)
         print("Đẩy kết quả lên GitHub:")
         print(f"  git add model/results.md model/figures model/kiem_chung_log.json {exports}")
         print(f'  git commit -m "Thêm seed {" ".join(map(str, args.seeds))} cho {key}"')

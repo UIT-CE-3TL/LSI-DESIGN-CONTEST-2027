@@ -1,11 +1,11 @@
 # Raspberry Pi 5 – chương trình đọc tiền (chế độ 1)
 
-Pi lo phần quanh FPGA: lấy khung hình, phát hiện chuyển động ở trạng thái Chờ, cắt vùng tờ tiền, gửi sang FPGA, bỏ phiếu nhiều khung, ghép câu đọc tiếng Việt và phát âm thanh. Pi dùng chung tiền xử lý và thuật toán bỏ phiếu với phần đánh giá trên laptop (`../model/preprocess.py`, `../model/bo_phieu.py`), giống cách `class2_vehicle/pi/` dùng chung file với `class2_vehicle/model/`.
+Pi lo phần quanh FPGA: lấy khung hình, phát hiện chuyển động ở trạng thái Chờ, cắt vùng tờ tiền, gửi sang FPGA, bỏ phiếu nhiều khung, ghép câu đọc tiếng Việt và phát âm thanh. Pi dùng chung tiền xử lý và thuật toán bỏ phiếu với phần đánh giá trên laptop (`../model/chung/preprocess.py`, `../model/chung/bo_phieu.py`), giống cách `class2_vehicle/pi/` dùng chung file với `class2_vehicle/model/`.
 
 | File | Nội dung |
 |---|---|
 | `money_reader.py` | Chương trình chính: máy trạng thái Tắt/Chờ/Đọc (chế độ 1; chế độ 2 chưa có), 3 backend `fake`/`golden`/`spi`, đo thời gian từng khâu |
-| `spi_link.py` | Giao thức SPI Pi ↔ FPGA (`../docs/PHAN_CUNG.md` mục 3) |
+| `spi_link.py` | Giao thức SPI Pi ↔ FPGA (`../docs/thiet_ke/PHAN_CUNG.md` mục 3) |
 | `chuyen_dong.py` | Phát hiện chuyển động rất nhẹ cho trạng thái Chờ |
 | `doc_so.py` | Đổi số tiền thành câu đọc tiếng Việt, có tự kiểm tra |
 | `am_thanh.py` | Ghép và phát các file `.wav` ghi sẵn |
@@ -22,6 +22,6 @@ Ba backend giống `class2_vehicle/`: `fake` để làm phần mềm Pi trước
 
 ## Kiểm tra FPGA thật (H5, 21/12)
 
-`python3 pi/kiem_tra_fpga.py` đọc STATUS. Thêm `--n 20` để gửi 20 ảnh kiểm thử của mô hình chốt (`model/export_M16_64c_ck5_s2_w4f8/testvec/`) và so với golden.
+`python3 pi/kiem_tra_fpga.py` đọc STATUS. Thêm `--n 20` để gửi 20 ảnh kiểm thử của mô hình chốt (`model/exports/export_M16_64c_ck5_s2_w4f8/testvec/`) và so với golden.
 Cần bật SPI (`sudo raspi-config`) và thêm `spidev.bufsiz=65536` vào `/boot/firmware/cmdline.txt`.
 

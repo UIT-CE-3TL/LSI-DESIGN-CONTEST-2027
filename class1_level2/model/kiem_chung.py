@@ -13,7 +13,7 @@ Tuỳ chọn:
     --lam-lai      bỏ qua phần đã xong ở lần chạy trước (mặc định: chạy TIẾP từ bước bị dừng)
     --thu          chạy thử: mọi lượt huấn luyện chỉ 1 epoch, không commit/push (để kiểm tra script)
 
-Mỗi mô hình xong là: model/results.md, model/figures/, model/export*/ được ghi đè bằng kết quả của máy bạn,
+Mỗi mô hình xong là: model/results.md, model/figures/, model/exports/export*/ được ghi đè bằng kết quả của máy bạn,
 bảng docs/so_sanh_5_mo_hinh.md + hình model/figures/so_sanh_5_mo_hinh.png được vẽ lại, trạng thái mô hình
 chuyển thành "đã kiểm chứng trên <tên máy>", rồi tự git commit + push.
 """
@@ -374,7 +374,7 @@ def write_doc(info, log):
     real, seeds = extra_results()
     table = "\n".join([
         head, sep,
-        row("Tên lượt chạy (thư mục `model/export*`)", lambda k: f"`{MODELS[k]['run']}`"),
+        row("Tên lượt chạy (thư mục `model/exports/export*`)", lambda k: f"`{MODELS[k]['run']}`"),
         row("**Test số nguyên** (đúng kết quả FPGA)", lambda k: f"**{fmt(I[k]['g']['int'])}%**" if I[k]["g"] else "–"),
         row("Test số nguyên – trung bình nhiều seed", lambda k: seeds.get(k, "chưa chạy")),
         row("Ảnh thật 108 ảnh (số nguyên, ± khoảng tin cậy 95%)", lambda k: real.get(k, "–")),
