@@ -4,7 +4,7 @@ Mọi script trong model/ và chương trình trên Pi (pi/) import file này. M
 siêu tham số, ngưỡng bỏ phiếu mặc định) thì sửa ở đây.
 Lệnh chạy trong thư mục class2_money/:   python model/<script>.py ...
 
-Dựa trên class2_vehicle/model/config.py (cùng cách đặt đường dẫn, tên lượt chạy, siêu tham số).
+Đường dẫn, tên lượt chạy, siêu tham số.
 File này chỉ dùng thư viện chuẩn để Pi import được mà không cần PyTorch.
 """
 
@@ -78,7 +78,7 @@ def data_version(sources):
 # Cạnh ảnh vào phải chia hết cho 2^(số tầng có pool). Bảng so sánh: docs/so_sanh_kien_truc.md (thi_nghiem.py sinh).
 P, F = True, False
 ARCHS = {
-    # Họ M: 4 tầng conv, tầng nào cũng có pool (giống thân F8 của class2_vehicle). Chỉ khác độ rộng.
+    # Họ M: 4 tầng conv, tầng nào cũng có pool. Chỉ khác độ rộng.
     "T4":  ((4, P), (8, P), (16, P), (16, P)),                 # rất nhỏ: xem mạng nhỏ nhất còn đủ tốt không
     "M8":  ((8, P), (16, P), (32, P), (32, P)),                # đề xuất ban đầu (20.410 tham số với ảnh 64 màu)
     "M12": ((12, P), (24, P), (48, P), (48, P)),               # rộng 1,5 lần

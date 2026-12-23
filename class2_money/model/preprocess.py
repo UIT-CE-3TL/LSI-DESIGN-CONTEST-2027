@@ -1,6 +1,6 @@
 """Tiền xử lý ảnh dùng chung cho huấn luyện, đánh giá và chương trình trên Raspberry Pi.
 
-Dựa trên class2_vehicle/model/preprocess.py. Pi và Python phải xử lý ảnh GIỐNG HỆT nhau, nếu không ảnh gửi sang
+Pi và Python phải xử lý ảnh GIỐNG HỆT nhau, nếu không ảnh gửi sang
 FPGA sẽ khác ảnh mà mô hình đã học. Vì vậy cả hai cùng import file này. Chỉ dùng NumPy và Pillow.
 
 Đường đi của một khung hình (cả lúc chuẩn bị dữ liệu lẫn trên Pi):
@@ -15,7 +15,7 @@ import config
 
 
 def to_gray(rgb):
-    """RGB uint8 (..., H, W, 3) -> ảnh xám uint8 bằng số nguyên: Y = (77 R + 150 G + 29 B) >> 8 (giống class2_vehicle)."""
+    """RGB uint8 (..., H, W, 3) -> ảnh xám uint8 bằng số nguyên: Y = (77 R + 150 G + 29 B) >> 8."""
     rgb = rgb.astype(np.uint32)
     y = (77 * rgb[..., 0] + 150 * rgb[..., 1] + 29 * rgb[..., 2]) >> 8
     return y.astype(np.uint8)

@@ -76,7 +76,7 @@ data/class2_money/            [KHÔNG commit, ở gốc repo] video, khung, .npz
 | Công đoạn | File | Làm gì | Ra |
 |---|---|---|---|
 | Dữ liệu giả để chạy thử | `make_synthetic.py` | vẽ "tờ tiền" hình khối, 16 khung mỗi video, 4 buổi | `data/class2_money/synthetic.npz`, `synthetic_png/` |
-| Trích khung video thật | `../class2_vehicle/model/extract_frames.py` (dùng thẳng) | 4 khung/giây, cắt vuông | `frames/<buổi>/*.jpg` |
+| Trích khung video thật | `xu_ly_video.py` | cắt vuông giữa, bỏ khung mờ | `frames/<buổi>/*.jpg` |
 | Đánh dấu khung trống | `xem_khung.py` | phím `x` | `khong_co_to.txt` |
 | Gom thành .npz | `prepare_single.py` | đọc nhãn từ tên video, chia tập theo tờ và buổi | `single.npz`, `split.csv` |
 | Xem dữ liệu | `data.py` | thống kê, kiểm tra rò rỉ, ảnh tăng cường mẫu | (màn hình), `figures/tang_cuong_mau.png` |

@@ -1,6 +1,6 @@
 """Giao thức SPI giữa Raspberry Pi 5 (master) và FPGA trên ZERO7 (slave) cho đề tài đọc tiền – BẢN ĐỀ XUẤT.
 
-Dựa trên class2_vehicle/pi/spi_link.py; chi tiết và lý do ở docs/PHAN_CUNG.md mục 3. RTL spi_slave sẽ viết theo
+Chi tiết và lý do ở docs/PHAN_CUNG.md mục 3. RTL spi_slave sẽ viết theo
 đúng giao thức này; đổi giao thức thì sửa cả hai bên.
 
 Chân (SPI0 của Pi, theo bảng chân ZERO7): MOSI GPIO10 -> A6, MISO GPIO9 -> A7, SCLK GPIO11 -> A8, CE0 GPIO8 -> D9.

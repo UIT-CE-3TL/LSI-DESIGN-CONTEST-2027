@@ -1,4 +1,4 @@
-"""Lượng tử hóa bộ phân loại tờ tiền về số nguyên và kiểm tra khớp từng bit (cùng cách làm với Class 1, class2_vehicle).
+"""Lượng tử hóa bộ phân loại tờ tiền về số nguyên và kiểm tra khớp từng bit (cùng cách làm với Class 1).
 
 Chạy (trong class2_money/):
     python model/quantize.py --run M8_64c                 # PTQ int8 từ mạng float

@@ -7,7 +7,7 @@
 - Pi và Python dùng **chung** file tiền xử lý và file bỏ phiếu, để Pi xử lý giống hệt lúc chấm điểm.
 - `golden_int.py` là chuẩn bit-exact cho RTL.
 
-**Dùng lại hay chép?** Script dùng được nguyên (như `extract_frames.py`) thì gọi thẳng từ `../class2_vehicle/model/`. Script cần sửa thì **chép sang** `class2_money/model/` rồi sửa, ghi ở đầu file "dựa trên `class2_vehicle/model/<tên>.py`". Không sửa gì trong `class2_vehicle/`, để hai đề tài không làm hỏng nhau.
+**Ghi chú 23/12/2026:** hướng đếm xe đã gỡ khỏi repo; cột "Dựa trên" dưới đây chỉ ghi nguồn gốc lịch sử của code, mọi script cần dùng đều đã nằm trong `class2_money/model/`.
 
 ## 1. `model/` – Python trên laptop
 
@@ -18,7 +18,7 @@ Thứ tự theo đường đi của dữ liệu:
 | `config.py` | Đường dẫn (`data/class2_money/`), 10 lớp và mệnh giá, từ tiếng Việt cho mỗi lớp, kiến trúc `M8`/`M16`/`L8`, kích thước ảnh, siêu tham số, tên lượt chạy | `class2_vehicle/model/config.py` | – |
 | `preprocess.py` | Cắt ô vuông, thu nhỏ, RGB/xám (hàm cắt quanh tâm tờ cho chế độ 2: chưa viết) | `class2_vehicle/model/preprocess.py` | – |
 | `make_synthetic.py` | Sinh dữ liệu **giả** (tờ tiền vẽ bằng hình khối) đúng cấu trúc dữ liệu thật, để chạy thử cả quy trình | Mới | `python model/make_synthetic.py` |
-| (dùng thẳng) | Trích khung từ video | `class2_vehicle/model/extract_frames.py` | `python ../class2_vehicle/model/extract_frames.py <video> --out <thư mục> --every 0.25 --roi 420,0,1080 --size 256` |
+| `xu_ly_video.py` | Trích khung từ video (cả thư mục), cắt vuông giữa, bỏ khung mờ | Mới | `python model/xu_ly_video.py ../data/class2_money/videos` |
 | `xem_khung.py` | Xem nhanh khung của một video; phím đánh dấu khung "không thấy tờ" (khung đó thành lớp nền) | `label_points.py` (phần hiển thị) | `python model/xem_khung.py ../data/class2_money/frames/b02` |
 | `prepare_single.py` | Đọc tên video → nhãn, mã tờ, buổi, điều kiện; đọc `split.csv`; ghi `data/class2_money/single.npz` | `prepare_boxes.py` (phần ghi `.npz`) | `python model/prepare_single.py` (đọc `split.csv`, chưa có thì tự tạo từ `danh_sach_to.csv`, `danh_sach_buoi.csv`) |
 | `tach_to.py` *(chế độ 2, chưa viết)* | Tách tờ khỏi nền trơn (ngưỡng màu + đường viền), lưu ảnh tờ có kênh trong suốt | Mới | `python model/tach_to.py ../data/class2_money/anh_to_phang` |

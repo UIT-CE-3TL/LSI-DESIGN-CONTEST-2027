@@ -1,6 +1,6 @@
 # Môi trường làm việc & checklist cài đặt
 
-Cập nhật: 08/12/2026 (repo chia thành `class1_level2/` và `class2_vehicle/`)
+Cập nhật: 23/12/2026 (repo gồm `class1_level2/` (dự phòng) và `class2_money/` (hướng chính))
 
 ## 1. Phần mềm nằm ở đâu trên laptop
 
@@ -88,7 +88,7 @@ explorer.exe docs
 - Xem tài nguyên: sau **Run Synthesis** → **Open Synthesized Design** → **Reports → Report Utilization**.
 - Báo cáo tổng hợp dạng file `.rpt` nằm trong `<project>.runs/synth_1/` (ví dụ `counter_utilization_synth.rpt`).
 - Tạo báo cáo bằng script của repo: `vivado -mode batch -source vivado/scripts/synth_xc7s25.tcl -tclargs <top> <thư mục rtl>`
-  (chạy trong **Vivado 2025.2 Tcl Shell** trên Windows, tại thư mục gốc repo; ví dụ `<thư mục rtl>` = `class2_vehicle/rtl`).
+  (chạy trong **Vivado 2025.2 Tcl Shell** trên Windows, tại thư mục gốc repo; ví dụ `<thư mục rtl>` = `class2_money/rtl`; cách làm đầy đủ ở `class2_money/documentation/00_HUONG_DAN_TOAN_BO.md` mục 13).
 
 ## 3. Checklist cài đặt
 
@@ -110,8 +110,8 @@ explorer.exe docs
 - [x] Tải tài liệu PDF ZERO7 vào `docs/` của repo (xem mục 2.3)
 - [ ] Copy PDF sang `D:\LSI2027\docs` (không bắt buộc)
 
-### Class 2 (đếm xe)
-- [ ] Làm theo [`class2_vehicle/docs/HUONG_DAN_MAY_BAN.md`](../class2_vehicle/docs/HUONG_DAN_MAY_BAN.md): cài thêm gói, tải COCO, tạo dữ liệu lưới, chạy thử pipeline
+### Class 2 (đọc tiền Việt Nam)
+- [ ] Làm theo [`class2_money/documentation/00_HUONG_DAN_TOAN_BO.md`](../class2_money/documentation/00_HUONG_DAN_TOAN_BO.md) mục 15 (chạy lại A–Z)
 
 ### Khi có phần cứng
 - [ ] Raspberry Pi Imager → Raspberry Pi OS 64-bit, bật SSH + Wi-Fi

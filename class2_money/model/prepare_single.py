@@ -1,6 +1,6 @@
 """Biến khung trích từ video tự quay (mỗi video MỘT tờ hoặc nền) thành data/class2_money/<tên>.npz.
 
-Chạy (trong class2_money/), sau khi đã trích khung bằng ../class2_vehicle/model/extract_frames.py:
+Chạy (trong class2_money/), sau khi đã trích khung bằng model/xu_ly_video.py:
     python model/prepare_single.py                              # mọi thư mục trong data/class2_money/frames/
     python model/prepare_single.py --frames ../data/class2_money/frames --name single
 

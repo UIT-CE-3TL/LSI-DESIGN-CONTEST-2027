@@ -2,7 +2,7 @@
 
 Đây là "đáp án chuẩn" cho phần cứng: RTL phải cho ra KẾT QUẢ GIỐNG HỆT TỪNG BIT với file này. Chương trình trên
 Raspberry Pi (backend golden) cũng dùng file này, nên chỉ dùng NumPy (không cần PyTorch).
-Dựa trên class2_vehicle/model/golden_int.py; khác ở: tầng cuối là Linear, đầu ra là (lớp, margin), trọng số có
+Đặc điểm: tầng cuối là Linear, đầu ra là (lớp, margin), trọng số có
 thể là int4.
 
 Quy ước số (fixed-point), giống cả repo:

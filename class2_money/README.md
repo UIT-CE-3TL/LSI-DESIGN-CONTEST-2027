@@ -9,6 +9,8 @@
 
 > **Đọc đầu tiên: [`documentation/00_HUONG_DAN_TOAN_BO.md`](documentation/00_HUONG_DAN_TOAN_BO.md)**: toàn bộ dự án từ A đến Z trong một file (bài toán, dữ liệu, mô hình, lượng tử hóa, an toàn, RTL, Vivado, Pi, cách chạy lại, kết quả, hạn chế), có sơ đồ, bảng, hình.
 >
+> **Ghi chú 23/12/2026:** thư mục `class2_vehicle/` (hướng đếm xe) đã gỡ khỏi `main`. Các tài liệu viết trước ngày này còn nhắc `class2_vehicle/` hay mạng `F8` chỉ để ghi nguồn gốc ý tưởng; mọi code cần dùng đều nằm trong `class2_money/`.
+>
 > **Trạng thái (21/12/2026):** mô hình chốt `M16_64c_ck5_s2_w4f8` (INT4/INT8); RTL khớp golden từng bit 20/20 ảnh (cả qua SPI); Vivado route đạt timing 20 MHz (3.951 LUT, 33/45 RAMB36, 72/80 DSP); đã có bitstream, **chưa nạp board**. Đoạn dưới đây là giới thiệu viết ngày 10/12 (mạng `M8` lúc đó là đề xuất; mạng chốt là `M16`).
 
 ## Hai chế độ
@@ -30,14 +32,14 @@ Hai mạng dùng **chung một lõi tính tích chập** trên FPGA, chỉ khác
 | [`docs/model_spec.md`](docs/model_spec.md) | Đặc tả mô hình: kiến trúc, số tham số, số MAC, so sánh các phương án cho chế độ 2, lượng tử hóa INT8/INT4 |
 | [`docs/PHAN_CUNG.md`](docs/PHAN_CUNG.md) | Kiến trúc mạch trên FPGA, giao thức SPI, ngân sách tốc độ và diện tích, thí nghiệm INT4 |
 | [`docs/HUAN_LUYEN_DANH_GIA.md`](docs/HUAN_LUYEN_DANH_GIA.md) | Cách huấn luyện (float, QAT INT8/INT4), cách chấm: độ chính xác, tỉ lệ đọc sai, bỏ phiếu nhiều khung |
-| [`docs/CAU_TRUC_CODE.md`](docs/CAU_TRUC_CODE.md) | Code: mỗi file làm gì, dùng lại gì của `class2_vehicle/`, lệnh chạy mẫu |
+| [`docs/CAU_TRUC_CODE.md`](docs/CAU_TRUC_CODE.md) | Code: mỗi file làm gì, lệnh chạy mẫu |
 | [`docs/HUONG_DAN_MAY_BAN.md`](docs/HUONG_DAN_MAY_BAN.md) | Từng bước trên laptop (WSL), Windows (Vivado) và Raspberry Pi |
 | [`docs/DEMO.md`](docs/DEMO.md) | Kịch bản demo, bố trí, phương án dự phòng, dàn ý 10 slide |
 | [`docs/VIEC_CUA_BAN.md`](docs/VIEC_CUA_BAN.md) | **Checklist việc nhóm làm bằng tay**, chia mục nhỏ; Claude gửi từng mục trong chat |
 | [`docs/PLAN.md`](docs/PLAN.md) | Kế hoạch theo tuần tới 31/01/2027 (chế độ 1 trước, chế độ 2 sau), cổng quyết định |
 | [`docs/NHAT_KY.md`](docs/NHAT_KY.md) | Nhật ký quyết định và kết quả theo ngày |
 
-## Thư mục (giống `class2_vehicle/`)
+## Thư mục
 
 | Đường dẫn | Nội dung |
 |---|---|

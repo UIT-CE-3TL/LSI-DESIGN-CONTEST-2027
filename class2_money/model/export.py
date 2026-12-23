@@ -2,7 +2,7 @@
 
 Chạy:  python model/export.py --run M8_64c [--n 20] [--split val]
 
-Dựa trên class2_vehicle/model/export.py. Định dạng .mem: mỗi dòng một số hệ 16 (hex), dạng bù 2, đọc bằng
+Định dạng .mem: mỗi dòng một số hệ 16 (hex), dạng bù 2, đọc bằng
 $readmemh trong Verilog.
     int4         -> 1 chữ số hex   (trọng số khi --wbits 4; ví dụ -3 -> "d", 7 -> "7")
     int8 / uint8 -> 2 chữ số hex   (ví dụ -3 -> "fd", 200 -> "c8")

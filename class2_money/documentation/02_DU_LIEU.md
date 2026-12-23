@@ -79,12 +79,11 @@ dừng và báo tên đó. Phần `ghi_chu` thành cột `cond` (không có thì
 ### 3.2 Trích khung
 
 ```bash
-$ python ../class2_vehicle/model/extract_frames.py <video> --out ../data/class2_money/frames/b01 \
-      --every 0.25 --roi 420,0,1080 --size 256
+$ python model/xu_ly_video.py ../data/class2_money/videos
 ```
 
-- `--every 0.25`: 4 khung mỗi giây (`config.FRAME_FPS = 4`).
-- `--roi 420,0,1080`: cắt ô vuông 1080×1080 ở giữa khung 1920×1080 (giống Pi cắt giữa). Video dọc hay độ phân giải khác thì đổi số.
+- Từ 23/12/2026 dùng `model/xu_ly_video.py` (một lệnh cho cả thư mục, tự cắt ô vuông giữa khung, bỏ khung mờ). Script trích khung cũ của hướng đếm xe đã gỡ khỏi repo.
+- Mặc định lấy 1 khung mỗi 3 khung (`--step`), 4 tiến trình.
 - Tên khung: `<tên video>_<số khung 6 chữ số>.jpg`, nên `prepare_single.py` đọc lại được tên video.
 
 ### 3.3 Đánh dấu khung "không thấy tờ"

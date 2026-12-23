@@ -1,6 +1,6 @@
 # Class 1 – Level 2: CNN phân loại ảnh 32×32 (4 lớp)
 
-Hướng thứ nhất của dự án: CNN phân loại ảnh 32×32 RGB thành 4 lớp, đánh số theo thứ tự **0 cat, 1 dog, 2 deer, 3 horse**, chạy trên chip XC7S25. Từ 12/2026, phần này là **phương án dự phòng** của nhóm; hướng chính chuyển sang [Class 2: đếm và định vị xe](../class2_vehicle/README.md).
+Hướng thứ nhất của dự án: CNN phân loại ảnh 32×32 RGB thành 4 lớp, đánh số theo thứ tự **0 cat, 1 dog, 2 deer, 3 horse**, chạy trên chip XC7S25. Từ 12/2026, phần này là **phương án dự phòng** của nhóm; hướng chính chuyển sang [Class 2: đọc tiền Việt Nam cho người khiếm thị](../class2_money/README.md).
 
 - **Mô hình chọn đi thi:** `B3c_c4x4_128+cinic_ft`. Độ chính xác: float 87,67%, số nguyên 87,60%. Mỗi ảnh tốn 3.989.504 MAC. Tham số cho RTL nằm ở `model/export_B3c_c4x4_128+cinic_ft/`.
 - **Trạng thái:** phần Python và báo cáo giai đoạn 1 đã xong; RTL chưa làm.

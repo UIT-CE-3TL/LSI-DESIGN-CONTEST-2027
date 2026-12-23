@@ -912,3 +912,21 @@ Nhóm đã có board ZERO7. Máy chưa có file `Zero7.xdc` mẫu, nên Claude �
   Số trong hình chép từ các bảng tự sinh, mỗi hàm ghi tên file nguồn.
 - `README.md` và `documentation/README.md` trỏ tới file mới. Ghi chú: các chương 01–14 viết lúc mạng còn là `M8`, mạng chốt là `M16`.
 
+
+## 23/12/2026
+
+### 15:30 23/12 – Gộp vào `main`, gỡ `class2_vehicle/`, lộ trình báo cáo thầy 25/12
+
+- Quyết định của nhóm: từ nay làm thẳng trên nhánh `main`; gỡ hẳn thư mục `class2_vehicle/` cho gọn (hướng đếm xe đã dừng 20/12).
+- Nhánh `class2-money` được merge vào `main` (giữ nguyên file của Thịnh: `docs/tong-quan-the-le-LSI-2027.md`,
+  `money classification/HUONG_DAN_QUAY_TIEN_cho_ban.txt`, sửa ở `class1_level2/documentation/02_DATA_PREPROCESSING.md`).
+- Gỡ `class2_vehicle/` bằng một commit thường (không viết lại lịch sử; lịch sử git vẫn còn thư mục này).
+  Trước khi gỡ đã kiểm tra: code `class2_money/` không import gì từ `class2_vehicle/`, chỉ có chú thích "dựa trên ...".
+- Sửa tham chiếu:
+  - Lệnh trích khung cũ `../class2_vehicle/model/extract_frames.py` trong 6 tài liệu đổi thành `model/xu_ly_video.py` (lệnh đang dùng thật).
+  - Phần cài Raspberry Pi và mẹo terminal chép sang `docs/HUONG_DAN_MAY_BAN.md` (trước đây trỏ sang tài liệu xe).
+  - Script Vivado mặc định `class2_money/rtl`; `.gitignore`, `requirements.txt`, `docs/SETUP.md`, `class1_level2/README.md`,
+    README gốc, `CLAUDE.md`, `00_HUONG_DAN_TOAN_BO.md` (mục 10.3, 16, 18).
+  - Các tài liệu thiết kế viết trước 23/12 còn nhắc `class2_vehicle/` hay `F8` để ghi nguồn gốc; có ghi chú ở `class2_money/README.md`.
+- Thêm `docs/LO_TRINH_BAO_CAO_THAY_2512.md`: lộ trình 23/12 → chiều 25/12 (mục 0–6), danh sách đọc theo mục của file 00 và theo
+  từng hàm trong code Python/Verilog, câu tự kiểm tra, dàn ý 12 slide kèm hình, câu hỏi thầy có thể hỏi, những điều không nói quá.

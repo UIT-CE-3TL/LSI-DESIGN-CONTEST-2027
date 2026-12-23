@@ -1,6 +1,6 @@
 """Chương trình chạy trên Raspberry Pi 5: thiết bị đọc tiền Việt Nam cho người khiếm thị (chế độ 1: một tờ).
 
-Dựa trên class2_vehicle/pi/vehicle_counter.py. Đường đi: khung hình -> (trạng thái CHỜ: chỉ phát hiện chuyển động)
+Đường đi: khung hình -> (trạng thái CHỜ: chỉ phát hiện chuyển động)
 -> (trạng thái ĐỌC: tiền xử lý -> suy luận -> bỏ phiếu) -> đọc to mệnh giá bằng âm thanh ghi sẵn.
 
 Máy trạng thái (docs/TONG_QUAN.md mục 4):

@@ -1,6 +1,6 @@
 """Xem nhanh các khung đã trích và đánh dấu khung KHÔNG THẤY TỜ TIỀN (đầu/cuối video, tờ ra khỏi khung).
 
-Chạy (trong class2_money/; cần OpenCV bản có cửa sổ như label_points.py của class2_vehicle):
+Chạy (trong class2_money/; cần OpenCV bản có cửa sổ):
     python model/xem_khung.py ../data/class2_money/frames/b02
 
 Phím:

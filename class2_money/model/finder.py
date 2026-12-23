@@ -1,6 +1,6 @@
 """Bộ tìm tờ L8 cho chế độ 2 (nhiều tờ): cả khung 96x96 -> lưới 12x12, mỗi ô 3 lớp: 0 nền, 1 thân tờ, 2 tâm tờ.
 
-Giống FOMO của class2_vehicle (F8): conv 8P-16P-32P-32 rồi conv 1x1 (head) cho từng ô. Bộ tìm tờ KHÔNG đọc mệnh giá:
+Kiểu FOMO: conv 8P-16P-32P-32 rồi conv 1x1 (head) cho từng ô. Bộ tìm tờ KHÔNG đọc mệnh giá:
 nó chỉ chỉ ra tâm và cỡ từng tờ; Pi cắt từng tờ từ khung gốc rồi đưa bộ phân loại (M8, D8, ...) đọc (doc_tong.py).
 
 Chạy (trong class2_money/):
@@ -14,7 +14,7 @@ Dữ liệu: data/class2_money/multi/*.npz (prepare_multi.py) và ảnh ghép mu
 Nhãn lưới (tạo ngay lúc huấn luyện từ khung bao):
     ô "thân" (1): tâm ô nằm trong khung bao đã thu nhỏ còn 80% mỗi chiều (tránh lấn sang tờ bên cạnh);
     ô "tâm"  (2): ô chứa tâm khung bao (ghi đè lên "thân").
-Hậu xử lý (giống class2_vehicle/model/postprocess.py, dùng chung cho Pi):
+Hậu xử lý (dùng chung cho Pi):
     các ô "tâm" kề nhau (8 hướng) gộp thành một tờ; cạnh tờ ước lượng từ số ô thân+tâm gần tâm đó nhất;
     hai tâm quá gần nhau (< MERGE × cạnh) gộp làm một (tờ lớn cầm sát camera hay bị tách đôi).
 """
@@ -38,7 +38,7 @@ except ImportError:
 SIZE = 96
 STRIDE = 8                                   # 96 / 8 = 12 ô mỗi chiều
 GRID = SIZE // STRIDE
-SPEC = ((8, True), (16, True), (32, True), (32, False))     # giống thân F8 của class2_vehicle
+SPEC = ((8, True), (16, True), (32, True), (32, False))
 N_OUT = 3
 CLASS_W = (1.0, 1.5, 6.0)                    # trọng số loss: ô tâm hiếm nên nặng hơn
 BODY_SHRINK = 0.8

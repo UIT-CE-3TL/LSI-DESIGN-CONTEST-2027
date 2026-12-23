@@ -667,8 +667,9 @@ Mạng `L8` kiểu FOMO (ảnh xám 96×96, lưới 12×12, 3 lớp nền / thâ
 
 ### 10.3 Hướng đếm xe (dừng 20/12)
 
-`class2_vehicle/` (đếm và định vị xe kiểu FOMO) là hướng chính trước 10/12. Nhóm bỏ hẳn ngày 20/12. Code giữ lại vì `class2_money/` dùng
-lại quy trình lượng tử hóa, golden, xuất `.mem`, SPI và chương trình Pi; dữ liệu xe đã xóa khỏi máy.
+Hướng đếm và định vị xe kiểu FOMO là hướng chính trước 10/12. Nhóm bỏ hẳn ngày 20/12; ngày 23/12 thư mục `class2_vehicle/`
+được gỡ khỏi nhánh `main` cho gọn (lịch sử git vẫn còn). Những gì `class2_money/` cần (quy trình lượng tử hóa, golden, xuất `.mem`,
+SPI, chương trình Pi) đã nằm sẵn trong `class2_money/`, không còn phụ thuộc thư mục cũ.
 
 ### 10.4 Những thứ khác đã bỏ
 
@@ -1002,7 +1003,6 @@ LSI-DESIGN-CONTEST-2027/ (nhánh class2-money)
 │   ├── docs/                         # thiết kế, nhật ký, checklist, bảng tự sinh
 │   └── documentation/                # tài liệu học (file này là 00)
 ├── class1_level2/                    # dự phòng: Class 1, B3c
-├── class2_vehicle/                   # đã dừng 20/12, chỉ để tham khảo
 ├── vivado/                           # script tổng hợp, file .xdc
 └── data/                             # dữ liệu (KHÔNG commit)
 ```
@@ -1063,7 +1063,7 @@ gantt
 | 4 | Nạp bitstream vào flash QSPI | |
 | 5 | Báo cáo cuối (hạn 31/01/2027) | dùng các bảng và hình trong file này |
 | Tùy chọn | H2b: đọc cửa sổ bằng 9 bank, tăng tốc nhiều lần | còn dư tài nguyên |
-| Tùy chọn | Hỏi BTC: dùng video quay sẵn khi demo Class 2 có được không | mẫu email ở `class2_vehicle/docs/EMAIL_MAU.md` |
+| Tùy chọn | Hỏi BTC: dùng video quay sẵn khi demo Class 2 có được không | soạn mới (mẫu email cũ đã gỡ cùng hướng đếm xe) |
 
 ---
 

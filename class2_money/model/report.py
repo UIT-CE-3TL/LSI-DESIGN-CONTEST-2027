@@ -1,4 +1,4 @@
-"""Tiện ích nhỏ: ghi/thay một mục (section) trong model/results.md. Chép nguyên từ class2_vehicle/model/report.py."""
+"""Tiện ích nhỏ: ghi/thay một mục (section) trong model/results.md."""
 
 import config
 

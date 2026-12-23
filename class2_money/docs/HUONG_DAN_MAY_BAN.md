@@ -1,6 +1,13 @@
 # Hướng dẫn từng bước trên máy – Đọc tiền Việt Nam
 
-Lệnh bắt đầu bằng `$` chạy trong terminal Ubuntu (WSL2), không gõ dấu `$`. Cách mở tab, chạy nền bằng `nohup`, chống máy ngủ: xem phần đầu `class2_vehicle/docs/HUONG_DAN_MAY_BAN.md` (giống hệt).
+Lệnh bắt đầu bằng `$` chạy trong terminal Ubuntu (WSL2), không gõ dấu `$`.
+
+**Làm việc với nhiều tab terminal** (chuyển từ tài liệu hướng đếm xe cũ, gỡ khỏi repo 23/12/2026):
+
+- Mở tab Ubuntu mới: bấm **mũi tên ˅** cạnh dấu `+`, chọn **Ubuntu**. Nếu lỡ mở PowerShell thì gõ `wsl` rồi Enter.
+- Ở tab mới, bật môi trường trước: `source ~/eda-venv/bin/activate`.
+- Việc chạy lâu chạy nền bằng `nohup python -u ... > ~/ten.log 2>&1 &`, xem tiến độ bằng `tail -f ~/ten.log`. `Ctrl+C` chỉ dừng việc xem.
+- Máy ngủ thì việc chạy nền tạm dừng: cắm sạc; Settings → System → Power & battery → khi cắm sạc, "Make my device sleep after" chọn **Never**; gập máy: Control Panel → Power Options → "Choose what closing the lid does", Plugged in chọn **Do nothing**.
 
 > **Cập nhật 10/12/2026:** code chế độ 1 đã có. Bản hướng dẫn chi tiết, có giải thích từng lệnh và phần chạy thử trên **dữ liệu giả** (không cần quay video): [`../documentation/08_CHAY_TU_A_DEN_Z.md`](../documentation/08_CHAY_TU_A_DEN_Z.md). File này giữ bản tóm tắt.
 
@@ -57,9 +64,7 @@ Các bước tiếp theo trên dữ liệu giả: `../documentation/08_CHAY_TU_A
 ```bash
 $ cd ~/projects/lsi-design-contest-2027/class2_money
 $ D=../data/class2_money
-$ for v in $D/videos/b01/*.mp4; do
->   python ../class2_vehicle/model/extract_frames.py $v --out $D/frames/b01 --every 0.25 --roi 420,0,1080 --size 256
-> done
+$ python model/xu_ly_video.py $D/videos            # cả thư mục video; thay cho extract_frames.py cũ (đã gỡ 23/12)
 $ python model/xem_khung.py $D/frames/b01            # đánh dấu khung không thấy tờ
 $ python model/prepare_single.py                     # đọc $D/split.csv; chưa có thì tự tạo từ danh_sach_to.csv, danh_sach_buoi.csv
 $ python model/data.py                                # thống kê: số khung mỗi lớp, mỗi tập, mỗi điều kiện
@@ -115,7 +120,29 @@ $ python model/evaluate.py --run M8_64c --loc-run L8_96g --mode2 --sources test_
 
 ## Bước 7 – Raspberry Pi 5
 
-Cài hệ điều hành, SSH, gói `numpy/pillow/opencv/picamera2/spidev`, bật SPI, tăng `spidev.bufsiz`: làm y như bước 8 của `class2_vehicle/docs/HUONG_DAN_MAY_BAN.md`. Thêm cho đề tài này:
+Cài đặt chung (chuyển từ tài liệu hướng đếm xe cũ):
+
+1. Raspberry Pi Imager cài **Raspberry Pi OS 64-bit**, bật SSH và Wi-Fi trong tùy chọn của Imager.
+2. Cắm ZERO7 lên header 40 chân, gắn camera, khởi động, SSH vào Pi.
+3. Cài gói của hệ điều hành (**không cần PyTorch**, chế độ `golden` chỉ dùng NumPy):
+
+   ```bash
+   $ sudo apt update
+   $ sudo apt install -y git python3-numpy python3-pil python3-opencv python3-picamera2 python3-spidev
+   ```
+
+4. Bật SPI: `sudo raspi-config` → Interface Options → SPI → Enable.
+5. Tăng giới hạn một giao dịch SPI (ảnh 64×64 màu là 12.288 byte, mặc định driver chỉ cho 4.096 byte):
+
+   ```bash
+   $ sudo nano /boot/firmware/cmdline.txt     # thêm " spidev.bufsiz=65536" vào CUỐI dòng duy nhất, không xuống dòng
+   $ sudo reboot
+   $ cat /sys/module/spidev/parameters/bufsiz # phải in 65536
+   ```
+
+6. `git clone https://github.com/UIT-CE-3TL/LSI-DESIGN-CONTEST-2027.git`. Chạy bằng `python3` của hệ điều hành, không dùng venv (`picamera2` cài qua apt chỉ có trong Python hệ thống).
+
+Thêm cho đề tài này:
 
 1. Âm thanh: Pi 5 không có cổng 3,5 mm, cắm loa hoặc tai nghe USB (kiểm tra lại khi có thiết bị). Thử: `aplay -l` để thấy thiết bị, `aplay data/.../am_thanh/hai.wav` để nghe.
 2. Chép thư mục âm thanh sang Pi (`scp` hoặc USB).

@@ -94,16 +94,13 @@ Video gốc để ở `data/class2_money/videos/<buoi>/`.
 
 ### Trích khung
 
-Dùng lại script của `class2_vehicle/` (không cần viết mới):
-
 ```bash
 cd ~/projects/lsi-design-contest-2027/class2_money
-python ../class2_vehicle/model/extract_frames.py ../data/class2_money/videos/b02/20000_t03_b02_thinh_toi_nhau.mp4 \
-    --out ../data/class2_money/frames/b02 --every 0.25 --roi 420,0,1080 --size 256
+python model/xu_ly_video.py ../data/class2_money/videos
 ```
 
-- `--every 0.25`: 4 khung mỗi giây (khung liền nhau quá giống nhau, lấy dày hơn không có ích).
-- `--roi 420,0,1080`: cắt ô vuông 1080×1080 ở giữa khung 1920×1080, giống vùng Pi sẽ cắt. Phải có `--roi` trước `--size`, vì `--size` thu ảnh về hình **vuông**; thu thẳng khung 16:9 sẽ làm méo tờ tiền.
+- Cắt ô vuông giữa khung **trước** khi thu nhỏ, giống vùng Pi sẽ cắt; thu thẳng khung 16:9 về hình vuông sẽ làm méo tờ tiền.
+- Bỏ khung mờ nhòe hẳn (phương sai Laplacian); chi tiết ở docstring đầu `model/xu_ly_video.py`.
 - `--size 256`: lưu ảnh 256×256 cho nhẹ ổ đĩa. Ảnh vào mạng (64×64) được cắt ngẫu nhiên và thu nhỏ từ ảnh này lúc huấn luyện.
 - Script `prepare_single.py` (dự kiến, `CAU_TRUC_CODE.md`) đọc tên file để gán nhãn, **bỏ các khung không thấy tờ tiền** ở đầu và cuối video (người xem nhanh và đánh dấu bằng công cụ xem ảnh), rồi lưu `.npz`.
 

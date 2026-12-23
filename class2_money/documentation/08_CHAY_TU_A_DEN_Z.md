@@ -3,7 +3,7 @@
 ← [07_DANH_GIA.md](07_DANH_GIA.md) · [Mục lục](README.md) · [09_PHAN_MEM_PI.md](09_PHAN_MEM_PI.md) →
 
 Lệnh bắt đầu bằng `$` gõ trong terminal Ubuntu (WSL2), **không gõ dấu `$`**. Dòng bắt đầu bằng `#` là chú thích. Cách mở terminal, chạy
-nền bằng `nohup`, chống máy ngủ: phần đầu `class2_vehicle/docs/HUONG_DAN_MAY_BAN.md` (giống hệt).
+nền bằng `nohup`, chống máy ngủ: `docs/HUONG_DAN_MAY_BAN.md`.
 
 Có năm phần. **Làm Phần A trước** (dữ liệu giả, không cần quay video) để chắc máy chạy được toàn bộ quy trình. Phần B làm khi đã có video
 thật. Phần C là Raspberry Pi.
@@ -229,12 +229,10 @@ $ ls $D/videos/b01 | head
 
 ```bash
 $ cd ~/projects/lsi-design-contest-2027/class2_money
-$ for v in $D/videos/b01/*.mp4; do
->   python ../class2_vehicle/model/extract_frames.py $v --out $D/frames/b01 --every 0.25 --roi 420,0,1080 --size 256
-> done
+$ python model/xu_ly_video.py $D/videos            # cả thư mục video; thay cho extract_frames.py cũ (đã gỡ 23/12)
 ```
 
-`--roi 420,0,1080` đúng cho video ngang 1920×1080. Video dọc 1080×1920 thì dùng `--roi 0,420,1080`.
+`xu_ly_video.py` tự cắt ô vuông giữa khung cho cả video ngang lẫn dọc (xem docstring đầu file).
 
 ### B4. Đánh dấu khung không thấy tờ
 
@@ -287,8 +285,8 @@ $ git push
 
 ## Phần C – Raspberry Pi
 
-Chi tiết từng file: [09_PHAN_MEM_PI.md](09_PHAN_MEM_PI.md). Cài hệ điều hành, SSH, bật SPI: làm như bước 8 của
-`class2_vehicle/docs/HUONG_DAN_MAY_BAN.md`.
+Chi tiết từng file: [09_PHAN_MEM_PI.md](09_PHAN_MEM_PI.md). Cài hệ điều hành, SSH, bật SPI: làm như bước 7 của
+[`../docs/HUONG_DAN_MAY_BAN.md`](../docs/HUONG_DAN_MAY_BAN.md).
 
 ```bash
 # Trên Pi

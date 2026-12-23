@@ -2,14 +2,13 @@
 #
 # Cách chạy (từ thư mục gốc repo, Vivado 2025.2):
 #   vivado -mode batch -source vivado/scripts/synth_xc7s25.tcl -tclargs <top> [rtl_dir] [xdc_file] [impl]
-#   Ví dụ: ... -tclargs vehicle_top class2_vehicle/rtl
-#          ... -tclargs cnn_top     class1_level2/rtl
+#   Ví dụ: ... -tclargs money_top class2_money/rtl vivado/constraints/money_top.xdc impl
+#          ... -tclargs cnn_top   class1_level2/rtl
 #
 #   <top>      tên module top (bắt buộc)
-#   [rtl_dir]  thư mục chứa .v/.sv, mặc định: class2_vehicle/rtl (tìm cả thư mục con)
+#   [rtl_dir]  thư mục chứa .v/.sv, mặc định: class2_money/rtl (tìm cả thư mục con)
 #   [xdc_file] file ràng buộc, mặc định: vivado/constraints/top.xdc (bỏ qua nếu không có)
 #   [impl]     ghi "impl" để chạy tiếp opt/place/route, báo cáo sau route và tạo bitstream (20/12, H4)
-#   Ví dụ đọc tiền: ... -tclargs money_top class2_money/rtl vivado/constraints/money_top.xdc impl
 #
 # Kết quả: reports/<top>_utilization.rpt, reports/<top>_timing_summary.rpt,
 #          reports/<top>_utilization_hier.rpt, vivado/build/<top>_synth.dcp
@@ -23,7 +22,7 @@ if {[llength $argv] < 1} {
     exit 1
 }
 set top      [lindex $argv 0]
-set rtl_dir  [expr {[llength $argv] > 1 ? [lindex $argv 1] : "class2_vehicle/rtl"}]
+set rtl_dir  [expr {[llength $argv] > 1 ? [lindex $argv 1] : "class2_money/rtl"}]
 set xdc_file [expr {[llength $argv] > 2 ? [lindex $argv 2] : "vivado/constraints/top.xdc"}]
 set do_impl  [expr {[llength $argv] > 3 && [lindex $argv 3] eq "impl"}]
 
