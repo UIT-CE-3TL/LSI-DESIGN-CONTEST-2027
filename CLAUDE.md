@@ -4,9 +4,9 @@ Dự án thi LSI Design Contest in Hokkaido 2027 trên board ZERO7 (FPGA Spartan
 
 | Thư mục | Hướng | Trạng thái |
 |---|---|---|
-| `class2_vehicle/` | **Hướng chính.** Class 2: đếm và định vị xe kiểu FOMO (lưới tâm vật thể) | Có code Python Giai đoạn 1–2 và phần mềm Pi; chưa có RTL |
+| `class2_money/` | **Hướng chính (từ 10/12/2026).** Class 2: thiết bị đọc tiền Việt Nam cho người khiếm thị | Đã huấn luyện trên dữ liệu thật (D1–D5, chung kết `docs/chung_ket_d5.md`); RTL `money_core` chạy E8 bit-exact; nhật ký `class2_money/docs/NHAT_KY.md` |
 | `class1_level2/` | **Dự phòng.** Class 1 Level 2: CNN phân loại ảnh 32×32, 4 lớp (B3c) | Xong phần Python và báo cáo giai đoạn 1 |
-| `class2_money/` | **Đề xuất mới (10/12/2026).** Class 2: thiết bị đọc tiền Việt Nam cho người khiếm thị | Nhóm đồng ý 10/12. Có code Python chế độ 1 + phần mềm Pi + `documentation/`; chưa huấn luyện, chưa có dữ liệu thật, chưa có RTL |
+| `class2_vehicle/` | **Đã dừng 20/12/2026.** Class 2: đếm và định vị xe kiểu FOMO | Giữ code để tham khảo (`class2_money/` dùng lại quy trình); dữ liệu xe đã xóa khỏi máy |
 
 ## Ràng buộc cứng (chung)
 - Chip mục tiêu: **AMD Spartan-7 XC7S25CSGA225-1** (part `xc7s25csga225-1`). Mọi thiết kế phải tổng hợp vừa chip này; báo cáo tổng hợp là bắt buộc.
@@ -14,7 +14,7 @@ Dự án thi LSI Design Contest in Hokkaido 2027 trên board ZERO7 (FPGA Spartan
 - Board ZERO7 là HAT gắn GPIO 40 chân của Raspberry Pi 5; Pi lo camera và hiển thị.
 - Hạn nộp báo cáo cuối và báo cáo tổng hợp: 31/01/2027. Thuyết trình: 05/03/2027.
 
-## Class 2 – `class2_vehicle/`
+## Class 2 – `class2_vehicle/` (đã dừng 20/12/2026, chỉ để tham khảo)
 - Ảnh xám 96×96 (thử 128 và RGB ở Giai đoạn 1) đi vào mạng, ra lưới 12×12 ô. Mã lớp: 0 nền, 1 ô tô, 2 xe máy, 3 xe buýt, 4 xe tải.
 - Mạng F8: 4 conv 3×3 (8-16-32-32 kênh, 3 MaxPool) + head conv 1×1 → 5 kênh; 15.301 tham số, 7.322.112 MAC. Pi đổi ô sáng thành xe (mặc định mỗi ô một xe, `--merge` để gộp ô kề nhau).
 - Tên lượt chạy `<arch>_<img><g|c>`, ví dụ `F8_96g`. Tham số cho RTL ở `class2_vehicle/model/export_<run>/`.
@@ -22,7 +22,7 @@ Dự án thi LSI Design Contest in Hokkaido 2027 trên board ZERO7 (FPGA Spartan
 - Tài liệu: `docs/LO_TRINH.md`, `docs/PLAN.md` (đánh dấu `[x]`), `docs/NHAT_KY.md` (ghi quyết định/kết quả theo ngày), `docs/model_spec.md`, `docs/DU_LIEU.md`, `docs/VIDEO_VA_GAN_NHAN.md`, `docs/DEMO.md`, `docs/EMAIL_MAU.md`, `docs/HUONG_DAN_MAY_BAN.md`, `docs/GIAI_THICH_CODE.md` (tự sinh), giao thức SPI ở `pi/spi_link.py`.
 - Dữ liệu: nguồn chính là video Việt Nam nhìn từ trên cao giống cảnh demo; nguồn tên `test_...` chỉ dùng để chấm (tập test cho cổng 21/12).
 
-## Class 2 đề xuất mới – `class2_money/` (đọc tiền Việt Nam)
+## Class 2 hướng chính – `class2_money/` (đọc tiền Việt Nam)
 - Chế độ 1 (làm trước): giơ một tờ → đọc mệnh giá. Chế độ 2: trải nhiều tờ → đọc từng loại và tổng. Âm thanh tiếng Việt ghi sẵn; không cần điện thoại.
 - Mã lớp đề xuất: 0 nền (im lặng), 1 → 9 là 1.000, 2.000, 5.000, 10.000, 20.000, 50.000, 100.000, 200.000, 500.000 đồng.
 - Mạng `M8` (phân loại): ảnh màu 64×64, conv 8-16-32-32 + 4 MaxPool + Linear 512→10; 20.410 tham số, 3.838.976 MAC. Mạng `L8` (tìm tờ, chế độ 2): FOMO như F8, ảnh xám 96×96, lưới 12×12, 3 lớp nền/thân tờ/tâm tờ. Hai mạng dùng chung một lõi trên FPGA.

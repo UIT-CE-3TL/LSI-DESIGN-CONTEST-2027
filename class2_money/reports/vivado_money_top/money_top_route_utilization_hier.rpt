@@ -1,0 +1,46 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025
+| Date         : Mon Dec 21 17:25:24 2026
+| Host         : LAPTOP-2RM30BH4 running 64-bit major release  (build 9200)
+| Command      : report_utilization -hierarchical -file reports/money_top_route_utilization_hier.rpt
+| Design       : money_top
+| Device       : xc7s25csga225-1
+| Speed File   : -1
+| Design State : Routed
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++---------------------+---------------+------------+------------+---------+------+------+--------+--------+------------+
+|       Instance      |     Module    | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs | RAMB36 | RAMB18 | DSP Blocks |
++---------------------+---------------+------------+------------+---------+------+------+--------+--------+------------+
+| money_top           |         (top) |       3950 |       3950 |       0 |    0 | 2288 |     33 |      0 |         72 |
+|   (money_top)       |         (top) |         14 |         14 |       0 |    0 |  402 |      0 |      0 |          0 |
+|   u_core            |    money_core |       3386 |       3386 |       0 |    0 | 1747 |     24 |      0 |         72 |
+|     (u_core)        |    money_core |        140 |        140 |       0 |    0 |  232 |     16 |      0 |          0 |
+|     u_arg           | argmax_margin |         71 |         71 |       0 |    0 |  109 |      0 |      0 |          0 |
+|     u_conv          |   conv_engine |       2735 |       2735 |       0 |    0 | 1164 |      8 |      0 |         72 |
+|       (u_conv)      |   conv_engine |        606 |        606 |       0 |    0 |  456 |      8 |      0 |          0 |
+|       lane[0].u_mac |          mac9 |        272 |        272 |       0 |    0 |   89 |      0 |      0 |          9 |
+|       lane[1].u_mac |        mac9_0 |        257 |        257 |       0 |    0 |   79 |      0 |      0 |          9 |
+|       lane[2].u_mac |        mac9_2 |        257 |        257 |       0 |    0 |   79 |      0 |      0 |          9 |
+|       lane[3].u_mac |        mac9_4 |        257 |        257 |       0 |    0 |   79 |      0 |      0 |          9 |
+|       lane[4].u_mac |        mac9_6 |        257 |        257 |       0 |    0 |   79 |      0 |      0 |          9 |
+|       lane[5].u_mac |        mac9_8 |        257 |        257 |       0 |    0 |   79 |      0 |      0 |          9 |
+|       lane[6].u_mac |       mac9_10 |        257 |        257 |       0 |    0 |   79 |      0 |      0 |          9 |
+|       lane[7].u_mac |       mac9_12 |        279 |        279 |       0 |    0 |   80 |      0 |      0 |          9 |
+|     u_fc            |     fc_engine |        461 |        461 |       0 |    0 |  242 |      0 |      0 |          0 |
+|   u_spi             |     spi_slave |        207 |        207 |       0 |    0 |  102 |      0 |      0 |          0 |
+|   u_wrom            |        wrom36 |        347 |        347 |       0 |    0 |    8 |      9 |      0 |          0 |
++---------------------+---------------+------------+------------+---------+------+------+--------+--------+------------+
+* Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining
+
+

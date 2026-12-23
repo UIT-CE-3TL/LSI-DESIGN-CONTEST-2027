@@ -1,0 +1,166 @@
+{
+  "run": "M16_64c_ck5_s2_w4f8",
+  "from_ckpt": "M16_64c_ck5_s2_w4f8",
+  "how": "QAT",
+  "arch": "M16",
+  "img": 64,
+  "gray": false,
+  "classes": [
+    "nen",
+    "1000",
+    "2000",
+    "5000",
+    "10000",
+    "20000",
+    "50000",
+    "100000",
+    "200000",
+    "500000"
+  ],
+  "denoms": [
+    0,
+    1000,
+    2000,
+    5000,
+    10000,
+    20000,
+    50000,
+    100000,
+    200000,
+    500000
+  ],
+  "sources": [
+    "pub_anh10010",
+    "pub_blindtrix",
+    "pub_hoang1910",
+    "pub_monhauvd",
+    "pub_trongdat102",
+    "single",
+    "single_b04"
+  ],
+  "f_logit": 13,
+  "input": "pixel uint8, f=8 (x = pixel/256), R,G,B xen kẽ theo từng điểm ảnh",
+  "layers": [
+    {
+      "name": "conv1",
+      "type": "conv",
+      "wbits": 8,
+      "f_in": 8,
+      "fw": 4,
+      "f_acc": 12,
+      "pool": true,
+      "f_out": 5,
+      "shift": 7,
+      "w_shape": [
+        16,
+        3,
+        3,
+        3
+      ],
+      "w_range": [
+        -92,
+        97
+      ],
+      "b_range": [
+        -9062,
+        4751
+      ]
+    },
+    {
+      "name": "conv2",
+      "type": "conv",
+      "wbits": 4,
+      "f_in": 5,
+      "fw": 4,
+      "f_acc": 9,
+      "pool": true,
+      "f_out": 5,
+      "shift": 4,
+      "w_shape": [
+        32,
+        16,
+        3,
+        3
+      ],
+      "w_range": [
+        -7,
+        7
+      ],
+      "b_range": [
+        -336,
+        714
+      ]
+    },
+    {
+      "name": "conv3",
+      "type": "conv",
+      "wbits": 4,
+      "f_in": 5,
+      "fw": 4,
+      "f_acc": 9,
+      "pool": true,
+      "f_out": 6,
+      "shift": 3,
+      "w_shape": [
+        64,
+        32,
+        3,
+        3
+      ],
+      "w_range": [
+        -7,
+        7
+      ],
+      "b_range": [
+        -366,
+        531
+      ]
+    },
+    {
+      "name": "conv4",
+      "type": "conv",
+      "wbits": 4,
+      "f_in": 6,
+      "fw": 4,
+      "f_acc": 10,
+      "pool": true,
+      "f_out": 6,
+      "shift": 4,
+      "w_shape": [
+        64,
+        64,
+        3,
+        3
+      ],
+      "w_range": [
+        -7,
+        7
+      ],
+      "b_range": [
+        -938,
+        818
+      ]
+    },
+    {
+      "name": "fc",
+      "type": "fc",
+      "wbits": 8,
+      "f_in": 6,
+      "fw": 7,
+      "f_acc": 13,
+      "pool": false,
+      "w_shape": [
+        10,
+        1024
+      ],
+      "w_range": [
+        -76,
+        111
+      ],
+      "b_range": [
+        -1130,
+        1496
+      ]
+    }
+  ]
+}

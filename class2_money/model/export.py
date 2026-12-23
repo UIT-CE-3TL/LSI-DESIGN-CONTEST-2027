@@ -18,7 +18,13 @@ Thứ tự phần tử (rất quan trọng khi viết RTL):
 
 Kết quả trong model/export_<run>/:
     weights/<tầng>_w.mem, weights/<tầng>_b.mem      trọng số, bias từng tầng
-    weights/all_w.mem, weights/all_b.mem            mọi tầng nối liền (một ROM trọng số cho cả lõi)
+    weights/all_w.mem, weights/all_b.mem            mọi tầng nối liền (một ROM trọng số cho cả lõi), mỗi dòng 1 trọng số
+    weights/all_w36.mem                             ROM ĐÓNG GÓI cho money_core (20/12): mỗi dòng 36 bit (9 chữ số hex).
+    weights/all_w36_b<k>.mem                        cùng ROM chia bank 1.024 dòng cho wrom36.v (21/12, mỗi bank 1 RAMB36)
+                                                    Tầng int4: 1 dòng = 1 từ 9 trọng số, trọng số j ở bit 4j..4j+3.
+                                                    Tầng int8: 1 từ 9 trọng số (72 bit, trọng số j ở bit 8j..8j+7) chiếm
+                                                    2 dòng liền nhau: dòng chẵn = bit 35..0, dòng lẻ = bit 71..36.
+                                                    36 bit = đúng độ rộng một cổng RAMB36 của Spartan-7.
     layers.mem, layers.json                         BẢNG MÔ TẢ TẦNG cho layer_ctrl (xem README.md sinh ra)
     testvec/img<i>_input.mem, _conv1 … _conv4 (sau pool), _fc (10 logit), _result (lớp, margin)
     testvec/labels.csv                              nhãn thật, lớp và margin golden của từng ảnh kiểm thử
@@ -57,6 +63,26 @@ def rom_weights(L):
     return np.pad(w, ((0, 0), (0, pad))).ravel()
 
 
+def rom36_rows(layers):
+    """Các dòng 36 bit của ROM đóng gói (xem đầu file). Trả về list số nguyên Python (không giới hạn bit)."""
+    rows = []
+    for L in layers:
+        words = rom_weights(L).astype(np.int64).reshape(-1, 9)
+        bits = int(L["wbits"])
+        if bits not in (4, 8):
+            raise SystemExit(f"Tầng {L['name']}: ROM đóng gói chỉ hỗ trợ int4/int8, gặp int{bits}")
+        mask = (1 << bits) - 1
+        for wv in words:
+            v = 0
+            for j, x in enumerate(wv):
+                v |= (int(x) & mask) << (bits * j)
+            if bits == 4:
+                rows.append(v)
+            else:
+                rows += [v & ((1 << 36) - 1), v >> 36]
+    return rows
+
+
 def layer_descriptors(layers, img, in_ch):
     """Bảng mô tả tầng: layer_ctrl đọc bảng này để biết chạy tầng nào, kích thước bao nhiêu, đọc trọng số ở đâu."""
     rows, s, c_in, w_base, b_base = [], img, in_ch, 0, 0
@@ -77,6 +103,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True)
     ap.add_argument("--n", type=int, default=20, help="số ảnh làm vector kiểm thử")
+    ap.add_argument("--rtl", action="store_true",
+                    help="chép all_w36.mem, all_b.mem, layers.mem sang rtl/rom/ (ROM mà money_top và Vivado nạp)")
     ap.add_argument("--split", default="val", choices=["val", "test"], help="lấy ảnh kiểm thử từ tập nào (mặc định val để không đụng tập test trước cổng quyết định)")
     a = ap.parse_args()
     out_dir = config.export_dir_for(a.run)
@@ -95,9 +123,30 @@ def main():
         write_mem(wdir / f"{L['name']}_b.mem", L["b"], 32)
     write_mem(wdir / "all_w.mem", np.concatenate([rom_weights(L) for L in layers]), wb)
     write_mem(wdir / "all_b.mem", np.concatenate([L["b"].ravel() for L in layers]), 32)
+    r36 = rom36_rows(layers)
+    (wdir / "all_w36.mem").write_text("\n".join(f"{v:09x}" for v in r36) + "\n")
+    nbank = -(-len(r36) // 1024)                       # wrom36: mỗi bank 1.024 dòng = 1 RAMB36 (1K×36)
+    for k in range(nbank):
+        part = r36[1024 * k: 1024 * (k + 1)]
+        part = part + [0] * (1024 - len(part))
+        (wdir / f"all_w36_b{k}.mem").write_text("\n".join(f"{v:09x}" for v in part) + "\n")
+    print(f"  ROM đóng gói all_w36.mem: {len(r36)} dòng × 36 bit = {36 * len(r36)} bit "
+          f"(khoảng {-(-len(r36) // 1024)} RAMB36 ở chế độ 1024×36); all_w.mem 8 bit/trọng số: "
+          f"{8 * sum(rom_weights(L).size for L in layers)} bit")
     desc = layer_descriptors(layers, img, in_ch)
     (out_dir / "layers.json").write_text(json.dumps(desc, indent=2, ensure_ascii=False), encoding="utf-8")
     write_mem(out_dir / "layers.mem", [[r[k] for k in DESC_FIELDS] for r in desc], 16)
+    if a.rtl:
+        import shutil
+        rom = config.CLASS_ROOT / "rtl" / "rom"
+        rom.mkdir(parents=True, exist_ok=True)
+        files = [wdir / "all_b.mem", out_dir / "layers.mem"] + sorted(wdir.glob("all_w36_b*.mem"))
+        for f in files:
+            shutil.copy(f, rom / f.name)
+        nb = len(list(wdir.glob("all_w36_b*.mem")))
+        (rom / "MO_HINH.txt").write_text(f"{a.run}\n{len(desc)} tầng\n{nb} bank ROM trọng số\n", encoding="utf-8")
+        print(f"  Đã chép ROM của {a.run} sang {rom.relative_to(config.CLASS_ROOT)}/ "
+              f"(money_top: N_LAYERS = {len(desc)}, W_NBANK = {nb})")
 
     # 2) Vector kiểm thử: lấy đều các lớp từ tập test, không tăng cường, qua golden model
     ds = data.load_sources(meta["sources"])

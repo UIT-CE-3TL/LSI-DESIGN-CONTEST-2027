@@ -53,8 +53,8 @@ def read_csv(path):
         return list(csv.DictReader(f))
 
 
-def build_split(videos, data_dir):
-    """Tạo split.csv từ danh_sach_to.csv và danh_sach_buoi.csv. Trả về dict video -> tập."""
+def build_split(videos, data_dir, out_name="split.csv"):
+    """Tạo <out_name> (mặc định split.csv) từ danh_sach_to.csv và danh_sach_buoi.csv. Trả về dict video -> tập."""
     to_file, buoi_file = data_dir / "danh_sach_to.csv", data_dir / "danh_sach_buoi.csv"
     if not to_file.exists():
         raise SystemExit(f"Chưa có {data_dir / 'split.csv'} lẫn {to_file}. Tạo danh_sach_to.csv (menh_gia,ma_to,tap) "
@@ -82,13 +82,13 @@ def build_split(videos, data_dir):
             if ss and ss != s and "test" in (ss, s):
                 problems.append(f"lưu ý {v}: tờ thuộc '{s}' nhưng buổi {session} ghi '{sess_split[session]}'")
         out[v] = s
-    with open(data_dir / "split.csv", "w", encoding="utf-8", newline="") as f:
+    with open(data_dir / out_name, "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f)
         w.writerow(["video", "split"])
         w.writerows(sorted(out.items()))
     for p in problems:
         print("  !", p)
-    print(f"Đã tạo {data_dir / 'split.csv'} cho {len(out)} video. Mở file kiểm tra lại trước khi huấn luyện.")
+    print(f"Đã tạo {data_dir / out_name} cho {len(out)} video. Mở file kiểm tra lại trước khi huấn luyện.")
     return out
 
 
@@ -96,6 +96,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--frames", default=str(config.DATA_DIR / "frames"), help="thư mục chứa khung (tìm đệ quy)")
     ap.add_argument("--name", default="single", help="tên nguồn -> data/class2_money/<tên>.npz")
+    ap.add_argument("--split-file", default="split.csv",
+                    help="bảng video -> tập trong data/class2_money/; chưa có thì tạo mới từ danh_sach_*.csv "
+                         "(buổi quay mới dùng tên riêng, ví dụ split_b03.csv, để không lẫn bảng cũ)")
     a = ap.parse_args()
     root = Path(a.frames).expanduser()
     files = sorted(f for f in root.rglob("*") if f.suffix.lower() in {".jpg", ".jpeg", ".png"})
@@ -111,9 +114,9 @@ def main():
         m = FRAME_RE.match(f.stem)
         if m:
             by_video.setdefault(m["video"], []).append((int(m["idx"]), f))
-    split_file = config.DATA_DIR / "split.csv"
+    split_file = config.DATA_DIR / a.split_file
     splits = ({r["video"].strip(): r["split"].strip() for r in read_csv(split_file)} if split_file.exists()
-              else build_split(by_video, config.DATA_DIR))
+              else build_split(by_video, config.DATA_DIR, a.split_file))
 
     rows, skipped = [], []
     for video, items in sorted(by_video.items()):

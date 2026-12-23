@@ -2,18 +2,20 @@
 
 Hardware CNN designs for the 30th LSI Design Contest in Hokkaido, targeting **AMD Spartan-7 XC7S25CSGA225-1** on the Gigafirm **ZERO7** board (Raspberry Pi 5 HAT).
 
-> Thiết kế phần cứng CNN cho LSI Design Contest 2027 trên board ZERO7. Repo có hai hướng: hướng chính là **Class 2: đếm và định vị xe**; hướng dự phòng là **Class 1 Level 2: phân loại ảnh 32×32**.
+> Thiết kế phần cứng CNN cho LSI Design Contest 2027 trên board ZERO7. Hướng chính là **Class 2: thiết bị đọc tiền Việt Nam cho người khiếm thị** (`class2_money/`). Hướng dự phòng là **Class 1 Level 2: phân loại ảnh 32×32**. Hướng **đếm xe** (`class2_vehicle/`) **đã dừng hẳn từ 20/12/2026**; code giữ lại để tham khảo, dữ liệu xe đã xóa khỏi máy.
 
-## Hai hướng
+## Các hướng
 
-| | [Class 2 – đếm và định vị xe](class2_vehicle/README.md) (hướng chính) | [Class 1 Level 2 – phân loại ảnh](class1_level2/README.md) (dự phòng) |
+Hướng chính là [Class 2 – đọc tiền Việt Nam](class2_money/README.md) (mục bên dưới). Bảng này giữ lại để so sánh hai hướng cũ.
+
+| | [Class 2 – đếm và định vị xe](class2_vehicle/README.md) (**đã dừng 20/12/2026**) | [Class 1 Level 2 – phân loại ảnh](class1_level2/README.md) (dự phòng) |
 |---|---|---|
 | Bài toán | Ảnh xám 96×96 → lưới 12×12 ô, mỗi ô: nền / ô tô / xe máy / xe buýt / xe tải; Pi đổi ô ra xe và đếm | Ảnh 32×32 RGB → 4 lớp cat, dog, deer, horse |
 | Mạng | F8: 4 conv 3×3 + head conv 1×1, 15.301 tham số, 7,3 triệu MAC | B3c: 4 conv + FC, 105.636 tham số, 4,0 triệu MAC |
-| Trạng thái | Code Python Giai đoạn 1–2 và phần mềm Pi đã có; đang thu dữ liệu thật | Xong phần Python (số nguyên 87,60%) và báo cáo giai đoạn 1 |
+| Trạng thái | Dừng 20/12/2026. Code Python Giai đoạn 1–2 và phần mềm Pi giữ lại; quy trình lượng tử hóa, golden, SPI đã dùng lại cho `class2_money/` | Xong phần Python (số nguyên 87,60%) và báo cáo giai đoạn 1 |
 | Bắt đầu | [`class2_vehicle/docs/HUONG_DAN_MAY_BAN.md`](class2_vehicle/docs/HUONG_DAN_MAY_BAN.md) | [`class1_level2/docs/GIAI_THICH_CODE_PYTHON.md`](class1_level2/docs/GIAI_THICH_CODE_PYTHON.md) |
 
-## Đề tài mới đang đề xuất: đọc tiền Việt Nam cho người khiếm thị (`class2_money/`)
+## Hướng chính: đọc tiền Việt Nam cho người khiếm thị (`class2_money/`)
 
 Từ 10/12/2026, nhóm đang cân nhắc một đề tài Class 2 mới: [**thiết bị đọc tiền Việt Nam cho người khiếm thị**](class2_money/README.md). Camera gắn trên áo; giơ một tờ thì thiết bị đọc to mệnh giá, trải nhiều tờ thì đọc từng loại và tổng. CNN nhỏ (`M8`: ảnh màu 64×64 → nền + 9 mệnh giá, 20.410 tham số, 3,8 triệu MAC) chạy trên XC7S25; thử lượng tử hóa INT4 bằng QAT; Pi lo camera, bỏ phiếu nhiều khung và phát âm thanh. Nhóm đồng ý đề tài ngày 10/12; đã có **code Python chế độ 1, phần mềm Pi** và tài liệu học [`class2_money/documentation/`](class2_money/documentation/README.md) (chưa huấn luyện trên dữ liệu thật). Bắt đầu đọc ở [`class2_money/docs/TONG_QUAN.md`](class2_money/docs/TONG_QUAN.md); chạy theo [`class2_money/documentation/08_CHAY_TU_A_DEN_Z.md`](class2_money/documentation/08_CHAY_TU_A_DEN_Z.md).
 
@@ -29,9 +31,9 @@ Từ 10/12/2026, nhóm đang cân nhắc một đề tài Class 2 mới: [**thi�
 
 | Thư mục | Nội dung |
 |---|---|
-| `class2_vehicle/` | Class 2: `model/` (Python), `pi/` (Raspberry Pi), `rtl/`, `tb/`, `docs/` |
+| `class2_vehicle/` | Class 2 đếm xe (**đã dừng 20/12/2026**, chỉ để tham khảo): `model/`, `pi/`, `rtl/`, `tb/`, `docs/` |
 | `class1_level2/` | Class 1: `model/`, `documentation/`, `docs/`, `rtl/`, `tb/`, `pi/` |
-| `class2_money/` | Đề tài mới: đọc tiền Việt Nam cho người khiếm thị; `docs/` (thiết kế), `documentation/` (tài liệu học), `model/` và `pi/` (code chế độ 1) |
+| `class2_money/` | **Hướng chính**: đọc tiền Việt Nam cho người khiếm thị; `docs/` (thiết kế), `documentation/` (tài liệu học), `model/` và `pi/` (code chế độ 1) |
 | `docs/` | Tài liệu chung: chip và board, CNN lần 23, môi trường cài đặt, link tài liệu cuộc thi |
 | `vivado/` | Script tổng hợp cho XC7S25, file ràng buộc (`.xdc`) |
 | `reports/` | Báo cáo tổng hợp xuất từ Vivado (dùng để nộp) |

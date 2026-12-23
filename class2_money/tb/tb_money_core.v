@@ -2,8 +2,8 @@
 // với golden số nguyên (model/golden_int.py qua export.py).
 // Chạy (trong class2_money/):
 //   iverilog -g2001 -o sim rtl/mac9.v rtl/requant.v rtl/argmax_margin.v rtl/conv_engine.v rtl/fc_engine.v rtl/money_core.v \
-//            tb/tb_money_core.v && vvp sim +dir=model/export_E8_64c_rtl/ +n=8
-// Đọc: layers.mem, weights/all_w.mem, weights/all_b.mem, testvec/imgXX_input.mem, _fc.mem (10 logit), _result.mem (lớp, margin).
+//            tb/tb_money_core.v && vvp sim +dir=model/export_M16_64c_ck5_s2_w4f8/ +n=2
+// Đọc: layers.mem, weights/all_w36.mem (ROM đóng gói 36 bit, 2 cổng), weights/all_b.mem, testvec/imgXX_input.mem, _fc.mem (10 logit), _result.mem (lớp, margin).
 `timescale 1ns / 1ps
 module tb_money_core;
     parameter PAR = 8, WBITS = 8, ABITS = 15;
@@ -11,7 +11,7 @@ module tb_money_core;
     always #5 clk = ~clk;
 
     reg [15:0] desc [0:255];
-    reg [WBITS-1:0] wmem [0:262143];
+    reg [35:0] wmem36 [0:65535];
     reg [31:0] bmem [0:4095];
     reg [7:0]  img [0:65535];
     reg [31:0] lexp [0:15];
@@ -23,8 +23,8 @@ module tb_money_core;
     reg [7:0]        img_data = 0;
     wire [7:0]       desc_addr;
     reg  [15:0]      desc_q;
-    wire [15:0]      w_addr, b_addr;
-    reg  [9*WBITS-1:0] w_q;
+    wire [15:0]      w_addr_a, w_addr_b, b_addr;
+    reg  [35:0]      w_qa, w_qb;
     reg  signed [31:0] b_q;
     wire busy, done, logit_valid;
     wire [3:0]  res_cls;
@@ -37,12 +37,12 @@ module tb_money_core;
         .clk(clk), .rst_n(rst_n), .img_we(img_we), .img_addr(img_addr), .img_data(img_data),
         .start(start), .n_layers(n_layers[3:0]), .busy(busy), .done(done), .res_cls(res_cls), .res_margin(res_margin),
         .logit_valid(logit_valid), .logit(logit),
-        .desc_addr(desc_addr), .desc_data(desc_q), .w_addr(w_addr), .w_data(w_q), .b_addr(b_addr), .b_data(b_q));
+        .desc_addr(desc_addr), .desc_data(desc_q), .w_addr_a(w_addr_a), .w_addr_b(w_addr_b), .w_q_a(w_qa), .w_q_b(w_qb), .b_addr(b_addr), .b_data(b_q));
 
-    integer j;
-    always @(posedge clk) begin                          // ROM đọc đồng bộ, trễ 1 chu kỳ
+    always @(posedge clk) begin                          // ROM đọc đồng bộ, trễ 1 chu kỳ (ROM trọng số 2 cổng)
         desc_q <= desc[desc_addr];
-        for (j = 0; j < 9; j = j + 1) w_q[WBITS*j +: WBITS] <= wmem[w_addr * 9 + j];
+        w_qa <= wmem36[w_addr_a];
+        w_qb <= wmem36[w_addr_b];
         b_q <= bmem[b_addr];
     end
 
@@ -52,10 +52,10 @@ module tb_money_core;
     always @(posedge clk) if (logit_valid) begin lgot[nl] <= logit; nl <= nl + 1; end
 
     initial begin
-        if (!$value$plusargs("dir=%s", dir)) dir = "model/export_E8_64c_rtl/";
+        if (!$value$plusargs("dir=%s", dir)) dir = "model/export_M16_64c_ck5_s2_w4f8/";
         if (!$value$plusargs("n=%d", n_img)) n_img = 8;
         $sformat(fname, "%0slayers.mem", dir);         $readmemh(fname, desc);
-        $sformat(fname, "%0sweights/all_w.mem", dir);  $readmemh(fname, wmem);
+        $sformat(fname, "%0sweights/all_w36.mem", dir); $readmemh(fname, wmem36);
         $sformat(fname, "%0sweights/all_b.mem", dir);  $readmemh(fname, bmem);
         n_layers = 0;                                    // đếm tầng: tầng cuối là tầng type 1 (fc)
         while (desc[n_layers * 9] == 16'd0) n_layers = n_layers + 1;

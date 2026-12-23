@@ -47,6 +47,16 @@ bàn, tối) cho train/val; khu `b02` (bếp, ban công) chỉ cho tờ test. C�
   - [x] 2.6c `prepare_single.py` → `single.npz`: 53.618 khung, 124 video; D3 tổng 89.630 khung (train 51.758 / val 13.793 / test 24.079), không rò rỉ
   - (sau đó) Xóa `D:\LSI DESIGN\videos_zip\` nếu cần chỗ (video gốc còn trên Drive và trong WSL)
 
+## Phần 2b – Buổi quay b04 (bạn của nhóm quay: tường + đèn cố định, giữ tờ yên) – 17–19/12
+
+Buổi b03 (nhóm tự quay) **không làm**; bạn của nhóm quay thay theo `HUONG_DAN_QUAY_TIEN_cho_ban.txt` (2 tờ mỗi mệnh giá: t07 → train, t08 → test).
+
+- [x] 2b.1 Bạn quay và tải lên Drive thư mục `LSI_tien_b04` (của bạn, chia sẻ cho nhóm) – 19/12
+- [x] 2b.2 Claude kiểm tra: 19 video (bạn chỉ có 1 tờ 5.000 nên không có `5000_t08`); tên có dấu cách thừa (code tự chuẩn hóa) – 19/12
+- [x] 2b.3 (19/12, 4.425 khung giữ / 4.686) Tải về `data/class2_money/videos_b04/`; `tao_danh_sach.py --ghi-de`; `xu_ly_video.py ../data/class2_money/videos_b04 --out ../data/class2_money/frames_b04 --jobs 6`
+- [x] 2b.4 `soat_dau_cuoi.py --ve --frames ../data/class2_money/frames_b04` → Claude soát: **không cần cắt** (19/12)
+- [x] 2b.5 `prepare_single.py --frames ../data/class2_money/frames_b04 --name single_b04 --split-file split_b04.csv` (4.425 khung; đo cháy sáng: 46,7% điểm ảnh ≥ 250, tự quay cũ 15,6%)
+
 ## Phần 3 – Huấn luyện trên laptop
 
 - [x] 3.1 Vòng chung kết trên dữ liệu D3 (D2 + tự quay): `chung_ket.py --only M16_64c,E8_64c --name d3 --tag ck3` (lần 1 lỗi worker Python 3.14, sửa ở patch 19; chạy lại 13/12 tối, log `~/chung_ket_d3.log`)
@@ -59,7 +69,15 @@ bàn, tối) cho train/val; khu `b02` (bếp, ban công) chỉ cho tờ test. C�
   - ⏳ 3.2c `prepare_hop.py` (multi/single.npz cho L8, cat/single.npz cho bộ phân loại) → `finder.py train --tag tq` (L8_96g_tq)
   - [ ] 3.2d `chung_ket.py --only M16_64c,E8_64c --name d4 --tag cat --sources ...,cat/single` (dữ liệu D4) →
         `doc_mot_to.py --finder L8_96g_tq --clf <M16 tốt nhất> --thang M16_64c_ck3_s2` (val rồi test): so chuỗi tìm-cắt-phân loại với cách cũ
-- [ ] 3.3 Chốt mô hình (quy tắc INT4, đọc sai, đọc được), xuất `.mem` của L8 và bộ phân loại chốt, commit export đó
+- [ ] 3.5 **Buổi b04 (tường + đèn cố định, bạn quay)**
+  - [x] 3.5a Mô hình D3 cũ chấm trên b04 khi chưa học b04: `phan_tich.py --run M16_64c_ck3_s2 --nguon single_b04 --hau-to b04` → khung có tiền đúng 78,1%, nền đúng 98,4% (tự quay b02 cùng mô hình: 32,9–48,5%)
+  - [x] 3.5b (19–20/12, `8e17615`) Chung kết D5 = D3 + b04, cùng công thức với D3: `chung_ket.py --only M16_64c,E8_64c --name d5 --tag ck5 --sources <7 nguồn D5>`
+  - [ ] 3.5c So D3 với D5 trên cùng tập test (hoang1910, tự quay b02, b04) → quyết định dùng cảnh b04 làm cảnh chuẩn khi thi hay quay lại với phơi sáng thấp hơn
+- [ ] 3.3 **Chốt mô hình: `M16_64c_ck5_s2_w4f8`** (M16, INT4 hỗn hợp: conv1 và fc INT8, dữ liệu D5; nhóm chọn 20/12)
+  - [x] 3.3a (20/12: b04 đọc sai 6,2% trên 48 lần giơ tờ, cận trên 16,8% → **chưa đạt**) `kiem_tra_an_toan.py`: golden số nguyên + bỏ phiếu, mỗi video cắt thành lần giơ tờ 5 giây → đọc sai theo nguồn, theo mệnh giá, cặp đọc sai (500.000 → 20.000?)
+  - [x] 3.3b (20/12: chọn T = 2, K/N = 4/7 trên val b01; test b04 đọc sai 4,2%, cận trên 14% → vẫn chưa đạt) Quét ngưỡng trên **val tự quay** (`kiem_tra_an_toan.py --quet` → `nguong_an_toan.json`), rồi chấm test bằng ngưỡng mới (`--nguong an_toan`)
+  - [x] 3.3b-2 (20/12: b04 đọc sai 2,1%, cận trên 10,9%, đọc được 87,5% → **chốt bộ ngưỡng này**) (nhóm chọn KHÔNG quay thêm, 20/12) Ngưỡng riêng cho từng mệnh giá đọc ra, chọn trên val: `kiem_tra_an_toan.py --theo-lop` → `nguong_theo_lop.json`, rồi `--nguong theo_lop` chấm test
+  - [ ] 3.3c Xuất `.mem` của mô hình chốt (`export.py --run M16_64c_ck5_s2_w4f8`), commit thư mục export đó (ngoại lệ duy nhất của quy tắc không commit `export_*`; L8 đã có `export_L8_96g/`)
 - [ ] 3.4 (Nếu còn thời gian) vòng sàng lọc 12 mạng trên D3 để hoàn thiện bảng so sánh D1 → D2 → D3
 
 ## Phần 4 – Chế độ 2 (nhiều tờ, tính tổng)
@@ -70,9 +88,13 @@ bàn, tối) cho train/val; khu `b02` (bếp, ban công) chỉ cho tờ test. C�
 
 ## Phần 5 – Phần cứng (lộ trình: `documentation/14_LO_TRINH_PHAN_CUNG.md`)
 
-- [ ] 5.1 Cài `iverilog`, `verilator`, `yosys` trong WSL; chạy `bash tb/chay_tb.sh` (3 khối số học đầu tiên phải PASS)
-- [ ] 5.2 Mở Vivado trên Windows, tổng hợp thử `mac9` cho `xc7s25csga225-1` (int8 / int4), gửi báo cáo utilization
-- (các mục sau chia khi tới giai đoạn H2–H7)
+- [x] 5.1 Cài `iverilog`, `verilator`, `yosys` trong WSL; chạy `bash tb/chay_tb.sh` (20/12: mọi khối PASS, Verilator 5.032)
+- [x] 5.2 (thay bằng tổng hợp cả `money_top`) Vivado route đạt timing 20 MHz, có bitstream – 21/12
+- [x] 5.3 H4: `spi_slave`, `money_top`, `money_top.xdc`; Vivado: 3.950 LUT, 33/45 RAMB36, 72/80 DSP, WNS +28,9 ns – 21/12
+- [ ] 5.4 **H5 chạy trên board** (21/12)
+  - [ ] 5.4a Đối chiếu chân với tài liệu BTC (Claude làm 21/12: bank 15 = 3,3 V, CFGBVS = VCC3V3; LED chuyển sang D3/D9 ở bank 15) → chép lại sang `D:\LSI2027\money_h4`, chạy lại Vivado
+  - [ ] 5.4b Nạp bitstream bằng Hardware Manager (cáp JTAG-H53, JTAG 3 MHz, theo `Initialize_20260618_EN.pdf` trang 42–49)
+  - [ ] 5.4c Pi: bật SPI, `spidev.bufsiz=65536`, `python3 pi/kiem_tra_fpga.py` (STATUS) rồi `--n 20` (20 ảnh khớp golden)
 
 ## Phần 6 – Raspberry Pi và demo
 

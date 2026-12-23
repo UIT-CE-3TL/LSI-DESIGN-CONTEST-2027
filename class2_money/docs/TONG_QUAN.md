@@ -116,7 +116,7 @@ Câu nói gợi ý khi thuyết trình: "Pi trong demo là bộ nguyên mẫu. P
 
 | # | Câu hỏi | Đề xuất | Hạn |
 |---|---|---|---|
-| 1 | Bỏ hẳn đề tài đếm xe hay giữ làm dự phòng? Class 1 B3c vẫn là dự phòng cuối | Dừng thu dữ liệu xe; giữ code `class2_vehicle/` để dùng lại | 13/12 |
+| 1 | Bỏ hẳn đề tài đếm xe hay giữ làm dự phòng? Class 1 B3c vẫn là dự phòng cuối | **Chốt 20/12: bỏ hẳn đếm xe.** Giữ code `class2_vehicle/` để tham khảo, xóa dữ liệu xe khỏi máy. Class 1 B3c vẫn là dự phòng cuối | ✅ 20/12 |
 | 2 | Những mệnh giá nào? | 9 lớp tờ polymer và cotton thường gặp: 1.000, 2.000, 5.000, 10.000, 20.000, 50.000, 100.000, 200.000, 500.000 + lớp nền. Tờ 100, 200, 500 đồng vẫn có trong danh sách của NHNN nhưng hiếm gặp: coi là nền hoặc thêm sau (`DU_LIEU.md` mục 1) | 13/12 |
 | 3 | Ảnh màu 64×64 hay ảnh xám? | Màu 64×64; thử thêm 48×48 và xám để so | 20/12 |
 | 4 | Ngưỡng chấp nhận cho chế độ 1 | Tỉ lệ đọc sai trên tập test thật ≤ 1%, tỉ lệ đọc được ≥ 90% sau bỏ phiếu (đề xuất, chốt sau khi có số đầu tiên) | 27/12 |

@@ -1,0 +1,62 @@
+[
+  {
+    "name": "conv1",
+    "type": 0,
+    "in_ch": 3,
+    "out_ch": 16,
+    "in_size": 64,
+    "pool": 1,
+    "shift": 7,
+    "wbits": 8,
+    "w_base": 0,
+    "b_base": 0
+  },
+  {
+    "name": "conv2",
+    "type": 0,
+    "in_ch": 16,
+    "out_ch": 32,
+    "in_size": 32,
+    "pool": 1,
+    "shift": 4,
+    "wbits": 4,
+    "w_base": 432,
+    "b_base": 16
+  },
+  {
+    "name": "conv3",
+    "type": 0,
+    "in_ch": 32,
+    "out_ch": 64,
+    "in_size": 16,
+    "pool": 1,
+    "shift": 3,
+    "wbits": 4,
+    "w_base": 5040,
+    "b_base": 48
+  },
+  {
+    "name": "conv4",
+    "type": 0,
+    "in_ch": 64,
+    "out_ch": 64,
+    "in_size": 8,
+    "pool": 1,
+    "shift": 4,
+    "wbits": 4,
+    "w_base": 23472,
+    "b_base": 112
+  },
+  {
+    "name": "fc",
+    "type": 1,
+    "in_ch": 1024,
+    "out_ch": 10,
+    "in_size": 4,
+    "pool": 0,
+    "shift": 0,
+    "wbits": 8,
+    "w_base": 60336,
+    "b_base": 176
+  }
+]

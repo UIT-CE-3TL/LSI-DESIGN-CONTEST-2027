@@ -7,9 +7,9 @@
 - Mạng CNN nhỏ chạy trên FPGA XC7S25. Raspberry Pi 5 lo camera, cắt ảnh, bỏ phiếu nhiều khung và phát âm thanh ghi sẵn.
 - **An toàn trước hết:** đọc sai nguy hiểm hơn không đọc. Không chắc thì nói "chưa rõ, đưa lại gần".
 
-> **Trạng thái (10/12/2026):** nhóm đồng ý đề tài. Đã có **code Python chế độ 1** (`model/`, `pi/`) và bộ tài liệu học [`documentation/`](documentation/README.md). Phần cần PyTorch (huấn luyện, QAT) **chưa chạy**; phần chỉ cần NumPy đã chạy thử. Chưa có dữ liệu thật, chưa có RTL.
+> **Đọc đầu tiên: [`documentation/00_HUONG_DAN_TOAN_BO.md`](documentation/00_HUONG_DAN_TOAN_BO.md)**: toàn bộ dự án từ A đến Z trong một file (bài toán, dữ liệu, mô hình, lượng tử hóa, an toàn, RTL, Vivado, Pi, cách chạy lại, kết quả, hạn chế), có sơ đồ, bảng, hình.
 >
-> **Bắt đầu chạy:** [`documentation/08_CHAY_TU_A_DEN_Z.md`](documentation/08_CHAY_TU_A_DEN_Z.md).
+> **Trạng thái (21/12/2026):** mô hình chốt `M16_64c_ck5_s2_w4f8` (INT4/INT8); RTL khớp golden từng bit 20/20 ảnh (cả qua SPI); Vivado route đạt timing 20 MHz (3.951 LUT, 33/45 RAMB36, 72/80 DSP); đã có bitstream, **chưa nạp board**. Đoạn dưới đây là giới thiệu viết ngày 10/12 (mạng `M8` lúc đó là đề xuất; mạng chốt là `M16`).
 
 ## Hai chế độ
 

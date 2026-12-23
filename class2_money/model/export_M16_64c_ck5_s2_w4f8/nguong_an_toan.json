@@ -1,0 +1,16 @@
+{
+  "T": 2.0,
+  "K": 4,
+  "N": 7,
+  "dat_muc_tieu": true,
+  "chon_tren": "val single_b04,single, đoạn 5 giây",
+  "muc_tieu_doc_sai": 0.01,
+  "val": {
+    "n": 153,
+    "doc_sai": 0.006535947712418301,
+    "can_tren": 0.036090561877301516,
+    "doc_duoc": 0.6470588235294118,
+    "chua_ro": 0.33986928104575165,
+    "nham_nen": 0
+  }
+}

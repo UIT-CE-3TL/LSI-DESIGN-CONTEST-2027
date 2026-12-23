@@ -13,8 +13,11 @@ số nguyên, và chương trình trên Raspberry Pi chạy thế nào. Cách tr
 
 ## Bắt đầu từ đâu?
 
+> **Mới vào dự án? Đọc [00_HUONG_DAN_TOAN_BO.md](00_HUONG_DAN_TOAN_BO.md) trước**: toàn bộ dự án A–Z trong một file, cập nhật 21/12/2026 (mô hình chốt M16 INT4, RTL, Vivado, board). Các chương 01–14 dưới đây là bản chi tiết; một số chương viết khi mạng còn là `M8` (12/12).
+
 | Bạn muốn… | Đọc |
 |---|---|
+| **Nắm toàn bộ dự án** (mới nhất) | **[00_HUONG_DAN_TOAN_BO.md](00_HUONG_DAN_TOAN_BO.md)** |
 | **Chỉ cần chạy được** từ đầu đến cuối | **[08_CHAY_TU_A_DEN_Z.md](08_CHAY_TU_A_DEN_Z.md)** |
 | Biết file nào làm gì trước khi mở code | [01_CAU_TRUC_CODE.md](01_CAU_TRUC_CODE.md) |
 | Hiểu từng file, từng hàm | [11_GIAI_THICH_CODE.md](11_GIAI_THICH_CODE.md) |

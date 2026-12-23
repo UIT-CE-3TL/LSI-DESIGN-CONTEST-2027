@@ -1,5 +1,7 @@
 # Class 2 – Đếm và định vị xe trên ZERO7
 
+> **ĐÃ DỪNG 20/12/2026.** Nhóm bỏ hẳn hướng đếm xe để dồn sức cho [đọc tiền Việt Nam](../class2_money/README.md). Thư mục này giữ lại để tham khảo: `class2_money/` dùng lại quy trình lượng tử hóa lũy thừa của 2, golden bit-exact, xuất `.mem`, giao thức SPI và chương trình Pi. Dữ liệu xe (`data/class2/`: UVH-26, VisDrone, COCO, video) đã xóa khỏi máy; muốn chạy lại phải tải lại theo `docs/`.
+
 Hướng chính của nhóm từ 12/2026, thi **Class 2 (ZERO7, Level 3)** của LSI Design Contest 2027:
 
 - Ảnh từ camera đi vào một mạng CNN nhỏ chạy trên FPGA XC7S25. Mạng trả về một **lưới 12×12 ô**.

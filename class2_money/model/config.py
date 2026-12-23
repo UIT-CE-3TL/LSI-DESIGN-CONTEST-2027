@@ -56,6 +56,9 @@ DATA_VERSIONS = {
            "mo_ta": "D2 + video tự quay (single.npz, 13/12/2026); test = hoang1910 + tờ test tự quay (t05, t06, khu b02)"},
     "D4": {"sources": ("pub_anh10010", "pub_blindtrix", "pub_hoang1910", "pub_monhauvd", "pub_trongdat102", "cat/single"),
            "mo_ta": "như D3 nhưng khung tự quay được CẮT SÁT TỜ theo hộp giáo viên YOLO (cat/single.npz, 14/12/2026; hướng C)"},
+    "D5": {"sources": ("pub_anh10010", "pub_blindtrix", "pub_hoang1910", "pub_monhauvd", "pub_trongdat102", "single",
+                       "single_b04"),
+           "mo_ta": "D3 + buổi b04 (bạn quay, tường + đèn cố định, 19/12/2026; single_b04.npz); test thêm tờ t08 b04 + tờ 5.000 t07"},
     "TQ": {"sources": ("single",),
            "mo_ta": "chỉ video tự quay (single.npz); test = tờ t05, t06 quay ở khu b02 (bếp, ban công)"},
 }

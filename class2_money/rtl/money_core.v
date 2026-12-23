@@ -8,10 +8,19 @@
 // Định dạng số: như golden_int.py (uint8 activation, trọng số WBITS bit, bias/tích lũy/logit int32, margin 32 bit không dấu).
 // Bộ nhớ ngoài (ROM trọng số, ROM bias, ROM bảng mô tả tầng): đọc đồng bộ, trễ 1 chu kỳ.
 //   desc: 9 từ 16 bit mỗi tầng: type, in_ch, out_ch, in_size, pool, shift, wbits, w_base, b_base (export.py, layers.mem)
-// Bản này: mọi tầng cùng WBITS (int8). Mạng trộn int4/int8 (w4f8) làm ở H6.
+//
+// ROM trọng số ĐÓNG GÓI (20/12, weights/all_w36.mem của export.py): mỗi dòng 36 bit = độ rộng một cổng RAMB36, đọc 2 cổng
+// (A, B) cùng lúc. Một "từ" = 9 trọng số của một bộ lọc 3×3 (hoặc 9 trọng số liền nhau của một hàng fc).
+//   tầng int4 (wbits = 4): 1 từ = 1 dòng, trọng số j ở bit 4j..4j+3. Chỉ dùng cổng A.
+//   tầng int8 (wbits = 8): 1 từ = 2 dòng liền nhau, dòng chẵn (cổng A) = bit 35..0, dòng lẻ (cổng B) = bit 71..36.
+// conv_engine/fc_engine vẫn làm việc với từ 9×8 bit: khối "giải nén" bên dưới mở rộng dấu int4 thành 8 bit (bit-exact vì
+// int4 ∈ −7..7 nằm gọn trong int8). Địa chỉ từ của bộ tính (w_word + độ lệch) được đổi sang số dòng vật lý:
+//   dòng = pbase + (int8 ? 2·lệch : lệch),   lệch = địa chỉ từ − w_base/9 của tầng,
+//   pbase(tầng i+1) = pbase(i) + (int8 ? 2 : 1)·(w_base(i+1) − w_base(i))/9   (cộng dồn khi chuyển tầng, không cần nhân).
+// M16 w4f8: 9.032 dòng × 36 bit = 325.152 bit (khoảng 9 RAMB36), so với 564.768 bit nếu lưu mọi trọng số 8 bit.
 module money_core #(
     parameter PAR    = 8,
-    parameter WBITS  = 8,
+    parameter WBITS  = 8,          // độ rộng trọng số bên trong bộ tính (giữ 8; int4 được mở rộng dấu khi đọc ROM)
     parameter CMAX   = 64,
     parameter ABITS  = 15          // bộ đệm 32 KB mỗi bộ (đủ cho ảnh 3×64×64 và conv1 16×32×32 của M16)
 ) (
@@ -34,8 +43,10 @@ module money_core #(
     // ROM ngoài
     output reg  [7:0]             desc_addr,
     input  wire [15:0]            desc_data,
-    output wire [15:0]            w_addr,
-    input  wire [9*WBITS-1:0]     w_data,
+    output wire [15:0]            w_addr_a,       // ROM trọng số đóng gói 36 bit, cổng A (dòng chẵn / dòng int4)
+    output wire [15:0]            w_addr_b,       // cổng B (dòng lẻ của từ int8)
+    input  wire [35:0]            w_q_a,
+    input  wire [35:0]            w_q_b,
     output wire [15:0]            b_addr,
     input  wire signed [31:0]     b_data
 );
@@ -52,8 +63,8 @@ module money_core #(
     wire use_b   = li[0];               // tầng lẻ đọc B, ghi A
 
     // ---------------- hai bộ đệm (đọc đồng bộ, trễ 1 chu kỳ) ----------------
-    reg [7:0] buf_a [0:(1<<ABITS)-1];
-    reg [7:0] buf_b [0:(1<<ABITS)-1];
+    (* ram_style = "block" *) reg [7:0] buf_a [0:(1<<ABITS)-1];
+    (* ram_style = "block" *) reg [7:0] buf_b [0:(1<<ABITS)-1];
     reg [7:0] qa, qb;
     /* verilator lint_off UNUSEDSIGNAL */            // bộ đệm chỉ dùng ABITS bit thấp của địa chỉ 17 bit
     wire [16:0] cv_raddr, fc_raddr, cv_waddr;
@@ -61,12 +72,20 @@ module money_core #(
     wire        cv_we;
     wire [7:0]  cv_wdata;
     wire [ABITS-1:0] raddr = is_conv ? cv_raddr[ABITS-1:0] : fc_raddr[ABITS-1:0];
+    // Mỗi bộ đệm đúng 1 cổng ghi + 1 cổng đọc đồng bộ để Vivado đặt vào BRAM (21/12: bản cũ ghi buf_a từ 2 nhánh
+    // if/else-if với 2 địa chỉ khác nhau, Vivado coi là 2 cổng ghi và chuyển sang LUTRAM, vượt 5.000 ô của XC7S25).
+    wire             wa_img  = img_we && !busy;
+    wire             wa_en   = wa_img || (cv_we && use_b);
+    wire [ABITS-1:0] wa_addr = wa_img ? img_addr : cv_waddr[ABITS-1:0];
+    wire [7:0]       wa_data = wa_img ? img_data : cv_wdata;
+    wire             wb_en   = cv_we && !use_b;
     always @(posedge clk) begin
+        if (wa_en) buf_a[wa_addr] <= wa_data;
         qa <= buf_a[raddr];
+    end
+    always @(posedge clk) begin
+        if (wb_en) buf_b[cv_waddr[ABITS-1:0]] <= cv_wdata;
         qb <= buf_b[raddr];
-        if (img_we && !busy)      buf_a[img_addr] <= img_data;
-        else if (cv_we && use_b)  buf_a[cv_waddr[ABITS-1:0]] <= cv_wdata;
-        if (cv_we && !use_b)      buf_b[cv_waddr[ABITS-1:0]] <= cv_wdata;
     end
     wire [7:0] rdata = use_b ? qb : qa;
 
@@ -74,6 +93,12 @@ module money_core #(
     reg  [15:0] wbase9;                               // w_base/9 (w_base luôn chia hết cho 9, export.py), tính bằng trừ dần
     reg  [15:0] wrem;
     reg         cv_start, fc_start;
+    reg  [15:0] pbase;                                // dòng vật lý đầu tiên của tầng li trong ROM đóng gói
+    reg  [15:0] prev_wbase9;                          // w_base/9 của tầng trước (để cộng dồn pbase)
+    reg         prev_w8;                              // tầng trước là int8?
+    wire        w8 = (f[6][3:0] != 4'd4);             // tầng này int8 (mọi giá trị khác 4 coi là 8)
+    wire [15:0] w_addr;                               // địa chỉ TỪ do bộ tính phát ra
+    wire [9*WBITS-1:0] w_data;                        // từ 9 trọng số 8 bit đưa vào bộ tính
     wire        cv_done, fc_done;
     wire [15:0] cv_waddr16, fc_waddr16, cv_baddr, fc_baddr;
     wire        fc_lv, fc_lf;
@@ -88,6 +113,19 @@ module money_core #(
         .done(fc_done), .x_addr(fc_raddr), .x_data(rdata), .w_addr(fc_waddr16), .w_data(w_data), .b_addr(fc_baddr),
         .b_data(b_data), .logit_valid(fc_lv), .logit_first(fc_lf), .logit(fc_logit));
     assign w_addr = is_conv ? cv_waddr16 : fc_waddr16;
+
+    // ---------------- đổi địa chỉ từ -> dòng vật lý, giải nén int4 ----------------
+    wire [15:0] w_off = w_addr - wbase9;
+    assign w_addr_a = pbase + (w8 ? {w_off[14:0], 1'b0} : w_off);
+    assign w_addr_b = w_addr_a + 16'd1;
+    wire [71:0] w72 = {w_q_b, w_q_a};
+    genvar gj;
+    generate
+        for (gj = 0; gj < 9; gj = gj + 1) begin : g_unpack
+            wire [3:0] nib = w_q_a[4*gj +: 4];
+            assign w_data[8*gj +: 8] = w8 ? w72[8*gj +: 8] : {{4{nib[3]}}, nib};
+        end
+    endgenerate
     assign b_addr = is_conv ? cv_baddr : fc_baddr;
     assign logit_valid = fc_lv;
     assign logit = fc_logit;
@@ -106,6 +144,7 @@ module money_core #(
             st <= S_IDLE; busy <= 1'b0; done <= 1'b0; li <= 0; dk <= 0; desc_addr <= 0;
             dpend <= 1'b0; dpend2 <= 1'b0; dk_d <= 0; dk_d2 <= 0; cv_start <= 1'b0; fc_start <= 1'b0;
             got <= 1'b0; res_cls <= 4'd0; res_margin <= 32'd0; wbase9 <= 16'd0; wrem <= 16'd0;
+            pbase <= 16'd0; prev_wbase9 <= 16'd0; prev_w8 <= 1'b0;
             for (i = 0; i < 9; i = i + 1) f[i] <= 16'd0;
         end else begin
             done <= 1'b0; cv_start <= 1'b0; fc_start <= 1'b0;
@@ -127,7 +166,12 @@ module money_core #(
 
             S_W9: begin                         // w_base/9 không cần bộ chia: trừ 9 mỗi chu kỳ (≤ khoảng 4 nghìn chu kỳ/tầng)
                 if (wrem >= 16'd9) begin wrem <= wrem - 16'd9; wbase9 <= wbase9 + 16'd1; end
-                else st <= S_RUN;
+                else begin                      // xong w_base/9: cộng dồn dòng vật lý đầu tầng
+                    if (li == 4'd0) pbase <= 16'd0;
+                    else pbase <= pbase + (prev_w8 ? {wbase9[14:0] - prev_wbase9[14:0], 1'b0} : wbase9 - prev_wbase9);
+                    prev_wbase9 <= wbase9; prev_w8 <= w8;
+                    st <= S_RUN;
+                end
             end
 
             S_RUN: begin

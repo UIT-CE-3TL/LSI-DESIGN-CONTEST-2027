@@ -1,0 +1,3 @@
+M16_64c_ck5_s2_w4f8
+5 tầng
+9 bank ROM trọng số

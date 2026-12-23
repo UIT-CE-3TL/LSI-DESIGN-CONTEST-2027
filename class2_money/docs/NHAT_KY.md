@@ -477,3 +477,438 @@ Hướng xử lý (để nhóm chọn, xem trao đổi 14/12):
 - Lưu ý khi đọc kết quả D4: phần test tự quay của `cat/single` cắt theo hộp giáo viên (gần "tìm tờ hoàn hảo"); con số thật của thiết bị là cột `chuoi`
   của `doc_mot_to.py` (cắt theo L8).
 
+### 08:50 15/12 – Quyết định: cách dùng chuẩn là tường + đèn cố định, giữ tờ yên (buổi b03)
+
+- Trao đổi với nhóm sau kết quả hướng C: BTC có thể không chụp tại chỗ (Class 2 chấm qua báo cáo + thuyết trình hybrid; demo có thể là video quay sẵn –
+  cần hỏi BTC). Nhóm chọn **cố định một bức tường và đèn** thay vì làm hộp. Claude đồng ý với điều kiện: cố định cả **khoảng cách và cách đưa tờ**
+  (giữ yên 1–2 giây, xoay chậm), vì ngay ở khu b01 với tờ mới t04, cách cầm tay lật nhanh chỉ đúng 61–88% mỗi khung.
+- Phạm vi được nói rõ trong báo cáo: thiết bị đọc tốt trong **điều kiện dùng chuẩn** (nền trơn, đèn riêng, tờ giữ yên); nơi lạ, cầm tay tự do là giới hạn,
+  có số đo từ b01/b02 làm minh chứng.
+- Chuẩn bị: `docs/QUAY_B03.md` (hướng dẫn quay 57 video: 9 mệnh giá × 6 tờ t01–t06 + 3 video nền); `tao_danh_sach.py` thêm 3 dòng nền b03;
+  `prepare_single.py --split-file` (buổi mới dùng `split_b03.csv`, không lẫn bảng cũ). Thử `build_split` với 57 tên b03: 28 train / 10 val / 19 test.
+
+### 20:30 19/12 – Video buổi b04 (bạn của nhóm quay) đã lên Drive
+
+- 17/12: nhóm không tự quay buổi b03; một bạn của nhóm quay thay theo `HUONG_DAN_QUAY_TIEN_cho_ban.txt` (Claude soạn: tường + đèn cố định,
+  1080p 30 khung/giây, tờ cách camera 25–30 cm, giữ yên 3 giây mỗi mặt; 9 mệnh giá × 2 tờ t07, t08 + 2 video nền; tải lên Drive của bạn, chia sẻ cho nhóm).
+- 19/12: thư mục `LSI_tien_b04` có **19/20 video** (video tiền 23–32 MB, video nền 11–14 MB). **Thiếu `5000_t08_b04_ban_codinh`.**
+  Nhiều tên có dấu cách thừa (`100000 _t08_...`, ` 1000_t07_...`, `2000_t08_..._codinh `) hoặc `nen_x__b04_...`.
+- `xu_ly_video.py`: thêm `clean_stem` – bỏ khoảng trắng, gộp `__` thành `_` trước khi kiểm tra tên và đặt tên thư mục khung (file gốc giữ nguyên).
+  Thử với 4 tên lỗi: đều về đúng quy ước.
+- Chia tập buổi b04 (`tao_danh_sach.py`): t07 → train, t08 → test; `nen_x_b04_ban_trong` → train, `nen_x_b04_ban_trongtay` → test
+  (thử: 10 train / 10 test). Không có val riêng của b04 (chỉ 2 tờ mỗi mệnh giá) – ngưỡng chọn trên val cũ; ghi rõ là giới hạn.
+
+### 20:40 19/12 – Buổi b04 chỉ có một tờ 5.000
+
+- Bạn quay không có tờ 5.000 thứ hai, nên buổi b04 chốt **19 video**.
+- `tao_danh_sach.py`: thêm `NOTE_OVERRIDE` và `NOTE_MISSING`. Tờ `5000 t07` → **test**, bỏ dòng `5000 t08`.
+  Lý do: giữ tập test b04 đủ 9 mệnh giá để tính được độ chính xác theo từng mệnh giá. Tờ 5.000 trong train vẫn có từ t01–t03 và dữ liệu công khai.
+- Hệ quả, ghi vào phần hạn chế: phần train của b04 không có 5.000. Mô hình chỉ gặp 5.000 trong cảnh tường cố định ở tập test.
+  Vì vậy kết quả 5.000 trên b04 là phép thử khó hơn 8 mệnh giá còn lại; khi so sánh phải ghi chú điều này.
+- Thử chia tập: 9 train / 10 test, tập test có đủ 9 mệnh giá và nền.
+
+### 20:50 19/12 – Trích khung và soát đầu/cuối buổi b04
+
+- Zip tải từ Drive đổi dấu cách cuối tên thành `_` (`..._codinh_.mov`). `clean_stem` bỏ thêm `_` ở đầu và cuối tên (patch 30).
+- `xu_ly_video.py --out frames_b04`: 19/19 video, **4.425 khung giữ / 4.686 khung lấy** (bỏ 5,6% vì mờ).
+  Riêng `nen_x_b04_ban_trongtay` bỏ 73/199 khung vì bàn tay cử động.
+- Soát đầu/cuối (2 ảnh soát, 17 video có tiền): mọi khung đầu và cuối đều có tờ, **không cần bảng cắt**.
+  Một ngoại lệ: khung cuối của `10000_t07` chỉ còn mép tờ (1 khung, giữ nguyên).
+- Nhận xét chất lượng (nhìn bằng mắt, chưa đo):
+  - Ảnh **sáng quá**: nền trắng bị cháy sáng, màu tờ nhạt, rõ nhất ở 1.000, 2.000, 20.000.
+  - Nền là mặt trắng sáng, phía dưới có mép bàn gỗ.
+  - Tờ được giữ yên khoảng 1 giây đầu, sau đó xoay khá nhiều.
+  - Vì sáng hơn hẳn b01/b02, nếu dùng làm cảnh chuẩn khi thi thì nên giảm phơi sáng.
+  - Cần đo tỉ lệ điểm ảnh bão hòa để kiểm chứng.
+
+### 21:00 19/12 – Đóng gói b04, đo cháy sáng, chuẩn bị D5
+
+- `prepare_single.py ... --name single_b04 --split-file split_b04.csv`: 4.425 khung, 19 video, không có khung đổi thành nền và không bỏ khung nào.
+- Đo trên 1/10 số khung (ảnh lưu 96×96):
+
+  | Nguồn | Số khung | Độ sáng trung bình (0–255) | Điểm ảnh ≥ 250 |
+  |---|---|---|---|
+  | `single_b04` (bạn quay) | 4.425 | 219 | **46,7%** |
+  | `single` (nhóm tự quay b01, b02) | 53.618 | 161 | 15,6% |
+
+  Số đo khẳng định nhận xét bằng mắt: gần một nửa điểm ảnh của b04 bão hòa. Thông tin màu ở vùng sáng bị mất.
+- **Lưu ý về nguồn mặc định:** `data.available_sources()` lấy mọi file `.npz` trong `data/class2_money/`, nên từ nay lượt chạy không ghi `--sources` sẽ tự gồm `single_b04`.
+  Các lượt D1–D4 đã chạy không đổi, vì checkpoint và `qparams` ghi lại đúng danh sách nguồn lúc học.
+  Mọi lượt mới phải ghi `--sources` rõ ràng.
+- `config.DATA_VERSIONS["D5"]` = D3 + `single_b04`.
+- `phan_tich.py` thêm `--nguon` và `--hau-to`, để phân tích riêng một nguồn tự quay mà không ghi đè `phan_tich_<run>.md` cũ.
+  Đã thử với checkpoint nhỏ và dữ liệu giả trong máy ảo: chạy ra đủ bảng, ma trận nhầm lẫn và ảnh lỗi.
+
+### 21:15 19/12 – Mô hình D3 chấm trên cảnh b04 (chưa học b04)
+
+`phan_tich.py --run M16_64c_ck3_s2 --nguon single_b04 --hau-to b04` → `docs/phan_tich_M16_64c_ck3_s2_b04.md`.
+Đo bằng mô hình float, mỗi khung một lần nhìn, chưa áp ngưỡng margin.
+
+| Tập test | Cảnh | Số khung | Đúng % | Đọc ra mệnh giá khác % | Nền đúng % |
+|---|---|---|---|---|---|
+| tự quay b02 | ban công | 13.407 | 32,9 | 53,5 | 2,7 |
+| tự quay b02 | bếp | 6.733 | 48,5 | 45,0 | 59,0 |
+| **b04** (tờ t08 + tờ 5.000 t07) | tường cố định | 2.119 | **78,1** | 20,6 | – |
+| **b04** | nền có bàn tay | 126 | **98,4** | – | 98,4 |
+
+Theo mệnh giá trên b04, đúng %:
+
+| 1k | 2k | 5k | 10k | 20k | 50k | 100k | 200k | 500k |
+|---|---|---|---|---|---|---|---|---|
+| 77,1 | 67,8 | 92,5 | 85,4 | 83,5 | 76,0 | 80,1 | 92,7 | **47,0** |
+
+Nhận xét:
+- Mô hình chưa học cảnh b04 nhưng đọc tốt hơn hẳn cảnh bếp và ban công.
+  Kết quả này ủng hộ quyết định dùng **cảnh chuẩn (tường trơn + đèn cố định)**: nền trơn bớt nhiễu, mạng không bị kéo theo đồ vật phía sau.
+- Ảnh cháy sáng (46,7% điểm ảnh ≥ 250) chưa làm hỏng việc đọc ở mức đo được.
+- Mệnh giá 500.000 yếu nhất (47%). Cần xem ma trận nhầm lẫn để biết bị đọc nhầm thành mệnh giá nào.
+- Hạn chế:
+  - b04 chỉ có 1 người quay, 1 cảnh, mỗi mệnh giá 1 tờ test.
+  - Chưa tính bỏ phiếu K/N và chưa dùng mô hình số nguyên. Hai việc này làm ở lượt D5 (`chung_ket.py`).
+
+### 07:00 20/12 – Kết quả chung kết D5 (D3 + b04)
+
+`chung_ket.py --only M16_64c,E8_64c --name d5 --tag ck5 --sources <7 nguồn D5>` chạy từ 21:16 19/12 tới khoảng 07:00 20/12.
+Công thức giống hệt D3: 40 epoch, 2 seed, PTQ / QAT8 / QAT4, golden số nguyên. Bảng tự sinh: `docs/chung_ket_d5.md`.
+
+So sánh trên **cùng nguồn test**, golden số nguyên. Mỗi ô ghi % khung đúng, trong ngoặc là % rủi ro ở ngưỡng T.
+
+| Biến thể | Dữ liệu | hoang1910 | tự quay b02 | b04 (tường cố định) |
+|---|---|---|---|---|
+| M16 PTQ | D3 | 86,5 (6,1) | 38,9 (41,0) | 79,2* |
+| M16 PTQ | D5 | 85,9 (6,7) | 36,9 (51,3) | **83,3 (4,2)** |
+| M16 QAT4 | D3 | 85,3 (5,7) | 38,3 (44,4) | – |
+| M16 QAT4 | D5 | 86,7 (5,4) | 36,8 (50,6) | **83,3 (3,4)** |
+| E8 PTQ | D3 | 81,4 (9,9) | 32,4 (33,2) | – |
+| E8 PTQ | D5 | 80,4 (9,6) | 31,9 (39,0) | 79,3 (5,3) |
+
+\* Ô có dấu sao là mô hình **float**, chưa áp ngưỡng (`phan_tich_M16_64c_ck3_s2_b04.md`: 78,1% khung tiền, 98,4% khung nền, gộp theo số khung).
+Số này không cùng cách đo với các ô khác, nên chỉ dùng làm mốc tham khảo.
+
+Nhận xét:
+- **Cột "Đúng test %" chung của hai bảng không so được với nhau**, vì D5 có thêm 2.245 khung test b04 dễ đọc. Phải so theo từng nguồn như bảng trên.
+- Thêm b04 (4.425 khung, khoảng 5% dữ liệu) giúp chính cảnh b04: rủi ro một lần nhìn chỉ 3,4–4,3%, độ phủ 61–67%.
+  Đây là cảnh duy nhất của dữ liệu tự quay mà rủi ro một lần nhìn xuống dưới 10%.
+- hoang1910 gần như không đổi (±1 điểm).
+- Tự quay b02 (bếp, ban công) giảm 2 điểm và rủi ro tăng (41 → 51%). Ngưỡng T chọn trên val mới (1,23 → 1,50) nên số này phản ánh cả việc đổi ngưỡng, không chỉ đổi mô hình.
+  Dù sao b02 vẫn là cảnh không dùng khi thi (đã chốt dùng cảnh chuẩn).
+- Quy tắc INT4: M16 QAT4 trên D5 đạt test 48,3% so với PTQ 48,2%, đọc sai sau bỏ phiếu 0,7% so với 0,9%. **Đạt** (giảm ≤ 1 điểm, đọc sai không tăng).
+- Hạn chế: b04 chỉ có 1 người quay, 1 cảnh, mỗi mệnh giá 1 tờ test. Ngưỡng T và K/N chọn trên val cũ (b01), không có val của cảnh b04.
+
+### 07:55 20/12 – Bỏ hẳn hướng đếm xe
+
+- Nhóm quyết định **bỏ hẳn hướng đếm xe** (`class2_vehicle/`). Trước đây hướng này được giữ làm dự phòng (TONG_QUAN mục 8, câu 1).
+  Class 1 B3c vẫn là dự phòng cuối.
+- Code `class2_vehicle/` **giữ nguyên** trong repo để tham khảo, vì `class2_money/` dùng lại quy trình của nó.
+- Dữ liệu xe trong WSL (`data/class2/`, khoảng 27 GB: UVH-26 17 GB, VisDrone, COCO, video) xóa khỏi máy để lấy chỗ (ổ D còn 8,6 GB, ổ C còn 17,8 GB).
+- Cập nhật `README.md` gốc, `class2_vehicle/README.md`, `TONG_QUAN.md` mục 8.
+
+### 08:50 20/12 – M16 D5 trên cảnh b04: đúng theo mệnh giá và ma trận nhầm lẫn
+
+`phan_tich.py --run M16_64c_ck5_s2 --nguon single_b04 --hau-to b04` → `docs/phan_tich_M16_64c_ck5_s2_b04.md`,
+`model/figures/nham_M16_64c_ck5_s2_single_b04_test.png`. Mô hình float, mỗi khung một lần nhìn, cùng cách đo với D3 (mục 21:15 19/12).
+
+| Mệnh giá | D3 (chưa học b04) | D5 | Thay đổi |
+|---|---|---|---|
+| Nền | 98,4 | 97,6 | −0,8 |
+| 1.000 | 77,1 | 89,9 | +12,8 |
+| 2.000 | 67,8 | 70,7 | +2,9 |
+| 5.000 (không có trong train b04) | 92,5 | 93,9 | +1,4 |
+| 10.000 | 85,4 | 90,8 | +5,4 |
+| 20.000 | 83,5 | 84,3 | +0,8 |
+| 50.000 | 76,0 | 70,3 | −5,7 |
+| 100.000 | 80,1 | 93,6 | +13,5 |
+| 200.000 | 92,7 | 97,1 | +4,4 |
+| 500.000 | 47,0 | 64,2 | +17,2 |
+| Mọi khung có tiền | 78,1 | **84,0** | +5,9 |
+
+Nhầm lẫn chính (D5, số khung test):
+
+| Thật | Đoán nhầm thành | Số khung | Tỉ lệ trong mệnh giá |
+|---|---|---|---|
+| 500.000 | 20.000 | 65 / 215 | 30% |
+| 2.000 | 1.000 | 64 / 239 | 27% |
+| 50.000 | 10.000 | 49 / 229 | 21% |
+| 20.000 | 5.000 | 31 / 249 | 12% |
+| 500.000 | 5.000 | 12 / 215 | 6% |
+
+Nhận xét:
+- Lỗi dồn vào **từng cặp mệnh giá có màu gần nhau**: 500.000 với 20.000 (cùng tông xanh), 2.000 với 1.000, 50.000 với 10.000.
+  Ảnh b04 cháy sáng (46,7% điểm ảnh ≥ 250) làm nhạt màu nên các cặp này càng khó tách. Đây là **giả thuyết**, chưa kiểm chứng
+  (muốn kiểm chứng: quay lại vài tờ ở phơi sáng thấp hơn rồi so).
+- Nguy hiểm nhất là nhầm **500.000 thành 20.000**: người dùng mất 480.000 đồng. Phải kiểm tra ngưỡng margin và bỏ phiếu có chặn được cặp này không (mục chốt mô hình).
+- Khi demo, camera Pi nên **khóa phơi sáng ở mức không cháy sáng**. Trong D5 có cả ảnh đủ sáng (tự quay b01, b02, ảnh công khai), nên điều này không làm lệch dữ liệu học.
+- `CLAUDE.md` gốc cập nhật: `class2_money/` là hướng chính, `class2_vehicle/` đã dừng.
+
+### 08:55 20/12 – Chốt mô hình chế độ 1: `M16_64c_ck5_s2_w4f8`
+
+- Nhóm chọn **M16 QAT INT4 hỗn hợp**: trọng số INT4 (−7..7) ở các tầng giữa, conv1 và fc giữ INT8; activation uint8, bộ cộng dồn int32. Dữ liệu D5.
+- Lý do:
+  - Đạt quy tắc INT4: test 48,3% so với PTQ 48,2%, đọc sai sau bỏ phiếu (val) 0,7% so với 0,9%.
+    Mức chênh đọc sai 0,2 điểm chỉ khoảng 3 trên 1.565 video val, nằm trong dao động; nên ghi là "không kém hơn", không ghi là "an toàn hơn".
+  - Trọng số 41,4 KB thay vì 71,3 KB, nên giảm rủi ro thiếu BRAM (XC7S25 có khoảng 202 KB).
+- Hai phương án khác đã cân nhắc:
+  - M16 INT8: đúng b04 cao hơn một chút (85,4%), nhưng ROM trọng số sát giới hạn BRAM.
+  - E8 INT8: RTL đã chạy bit-exact sẵn, 49 ms/khung, nhưng đúng thấp hơn (b04 81,1%).
+  E8 INT4 bị loại vì đọc sai tăng (0,7 → 0,8%).
+- Việc phần cứng phát sinh:
+  - Đọc trọng số 4 bit: 2 trọng số mỗi byte, tách và mở rộng dấu.
+  - Hai độ rộng 8 bit và 4 bit trên cùng một lõi.
+  - M16 tốn khoảng 13,6 triệu MAC so với 5,0 triệu của E8, nên ước khoảng 130 ms/khung ở 20 MHz. Cần đo lại bằng mô phỏng.
+- Cách gọi khi trình bày: "lượng tử hóa hỗn hợp INT4/INT8 có quy tắc chấp nhận". Không gọi là kỹ thuật mới (đã có nhiều công trình công bố).
+  Chưa kiểm chứng các đội thi trước có làm INT4 hay không.
+- Thêm `model/kiem_tra_an_toan.py`:
+  - Chấm golden số nguyên và bỏ phiếu trên tập test tự quay; mỗi video cắt thành các đoạn 5 giây, mỗi đoạn tính là một lần giơ tờ.
+  - Ra tỉ lệ đọc sai kèm cận trên 95% (Wilson), theo mệnh giá, và bảng các cặp đọc sai kèm chênh lệch tiền.
+  - Đã thử trên máy ảo với dữ liệu giả.
+
+### 09:20 20/12 – Sửa lỗi cắt đoạn trong `kiem_tra_an_toan.py`
+
+- Lần chạy đầu cho b04 chỉ 18 lần giơ tờ (2 đoạn mỗi video), trong khi mỗi video dài khoảng 20–26 giây.
+- Nguyên nhân: cột `frame` là **thứ tự khung đã trích**, không phải số khung gốc của video. Mỗi khung trích cách nhau 3 khung gốc, nên một đoạn 5 giây là 50 khung, không phải 150.
+  Lần chạy đầu thực chất cắt đoạn 15 giây. Đã sửa.
+- Kết quả lần chạy lỗi (đoạn 15 giây) chỉ dùng tham khảo: b04 đọc sai 2/18 lần giơ tờ (11,1%, cận trên 95% là 32,8%),
+  gồm 500.000 → 20.000 và 20.000 → 5.000; tự quay b02 đọc sai 62,2%. Kết luận chung vẫn giữ: **ngưỡng hiện tại (T = 1,49, K/N = 3/5) chưa đủ an toàn**,
+  cần làm mục 3.3b.
+
+### 10:10 20/12 – Kiểm tra an toàn `M16_64c_ck5_s2_w4f8` (đoạn 5 giây, đã sửa)
+
+`kiem_tra_an_toan.py` → `docs/an_toan_M16_64c_ck5_s2_w4f8.md`. Chạy golden số nguyên với ngưỡng cũ T = 1,49, K/N = 3/5 (`nguong.json`). Chỉ tính tập test.
+
+| Nguồn | Lần giơ tờ | Đọc sai % | Cận trên 95% | Đọc được % | Chưa rõ % | Đọc nhầm trên nền |
+|---|---|---|---|---|---|---|
+| b04 (cảnh chuẩn) | 48 | **6,2** (3 lần) | 16,8 | 89,6 | 2,1 | 0 / 3 đoạn nền |
+| tự quay b02 (bếp, ban công) | 402 | 54,0 | 58,8 | 32,3 | 10,0 | 11 / 18 đoạn nền |
+
+- Đọc sai trên b04 gồm: 500.000 → 20.000 (hai lần đọc trong cùng lần giơ tờ), 500.000 → 5.000, 20.000 → 5.000. Đúng là các cặp ma trận nhầm lẫn đã chỉ ra.
+- b02: hầu hết bị đọc thành 100.000 (nền cây xanh ở ban công, xem mục 14/12).
+- **Chưa đạt mục tiêu đọc sai ≤ 1%**, kể cả ở cảnh chuẩn.
+- Nguyên nhân về cách chọn ngưỡng: `chon_nguong.py` chọn trên val gồm **mọi nguồn**, mà phần lớn là ảnh công khai. Ảnh công khai là ảnh rời, không thành chuỗi khung, nên ít khi đủ K phiếu và gần như không bao giờ "đọc sai".
+  Kết quả là tỉ lệ đọc sai 0,7% trên val đó lạc quan hơn nhiều so với lúc chạy trên video.
+- Hướng sửa (mục 3.3b): thêm `--quet` vào `kiem_tra_an_toan.py`.
+  - Quét T ∈ {1,5 … 6} × K/N ∈ {3/5, 4/5, 5/5, 4/7, 5/7, 6/7, 7/7, 7/9} trên **val tự quay** (tờ t04, buổi b01, đoạn 5 giây).
+  - Giữ các bộ có đọc sai ≤ 1% và không đọc nhầm trên nền; lấy bộ có đọc được cao nhất. Ghi `export_<run>/nguong_an_toan.json` (không ghi đè `nguong.json`).
+  - `--nguong an_toan` chấm test bằng bộ đó.
+  - Hạn chế: val tự quay là cảnh b01 (ghế, tường, tối), không phải cảnh b04, vì b04 không có val.
+
+### 10:55 20/12 – Quét ngưỡng an toàn trên val tự quay, chấm lại test
+
+`kiem_tra_an_toan.py --quet` → `docs/quet_nguong_M16_64c_ck5_s2_w4f8.md`, `export_M16_64c_ck5_s2_w4f8/nguong_an_toan.json`.
+- Val tự quay: 153 lần giơ tờ (tờ t04, buổi b01). Chọn **T = 2, K/N = 4/7**: đọc sai 0,7% (1 lần), đọc được 64,7%, chưa rõ 34,0%, không đọc nhầm trên nền.
+- Đánh đổi thấy rõ trên val: muốn đọc sai bằng 0 cần T ≥ 2,5 (5/5) hoặc T ≥ 3, khi đó đọc được giảm xuống 54% (T = 3, 3/5) rồi 10% (T = 6, 7/7).
+
+Chấm test bằng ngưỡng mới (`--nguong an_toan` → `docs/an_toan_M16_64c_ck5_s2_w4f8_an_toan.md`):
+
+| Nguồn | Ngưỡng | Lần giơ tờ | Đọc sai % | Cận trên 95% | Đọc được % | Chưa rõ % |
+|---|---|---|---|---|---|---|
+| b04 | cũ T = 1,49, 3/5 | 48 | 6,2 | 16,8 | 89,6 | 2,1 |
+| b04 | **mới T = 2, 4/7** | 48 | **4,2** (2 lần) | 14,0 | 89,6 | 4,2 |
+| tự quay b02 | cũ | 402 | 54,0 | 58,8 | 32,3 | 10,0 |
+| tự quay b02 | mới | 402 | 43,0 | 47,9 | 32,6 | 19,2 |
+
+Phân tích:
+- Hai lần đọc sai còn lại trên b04 (500.000 → 20.000, 20.000 → 5.000) có margin cao, nên mạng **tin chắc mà vẫn sai**.
+  Siết thêm ngưỡng chỉ làm giảm đọc được, không sửa được nguồn gốc là các cặp màu gần nhau trên ảnh cháy sáng.
+- **Ngưỡng chọn trên cảnh b01 không chuyển sang cảnh b04 được.** b04 không có tập val riêng (mỗi mệnh giá chỉ 2 tờ). Không được chọn ngưỡng trên test b04, vì làm vậy kết quả sẽ lạc quan giả.
+- **Cỡ mẫu chưa đủ để kiểm chứng mục tiêu 1%.** Dù 0 lần đọc sai, cận trên 95% (Wilson) vẫn là 7,4% với 48 lần giơ tờ, 1,9% với 200 lần, 1,3% với 300 lần. Cần khoảng **370 lần giơ tờ** mới đưa được cận trên xuống 1%.
+  Ở đoạn 5 giây, con số đó tương đương khoảng 31 phút video test trong cảnh chuẩn.
+- Kết luận: muốn chốt ngưỡng và chứng minh an toàn cho cảnh chuẩn cần **dữ liệu cảnh chuẩn có val riêng và đủ dài**. Hướng đề xuất: nhóm tự quay buổi b05 bằng 6 tờ mỗi mệnh giá của mình (t01–t06), ở tường + đèn cố định, **khóa phơi sáng thấp hơn b04**.
+
+### 11:10 20/12 – Không quay thêm; thêm ngưỡng theo mệnh giá
+
+- Nhóm quyết định **không quay buổi b05**. Hệ quả ghi vào phần hạn chế: cảnh chuẩn không có tập val riêng, và test cảnh chuẩn chỉ có 48 lần giơ tờ.
+  Vì vậy báo cáo phải ghi đọc sai kèm cận trên 95%, không được khẳng định "≤ 1%".
+- Thêm **ngưỡng riêng cho từng mệnh giá đọc ra**:
+  - `bo_phieu.py`: T có thể là dict `{lớp: ngưỡng}`; lớp không có trong dict dùng ngưỡng chung (khóa 0). Pi (`money_reader.py --nguong-file`) đọc được khóa `T_lop`.
+  - `kiem_tra_an_toan.py --theo-lop`:
+    - Trên **val của mọi nguồn D5**, chấm từng khung (khoảng 13.800 khung, nhiều hơn nhiều so với 153 lần giơ tờ của val tự quay).
+    - Với mỗi lớp c, chọn T_c nhỏ nhất (không thấp hơn ngưỡng chung T = 2) sao cho trong các khung "chắc" đoán ra c, tỉ lệ sai ≤ 2%, và còn ít nhất 20 khung.
+    - K/N giữ 4/7. Ghi `export_<run>/nguong_theo_lop.json`.
+  - Lý do: lỗi còn lại dồn vào vài lớp nhận nhầm (20.000 và 5.000 nhận nhầm 500.000). Một ngưỡng chung muốn chặn được các lỗi này thì phải rất cao, làm mọi mệnh giá khác khó đọc theo.
+  - Mục tiêu 2% cho từng khung là **tham số thiết kế, chọn trước** (sau bỏ phiếu 4/7, tỉ lệ đọc sai sẽ thấp hơn nhiều). Không chỉnh tham số này theo kết quả test.
+  - Đã thử trên máy ảo với mô hình nhỏ và dữ liệu giả: chạy đúng, ngưỡng dict hoạt động trong `mo_phong`.
+
+### 12:20 20/12 – Ngưỡng theo mệnh giá: kết quả và chốt bộ ngưỡng
+
+`kiem_tra_an_toan.py --theo-lop` → `docs/nguong_theo_lop_M16_64c_ck5_s2_w4f8.md`, `export_M16_64c_ck5_s2_w4f8/nguong_theo_lop.json`.
+
+Ngưỡng chọn trên val (mọi nguồn D5, từng khung, mục tiêu sai ≤ 2% trong số khung chắc). Mệnh giá không ghi trong bảng giữ T = 2:
+
+| Mệnh giá đọc ra | Sai % ở T = 2 | T riêng | Sai % ở T riêng |
+|---|---|---|---|
+| 1.000 | 3,0 | 2,75 | 1,1 |
+| 5.000 | 5,3 | 3,25 | 1,1 |
+| 10.000 | 2,7 | 2,5 | 1,7 |
+
+**So sánh ba bộ ngưỡng trên cùng test** (golden số nguyên, đoạn 5 giây, K/N chung):
+
+| Bộ ngưỡng | Chọn trên | b04: lần giơ tờ | b04: đọc sai % (cận trên 95%) | b04: đọc được % | b04: chưa rõ % | b02: đọc sai % | b02: đọc được % |
+|---|---|---|---|---|---|---|---|
+| Cũ: T = 1,49, 3/5 | val mọi nguồn, theo video | 48 | 6,2 (16,8) | 89,6 | 2,1 | 54,0 | 32,3 |
+| An toàn chung: T = 2, 4/7 | val tự quay b01, đoạn 5 s | 48 | 4,2 (14,0) | 89,6 | 4,2 | 43,0 | 32,6 |
+| **Theo mệnh giá: T = 2 (1k 2,75; 5k 3,25; 10k 2,5), 4/7** | val mọi nguồn, từng khung | 48 | **2,1 (10,9)** | 87,5 | 8,3 | 41,8 | 30,3 |
+
+- **Chốt bộ "theo mệnh giá".** Đọc sai trên cảnh chuẩn giảm từ 6,2% xuống 2,1% (3 lần còn 1 lần), đọc được chỉ giảm 2 điểm.
+  Pi mặc định dùng bộ này: `money_reader.py --run M16_64c_ck5_s2_w4f8 --nguong-file nguong_theo_lop.json`.
+- Hai lỗi 20.000 → 5.000 và 500.000 → 5.000 đã bị chặn, nhờ ngưỡng riêng của 5.000 (3,25).
+- Lỗi còn lại: **500.000 → 20.000** (−480.000 đồng). Ngưỡng của 20.000 giữ ở 2, vì trên val, các khung "chắc" đọc ra 20.000 chỉ sai 1,7%: tập val không có kiểu nhầm này.
+  Kiểu nhầm này có lẽ gắn với ảnh cháy sáng của b04. **Không nâng tay ngưỡng của 20.000 theo kết quả test**, vì làm vậy là chọn ngưỡng trên test và số liệu sẽ lạc quan giả. Ghi vào phần hạn chế.
+- Cỡ mẫu: 1/48 lần giơ tờ, cận trên 95% là 10,9%. **Chưa chứng minh được mục tiêu ≤ 1%** (cần khoảng 370 lần thử).
+- b02 (bếp, ban công) vẫn đọc sai khoảng 42%, chủ yếu bị đọc thành 100.000. Cảnh này nằm ngoài điều kiện dùng đã chốt.
+  Báo cáo phải ghi rõ **điều kiện dùng: tường trơn, đèn cố định, camera cố định**.
+
+### 12:40 20/12 – Export mô hình chốt; RTL chạy M16 INT4 khớp từng bit
+
+- `export.py --run M16_64c_ck5_s2_w4f8 --n 20` → `model/export_M16_64c_ck5_s2_w4f8/` (đã commit `00bbbb5`).
+  - Bảng tầng: conv1 INT8 (3→16, 64×64), conv2–conv4 INT4 (16→32→64→64), fc INT8 (1024→10).
+  - `all_w.mem` có 70.596 từ 8 bit; trọng số INT4 được **mở rộng dấu thành 8 bit**, nên ROM chưa tiết kiệm được gì.
+  - Có thêm 3 file ngưỡng: `nguong.json`, `nguong_an_toan.json`, `nguong_theo_lop.json`.
+- **`money_core` hiện tại (WBITS = 8) chạy đúng M16 INT4 mà không cần sửa RTL:** `tb_money_core` cho 2/2 ảnh khớp golden ở cả 5 tầng và 10 logit.
+  - **2.584.201 chu kỳ/ảnh = 129 ms ở 20 MHz**, khoảng 7,7 khung/giây (ước lúc trước là 130 ms). E8 là 985.027 chu kỳ.
+  - Mô phỏng iverilog mất khoảng 5 phút mỗi ảnh. Muốn chạy đủ 20 ảnh nên dùng Verilator.
+- Ước lượng ROM trọng số (từ bảng tầng):
+
+  | Cách lưu | Số bit | RAMB36 (32 Kb dữ liệu) |
+  |---|---|---|
+  | Hiện tại: mọi trọng số 8 bit | 70.596 × 8 = 564.768 | khoảng 18 |
+  | INT4 đóng gói 4 bit (conv1, fc vẫn 8 bit) | 432×8 + 59.904×4 + 10.260×8 = 325.152 | **khoảng 10** |
+
+  Cộng bộ đệm khoảng 24 RAMB36 (ước ở H3 với E8), bản 8 bit chiếm khoảng 42/45 RAMB36, quá sát; bản đóng gói khoảng 34/45.
+  Vì vậy **phải đóng gói INT4 trong ROM** (việc H6, kéo lên làm sớm).
+  Ý tưởng: RAMB36 có sẵn độ rộng 36 bit = đúng 9 trọng số × 4 bit. Tầng INT4 đọc 1 từ 36 bit mỗi lần; tầng INT8 đọc 2 từ liền nhau (72 bit).
+
+### 13:30 20/12 – ROM trọng số INT4 đóng gói: 20/20 ảnh khớp từng bit, 33/45 RAMB36
+
+**Thiết kế**
+- `export.py` xuất thêm `weights/all_w36.mem`. Mỗi dòng 36 bit, đúng độ rộng một cổng RAMB36 của Spartan-7.
+  - Tầng int4: 1 dòng = 1 từ 9 trọng số, trọng số j ở bit 4j..4j+3.
+  - Tầng int8: 1 từ = 2 dòng liền nhau (dòng chẵn bit 35..0, dòng lẻ bit 71..36).
+  - M16 w4f8: 9.032 dòng = 325.152 bit, so với 564.768 bit nếu lưu mọi trọng số 8 bit (giảm 42%).
+  - Đã đối chiếu từng trọng số của `all_w36.mem` với `all_w.mem`: khớp hết.
+- `money_core.v`: cổng ROM đổi thành 2 cổng × 36 bit (`w_addr_a/b`, `w_q_a/b`).
+  - Đổi địa chỉ từ → dòng vật lý: `dòng = pbase + (int8 ? 2·lệch : lệch)`. `pbase` cộng dồn khi chuyển tầng bằng phép trừ và dịch, **không cần bộ nhân** (giữ nguyên 73 DSP).
+  - Khối giải nén mở rộng dấu int4 thành 8 bit, nên `conv_engine`, `fc_engine` và `mac9` **không phải sửa**. Độ trễ ROM vẫn 1 chu kỳ.
+- `rtl/wrom36.v`: ROM 2 cổng, nạp `all_w36.mem` bằng `$readmemh`.
+
+**Kiểm chứng**
+- Verilator lint sạch (`money_core`, `wrom36`).
+- `tb_money_core` dùng ROM đóng gói: **20/20 ảnh kiểm thử khớp golden** (5 tầng, 10 logit, lớp, margin); 2.584.200 chu kỳ/ảnh = 129 ms ở 20 MHz.
+- Mô phỏng bằng Verilator 5 (`--binary`): 20 ảnh mất khoảng 29 giây (iverilog khoảng 5 phút mỗi ảnh). `tb/chay_tb.sh` tự dùng Verilator 5 nếu có; mặc định chạy mô hình chốt.
+
+**Ước lượng tài nguyên (yosys 0.33, chưa phải Vivado)**
+
+| | money_core | wrom36 | Tổng | XC7S25 |
+|---|---|---|---|---|
+| DSP48E1 | 73 | 0 | 73 | 80 (91%) |
+| LUT | khoảng 3.050 | khoảng 220 | khoảng 3.270 | 14.600 (22%) |
+| FF | 2.167 | 8 | khoảng 2.180 | 29.200 (7%) |
+| RAMB36E1 | 24 | 9 | **33** | 45 (73%) |
+
+- Nếu không đóng gói, ROM 8 bit tốn khoảng 18 RAMB36, tổng khoảng 42/45. Đóng gói **tiết kiệm khoảng 9 RAMB36**. Đây là lợi ích phần cứng đo được của việc chọn INT4.
+- Còn lại cho H4 (khối SPI, ROM bias, ROM bảng tầng, `money_top`, file `.xdc`, tổng hợp Vivado): khoảng 12 RAMB36, khoảng 11.000 LUT, 7 DSP.
+
+### 15:00 20/12 – H4 phần RTL: `spi_slave`, `money_top`, file chân `.xdc`; 20/20 ảnh qua SPI khớp golden
+
+**Khối mới**
+- `rtl/spi_slave.v`: SPI chế độ 0 theo đúng giao thức `pi/spi_link.py`.
+  - Lệnh RUN 0x10: Pi gửi ảnh theo hàng (R, G, B xen kẽ); khối này đổi sang thứ tự (kênh, hàng, cột) của bộ đệm (địa chỉ = kênh·4096 + điểm), rồi phát `start` sau byte cuối.
+  - Các lệnh khác: STATUS 0x02, RESULT 0x03 (lớp, margin, số chu kỳ), LOGITS 0x04.
+  - Lấy mẫu SCLK bằng clk 20 MHz qua 2 flip-flop đồng bộ. MISO đổi bit ngay sau khi dò được cạnh lên, nên **SCLK ≤ 4 MHz** (còn khoảng 100 ns dư). `spi_link.py` và `money_reader.py` mặc định đổi sang 4 MHz.
+- `rtl/rom_sync.v`: ROM 1 cổng, dùng cho bias và bảng tầng.
+- `rtl/money_top.v`: ghép `spi_slave`, `money_core`, `wrom36`, 2 ROM, thanh ghi 10 logit, bộ đếm chu kỳ, reset khi bật nguồn (16 chu kỳ). MISO thả nổi khi CE0 không chọn. LED D5 sáng khi đang tính, D6 sáng khi có kết quả.
+- `rtl/rom/`: bản sao `all_w36.mem`, `all_b.mem`, `layers.mem` của mô hình chốt. `export.py --rtl` chép lại khi đổi mô hình.
+- `vivado/constraints/money_top.xdc`: B13 (clk 20 MHz), A6/A7/A8/D9 (SPI0), R3/R2 (LED).
+  - Cổng SPI để false path, vì đã có mạch đồng bộ.
+  - **IOSTANDARD LVCMOS33 và CFGBVS là giả định**, cần đối chiếu với `Zero7.xdc` của BTC trước khi nạp board.
+- `vivado/scripts/synth_xc7s25.tcl`: thêm đối số thứ 4 `impl`, để chạy tiếp opt, place, route, báo cáo sau route (utilization, timing, power, DRC) và tạo bitstream.
+
+**Kiểm chứng**
+- Lint sạch cả `money_top`.
+- `tb/tb_money_top.v` giả lập Pi làm SPI master 4 MHz: gửi RUN với 12.288 byte, hỏi STATUS, đọc RESULT và LOGITS.
+  **20/20 ảnh khớp golden** (lớp, margin, 10 logit). FPGA báo 2.584.200 chu kỳ. Mô phỏng Verilator mất khoảng 4 giây cho 3 ảnh.
+  `tb/chay_tb.sh` đã gồm bài này.
+- Yosys ước lượng cả `money_top`: **73 DSP48, khoảng 3.670 LUT, khoảng 2.890 FF, 33 RAMB36**, vừa XC7S25. Số chính thức phải lấy từ Vivado.
+- Thời gian một lần đọc ước tính: gửi ảnh khoảng 25 ms (12.289 byte ở 4 MHz) + tính 129 ms + đọc kết quả dưới 1 ms, tổng **khoảng 155 ms/khung, khoảng 6,5 khung/giây**.
+
+### 17:30 21/12 – Vivado lần 1: tổng hợp xong, place lỗi vượt LUTRAM; sửa bộ đệm và ROM
+
+Lượt chạy tối 20/12 (`D:\LSI2027\money_h4`, Vivado 2025.2): `synth_design` và `opt_design` xong, **`place_design` dừng ở DRC UTLZ-1**.
+Thiết kế cần 13.056 ô LUTRAM (RAMD64E), XC7S25 chỉ có 5.000.
+
+Bảng utilization sau tổng hợp (`reports/money_top_utilization_hier.rpt`):
+
+| Khối | LUT tổng | LUTRAM | FF | RAMB36 | DSP |
+|---|---|---|---|---|---|
+| money_top | 21.309 | 13.056 | 2.666 | 26 | 72 |
+| ↳ money_core (riêng phần điều khiển + bộ đệm) | 12.432 | **12.288** | 240 | 8 | 0 |
+| ↳ conv_engine | 7.341 | 768 | 1.535 | 0 | 72 |
+| ↳ wrom36 | 72 | 0 | 0 | **18** | 0 |
+
+Nguyên nhân và cách sửa:
+1. **Bộ đệm `buf_a` thành LUTRAM.** `buf_a` được ghi từ 2 nhánh `if / else if` với 2 địa chỉ khác nhau (ảnh từ SPI và kết quả conv). Vivado coi đó là RAM 2 cổng ghi nên không đặt được vào BRAM.
+   Yosys không gặp lỗi này, nên lần ước lượng trước không phát hiện ra.
+   Sửa: gộp thành **một cổng ghi** (`wa_en`, `wa_addr`, `wa_data` chọn trước bằng mux). Mỗi bộ đệm một `always` riêng và gắn `(* ram_style = "block" *)`.
+2. **ROM trọng số 18 RAMB36 thay vì 9.** Mảng 9.216 dòng được Vivado làm tròn độ sâu lên 16.384 dòng.
+   Sửa: `wrom36.v` **chia 9 bank × 1.024 dòng** (mỗi bank đúng 1 RAMB36 ở chế độ 1K×36 hai cổng), mỗi bank nạp từ file riêng `all_w36_b<k>.mem`.
+   `export.py` ghi các file này, `--rtl` chép chúng sang `rtl/rom/`. Đổi lại cần thêm bộ chọn 9:1 ở đầu ra (yosys ước khoảng 1.280 LUT).
+- `conv_engine` (RAM trọng số của các làn, 768 LUTRAM) giữ nguyên: cần 8 cổng đọc cùng lúc, còn 768 ô LUTRAM thì vừa giới hạn.
+- Kiểm chứng lại: lint sạch; `tb_money_core` 20/20 ảnh và `tb_money_top` 20/20 ảnh qua SPI khớp golden; yosys: `wrom36` = 9 RAMB36.
+- Bài học: **số ước lượng của yosys không thay được Vivado.** Lần ước trước (33 RAMB36, 0 LUTRAM) sai vì yosys suy luận bộ nhớ khác Vivado.
+
+### 17:30 21/12 – Vivado lần 2: place & route xong, đạt timing, có bitstream (H4 xong)
+
+Chạy lại sau patch 45 (Vivado 2025.2, `D:\LSI2027\money_h4`): tổng hợp, opt, place, phys_opt, route, `write_bitstream` đều xong.
+Kết thúc với 0 Critical Warning, 0 Error. Báo cáo chép vào `class2_money/reports/vivado_money_top/`.
+
+| Tài nguyên (sau route) | Dùng | XC7S25 | Tỉ lệ | Ước lượng yosys 20/12 |
+|---|---|---|---|---|
+| LUT | 3.950 | 14.600 | 27,1% | khoảng 3.670 |
+| LUT làm bộ nhớ | **0** | 5.000 | 0% | 0 (lần 1 của Vivado: 13.056) |
+| FF | 2.288 | 29.200 | 7,8% | khoảng 2.890 |
+| RAMB36 | **33** | 45 | 73,3% | 33 |
+| DSP48E1 | 72 | 80 | 90,0% | 73 |
+| IOB | 7 | 150 | 4,7% | |
+
+Chia theo khối: `money_core` 3.386 LUT / 24 RAMB36 / 72 DSP, trong đó `conv_engine` 2.735 LUT, 8 RAMB36 và 72 DSP (8 làn × 9); `spi_slave` khoảng 400 LUT; `wrom36` 9 RAMB36.
+
+- **Timing ở 20 MHz đạt:** WNS +28,946 ns, WHS +0,085 ns, 0 điểm cuối vi phạm.
+  - Đường dài nhất là **mạng reset** từ bộ reset khi bật nguồn tới chân RSTP của DSP: 20,6 ns, gần như toàn bộ là dây nối (fanout lớn).
+  - Theo slack, thiết kế chạy được tới khoảng 47 MHz. Nếu muốn tăng clock, việc đầu tiên là nhân bản hoặc pipeline mạng reset.
+- **Công suất (ước lượng, không có file hoạt động chuyển mạch):** 0,108 W, gồm động 0,045 W và tĩnh 0,063 W. Nhiệt độ mối nối 25,4 °C.
+- **DRC sau route:** 0 lỗi. Có 72 cảnh báo DPIP-1 "Input pipelining": đầu vào B của DSP chưa có thanh ghi. Đây là gợi ý hiệu năng, không phải lỗi, và không cần sửa ở 20 MHz.
+- **Bitstream** `vivado/build/money_top.bit` đã tạo (nén). **Chưa nạp board:** phải đối chiếu IOSTANDARD và CFGBVS với `Zero7.xdc` và kiểm tra jumper JP9/JP11 trước.
+- So sánh với tổng ước lượng ban đầu: còn trống 12 RAMB36, khoảng 10.600 LUT, 8 DSP. Phần dư này đủ cho L8 (chế độ 2) dùng chung lõi, hoặc cho bộ đệm ảnh lớn hơn.
+
+### 18:00 21/12 – Chuẩn bị chạy trên board (H5): đối chiếu chân, script kiểm tra trên Pi
+
+Nhóm đã có board ZERO7. Máy chưa có file `Zero7.xdc` mẫu, nên Claude đối chiếu bằng hai tài liệu của BTC có trong `D:\LSI2027\docs\`:
+`Initialize_20260618_EN.pdf` và `ZERO7FPGA_Connection-table_261109_001.pdf`.
+
+- Trang 31 của `Initialize` (ảnh xem trước của `Zero7.xdc`) ghi "Clock (20MHz, 3.3V) … PACKAGE_PIN B13". Clock nằm ở bank 15, nên **bank 15 dùng 3,3 V**, và **LVCMOS33 đúng** cho clock, SPI (A6, A7, A8, D9) và các chân GPIO dùng chung với Pi.
+- Bảng chân: chân **CFGBVS (H5) nối VCC3V3**, vậy `CFGBVS VCCO` và `CONFIG_VOLTAGE 3.3` là đúng.
+- JP9 và JP11 (CUT) chỉ nối A6 và A8 sang chân QSPI flash (H15, F5/K12). Đường từ A6, A7, A8, D9 tới header J6 của Pi vẫn nối thẳng, nên **SPI dùng được mà không phải hàn jumper**.
+- **Bank 34** (LED riêng D5/D6 ở R3/R2) không ghi điện áp trong tài liệu. Để tránh đặt sai chuẩn I/O, **LED chuyển sang D3 xanh dương (A10) và D9 xanh lá (B10)** ở bank 15.
+  Hai chân này dùng chung với GPIO6 và GPIO13 của Pi; Pi phải để hai chân đó ở chế độ vào (mặc định đã vậy).
+  Vì đổi chân nên phải chạy lại Vivado.
+- Nạp bitstream: dùng cáp **JTAG-H53** nối chân JTAG của ZERO7 với PC; Hardware Manager đặt JTAG clock 3 MHz (Initialize trang 42–49).
+- Thêm `pi/kiem_tra_fpga.py`, chạy trên Pi:
+  - Bước 1: đọc STATUS 5 lần (phải ra 0x0 hoặc 0x1).
+  - Bước 2 (`--n 20`): gửi 20 ảnh kiểm thử, so lớp, margin và 10 logit với golden, đo thời gian một ảnh.
+  - Đã thử phần đọc file trên máy ảo (không có spidev).
+- Lưu ý driver: `spidev.writebytes2` cắt dữ liệu theo `bufsiz`, mặc định 4096 byte. Một ảnh 12.289 byte sẽ thành 4 giao dịch, CE0 nhả giữa các giao dịch, và `spi_slave` sẽ bắt đầu lại từ đầu.
+  Vì vậy **bắt buộc thêm `spidev.bufsiz=65536`** vào `/boot/firmware/cmdline.txt`.
+
+### 22:00 21/12 – Hướng dẫn toàn bộ dự án trong một file
+
+- Thêm `documentation/00_HUONG_DAN_TOAN_BO.md`: điểm vào duy nhất, cập nhật tới mục 5.4a. Nội dung 21 mục:
+  bài toán, hệ thống, dữ liệu, tiền xử lý, sàng lọc kiến trúc, huấn luyện, lượng tử hóa, an toàn, kết quả, các hướng đã bỏ, RTL, kiểm chứng, Vivado, Pi, chạy lại A–Z, cấu trúc repo, hạn chế, việc tiếp theo, câu hỏi giám khảo, thuật ngữ.
+  Có 7 sơ đồ mermaid, 10 hình và hơn 60 bảng; mọi số ghi rõ nguồn.
+- Thêm `model/ve_bieu_do_huong_dan.py`, vẽ 5 hình `model/figures/hd_*.png`:
+  - theo mệnh giá trên b04, D3 so với D5;
+  - ba bộ ngưỡng;
+  - tài nguyên Vivado;
+  - chu kỳ và MAC theo tầng;
+  - theo nguồn, D3 so với D5.
+  Số trong hình chép từ các bảng tự sinh, mỗi hàm ghi tên file nguồn.
+- `README.md` và `documentation/README.md` trỏ tới file mới. Ghi chú: các chương 01–14 viết lúc mạng còn là `M8`, mạng chốt là `M16`.
+
