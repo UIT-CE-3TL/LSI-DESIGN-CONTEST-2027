@@ -26,6 +26,7 @@ import numpy as np
 import config
 import data
 import evaluate
+import golden_int
 
 
 def group_table(ds, res, split_name):
@@ -87,17 +88,24 @@ def main():
     ap.add_argument("--run", default="M16_64c_ck3_s2")
     ap.add_argument("--nguon", default="single", help="nguồn tự quay để vẽ ma trận nhầm lẫn, bảng theo mệnh giá, màu")
     ap.add_argument("--hau-to", default="", help="hậu tố tên file ra, ví dụ b04 -> phan_tich_<run>_b04.md (không ghi đè)")
+    ap.add_argument("--int", action="store_true",
+                    help="chấm bằng golden số nguyên (export_<run>/qparams.npz, = FPGA) thay cho mô hình float; file ra thêm hậu tố _int")
     a = ap.parse_args()
-    suf = f"_{a.hau_to}" if a.hau_to else ""
+    suf = (f"_{a.hau_to}" if a.hau_to else "") + ("_int" if a.int else "")
     ds = data.load_sources()
     parts = data.split(ds)
-    model, ck = evaluate.load_model(a.run)
-    pred = evaluate.float_predictor(model, ck["img"], ck["gray"])
+    if a.int:                                          # golden số nguyên: chỉ cần NumPy và qparams.npz
+        qfile = config.export_dir_for(a.run) / "qparams.npz"
+        meta = golden_int.load_meta(qfile)
+        pred = evaluate.int_predictor(golden_int.load_qparams(qfile), meta["img"], meta["gray"])
+    else:                                              # mô hình float từ checkpoint
+        model, ck = evaluate.load_model(a.run)
+        pred = evaluate.float_predictor(model, ck["img"], ck["gray"])
 
     cmd = f"python model/danh_gia/phan_tich.py --run {a.run}" + (f" --nguon {a.nguon}" if a.nguon != "single" else "") + \
-        (f" --hau-to {a.hau_to}" if a.hau_to else "")
+        (f" --hau-to {a.hau_to}" if a.hau_to else "") + (" --int" if a.int else "")
     lines = [f"# Phân tích lỗi `{a.run}` theo nguồn và điều kiện quay" + (f" ({a.hau_to})" if a.hau_to else ""), "",
-             f"> Tự sinh bởi `{cmd}` (mô hình float, mỗi khung một lần nhìn, chưa ngưỡng). "
+             f"> Tự sinh bởi `{cmd}` ({'golden số nguyên = FPGA' if a.int else 'mô hình float'}, mỗi khung một lần nhìn, chưa ngưỡng). "
              f"Nguồn tự sinh nhận đủ mọi file .npz trong data/class2_money/ (gồm cả nguồn mô hình chưa học).", "",
              "| Tập | Nguồn | Điều kiện | Số khung | Đúng % | Đọc ra mệnh giá khác % (khung có tiền) | Đoán nền % (khung có tiền) | "
              "Nền đoán đúng % |", "|---|---|---|---|---|---|---|---|"]
@@ -113,7 +121,7 @@ def main():
             sub["conf"] = conf
             res_single[sp] = sub
             evaluate.plot_confusion(conf, f"{a.run} – {a.nguon}, {sp}",
-                                    config.FIG_CONF / f"nham_{a.run}_{a.nguon}_{sp}.png")
+                                    config.FIG_CONF / f"nham_{a.run}{'_int' if a.int else ''}_{a.nguon}_{sp}.png")
     lines += ["", f"## Theo mệnh giá, chỉ nguồn `{a.nguon}`", "", "| Mệnh giá | Đúng % val | Đúng % test |",
               "|---|---|---|"]
     for c in range(config.NUM_CLASSES):
@@ -126,8 +134,8 @@ def main():
     lines += ["", f"## Màu và độ sáng trung bình của nguồn `{a.nguon}` (ảnh lưu 96×96, giá trị 0–255)", "",
               "| Tập | Điều kiện | Số khung | R | G | B | Sáng (trung bình RGB) | R − B (ám đỏ +, ám xanh −) |",
               "|---|---|---|---|---|---|---|---|"] + color_table(ds, a.nguon)
-    lines += ["", f"Ma trận nhầm lẫn: `figures/nham_lan/nham_{a.run}_{a.nguon}_val.png`, "
-                  f"`figures/nham_lan/nham_{a.run}_{a.nguon}_test.png` (chỉ có khi nguồn có tập đó)."]
+    lines += ["", f"Ma trận nhầm lẫn: `figures/nham_lan/nham_{a.run}{'_int' if a.int else ''}_{a.nguon}_val.png`, "
+                  f"`figures/nham_lan/nham_{a.run}{'_int' if a.int else ''}_{a.nguon}_test.png` (chỉ có khi nguồn có tập đó)."]
     doc = config.DOC_KQ / f"phan_tich_{a.run}{suf}.md"
     doc.write_text("\n".join(lines) + "\n", encoding="utf-8")
     if "test" in res_single:

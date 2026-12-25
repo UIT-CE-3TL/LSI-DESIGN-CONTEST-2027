@@ -4,6 +4,21 @@
 
 Vai trò (giống `class2_vehicle/`): **A** dữ liệu và mô hình · **B** RTL · **C** tích hợp Pi, âm thanh và báo cáo.
 
+## Trạng thái thật đến 25/12/2026
+
+Kế hoạch dưới đây viết ngày 10/12 cho mạng `M8`; từ 19/12 mô hình chốt là `M16_64c_ck5_s2_w4f8`, nhiều mục đã làm theo cách khác hoặc đã bỏ
+(chi tiết và số liệu: [`NHAT_KY.md`](NHAT_KY.md), [`00_HUONG_DAN_TOAN_BO.md`](../../documentation/00_HUONG_DAN_TOAN_BO.md)).
+
+| Phần | Trạng thái |
+|---|---|
+| Dữ liệu D1 → D5 (b01, b02, b04), mô hình M16 INT4/INT8 (QAT), golden số nguyên | xong |
+| Ngưỡng an toàn theo mệnh giá + bỏ phiếu 4/7 (`nguong_theo_lop.json`) | xong; test b04 đọc sai 2,1 % (1/48) |
+| RTL `money_core` + `money_top` (SPI), testbench | xong; 20/20 ảnh khớp golden (mô phỏng) |
+| Vivado 2025.2: tổng hợp, place & route, bitstream | xong; đạt timing 20 MHz |
+| Phần mềm Pi `money_reader.py` | viết xong; chưa chạy trên Pi thật |
+| Nạp board, chạy Pi + FPGA, đo tốc độ và công suất | **chưa** (việc tiếp theo, tuần 5–6 bên dưới) |
+| Chế độ 2 (nhiều tờ) | mới thử Python (bộ tìm tờ L8), đã dừng |
+
 ## Mốc chính
 
 | Ngày | Mốc |

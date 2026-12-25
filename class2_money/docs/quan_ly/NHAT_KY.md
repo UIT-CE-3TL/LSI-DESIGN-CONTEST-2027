@@ -991,3 +991,12 @@ Nhóm đã có board ZERO7. Máy chưa có file `Zero7.xdc` mẫu, nên Claude �
   Mục nhật ký cũ (20/12) giữ nguyên để ghi lại lịch sử.
 - Kiểm lại cận trên Wilson trên slide: 3/48 → 16,8 %, 2/48 → 14,0 %, 1/48 → 10,9 % (khớp). Mức 90 % và 99 % cho 1/48: 8,8 % và 15,6 %.
 
+### 14:52 25/12 – `phan_tich.py --int`: phân tích theo mệnh giá bằng golden số nguyên
+
+- Thêm cờ `--int` cho `model/danh_gia/phan_tich.py`: chấm bằng `export_<run>/qparams.npz` (golden số nguyên = FPGA) thay cho mô hình float,
+  file ra thêm hậu tố `_int` nên không ghi đè bản float. Mục đích: thống nhất biểu đồ D3 so với D5 trên b04 (Hình 9.2, slide 22) sang số nguyên.
+- Chạy thử trên dữ liệu giả với `M16_64c_ck5_s2_w4f8`: ra đủ bảng và ma trận nhầm lẫn (đã xóa file thử).
+- Việc của nhóm (laptop, trong `class2_money/`), cần `export_M16_64c_ck3_s2_w4f8/` của D3 còn trên máy:
+  `python model/danh_gia/phan_tich.py --run M16_64c_ck3_s2_w4f8 --int --nguon single_b04 --hau-to b04` và
+  `python model/danh_gia/phan_tich.py --run M16_64c_ck5_s2_w4f8 --int --nguon single_b04 --hau-to b04`.
+
