@@ -962,3 +962,32 @@ Nhóm đã có board ZERO7. Máy chưa có file `Zero7.xdc` mẫu, nên Claude �
   - `bash tb/chay_tb.sh`: kết quả ở mục kế tiếp.
   - `bash tb/chay_tb.sh` sau khi sắp lại (vector sinh bằng `model/chung/golden_int.py`, ROM đọc từ `model/exports/export_M16_64c_ck5_s2_w4f8/`):
     toàn bộ PASS, `money_core` 20/20 ảnh khớp golden (2.584.200 chu kỳ/ảnh), `money_top` 20/20 ảnh qua SPI khớp golden. Giống hệt kết quả chạy trên `main` trước khi sắp lại.
+
+## 25/12/2026
+
+### 09:45 25/12 – Slide báo cáo tiến độ cho thầy
+
+- Thêm `docs/bao_cao/BaoCao_TienDo_25-12-2026.pptx` (sửa được bằng WPS/PowerPoint) và bản `.pdf`, 30 slide, **nền trắng** để photo đen trắng:
+  - **A. Đã làm (lần báo cáo trước):** Class 1 – bảng dữ liệu, bảng tầng của B3c (tham số, MAC), bảng 2 bước huấn luyện + đường học, so sánh 5 mô hình, sơ đồ kiểu số khi lượng tử hóa (PTQ float32 → int8, conv1 int16) + ví dụ requant, bảng lượng tử từng tầng (f_in, fw, f_out, shift) + bảng kiểm tra (87,67 % → 87,60 %, khớp từng bit), ma trận nhầm lẫn, kiểm chứng và file xuất cho RTL.
+  - **B. Mới làm (10/12 → 23/12):** dòng thời gian, bài toán, hệ thống, dữ liệu D1–D5, bảng buổi quay b01/b02/b04 (chia theo tờ, tên file), 12 kiến trúc, bảng tầng M16 (tham số, MAC, bit, shift), INT4/INT8 (QAT, quy tắc chấp nhận), kết quả, lớp và margin (bảng logit ví dụ, e^margin), bỏ phiếu 4/7 (cửa sổ trượt), chọn T và K/N (bảng quét, 3 lần chọn ngưỡng), kết quả an toàn, RTL, thời gian từng tầng (5,3 MAC/chu kỳ, vì đọc cửa sổ tuần tự), Vivado, các hướng đã dừng.
+  - **C.** Hạn chế và kế hoạch đến 31/01/2027.
+- Theo góp ý: bỏ hết dấu chấm phẩy, bỏ chi tiết thừa (ví dụ câu "không kém hơn / an toàn hơn", cột "Đúng test" gộp, lệnh SPI).
+- Số liệu lấy từ tài liệu đã có, nguồn ghi ở notes từng slide. Biểu đồ là chart gốc của PowerPoint.
+- Giữ các sửa tay của nhóm trên bản pptx (tiêu đề có ngày, tên và MSSV 3 thành viên, "Bài toán có tính thực tế", "Không chắc → nói chưa rõ", dấu chấm phẩy trong bảng huấn luyện).
+- Sửa lời giải thích 129 ms: nguyên nhân chính là đọc cửa sổ 3×3 tuần tự (khoảng 10 chu kỳ mỗi cửa sổ, 5,3 MAC/chu kỳ trên 72 bộ nhân, mục 11.4 file 00), không phải do conv1 ít kênh như ghi chú bản trước.
+
+### 14:45 25/12 – Slide bản 36 trang, kịch bản nói, ghi rõ cỡ mẫu 381
+
+- Slide `docs/bao_cao/BaoCao_TienDo_25-12-2026.pptx` + `.pdf` lên **36 slide** sau các vòng góp ý trong ngày:
+  - Thêm: video b01/b02/b04 đủ t01–t08, "Mỗi phiên bản dữ liệu dùng để làm gì", "Tăng cường ảnh lúc huấn luyện", "Ngưỡng riêng cho 1k, 5k, 10k",
+    "Kết quả chính hiện tại" (Class 1 và Class 2 cùng chỉ số), "Trạng thái từng phần Class 2", phụ lục nguồn dữ liệu công khai.
+  - Ghi rõ: biểu đồ theo mệnh giá (slide 22) là **mô hình float**, ba số trên là golden số nguyên; bảng logit (slide 23) và chuỗi bỏ phiếu (slide 24) là **số minh họa**.
+  - Slide 26 thêm dòng "Im lặng" để cộng đủ 100 %; ghi rõ bảng trái tính theo khung (val), bảng phải theo lần giơ tờ (test, đoạn 5 giây).
+  - Bỏ trùng: bảng "Lần chọn 1, 2, 3" ở slide quét ngưỡng (đã có ở biểu đồ slide an toàn), hai ô hạn chế đã có ở slide trạng thái.
+- Thêm `docs/bao_cao/KICH_BAN_THUYET_TRINH_25-12-2026.md`: ý chính nên nói và câu hỏi dễ gặp cho từng slide.
+- **Sửa cỡ mẫu cần để chứng minh đọc sai ≤ 1 %:** tính lại Wilson 95 %, 0 lần sai: n = 370 cho cận trên 1,03 % (làm tròn 1,0 %), phải **n = 381** mới ≤ 1,00 %
+  (1 lần sai thì cần 563). Ghi rõ ở file 00 (mục 8.3 và bảng câu hỏi) và `LO_TRINH_BAO_CAO_THAY_2512.md`.
+  **Slide giữ nguyên "khoảng 370"** (bản nhóm chốt đưa lên GitHub); khi trình bày nói "khoảng 380 lần không sai lần nào".
+  Mục nhật ký cũ (20/12) giữ nguyên để ghi lại lịch sử.
+- Kiểm lại cận trên Wilson trên slide: 3/48 → 16,8 %, 2/48 → 14,0 %, 1/48 → 10,9 % (khớp). Mức 90 % và 99 % cho 1/48: 8,8 % và 15,6 %.
+

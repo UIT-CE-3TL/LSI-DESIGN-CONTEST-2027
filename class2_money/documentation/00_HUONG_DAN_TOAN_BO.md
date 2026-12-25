@@ -547,9 +547,9 @@ cận trên = [p̂ + z²/(2n) + z·√(p̂(1−p̂)/n + z²/(4n²))] / (1 + z²/
 | 48 (test b04 hiện có) | 7,4 % |
 | 200 | 1,9 % |
 | 300 | 1,3 % |
-| khoảng 370 | 1,0 % |
+| 381 | 1,0 % (370 lần: 1,03 %) |
 
-Muốn **chứng minh** đọc sai ≤ 1 % cần khoảng 370 lần giơ tờ không sai lần nào (khoảng 31 phút video test ở cảnh chuẩn). Nhóm quyết
+Muốn **chứng minh** đọc sai ≤ 1 % cần khoảng 380 lần giơ tờ không sai lần nào (381 lần, khoảng 32 phút video test ở cảnh chuẩn; số 370 ghi trước đây cho cận trên 1,03 %). Nhóm quyết
 định không quay thêm (20/12), nên báo cáo ghi tỉ lệ kèm cận trên, **không khẳng định "≤ 1 %"**.
 
 ### 8.4 Chọn ngưỡng: ba bộ đã thử
@@ -1082,7 +1082,7 @@ gantt
 |---|---|
 | Vì sao dùng FPGA mà không chạy trên Pi? | FPGA tính một ảnh 129 ms với 0,108 W (ước lượng) và chạy song song với Pi; Pi rảnh cho camera, bỏ phiếu, âm thanh. Kết quả FPGA khớp từng bit với golden nên có thể kiểm chứng trọn vẹn |
 | INT4 có làm mô hình kém đi không? | Không kém hơn theo quy tắc định trước: test 48,3 % so với 48,2 % (PTQ INT8), đọc sai 0,7 % so với 0,9 %. Lợi ích đo được: ROM 9 RAMB36 thay vì khoảng 18 |
-| Làm sao bảo đảm không đọc sai? | Ba lớp: margin, bỏ phiếu 4/7, ngưỡng theo mệnh giá. Trên cảnh chuẩn đọc sai 2,1 % (1/48), cận trên 95 % là 10,9 %; chúng tôi không khẳng định ≤ 1 % vì cần khoảng 370 lần thử |
+| Làm sao bảo đảm không đọc sai? | Ba lớp: margin, bỏ phiếu 4/7, ngưỡng theo mệnh giá. Trên cảnh chuẩn đọc sai 2,1 % (1/48), cận trên 95 % là 10,9 %; chúng tôi không khẳng định ≤ 1 % vì cần khoảng 380 lần thử |
 | Lỗi nguy hiểm nhất? | 500.000 đọc thành 20.000 (−480.000 đ), cặp cùng tông xanh; còn 1 lần trên 48. Không chỉnh ngưỡng theo test để tránh lạc quan giả |
 | Vì sao chỉ dùng được ở tường trơn? | Nền rối (ban công cây xanh) kéo dự đoán về 100.000: đọc sai khoảng 42 %. Ở tường trơn mô hình chưa học cảnh đó vẫn đúng 78 % từng khung |
 | Dữ liệu chia thế nào để không rò rỉ? | Theo tờ và theo buổi quay, không theo khung; tập test là tờ khác, buổi khác; `data.py` kiểm tra ảnh trùng |

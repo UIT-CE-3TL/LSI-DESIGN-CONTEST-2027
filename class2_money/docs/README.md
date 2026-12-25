@@ -8,3 +8,4 @@
 | [`huong_dan/`](huong_dan/) | `HUONG_DAN_MAY_BAN.md`, `QUAY_B03.md`, `HUONG_DAN_QUAY_TIEN_cho_ban.txt`, `LO_TRINH_BAO_CAO_THAY_2512.md` | Làm từng bước: trên máy, quay video, chuẩn bị báo cáo |
 | [`quan_ly/`](quan_ly/) | `PLAN.md`, `NHAT_KY.md`, `VIEC_CUA_BAN.md` | Kế hoạch, nhật ký theo ngày, checklist việc nhóm làm tay |
 | [`ket_qua/`](ket_qua/) | `chung_ket*.md`, `an_toan_*.md`, `nguong_theo_lop_*.md`, `quet_nguong_*.md`, `phan_tich_*.md`, `doc_mot_to_*.md`, `so_sanh_kien_truc.md`, `BIEU_DO.md` | Bảng **tự sinh** bởi script trong `model/` (không sửa tay; chạy lại script để cập nhật) |
+| [`bao_cao/`](bao_cao/) | `BaoCao_TienDo_25-12-2026.pptx`, `.pdf`, `KICH_BAN_THUYET_TRINH_25-12-2026.md` | Slide báo cáo tiến độ cho thầy 25/12/2026 (36 slide), nền trắng dễ in (A: Class 1 đã làm, B: Class 2 mới làm, C: kết quả chính, trạng thái, hạn chế, kế hoạch); kịch bản nói và câu hỏi dễ gặp cho từng slide |

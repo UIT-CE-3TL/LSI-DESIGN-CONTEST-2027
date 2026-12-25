@@ -142,7 +142,7 @@ khung lớp 5 có margin 1,0 < T bị coi là không chắc. Thử đổi margin
 ### 3.3 Tự kiểm tra
 
 - [ ] Margin là gì, đơn vị gì? Vì sao 1k, 5k, 10k cần ngưỡng cao hơn (2,75 / 3,25 / 2,5)?
-- [ ] 48 lần giơ tờ, sai 1 lần = 2,1 %. Vì sao cận trên 95 % lại tới 10,9 %? Cần khoảng bao nhiêu lần thử để chứng minh ≤ 1 %? (khoảng 370)
+- [ ] 48 lần giơ tờ, sai 1 lần = 2,1 %. Vì sao cận trên 95 % lại tới 10,9 %? Cần khoảng bao nhiêu lần thử để chứng minh ≤ 1 %? (khoảng 380 lần không sai lần nào; 370 lần chỉ cho cận trên 1,03 %)
 - [ ] Đọc đúng 87,5 %: 12,5 % còn lại là gì? (phần lớn là "chưa rõ, đưa lại gần", không phải đọc sai)
 - [ ] Ở cảnh bếp, ban công thì sao? Báo cáo phải ghi điều kiện dùng nào?
 
@@ -190,6 +190,8 @@ Chạy lại mô phỏng trên laptop (trong `class2_money/`): `bash tb/chay_tb.
 ---
 
 ## Mục 5 – Làm slide (T5 tối, 3 giờ)
+
+**Đã có bản slide làm sẵn (25/12):** [`../bao_cao/BaoCao_TienDo_25-12-2026.pptx`](../bao_cao/BaoCao_TienDo_25-12-2026.pptx) (sửa được bằng WPS) và bản [`.pdf`](../bao_cao/BaoCao_TienDo_25-12-2026.pdf). 30 slide nền trắng (dễ photo): A (Class 1, 8 slide), B (Class 2, 17 slide: thêm buổi quay b01/b02/b04, bảng tầng M16, lớp và margin, bỏ phiếu 4/7, chọn T và K/N, thời gian từng tầng, các hướng đã dừng), C (hạn chế, kế hoạch). Nguồn số liệu ghi ở phần notes của từng slide.
 
 Dùng dàn ý ở mục 7. Mỗi slide một ý, chữ to, ưu tiên hình và bảng có sẵn trong repo. Mọi con số ghi kèm nguồn (file) ở phần ghi chú
 của slide để khi thầy hỏi mở ra được ngay.
@@ -255,7 +257,7 @@ Nếu thầy muốn ngắn hơn: gộp 5+6, 8+9, 10+11 thành 9 slide.
 | Sao bỏ Class 1 mà làm Class 2? | Không bỏ: Class 1 là dự phòng đã xong Python. Class 2 bắt buộc dùng ZERO7, đề tài tự do, giám khảo chấm ý tưởng + demo | `docs/tong-quan-the-le-LSI-2027.md` |
 | Sao không chạy luôn trên CPU Pi 5? | Lý do thiết kế: giải phóng CPU, độ trễ ổn định, năng lượng. **Chưa đo** CPU Pi chạy `golden` mất bao lâu: nhận là việc phải làm | 00 mục 1.3, 17 |
 | Độ chính xác 48 % thấp quá? | Con số gộp, bị kéo xuống bởi 20.140 khung bếp/ban công; theo nguồn: 86,7 % / 83,3 % / 36,8 %; điều kiện dùng đã chốt | 00 mục 5.3, 9.3 |
-| 2,1 % đọc sai có tin được không? | Mẫu nhỏ, cận trên 95 % là 10,9 %; cần khoảng 370 lần thử để chứng minh ≤ 1 %; đó là lý do có bước quay thêm/demo | 00 mục 8.3 |
+| 2,1 % đọc sai có tin được không? | Mẫu nhỏ, cận trên 95 % là 10,9 %; cần khoảng 380 lần thử không sai lần nào để chứng minh ≤ 1 %; đó là lý do có bước quay thêm/demo | 00 mục 8.3 |
 | INT4 có gì mới? | Không phải kỹ thuật mới; điểm của nhóm là quy tắc chấp nhận đặt trước và chứng minh RTL khớp từng bit với ROM đóng gói | 00 mục 5.4 |
 | Làm sao biết RTL đúng? | Golden số nguyên Python bit-exact; 20 ảnh, 5 tầng, 10 logit khớp từng bit, cả qua SPI | 00 mục 12 |
 | Sao 129 ms mà không nhanh hơn? | Lõi chưa tối ưu (conv1 3 kênh vào để làn rảnh, nạp trọng số); với người dùng, đọc sau vài khung là đủ nhanh; tăng tốc là việc tiếp theo | 00 mục 2.2, 11.4 |
