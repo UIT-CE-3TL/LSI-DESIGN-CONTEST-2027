@@ -92,7 +92,7 @@ Buổi b03 (nhóm tự quay) **không làm**; bạn của nhóm quay thay theo `
 - [x] 5.2 (thay bằng tổng hợp cả `money_top`) Vivado route đạt timing 20 MHz, có bitstream – 21/12
 - [x] 5.3 H4: `spi_slave`, `money_top`, `money_top.xdc`; Vivado: 3.950 LUT, 33/45 RAMB36, 72/80 DSP, WNS +28,9 ns – 21/12
 - [ ] 5.4 **H5 chạy trên board** (21/12)
-  - [ ] 5.4a Đối chiếu chân với tài liệu BTC (Claude làm 21/12: bank 15 = 3,3 V, CFGBVS = VCC3V3; LED chuyển sang D3/D9 ở bank 15) → chép lại sang `D:\LSI2027\money_h4`, chạy lại Vivado
+  - [x] 5.4a Đối chiếu chân với tài liệu BTC (Claude làm 21/12: bank 15 = 3,3 V, CFGBVS = VCC3V3; LED chuyển sang D3/D9 ở bank 15) → chép lại sang `D:\LSI2027\money_h4`, chạy lại Vivado (25/12: chạy lại xong, WNS +32,0 ns, WHS +0,028 ns, 0 Critical Warning; lịch tiếp theo: `KE_HOACH_LEN_BOARD_0101.md`)
   - [ ] 5.4b Nạp bitstream bằng Hardware Manager (cáp JTAG-H53, JTAG 3 MHz, theo `Initialize_20260618_EN.pdf` trang 42–49)
   - [ ] 5.4c Pi: bật SPI, `spidev.bufsiz=65536`, `python3 pi/kiem_tra_fpga.py` (STATUS) rồi `--n 20` (20 ảnh khớp golden)
 

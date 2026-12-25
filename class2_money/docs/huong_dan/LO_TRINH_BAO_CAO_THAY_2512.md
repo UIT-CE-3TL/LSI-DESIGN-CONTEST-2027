@@ -180,8 +180,8 @@ Chạy lại mô phỏng trên laptop (trong `class2_money/`): `bash tb/chay_tb.
 - [ ] Vẽ tay sơ đồ khối `money_top`: SPI → bộ đệm ảnh → lõi (8 làn × mac9) → requant/pool → bộ đệm → fc → argmax → SPI.
 - [ ] 72 DSP từ đâu ra? (8 làn × 9 phép nhân) Vì sao không dùng 16 làn? (chip chỉ có 80 DSP)
 - [ ] 2.584.200 chu kỳ ở 20 MHz = 129 ms. So với cận dưới lý thuyết 13.576.192 / 72 / 20 MHz ≈ 9,4 ms thì chậm hơn khoảng 14 lần: vì sao?
-  (gợi ý: conv1 chỉ có 3 kênh vào, làn rảnh; thời gian nạp trọng số và đọc bộ đệm; FC chạy riêng. Đây là điểm cải tiến tiếp theo,
-  **nên nói thật**.)
+  (lý do chính: cửa sổ 3×3 được đọc tuần tự từng byte, khoảng 10 chu kỳ mỗi cửa sổ, nên chỉ đạt 5,3 MAC/chu kỳ trên 72 bộ nhân;
+  cách sửa: bộ đệm 9 bank. Sửa 25/12: gợi ý cũ "conv1 chỉ có 3 kênh" là sai. Đây là điểm cải tiến tiếp theo, **nên nói thật**.)
 - [ ] WNS +32,0 ns ở chu kỳ 50 ns nghĩa là gì? Có thể tăng xung nhịp không? (về lý thuyết còn dư, nhưng board cấp 20 MHz; muốn nhanh hơn
   phải dùng MMCM, chưa thử)
 - [ ] Bài học LUTRAM: yosys ước lượng vừa nhưng Vivado place lỗi. Sửa bằng gì? (một cổng ghi + `ram_style="block"`, ROM chia 9 bank)

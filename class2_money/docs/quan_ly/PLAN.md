@@ -19,6 +19,8 @@ Kế hoạch dưới đây viết ngày 10/12 cho mạng `M8`; từ 19/12 mô h�
 | Nạp board, chạy Pi + FPGA, đo tốc độ và công suất | **chưa** (việc tiếp theo, tuần 5–6 bên dưới) |
 | Chế độ 2 (nhiều tờ) | mới thử Python (bộ tìm tờ L8), đã dừng |
 
+**Kế hoạch tuần 26/12 → 01/01/2027 (hiểu sâu Class 2 và chạy thật trên phần cứng trước buổi báo cáo thầy):** [`KE_HOACH_LEN_BOARD_0101.md`](KE_HOACH_LEN_BOARD_0101.md).
+
 ## Mốc chính
 
 | Ngày | Mốc |
