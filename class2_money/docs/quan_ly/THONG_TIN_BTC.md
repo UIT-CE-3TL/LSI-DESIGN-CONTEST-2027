@@ -41,7 +41,10 @@ YukiImamura_Kyutech (BTC) trả lời:
 | TDO | 6 |
 
 Bản giống ảnh trong `Initialize` (trang 42) thì nối theo nhãn in trên board: Vref, TMS, TCK, TDO, TDI, GND.
-**Trước khi nối JTAG, xác định board của nhóm là bản nào.**
+**Board của nhóm (S/N 12) là bản trắng** (xem ảnh chụp 27/12), nên dùng bảng trên. Để LED và jack nguồn về phía mình thì lỗ 1 ở ngoài cùng bên trái;
+lỗ 4 có vệt sơn trắng:
+
+![Chân JTAG trên board của nhóm](../../figures/so_do/jtag_board_trang.png)
 
 ### Code mẫu camera + SPI của BTC (`camera-example.zip`, YukiImamura_Kyutech, kênh technical-announce)
 

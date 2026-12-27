@@ -1012,3 +1012,12 @@ Nhóm đã có board ZERO7. Máy chưa có file `Zero7.xdc` mẫu, nên Claude �
 - Sửa `vivado/constraints/README.md` (còn ghi LED R3/R2 và "giả định" từ 20/12).
 - Lịch dồn lại: bắt đầu CN 27/12, gặp thầy chiều T3 29/12 (`KE_HOACH_LEN_BOARD_0101.md`).
 
+### 10:15 27/12 – Bitstream có PULLUP, xác định bản board, sửa lịch, thêm `thu_camera.py`
+
+- Vivado chạy lại 09:40 (file chân đã có PULLUP): WNS +32,0 ns, WHS +0,028 ns, 0 Critical Warning; `money_top.bit` tạo 09:43:59. Cả lượt chạy khoảng 3,5 phút.
+- Board của nhóm là bản trắng "Q-SPARC ZERO7 / SMART NINJA", S/N 12 → dùng chân JTAG BTC trả lời trên Slack (`figures/so_do/jtag_board_trang.png`).
+- Lịch mới (`KE_HOACH_LEN_BOARD_0101.md`): CN học hết lý thuyết rồi tối làm phần cứng, Thắng làm phần cứng một mình, gặp Thịnh sáng T3, gặp thầy chiều T3.
+- `pi/money_reader.py`: thêm `--phoi-sang`, `--gain` (khóa phơi sáng camera); Ctrl+C dừng và vẫn in thống kê, đóng file CSV. Thêm `pi/thu_camera.py`
+  (chụp một ảnh, in % điểm cháy). Mới thử bằng camera giả lập trên máy ảo, **chưa chạy trên Pi thật**.
+- Chế độ một tờ chỉ cần 11 file âm thanh (không phải 28).
+

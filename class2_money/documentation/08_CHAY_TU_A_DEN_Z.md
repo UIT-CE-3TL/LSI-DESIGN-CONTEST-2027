@@ -25,7 +25,7 @@ thật. Phần C là Raspberry Pi.
 $ cd ~/projects/lsi-design-contest-2027
 $ git status                         # phải "nothing to commit"; nếu có thay đổi thì commit hoặc stash trước
 $ git fetch origin
-$ git switch class2-money            # lần đầu: tự tạo nhánh theo origin/class2-money
+$ git switch main                    # từ 23/12 làm thẳng trên main
 $ git pull                           # lấy bản mới nhất (Claude đẩy lên liên tục)
 $ source ~/eda-venv/bin/activate     # dòng lệnh có (eda-venv) ở đầu là đúng
 $ cd class2_money
@@ -291,7 +291,7 @@ Chi tiết từng file: [09_PHAN_MEM_PI.md](09_PHAN_MEM_PI.md). Cài hệ điề
 ```bash
 # Trên Pi
 $ sudo apt install -y python3-numpy python3-pil python3-opencv python3-picamera2
-$ git clone -b class2-money https://github.com/UIT-CE-3TL/LSI-DESIGN-CONTEST-2027.git
+$ git clone https://github.com/UIT-CE-3TL/LSI-DESIGN-CONTEST-2027.git
 $ cd LSI-DESIGN-CONTEST-2027/class2_money
 $ python3 pi/doc_so.py                                         # tự kiểm tra
 $ python3 pi/money_reader.py --source camera --backend fake    # thử camera, máy trạng thái, câu đọc

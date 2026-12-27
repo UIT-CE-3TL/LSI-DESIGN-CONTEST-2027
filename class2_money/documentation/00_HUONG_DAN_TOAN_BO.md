@@ -1,7 +1,7 @@
 # Hướng dẫn toàn bộ dự án: Thiết bị đọc tiền Việt Nam cho người khiếm thị trên ZERO7
 
 > **LSI Design Contest in Hokkaido 2027 – Class 2 (ZERO7: Raspberry Pi 5 + FPGA AMD Spartan-7 XC7S25).**
-> Nhánh GitHub `class2-money`, thư mục `class2_money/`. Cập nhật **21/12/2026**: hết mục 5.4a (đã có bitstream đạt timing, chờ nạp board).
+> Nhánh GitHub `main`, thư mục `class2_money/`. Cập nhật **21/12/2026**: hết mục 5.4a (đã có bitstream đạt timing, chờ nạp board).
 >
 > File này là **điểm vào duy nhất**: đọc từ đầu đến cuối là nắm được toàn bộ dự án (bài toán, dữ liệu, mô hình, lượng tử hóa,
 > an toàn, phần cứng, phần mềm Pi, cách chạy lại từng bước, kết quả, hạn chế). Các tài liệu khác trong repo là bản chi tiết của
@@ -869,7 +869,7 @@ cd D:\LSI2027\money_h4
     -tclargs money_top class2_money/rtl vivado/constraints/money_top.xdc impl
 ```
 
-Đối số `impl` chạy tiếp opt, place, phys_opt, route, các báo cáo và bitstream `vivado/build/money_top.bit` (mất khoảng 15–30 phút).
+Đối số `impl` chạy tiếp opt, place, phys_opt, route, các báo cáo và bitstream `vivado/build/money_top.bit` (mất khoảng 4–30 phút tùy máy).
 
 ### 13.2 Kết quả chính thức (sau route, 21/12)
 
@@ -946,7 +946,7 @@ Cài trên Pi:
 sudo raspi-config                                   # Interface Options -> SPI -> Enable
 sudo apt install -y python3-spidev python3-numpy python3-pil
 sudo sed -i 's/$/ spidev.bufsiz=65536/' /boot/firmware/cmdline.txt && sudo reboot   # chạy MỘT lần
-git clone -b class2-money https://github.com/UIT-CE-3TL/LSI-DESIGN-CONTEST-2027.git && cd LSI-DESIGN-CONTEST-2027/class2_money
+git clone https://github.com/UIT-CE-3TL/LSI-DESIGN-CONTEST-2027.git && cd LSI-DESIGN-CONTEST-2027/class2_money
 python3 pi/kiem_tra_fpga.py              # bước 1: STATUS phải là 0x0 hoặc 0x1
 python3 pi/kiem_tra_fpga.py --n 20       # bước 2: 20 ảnh khớp golden, đo thời gian một ảnh
 python3 pi/money_reader.py --source camera --backend spi --log pi/log.csv

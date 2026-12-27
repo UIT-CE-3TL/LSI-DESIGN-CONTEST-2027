@@ -41,12 +41,20 @@ import doc_so  # noqa: E402
 
 
 # ---- Nguồn khung hình (trả về ảnh RGB uint8) ---------------------------------------------------
-def frames(source, size=(640, 480)):
+def mo_camera(size=(640, 480), phoi_sang=None, gain=1.0):
+    """Mở camera Pi. phoi_sang (micro giây): khóa thời gian phơi sáng và gain để ảnh không cháy; None = tự động."""
+    from picamera2 import Picamera2                     # sudo apt install python3-picamera2
+    cam = Picamera2()
+    cam.configure(cam.create_preview_configuration(main={"format": "RGB888", "size": size}))
+    if phoi_sang:
+        cam.set_controls({"AeEnable": False, "ExposureTime": int(phoi_sang), "AnalogueGain": float(gain)})
+    cam.start()
+    return cam
+
+
+def frames(source, size=(640, 480), phoi_sang=None, gain=1.0):
     if source == "camera":
-        from picamera2 import Picamera2                 # sudo apt install python3-picamera2
-        cam = Picamera2()
-        cam.configure(cam.create_preview_configuration(main={"format": "RGB888", "size": size}))
-        cam.start()
+        cam = mo_camera(size, phoi_sang, gain)
         try:
             while True:
                 yield cam.capture_array()[..., ::-1]    # "RGB888" của picamera2 xếp byte theo B,G,R
@@ -133,6 +141,8 @@ def main():
     ap.add_argument("--spi-mhz", type=float, default=4.0)
     ap.add_argument("--frames", type=int, default=0, help="dừng sau N khung (0 = không giới hạn)")
     ap.add_argument("--log", default=None, help="ghi từng khung vào file CSV")
+    ap.add_argument("--phoi-sang", type=int, default=None, help="camera: khóa phơi sáng (micro giây), xem pi/thu_camera.py")
+    ap.add_argument("--gain", type=float, default=1.0, help="camera: gain đi kèm --phoi-sang")
     a = ap.parse_args()
 
     infer, img_size, gray = make_backend(a.backend, a.run, a.spi_mhz)
@@ -148,63 +158,69 @@ def main():
           f"K/N={thr['K']}/{thr['N']}")
     loa.noi(["thiết bị đã bật"])
 
-    log = csv.writer(open(a.log, "w", newline="", encoding="utf-8")) if a.log else None
+    log_file = open(a.log, "w", newline="", encoding="utf-8") if a.log else None
+    log = csv.writer(log_file) if log_file else None
     if log:
         log.writerow(["khung", "giay", "trang_thai", "lop", "margin", "su_kien"])
     state, t_last_money, t_last_check, bg_since = "CHO", 0.0, -1e9, None
     times = {"tien_xu_ly": [], "suy_luan": [], "fpga": []}
     n, n_infer, events, t_start = 0, 0, [], time.perf_counter()
-    for frame in frames(a.source):
-        now = (time.perf_counter() - t_start) if live else n / a.fps
-        n += 1
-        lop, margin, ev = "", "", ""
-        if state in ("CHO", "CHO_CHAM"):
-            period = 1.0 if state == "CHO_CHAM" else 1.0 / a.cho_fps
-            if live and now - t_last_check < period:
-                continue                                   # camera thật: bỏ bớt khung ở trạng thái chờ
-            t_last_check = now
-            moved, _ = motion.cap_nhat(frame)
-            if moved:
-                state, bg_since = "DOC", None
-                vote.reset()
-            elif state == "CHO" and now - t_last_money > a.ngu * 60:
-                state = "CHO_CHAM"
-        if state == "DOC":
-            t0 = time.perf_counter()
-            x, _ = preprocess.prepare_input(frame, img_size, gray)
-            t1 = time.perf_counter()
-            lop, margin, cycles = infer(x)
-            t2 = time.perf_counter()
-            times["tien_xu_ly"].append((t1 - t0) * 1e3)
-            times["suy_luan"].append((t2 - t1) * 1e3)
-            if cycles:
-                times["fpga"].append(cycles / 20e3)        # số chu kỳ / 20 MHz, ra ms
-            n_infer += 1
-            e = vote.cap_nhat(lop, margin)
-            if e and e[0] == "doc":
-                ev = f"doc {config.CLASS_VI[e[1]]}"
-                loa.noi(doc_so.cau_mot_to(config.DENOMS[e[1]]))
-            elif e:
-                ev = "chua ro"
-                loa.noi(["chưa rõ, đưa lại gần"])
-            if ev:
-                events.append((round(now, 2), ev))
-            if lop != config.BG:
-                t_last_money, bg_since = now, None
-            else:
-                bg_since = now if bg_since is None else bg_since
-                if now - bg_since >= a.ve_cho:
-                    state = "CHO"
-                    motion.prev = None
-        if log:
-            log.writerow([n, f"{now:.2f}", state, lop, f"{margin:.3f}" if margin != "" else "", ev])
-        if a.frames and n >= a.frames:
-            break
+    try:
+        for frame in frames(a.source, phoi_sang=a.phoi_sang, gain=a.gain):
+            now = (time.perf_counter() - t_start) if live else n / a.fps
+            n += 1
+            lop, margin, ev = "", "", ""
+            if state in ("CHO", "CHO_CHAM"):
+                period = 1.0 if state == "CHO_CHAM" else 1.0 / a.cho_fps
+                if live and now - t_last_check < period:
+                    continue                                   # camera thật: bỏ bớt khung ở trạng thái chờ
+                t_last_check = now
+                moved, _ = motion.cap_nhat(frame)
+                if moved:
+                    state, bg_since = "DOC", None
+                    vote.reset()
+                elif state == "CHO" and now - t_last_money > a.ngu * 60:
+                    state = "CHO_CHAM"
+            if state == "DOC":
+                t0 = time.perf_counter()
+                x, _ = preprocess.prepare_input(frame, img_size, gray)
+                t1 = time.perf_counter()
+                lop, margin, cycles = infer(x)
+                t2 = time.perf_counter()
+                times["tien_xu_ly"].append((t1 - t0) * 1e3)
+                times["suy_luan"].append((t2 - t1) * 1e3)
+                if cycles:
+                    times["fpga"].append(cycles / 20e3)        # số chu kỳ / 20 MHz, ra ms
+                n_infer += 1
+                e = vote.cap_nhat(lop, margin)
+                if e and e[0] == "doc":
+                    ev = f"doc {config.CLASS_VI[e[1]]}"
+                    loa.noi(doc_so.cau_mot_to(config.DENOMS[e[1]]))
+                elif e:
+                    ev = "chua ro"
+                    loa.noi(["chưa rõ, đưa lại gần"])
+                if ev:
+                    events.append((round(now, 2), ev))
+                if lop != config.BG:
+                    t_last_money, bg_since = now, None
+                else:
+                    bg_since = now if bg_since is None else bg_since
+                    if now - bg_since >= a.ve_cho:
+                        state = "CHO"
+                        motion.prev = None
+            if log:
+                log.writerow([n, f"{now:.2f}", state, lop, f"{margin:.3f}" if margin != "" else "", ev])
+            if a.frames and n >= a.frames:
+                break
+    except KeyboardInterrupt:                               # Ctrl+C: dừng và vẫn in thống kê bên dưới
+        pass
     total = time.perf_counter() - t_start
     print(f"\n{n} khung, CNN chạy {n_infer} lần ({n_infer / max(n, 1):.0%} số khung); {len(events)} sự kiện; {total:.1f} s thực")
     for k, v in times.items():
         if v:
             print(f"  {k:10s} trung bình {np.mean(v):7.2f} ms")
+    if log_file:
+        log_file.close()
     loa.noi(["thiết bị tắt"])
 
 
