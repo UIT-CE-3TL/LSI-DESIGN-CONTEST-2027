@@ -151,6 +151,8 @@ python3 pi/kiem_tra_fpga.py --n 20 --spi-mhz 4
 
 ### Bước 6 – Âm thanh, đọc tờ bằng FPGA (T2 9:30, 2 giờ)
 
+**Đã có giọng AI** (27/12) trong `pi/giong_doc/`, `git pull` là dùng được, không cần ghi âm. Chỉ khi muốn thay bằng giọng thật thì làm đoạn dưới.
+
 Ghi âm **11 file .wav** (cùng một máy, cùng tần số lấy mẫu): `mot` `hai` `nam` `muoi_huyen` (mười) `muoi` (mươi) `tram` `nghin` `dong`
 `chua_ro` ("chưa rõ, đưa lại gần") `da_bat` ("thiết bị đã bật") `tat` ("thiết bị tắt"). Chép vào `LSI-DESIGN-CONTEST-2027/data/class2_money/am_thanh/` trên Pi.
 Các file khác mà `am_thanh.py --kiem-tra` báo thiếu chỉ dùng cho chế độ nhiều tờ.

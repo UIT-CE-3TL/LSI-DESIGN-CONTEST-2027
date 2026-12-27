@@ -56,4 +56,4 @@ Hai mạng dùng **chung một lõi tính tích chập** trên FPGA, chỉ khác
 | `rtl/`, `tb/` | Verilog (`money_top`, `money_core`, …) và testbench (`bash tb/chay_tb.sh`) |
 | `reports/` | Báo cáo Vivado chính thức (sau route) |
 
-Dữ liệu nằm ở `data/class2_money/` của gốc repo (**không commit**: video, ảnh, checkpoint, file âm thanh ghi âm). Lệnh của đề tài này chạy trong thư mục `class2_money/`.
+Dữ liệu nằm ở `data/class2_money/` của gốc repo (**không commit**: video, ảnh, checkpoint, file âm thanh nhóm tự ghi; riêng giọng AI ở `pi/giong_doc/` có commit). Lệnh của đề tài này chạy trong thư mục `class2_money/`.

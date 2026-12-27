@@ -95,7 +95,9 @@ Thu khung về ảnh xám 80×60, lấy hiệu tuyệt đối với khung trư�
 
 ## 8. Âm thanh (`am_thanh.py`)
 
-- Mỗi **từ** là một file `.wav` ghi sẵn, trong `data/class2_money/am_thanh/` (không commit). Tên file viết không dấu, ví dụ `hai.wav`,
+- Chế độ 1 có sẵn giọng AI trong `pi/giong_doc/` (commit): mỗi **câu** một file, ví dụ `tien_20000.wav` = "hai mươi nghìn đồng" (`CAU_NGUYEN`).
+  Có file cả câu thì phát luôn. Nếu `data/class2_money/am_thanh/` có file `.wav` (nhóm tự ghi) thì dùng thư mục đó thay cho giọng AI.
+- Không có file cả câu thì ghép từng từ: mỗi **từ** là một file `.wav` ghi sẵn, trong `data/class2_money/am_thanh/` (không commit). Tên file viết không dấu, ví dụ `hai.wav`,
   `muoi.wav` ("mươi"), `muoi_huyen.wav` ("mười"), `mot_sac.wav` ("mốt"), `lam.wav` ("lăm"), `dong.wav`. Bảng đủ ở `TEN_FILE`.
 - Câu cố định: `chua_ro.wav` ("chưa rõ, đưa lại gần"), `da_bat.wav`, `tat.wav`.
 - `Loa.noi(words)` ghép các file thành **một** file tạm (thư viện `wave` có sẵn), chèn 0,15 giây lặng ở dấu phẩy, rồi gọi `aplay`. Thiếu

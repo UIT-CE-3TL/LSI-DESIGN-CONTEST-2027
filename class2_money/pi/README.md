@@ -8,7 +8,9 @@ Pi lo phần quanh FPGA: lấy khung hình, phát hiện chuyển động ở tr
 | `spi_link.py` | Giao thức SPI Pi ↔ FPGA (`../docs/thiet_ke/PHAN_CUNG.md` mục 3) |
 | `chuyen_dong.py` | Phát hiện chuyển động rất nhẹ cho trạng thái Chờ |
 | `doc_so.py` | Đổi số tiền thành câu đọc tiếng Việt, có tự kiểm tra |
-| `am_thanh.py` | Ghép và phát các file `.wav` ghi sẵn |
+| `am_thanh.py` | Phát file `.wav`: cả câu nếu có, không thì ghép từng từ |
+| `giong_doc/` | 12 file giọng đọc AI cho chế độ 1 (commit), nguồn và cách tạo lại trong `giong_doc/README.md` |
+| `tao_giong_doc.py` | Tạo lại giọng AI trên laptop (không chạy trên Pi) |
 
 Giải thích: [`../documentation/09_PHAN_MEM_PI.md`](../documentation/09_PHAN_MEM_PI.md). Cài đặt và chạy: [`../documentation/08_CHAY_TU_A_DEN_Z.md`](../documentation/08_CHAY_TU_A_DEN_Z.md) Phần C.
 

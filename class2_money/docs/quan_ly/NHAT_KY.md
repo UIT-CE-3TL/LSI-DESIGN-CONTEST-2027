@@ -1021,3 +1021,9 @@ Nhóm đã có board ZERO7. Máy chưa có file `Zero7.xdc` mẫu, nên Claude �
   (chụp một ảnh, in % điểm cháy). Mới thử bằng camera giả lập trên máy ảo, **chưa chạy trên Pi thật**.
 - Chế độ một tờ chỉ cần 11 file âm thanh (không phải 28).
 
+### 13:20 27/12 – Giọng đọc AI cho chế độ 1 (nhánh `class2-giong-doc-ai`)
+
+- 12 file trong `pi/giong_doc/`: 9 mệnh giá + "chưa rõ, đưa lại gần", "thiết bị đã bật", "thiết bị đã tắt". Tạo bằng Piper, giọng `vi_VN-vais1000-medium`.
+- **Đọc cả câu, không ghép từng từ:** đã thử tạo từng từ rồi ghép như `am_thanh.py` cũ, mô hình nhận dạng tiếng nói nghe sai cả 9/9 câu.
+  Vì vậy `am_thanh.py` ưu tiên file cả câu; cách ghép từng từ vẫn giữ cho giọng tự ghi và chế độ 2.
+- Kiểm tra bằng máy: kết quả trong `pi/giong_doc/README.md`. **Chưa có người nghe, chưa thử loa trên Pi.**

@@ -1,6 +1,9 @@
-"""Phát câu đọc bằng các file .wav ghi sẵn (mỗi từ một file), hoặc in ra màn hình nếu chưa có âm thanh.
+"""Phát câu đọc bằng các file .wav ghi sẵn, hoặc in ra màn hình nếu chưa có âm thanh.
 
-Thư mục âm thanh mặc định: data/class2_money/am_thanh/ (không commit). Tên file = từ viết không dấu, ví dụ
+Hai kiểu file, ưu tiên theo thứ tự:
+  1. Cả câu (CAU_NGUYEN): "hai mươi nghìn đồng" -> tien_20000.wav. Giọng AI có sẵn trong pi/giong_doc/ (commit), đủ cho chế độ 1.
+  2. Từng từ (TEN_FILE), ghép lại: dùng cho chế độ 2 hoặc khi nhóm tự ghi âm.
+Thư mục mặc định: data/class2_money/am_thanh/ (giọng tự ghi, không commit) nếu có file .wav, không thì pi/giong_doc/. Tên file = từ viết không dấu, ví dụ
 "mươi" -> muoi.wav, "mười" -> muoi_huyen.wav (xem bảng TEN_FILE). Dấu phẩy "," là khoảng lặng ngắn.
 Các câu cố định: "chưa rõ, đưa lại gần" -> chua_ro.wav; "thiết bị đã bật" -> da_bat.wav; "thiết bị tắt" -> tat.wav.
 
@@ -22,7 +25,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "model" / "chung"))
 import config  # noqa: E402
 import doc_so  # noqa: E402
 
-DEFAULT_DIR = config.DATA_DIR / "am_thanh"
+TU_GHI_DIR = config.DATA_DIR / "am_thanh"                       # giọng nhóm tự ghi (không commit)
+GIONG_AI_DIR = Path(__file__).resolve().parent / "giong_doc"    # giọng AI (commit), tạo bằng tao_giong_doc.py
+DEFAULT_DIR = TU_GHI_DIR if any(TU_GHI_DIR.glob("*.wav")) else GIONG_AI_DIR
 TEN_FILE = {
     "không": "khong", "một": "mot", "hai": "hai", "ba": "ba", "bốn": "bon", "năm": "nam", "sáu": "sau",
     "bảy": "bay", "tám": "tam", "chín": "chin", "mười": "muoi_huyen", "mươi": "muoi", "mốt": "mot_sac",
@@ -31,19 +36,31 @@ TEN_FILE = {
     "chưa rõ, đưa lại gần": "chua_ro", "chưa rõ, trải các tờ ra": "chua_ro_trai", "thiết bị đã bật": "da_bat",
     "thiết bị tắt": "tat",
 }
+# Câu đọc nguyên một file: 9 mệnh giá + 3 câu cố định = đủ cho chế độ 1
+CAU_NGUYEN = {doc_so.thanh_chu(doc_so.cau_mot_to(d)): f"tien_{d}" for d in config.DENOMS[1:]}
+CAU_NGUYEN |= {c: TEN_FILE[c] for c in ("chưa rõ, đưa lại gần", "thiết bị đã bật", "thiết bị tắt")}
 
 
 class Loa:
     def __init__(self, folder=DEFAULT_DIR, device=None, enabled=True):
         self.folder, self.device, self.enabled = Path(folder), device, enabled
 
+    def file_cua(self, w):
+        return self.folder / f"{CAU_NGUYEN.get(w) or TEN_FILE.get(w, w)}.wav"
+
+    def can(self, words):
+        """Có file đọc cả câu thì chỉ cần file đó, không thì cần từng từ."""
+        text = doc_so.thanh_chu(words)
+        return [text] if text in CAU_NGUYEN and self.file_cua(text).exists() else words
+
     def thieu(self, words):
-        return [w for w in words if w != "," and not (self.folder / f"{TEN_FILE.get(w, w)}.wav").exists()]
+        return [w for w in words if w != "," and not self.file_cua(w).exists()]
 
     def noi(self, words):
         """Phát một câu (list từ). Thiếu file âm thanh hoặc tắt loa thì chỉ in chữ."""
         text = doc_so.thanh_chu(words)
         print(f"[LOA] {text}", flush=True)
+        words = self.can(words)
         if not self.enabled or self.thieu(words):
             return text
         frames, params = [], None
@@ -52,7 +69,7 @@ class Loa:
                 if params:
                     frames.append(b"\x00" * int(params.framerate * 0.15) * params.sampwidth * params.nchannels)
                 continue
-            with wave.open(str(self.folder / f"{TEN_FILE.get(w, w)}.wav"), "rb") as f:
+            with wave.open(str(self.file_cua(w)), "rb") as f:
                 params = params or f.getparams()
                 frames.append(f.readframes(f.getnframes()))
         with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
@@ -73,8 +90,12 @@ def main():
     a = ap.parse_args()
     loa = Loa(a.folder, a.audio_device)
     if a.kiem_tra:
-        missing = sorted(set(TEN_FILE.values()) - {"_lang"} - {p.stem for p in Path(a.folder).glob("*.wav")})
-        print("Thiếu:", ", ".join(f"{m}.wav" for m in missing) if missing else "không thiếu file nào")
+        print("Thư mục:", a.folder)
+        che_do_1 = [w for d in config.DENOMS[1:] for w in loa.can(doc_so.cau_mot_to(d))]
+        che_do_1 += ["chưa rõ, đưa lại gần", "thiết bị đã bật", "thiết bị tắt"]
+        for ten, words in (("Chế độ 1", che_do_1), ("Chế độ 2", TEN_FILE)):
+            missing = sorted({loa.file_cua(w).name for w in loa.thieu(words)})
+            print(f"{ten} thiếu:", ", ".join(missing) if missing else "không thiếu file nào")
         return
     if len(a.so) == 1:
         loa.noi(doc_so.cau_mot_to(a.so[0]))
