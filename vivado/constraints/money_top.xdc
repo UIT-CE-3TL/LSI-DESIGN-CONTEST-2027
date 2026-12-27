@@ -11,10 +11,12 @@ set_property -dict {PACKAGE_PIN B13 IOSTANDARD LVCMOS33} [get_ports clk]
 create_clock -period 50.000 -name clk20 [get_ports clk]
 
 ## SPI0 của Raspberry Pi 5 (Pi là master): MOSI GPIO10 -> A6 (JP9), MISO GPIO9 -> A7, SCLK GPIO11 -> A8 (JP11), CE0 GPIO8 -> D9
-set_property -dict {PACKAGE_PIN A6 IOSTANDARD LVCMOS33} [get_ports spi_mosi]
+## PULLUP trên MOSI, SCLK, CE0 giống file mẫu camera-example của BTC (top_camera_filter.xdc, 27/12): khi Pi chưa bật SPI,
+## CE0 nổi lên mức cao nên FPGA không nhận nhầm giao dịch.
+set_property -dict {PACKAGE_PIN A6 IOSTANDARD LVCMOS33 PULLUP TRUE} [get_ports spi_mosi]
 set_property -dict {PACKAGE_PIN A7 IOSTANDARD LVCMOS33} [get_ports spi_miso]
-set_property -dict {PACKAGE_PIN A8 IOSTANDARD LVCMOS33} [get_ports spi_sclk]
-set_property -dict {PACKAGE_PIN D9 IOSTANDARD LVCMOS33} [get_ports spi_cs_n]
+set_property -dict {PACKAGE_PIN A8 IOSTANDARD LVCMOS33 PULLUP TRUE} [get_ports spi_sclk]
+set_property -dict {PACKAGE_PIN D9 IOSTANDARD LVCMOS33 PULLUP TRUE} [get_ports spi_cs_n]
 
 ## LED (bank 15, dùng chung chân GPIO của Pi – trên Pi để GPIO6 và GPIO13 ở chế độ vào, mặc định đã vậy):
 ##   D3 xanh dương (GPIO6 -> A10) sáng khi đang tính, D9 xanh lá (GPIO13 -> B10) sáng khi có kết quả

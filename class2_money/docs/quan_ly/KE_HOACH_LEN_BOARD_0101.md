@@ -1,12 +1,11 @@
-# Kế hoạch 26/12 → chiều T3 29/12/2026: hiểu sâu Class 2 và chạy thật trên phần cứng (Thắng, Thịnh)
+# Kế hoạch CN 27/12 → chiều T3 29/12/2026: hiểu sâu Class 2 và chạy thật trên phần cứng (Thắng, Thịnh)
 
-**Gặp thầy: chiều T3 29/12/2026** (đổi từ T6 01/01). Còn 3 ngày rưỡi: T7, CN, T2 và sáng T3.
+**Gặp thầy: chiều T3 29/12/2026.** Bắt đầu từ sáng CN 27/12, còn 2 ngày rưỡi: CN, T2 và sáng T3.
 
 Gộp hai việc:
 
 1. **Học:** coi như chưa biết gì về Class 2. Đến chiều T3 cả hai người tự giải thích được dữ liệu, mô hình, lượng tử hóa, an toàn,
-   phần mềm Pi, SPI và tổng thể RTL mà không nhìn tài liệu. Lộ trình đọc gộp từ `docs/huong_dan/LO_TRINH_BAO_CAO_THAY_2512.md`,
-   sắp theo đúng việc phần cứng của từng ngày. Phần đọc Verilog từng dòng làm tiếp sau buổi gặp (mục cuối).
+   phần mềm Pi, SPI và tổng thể RTL mà không nhìn tài liệu. Phần đọc Verilog từng dòng làm tiếp sau buổi gặp.
 2. **Làm:** chế độ 1 chạy trọn trên phần cứng thật ở cảnh chuẩn (tường trơn, đèn cố định, camera cố định):
    camera → Pi 5 → SPI → FPGA ZERO7 → bỏ phiếu → loa đọc mệnh giá, kèm số đo thật và video demo.
 
@@ -15,206 +14,161 @@ Gộp hai việc:
 **Người làm:** Thắng (board, Vivado, JTAG, cảnh demo) · Thịnh (Pi: hệ điều hành, SPI, camera, âm thanh, ghi bảng kết quả) ·
 Claude (code, đọc log, sửa lỗi, cập nhật slide và tài liệu). Thành viên thứ ba phân việc sau. **Phần học thì cả hai cùng học đủ.**
 
-## Cách học mỗi ngày
+Thông tin từ Slack của BTC (đầu nối, chân JTAG, code mẫu camera, quy định Class 2): [`THONG_TIN_BTC.md`](THONG_TIN_BTC.md).
 
-- **Sáng – Đọc (khoảng 2 giờ):** đọc đúng mục ghi trong ngày ở `documentation/00_HUONG_DAN_TOAN_BO.md` ("file 00"), rồi mở code đúng hàm
-  trong bảng. Đọc xong mỗi file code ghi 3 dòng: file làm gì, vào gì, ra gì.
-- **Chiều – Làm tay trên phần cứng (3 giờ):** đúng phần vừa học.
-- **Tối – Học thêm và dạy lại nhau (1,5 giờ):** đọc phần tối của ngày, rồi mỗi người giảng một nửa câu "Tự kiểm tra" cho người kia,
-  không nhìn tài liệu. Câu nào chưa trả lời được thì gửi Claude hỏi ngay trong tối đó.
-- **Không học vẹt số liệu.** Mỗi con số phải trả lời được: lấy từ file nào, là đo thật, mô phỏng hay ước lượng.
+## Cách học
+
+- Đọc đúng mục ghi trong ngày ở `documentation/00_HUONG_DAN_TOAN_BO.md` ("file 00"), rồi mở code đúng hàm trong bảng.
+  Đọc xong mỗi file code ghi 3 dòng: file làm gì, vào gì, ra gì. **Tranh thủ đọc lúc chờ Vivado chạy hoặc chờ Pi cài đặt.**
+- Tối: mỗi người giảng một nửa câu "Tự kiểm tra" cho người kia, không nhìn tài liệu. Câu nào chưa trả lời được thì gửi Claude ngay.
+- Không học vẹt số liệu. Mỗi con số phải trả lời được: lấy từ file nào, là đo thật, mô phỏng hay ước lượng.
 
 Lệnh trên laptop chạy trong `class2_money/` sau `source ~/eda-venv/bin/activate`. Lệnh trên Pi chạy trong `LSI-DESIGN-CONTEST-2027/class2_money/`.
 
-## Đã xong (T6 25/12)
+## Đã xong
 
-- [x] Chạy lại Vivado với `money_top.xdc` mới (LED A10/B10, bank 15 LVCMOS33): WNS +32,0 ns, WHS +0,028 ns, 0 Critical Warning, có `money_top.bit`.
-- [x] Đối chiếu 7 chân với `ZERO7FPGA_Connection-table_261109_001.pdf`: khớp hết.
-- [x] Slide, kịch bản nói, kế hoạch đã lên GitHub (`86217d5`).
+- [x] 25/12: Vivado với chân mới (LED A10/B10): WNS +32,0 ns, WHS +0,028 ns, 0 Critical Warning. Đối chiếu 7 chân với bảng chân BTC: khớp.
+- [x] 27/12: đối chiếu thêm với `top_camera_filter.xdc` trong code mẫu của BTC: cùng chân B13, A6, A7, A8, D9, LVCMOS33. Thêm `PULLUP` cho MOSI, SCLK, CE0 giống file mẫu (phải chạy lại Vivado, xem CN sáng).
 
 ---
 
-## T7 26/12 – Bức tranh lớn, SPI; nạp board, 20 ảnh khớp golden
+## CN 27/12 – Nạp board, SPI, 20 ảnh khớp golden; dữ liệu và phần mềm Pi
 
-### Sáng: đọc (cả hai, 2 giờ)
-
-| Thứ tự | Đọc | Thời gian | Chú ý |
-|---|---|---|---|
-| 1 | File 00 mục 0 (tóm tắt một trang) | 15 phút | Bảng các con số chính: số nào đo thật, số nào mô phỏng |
-| 2 | File 00 mục 1 (bài toán, người dùng) | 15 phút | Vì sao đọc sai nguy hiểm hơn không đọc; vì sao làm trên FPGA |
-| 3 | File 00 mục 2 (sơ đồ khối, thời gian một lần đọc, máy trạng thái Pi) | 20 phút | Pi làm gì, FPGA làm gì, qua SPI gửi gì |
-| 4 | File 00 mục 11.6 (giao thức SPI), mục 12 (kiểm chứng 4 lớp) | 30 phút | Lệnh RUN 0x10, STATUS 0x02, RESULT 0x03, LOGITS 0x04; "khớp từng bit" nghĩa là gì |
-| 5 | File 00 mục 13.4 (đối chiếu chân), `vivado/constraints/money_top.xdc` | 15 phút | Clock B13, SPI A6/A7/A8/D9, LED A10/B10, vì sao LVCMOS33 |
-| 6 | `pi/spi_link.py` (`pack_frame`, `parse_result`, `SpiLink.infer`), `pi/kiem_tra_fpga.py` (`main`) | 25 phút | Một ảnh gửi bao nhiêu byte (12.289), kết quả trả về những gì |
-
-### Chiều: làm tay (3 giờ)
+### Sáng (9:30 – 12:30)
 
 | Thắng | Thịnh |
 |---|---|
-| 1. Ráp ZERO7 lên Pi 5; nối JTAG-H53 (đỏ Vref, cam TMS, vàng TCK, xanh lá TDO, xanh dương TDI, đen GND) | 1. Thẻ nhớ Raspberry Pi OS 64-bit, bật SSH |
-| 2. Vivado → Open Hardware Manager → Open New Target → Local server → JTAG 3 000 000 Hz → Program Device với `D:\LSI2027\money_h4\vivado\build\money_top.bit`, ô .ltx để trống (`Initialize` trang 41–50) | 2. `sudo apt install -y python3-picamera2 python3-opencv python3-numpy python3-spidev git` |
-| | 3. `git clone https://github.com/UIT-CE-3TL/LSI-DESIGN-CONTEST-2027` |
-| | 4. `sudo raspi-config` → Interface Options → SPI → Enable |
-| | 5. Thêm ` spidev.bufsiz=65536` vào cuối dòng `/boot/firmware/cmdline.txt`, khởi động lại, kiểm `ls /dev/spidev0.0` và `cat /sys/module/spidev/parameters/bufsiz` (phải 65536) |
-| Làm chung: 3. `python3 pi/kiem_tra_fpga.py` (đọc STATUS 5 lần, phải ra 0x0 hoặc 0x1) | 6. `python3 pi/kiem_tra_fpga.py --n 20` (20 ảnh: so lớp, margin, 10 logit với golden, đo thời gian một ảnh) |
+| 1. `git am` patch 55 rồi `git push` (lệnh ở cuối file) | 1. Thẻ nhớ Raspberry Pi OS 64-bit, bật SSH |
+| 2. Chép file sang `money_h4` và chạy lại Vivado (lệnh ở cuối file, 15–30 phút); trong lúc chờ thì đọc phần "Đọc sáng" | 2. `sudo apt install -y python3-picamera2 python3-opencv python3-numpy python3-spidev git` |
+| 3. Thử cắm ZERO7 lên Pi 5: nếu đầu nối đen chạm vỏ cổng USB, **không ấn mạnh**; mua **header cái 2×20 chồng (stackable) chân dài** cho Raspberry Pi, chèn giữa Pi và ZERO7 | 3. `git clone https://github.com/UIT-CE-3TL/LSI-DESIGN-CONTEST-2027` |
+| 4. Xem board là bản nào: giống ảnh `Initialize` trang 42 hay bản trắng "Q-SPARC ZERO7 / SMART NINJA" (chân JTAG khác, xem `THONG_TIN_BTC.md`); chụp ảnh gửi Claude trước khi nối JTAG | 4. `sudo raspi-config` → Interface Options → SPI → Enable; thêm ` spidev.bufsiz=65536` vào cuối dòng `/boot/firmware/cmdline.txt`; khởi động lại; kiểm `ls /dev/spidev0.0` và `cat /sys/module/spidev/parameters/bufsiz` (phải 65536) |
 
-### Tối (1,5 giờ)
+**Đọc sáng (cả hai, khoảng 1,5 giờ, lúc chờ):**
 
-- Thịnh: ghi âm khoảng 28 file `.wav` theo bảng `TEN_FILE` trong `pi/am_thanh.py` (không, một … chín, mười, mươi, mốt, lăm, tư, lẻ, trăm,
-  nghìn, triệu, đồng, "chưa rõ, đưa lại gần", "thiết bị đã bật", "thiết bị tắt" …). Làm tối nay để chiều mai chỉ việc chép vào Pi.
-- Thắng: chạy trên laptop, gửi Claude hai file `docs/ket_qua/phan_tich_*_b04_int.md`:
+| Đọc | Chú ý |
+|---|---|
+| File 00 mục 0, 1, 2 (tóm tắt, bài toán, sơ đồ khối, máy trạng thái Pi) | Pi làm gì, FPGA làm gì, qua SPI gửi gì; vì sao đọc sai nguy hiểm hơn không đọc |
+| File 00 mục 11.6 (SPI), 12 (kiểm chứng 4 lớp), 13.4 (đối chiếu chân) | Lệnh RUN 0x10, STATUS 0x02, RESULT 0x03, LOGITS 0x04; "khớp từng bit" nghĩa là gì |
+| `pi/spi_link.py` (`pack_frame`, `parse_result`, `SpiLink.infer`), `pi/kiem_tra_fpga.py` | Một ảnh 12.289 byte; kết quả trả về những gì |
+
+### Chiều (13:30 – 17:30)
+
+| Thắng | Thịnh |
+|---|---|
+| 5. Ráp ZERO7 lên Pi (qua header chồng nếu cần), nối JTAG-H53 theo đúng bản board, nạp `money_top.bit` mới: Hardware Manager → Open New Target → Local server → JTAG 3 000 000 Hz → Program Device, ô .ltx để trống | 5. Làm chung với Thắng: `python3 pi/kiem_tra_fpga.py --spi-mhz 1` (đọc STATUS, phải ra 0x0 hoặc 0x1) |
+| 6. `python3 pi/kiem_tra_fpga.py --n 20 --spi-mhz 1` rồi `--spi-mhz 4` (20 ảnh: lớp, margin, 10 logit so với golden, thời gian một ảnh) | 6. `python3 pi/money_reader.py --backend golden --no-sound` (camera + bỏ phiếu bằng CPU): giơ thử vài tờ để kiểm camera |
+
+- [ ] **Xong khi:** **20/20 ảnh trên board khớp golden** ở 4 MHz; có thời gian một ảnh đo thật; camera chạy.
+- Gửi Claude ngay: ảnh board và chỗ nối JTAG, ảnh Hardware Manager sau khi nạp, toàn bộ chữ in ra của `kiem_tra_fpga.py`.
+
+### Tối (19:30 – 22:00)
+
+- Thịnh: ghi âm khoảng 28 file `.wav` theo bảng `TEN_FILE` trong `pi/am_thanh.py`, chép vào `data/class2_money/am_thanh/` trên Pi,
+  `python3 pi/am_thanh.py --kiem-tra` không còn thiếu, `aplay -l` thấy loa USB.
+- Thắng: chạy hai lệnh trên laptop, gửi Claude hai file `docs/ket_qua/phan_tich_*_b04_int.md`:
   ```bash
   python model/danh_gia/phan_tich.py --run M16_64c_ck3_s2_w4f8 --int --nguon single_b04 --hau-to b04
   python model/danh_gia/phan_tich.py --run M16_64c_ck5_s2_w4f8 --int --nguon single_b04 --hau-to b04
   ```
-- Cả hai: dạy lại nhau các câu dưới.
+- Cả hai đọc (1 giờ): file 00 mục 3 (lớp, nguồn dữ liệu, chia tập, D1–D5, ảnh b04 cháy sáng), mục 4 (tiền xử lý), mục 6 (huấn luyện, tăng cường),
+  mục 14 (phần mềm Pi); code `model/chung/preprocess.py`, `pi/money_reader.py` (`frames`, `make_backend`, `main`), `pi/doc_so.py`.
 
-### Tự kiểm tra
+### Tự kiểm tra (tối CN)
 
 - [ ] Kể dự án trong 2 phút: ai dùng, dùng thế nào, phần nào chạy trên Pi, phần nào trên FPGA.
-- [ ] Một ảnh gửi qua SPI gồm những byte gì? Vì sao bắt buộc `spidev.bufsiz=65536`? (mặc định 4096 byte thì ảnh bị cắt thành 4 lần gửi, CE0 nhả giữa chừng, FPGA bắt đầu lại)
-- [ ] Bốn lớp kiểm chứng: PyTorch → golden số nguyên → RTL mô phỏng → board. Hôm nay đã qua lớp nào?
-- [ ] WNS +32,0 ns ở chu kỳ 50 ns nghĩa là gì? WHS +0,028 ns nghĩa là gì?
-- [ ] Vì sao LED dùng A10, B10 mà không dùng LED riêng R3, R2? (bank 34 không rõ điện áp)
-
-- [ ] **Xong khi:** nạp board không lỗi; **20/20 ảnh trên board khớp golden**; có thời gian một ảnh đo thật.
-- Gửi Claude: ảnh Hardware Manager sau khi nạp, ảnh board, toàn bộ chữ in ra của `kiem_tra_fpga.py`.
-- Claude: đọc log, nếu lệch thì tìm lỗi và gửi bản sửa đã chạy lại mô phỏng; vẽ lại biểu đồ theo mệnh giá bằng số nguyên;
-  thêm tùy chọn khóa phơi sáng camera cho `money_reader.py`.
-
----
-
-## CN 27/12 – Dữ liệu, tiền xử lý, phần mềm Pi; đọc tờ bằng FPGA, đo tốc độ
-
-### Sáng: đọc (cả hai, 2 giờ)
-
-| Thứ tự | Đọc | Thời gian | Chú ý |
-|---|---|---|---|
-| 1 | File 00 mục 3 (10 lớp, nguồn dữ liệu, chia tập, D1–D5, ảnh b04 cháy sáng) | 40 phút | Vì sao chia theo **tờ và buổi** chứ không theo khung |
-| 2 | File 00 mục 4 (tiền xử lý), mục 6 (huấn luyện, tăng cường ảnh) | 25 phút | Pi và Python xử lý ảnh **giống hệt nhau**; vì sao không lật gương |
-| 3 | File 00 mục 14 (phần mềm Pi), mục 2.3 (máy trạng thái) | 20 phút | CHỜ → ĐỌC → về CHỜ; khi nào nói "chưa rõ" |
-| 4 | `model/chung/preprocess.py` (`crop_center_square`, `resize`, `prepare_input`) | 10 phút | Vì sao cắt vuông giữa **trước** rồi mới thu về 64×64 |
-| 5 | `pi/money_reader.py` (`frames`, `make_backend`, `load_thresholds`, `main`), `pi/am_thanh.py`, `pi/doc_so.py` | 25 phút | Ba backend `fake` / `golden` / `spi` khác nhau thế nào; số tiền đổi thành chữ thế nào |
-
-### Chiều: làm tay (3 giờ)
-
-| Thắng | Thịnh |
-|---|---|
-| 1. Dựng cảnh chuẩn: tường trơn sáng màu, đèn cố định, giá đỡ camera cố định, ghi khoảng cách giơ tờ (cm) | 1. Chép file `.wav` vào `data/class2_money/am_thanh/` trên Pi; `python3 pi/am_thanh.py --kiem-tra` không còn thiếu; `aplay -l` thấy loa USB |
-| Làm chung: 2. `python3 pi/money_reader.py --backend golden --no-sound` (camera + bỏ phiếu bằng CPU), giơ 9 tờ test | 2. `python3 pi/money_reader.py --backend spi` (có âm thanh, tính trên FPGA thật), giơ 9 tờ, ghi tờ nào đọc đúng |
-| 3. Đo: `python3 pi/money_reader.py --backend spi --log do_fpga.csv` 2 phút có giơ tờ (khung/giây, độ trễ đến khi đọc) | 3. Đo: `python3 pi/money_reader.py --backend golden --log do_cpu.csv` 2 phút (khung/giây khi tính bằng CPU Pi); nếu có đồng hồ USB thì đo công suất lúc chờ, lúc đọc bằng FPGA, lúc đọc bằng CPU |
-
-### Tối: mô hình và lượng tử hóa (1,5 giờ)
-
-| Đọc | Chú ý |
-|---|---|
-| File 00 mục 5 (12 kiến trúc → M16), mục 7 (INT8/INT4, công thức một tầng) | Bảng chung kết D5; quy tắc INT4 đặt **trước** thí nghiệm; phần thầy dễ hỏi sâu nhất |
-| `model/chung/config.py` (`CLASSES`, `ARCHS`, `run_name`), `model/chung/net.py` (`build`, `layer_table`), `model/chung/golden_int.py` (`requant_relu`, `conv3x3_int`, `maxpool2`, `infer`, `top2`) | Tên `M16_64c_ck5_s2_w4f8` nghĩa là gì từng phần |
-
-```bash
-python model/chung/net.py --arch M16 --img 64     # 70.762 tham số, 13.576.192 MAC
-```
-
-Tính tay: tham số conv2 = 32 × (16 × 9 + 1) = 4.640; MAC conv1 = 64 × 64 × 16 × 3 × 9 = 1.769.472; requant `acc = 1000`, shift 4 →
-`(1000 + 8) >> 4 = 63`, thử `acc = −50` (→ 0) và `acc = 5000` (313, kẹp → 255).
-
-### Tự kiểm tra
-
+- [ ] Một ảnh gửi qua SPI gồm những byte gì? Vì sao bắt buộc `spidev.bufsiz=65536`? Vì sao thêm PULLUP cho CE0?
+- [ ] Bốn lớp kiểm chứng: PyTorch → golden → RTL mô phỏng → board. Hôm nay đã qua lớp nào?
+- [ ] WNS +32 ns ở chu kỳ 50 ns nghĩa là gì? Vì sao SPI để 4 MHz mà không 8 MHz như code mẫu? (FPGA mình lấy mẫu SCLK bằng clock 20 MHz, code mẫu dùng 100 MHz)
 - [ ] Vì sao có lớp 0 "nền"? Chia train/test ngẫu nhiên theo khung thì điểm test thế nào, vì sao?
-- [ ] D3 khác D5 ở đâu? 48 lần giơ tờ của test b04 gồm những tờ nào? (t08 cho 8 mệnh giá, t07 cho 5.000)
-- [ ] Ảnh cháy sáng là gì, đo bằng gì (46,7 % điểm ảnh ≥ 250), mô hình xử lý thế nào?
-- [ ] Vì sao chọn M16 mà không chọn E8? Quy tắc INT4 là gì, vì sao conv1 và fc giữ INT8? Bộ nhớ 41,4 KB so với 71,3 KB?
-- [ ] Float 78,8 % → số nguyên 78,1 % (val): QAT là gì? Seed dùng để làm gì? Vì sao thang lũy thừa của 2 chỉ cần dịch bit?
-- [ ] Khung/giây đo được so với khoảng 6,5 khung/giây ước lượng: lệch bao nhiêu, vì sao?
-
-- [ ] **Xong khi:** giơ tờ ở cảnh chuẩn, loa đọc đúng mệnh giá, phần tính chạy trên FPGA; có hai file CSV đo tốc độ.
-- Gửi Claude: video ngắn (màn hình + loa), chữ in ra của `money_reader.py`, hai file CSV, ảnh cảnh demo, ảnh đồng hồ đo (nếu có).
-- Claude: chỉnh code Pi theo lỗi thực tế, kiểm cháy sáng, tính bảng tốc độ FPGA so với CPU.
+- [ ] D3 khác D5 ở đâu? 48 lần giơ tờ của test b04 gồm những tờ nào? Ảnh cháy sáng là gì, mô hình xử lý thế nào? Vì sao không lật gương?
 
 ---
 
-## T2 28/12 – An toàn; thử an toàn trên board, quay demo; slide số thật
+## T2 28/12 – Mô hình, lượng tử, an toàn; đọc tờ bằng FPGA, đo, thử an toàn, quay demo
 
-### Sáng: đọc (cả hai, 2 giờ)
+### Sáng (8:00 – 11:30): đọc (cả hai)
 
-| Thứ tự | Đọc | Thời gian | Chú ý |
-|---|---|---|---|
-| 1 | File 00 mục 8 (ba lớp bảo vệ, thước đo, cỡ mẫu, ba bộ ngưỡng) | 40 phút | Phân biệt "đúng từng khung" và "đọc sai sau bỏ phiếu" |
-| 2 | File 00 mục 9 (kết quả theo nguồn, theo mệnh giá, cặp nhầm) | 20 phút | 500k→20k, 2k→1k, 50k→10k, 20k→5k |
-| 3 | `docs/ket_qua/an_toan_M16_64c_ck5_s2_w4f8_theo_lop.md`, `docs/ket_qua/quet_nguong_M16_64c_ck5_s2_w4f8.md` | 15 phút | Bảng gốc của 2,1 %, 87,5 %; vì sao chọn T = 2, 4/7 |
-| 4 | `model/chung/bo_phieu.py` (`BoPhieu.nguong`, `cap_nhat`, `mo_phong`), `model/danh_gia/kiem_tra_an_toan.py` (`wilson_upper`, `segment_ds`, `theo_lop`) | 45 phút | Khung "chắc" là gì; một lần giơ tờ cắt từ video thế nào (đoạn 5 giây) |
+| Đọc | Thời gian | Chú ý |
+|---|---|---|
+| File 00 mục 5 (12 kiến trúc → M16), mục 7 (INT8/INT4, công thức một tầng) | 1 giờ | Bảng chung kết D5; quy tắc INT4 đặt **trước** thí nghiệm |
+| `model/chung/net.py` (`build`, `layer_table`), `model/chung/golden_int.py` (`requant_relu`, `conv3x3_int`, `maxpool2`, `infer`, `top2`); chạy `python model/chung/net.py --arch M16 --img 64` | 30 phút | Tên `M16_64c_ck5_s2_w4f8` nghĩa là gì từng phần |
+| Tính tay: tham số conv2 = 32 × (16 × 9 + 1) = 4.640; MAC conv1 = 64 × 64 × 16 × 3 × 9 = 1.769.472; requant `acc = 1000`, shift 4 → 63; `acc = −50` → 0; `acc = 5000` → kẹp 255 | 15 phút | |
+| File 00 mục 8 (ba lớp bảo vệ, cỡ mẫu, ba bộ ngưỡng), mục 9 (kết quả, cặp nhầm) | 1 giờ | "Đúng từng khung" khác "đọc sai sau bỏ phiếu" |
+| `model/chung/bo_phieu.py` (`cap_nhat`, `mo_phong`); thử lệnh `mo_phong` dưới đây | 30 phút | Khi nào **không** đọc |
 
 ```bash
 python -c "import sys; sys.path.insert(0,'model/chung'); from bo_phieu import mo_phong; print(mo_phong([(6,5.0)]*3+[(5,1.0)]+[(6,4.0)]*4+[(0,9)]*10, T=2.0, K=4, N=7))"
 ```
 
-Đổi margin, đổi K để thấy khi nào **không** đọc.
-
-### Chiều: thử an toàn trên board, quay demo (3 giờ)
+### Chiều (13:00 – 17:30): làm chung
 
 | Thắng | Thịnh |
 |---|---|
-| Giơ tờ test ở cảnh chuẩn: 9 mệnh giá × 3 lần = 27 lần (mỗi lần khoảng 5 giây, rút tờ ra hẳn giữa hai lần) + 3 lần không có tiền; chạy `python3 pi/money_reader.py --backend spi --log an_toan_board.csv` | Ghi bảng từng lần: mệnh giá thật, thiết bị nói gì (đúng / sai / chưa rõ / im lặng) |
-| Quay video demo 1–2 phút: bật máy, giơ 3–4 tờ, có một lần "chưa rõ" | Chụp ảnh board, Pi, cảnh demo cho slide |
+| 1. Dựng cảnh chuẩn: tường trơn sáng màu, đèn cố định, giá đỡ camera cố định, ghi khoảng cách giơ tờ (cm) | 1. `python3 pi/money_reader.py --backend spi`: giơ 9 tờ test, có âm thanh; ghi tờ nào đọc đúng |
+| 2. Đo: `python3 pi/money_reader.py --backend spi --log do_fpga.csv` 2 phút có giơ tờ | 2. Đo: `python3 pi/money_reader.py --backend golden --log do_cpu.csv` 2 phút (CPU Pi để so); công suất nếu có đồng hồ USB |
+| 3. Thử an toàn: 9 mệnh giá × 2 lần = 18 lần (mỗi lần khoảng 5 giây, rút tờ ra hẳn giữa hai lần) + 3 lần không có tiền, `--log an_toan_board.csv` | 3. Ghi bảng từng lần: mệnh giá thật, thiết bị nói gì (đúng / sai / chưa rõ / im lặng) |
+| 4. Quay video demo 1–2 phút (bật máy, giơ 3–4 tờ, có một lần "chưa rõ") | 4. Chụp ảnh board, Pi, cảnh demo cho slide |
 
-Gửi Claude ngay khi xong (trước 17 giờ): CSV, bảng ghi tay, video, ảnh.
+- [ ] **Xong khi:** loa đọc đúng mệnh giá với phần tính trên FPGA; có hai CSV tốc độ, bảng an toàn trên board, video demo.
+- **Gửi Claude trước 18:00:** ba file CSV, bảng ghi tay, video, ảnh. Claude cập nhật slide (phần "Chạy trên phần cứng"), NHAT_KY, file 00, kịch bản nói, gửi patch trong tối.
 
-### Tối: duyệt slide, RTL tổng thể (2 giờ)
+### Tối (20:00 – 22:30)
 
-- Claude (trong chiều T2): phân tích log an toàn, so với mô phỏng (test b04: đọc sai 2,1 %, đúng 87,5 %, chưa rõ 8,3 %); thêm phần
-  "Chạy trên phần cứng" vào slide (ảnh board, 20/20 khớp golden, bảng tốc độ FPGA so với CPU, bảng an toàn trên board, khung hình demo);
-  cập nhật slide trạng thái, kết quả chính, hạn chế, kế hoạch, NHAT_KY, file 00, kịch bản nói; gửi patch.
 - Thắng duyệt slide, Thịnh duyệt bảng số đo và kịch bản; sửa trực tiếp nếu cần.
-- Cả hai đọc file 00 mục 11.1–11.4 (tài nguyên chip, sơ đồ RTL, các module, lõi chạy một tầng) và mục 13 (Vivado, bài học LUTRAM).
+- Cả hai đọc file 00 mục 11.1–11.4 (tài nguyên chip, sơ đồ RTL, lõi chạy một tầng) và mục 13 (Vivado, bài học LUTRAM).
 
-### Tự kiểm tra
+### Tự kiểm tra (tối T2)
 
-- [ ] Margin là gì? T = 2 nghĩa là lớp nhất gấp lớp nhì bao nhiêu lần? (e² ≈ 7,4)
-- [ ] Bỏ phiếu 4/7 chạy thế nào khi 7 khung chưa đủ 4 phiếu? (cửa sổ trượt) Vì sao K > N/2?
-- [ ] Vì sao 1k, 5k, 10k cần ngưỡng riêng (2,75 / 3,25 / 2,5)? Ngưỡng gắn với lớp thật hay lớp mạng đọc ra?
-- [ ] Hai bảng ở slide ngưỡng riêng: bảng trái theo khung (val), bảng phải theo lần giơ tờ (test). Vì sao khác số?
-- [ ] Đọc sai 1/48 = 2,1 %, cận trên Wilson 95 % là 10,9 %: giải thích; vì sao 95 %; cần khoảng bao nhiêu lần để chứng minh ≤ 1 %? (khoảng 380 lần không sai lần nào)
-- [ ] Cảnh bếp, ban công đọc sai 41,8 %: vì vậy chốt điều kiện dùng nào?
-- [ ] Vẽ tay sơ đồ `money_top`: SPI → bộ đệm ảnh → lõi (8 làn × mac9) → requant/pool → bộ đệm → fc → argmax → SPI. 72 DSP từ đâu ra?
-- [ ] 129 ms so với cận dưới khoảng 9,4 ms: vì sao chậm khoảng 14 lần? (cửa sổ 3×3 đọc tuần tự, khoảng 10 chu kỳ mỗi cửa sổ, 5,3 MAC/chu kỳ trên 72; sửa bằng bộ đệm 9 bank)
-
-- [ ] **Xong khi:** có bảng an toàn trên board, video demo; slide có số đo thật, đã duyệt.
+- [ ] Vì sao chọn M16 mà không chọn E8? Quy tắc INT4 là gì, vì sao conv1 và fc giữ INT8? Bộ nhớ 41,4 KB so với 71,3 KB?
+- [ ] Float 78,8 % → số nguyên 78,1 % (val): QAT là gì? Seed để làm gì? Vì sao thang lũy thừa của 2 chỉ cần dịch bit?
+- [ ] Margin là gì, T = 2 nghĩa là gấp bao nhiêu lần (e² ≈ 7,4)? Bỏ phiếu 4/7 chạy thế nào? Vì sao 1k, 5k, 10k có ngưỡng riêng?
+- [ ] Đọc sai 1/48 = 2,1 %, cận trên Wilson 95 % = 10,9 %: giải thích; cần khoảng bao nhiêu lần để chứng minh ≤ 1 %? (khoảng 380 lần không sai)
+- [ ] Vẽ tay sơ đồ `money_top`; 72 DSP từ đâu ra; 129 ms so với cận dưới 9,4 ms, vì sao chậm (cửa sổ 3×3 đọc tuần tự, 5,3 MAC/chu kỳ)?
+- [ ] Khung/giây đo được hôm nay so với khoảng 6,5 khung/giây ước lượng: lệch bao nhiêu, vì sao?
 
 ---
 
 ## T3 29/12 – Sáng ôn và chạy thử; chiều gặp thầy
 
-### Sáng (3 giờ)
-
 | Giờ | Việc |
 |---|---|
 | 8:00 – 9:00 | Thắng: `git am` + `git push` bản cuối Claude gửi. Cả hai: đọc file 00 mục 10 (hướng đã bỏ), 17 (hạn chế), 19 (câu hỏi giám khảo) |
-| 9:00 – 10:00 | Hỏi đáp thử: mỗi người hỏi người kia 15 câu bất kỳ trong các mục "Tự kiểm tra"; câu nào ấp úng thì đọc lại mục đó |
-| 10:00 – 11:00 | Tháo ra, ráp lại từ đầu, bật máy, demo đủ 9 tờ như lúc gặp thầy; tập nói theo kịch bản, mỗi người một nửa slide, bấm giờ |
-| 11:00 – 11:30 | Thịnh kiểm đồ mang theo (danh sách dưới) |
+| 9:00 – 10:00 | Hỏi đáp thử: mỗi người hỏi người kia 15 câu bất kỳ trong các mục "Tự kiểm tra" |
+| 10:00 – 11:00 | Tháo ra, ráp lại từ đầu, demo đủ 9 tờ như lúc gặp thầy; tập nói theo kịch bản, mỗi người một nửa slide, bấm giờ |
+| 11:00 – 11:30 | Thịnh kiểm đồ mang theo |
 
-### Chiều: gặp thầy
+Đồ mang theo: board ZERO7 + header chồng + Pi 5 + nguồn, camera + giá đỡ, loa USB, thẻ nhớ (thêm một thẻ dự phòng đã cài sẵn), cáp JTAG-H53 + laptop có Vivado,
+9 tờ test, tấm nền trơn, đèn bàn, ổ cắm, slide trên laptop và USB, video demo dự phòng.
 
-Đồ mang theo: board ZERO7 + Pi 5 + nguồn, camera + giá đỡ, loa USB, thẻ nhớ (thêm một thẻ dự phòng đã cài sẵn), cáp JTAG-H53 + laptop có Vivado,
-9 tờ test, tấm nền trơn (phòng khi tường phòng gặp không trơn), đèn bàn, ổ cắm, slide trên laptop và USB, video demo dự phòng.
-
-Sau buổi gặp: gửi Claude góp ý của thầy để cập nhật kế hoạch đến 31/01/2027.
-
----
-
-## Sau buổi gặp (T4 30/12 → T5 31/12)
-
-- Đọc Verilog từng dòng (cả hai), từ nhỏ tới lớn: `rtl/mac9.v` → `rtl/requant.v` → `rtl/conv_engine.v` → `rtl/fc_engine.v`, `rtl/argmax_margin.v`
-  → `rtl/wrom36.v`, `rtl/rom_sync.v` → `rtl/money_core.v` → `rtl/spi_slave.v`, `rtl/money_top.v` → `tb/tb_money_top.v`, `tb/chay_tb.sh`;
-  chạy `bash tb/chay_tb.sh` (phải toàn PASS); đọc file 00 mục 11.5 (ROM INT4 đóng gói, ví dụ `[1,−2,3,0,−7,7,0,0,−1]` → `f007903e1`).
-- Claude: bộ đệm 9 bank (tăng tốc lõi), chỉ đưa vào khi mô phỏng khớp golden và Vivado đạt timing; sửa theo góp ý của thầy.
+Sau buổi gặp: gửi Claude góp ý của thầy. Việc tiếp theo (T4 trở đi): đọc Verilog từng dòng (`mac9` → `requant` → `conv_engine` → `fc_engine`,
+`argmax_margin` → `wrom36`, `rom_sync` → `money_core` → `spi_slave`, `money_top` → `tb/chay_tb.sh`), bộ đệm 9 bank, sửa theo góp ý.
 
 ## Nếu gặp sự cố
 
 | Sự cố | Cách xử lý |
 |---|---|
-| Hardware Manager không thấy chip | Kiểm dây Vref, GND; Pi phải đang cấp nguồn cho ZERO7; giảm JTAG clock xuống 1 MHz; gửi ảnh cho Claude |
-| `kiem_tra_fpga.py` đọc STATUS sai hoặc 20 ảnh lệch golden | Thử `--spi-mhz 1`; kiểm `cat /sys/module/spidev/parameters/bufsiz` (phải 65536); gửi log cho Claude |
-| Camera tối, cháy sáng hoặc nhòe | Chỉnh đèn và khoảng cách trước; Claude thêm khóa phơi sáng; nếu chưa kịp, demo bằng ảnh tĩnh gửi qua SPI (vẫn tính trên FPGA thật) |
+| ZERO7 không cắm hết vào Pi 5 | Không ấn mạnh; chèn header cái 2×20 chồng chân dài (cách các đội khác đã dùng) |
+| Hardware Manager không thấy chip | Kiểm đúng chân JTAG theo bản board (Vref, GND); Pi phải đang cấp nguồn cho ZERO7; giảm JTAG clock xuống 1 MHz; gửi ảnh cho Claude |
+| `kiem_tra_fpga.py` đọc STATUS sai hoặc 20 ảnh lệch golden | Thử `--spi-mhz 1`; kiểm `bufsiz` phải 65536; kiểm GND chung; gửi log cho Claude |
+| Camera tối, cháy sáng hoặc nhòe | Chỉnh đèn và khoảng cách trước; nếu chưa kịp, demo bằng ảnh tĩnh gửi qua SPI (vẫn tính trên FPGA thật) |
 | Chưa có file âm thanh | `money_reader.py --no-sound` vẫn in câu đọc ra màn hình |
-| Trễ lịch | Cắt theo thứ tự: đo công suất → thử an toàn trên board (giảm còn 9 lần, mỗi mệnh giá 1 lần) → đo CPU. **Giữ bằng mọi giá:** 20/20 khớp golden trên board, đọc tờ bằng FPGA, thời gian đo thật, video demo. Phần học không cắt, chỉ dồn sang tối |
+| Trễ lịch | Cắt theo thứ tự: đo công suất → thử an toàn trên board (còn 9 lần) → đo CPU. **Giữ bằng mọi giá:** 20/20 khớp golden trên board, đọc tờ bằng FPGA, thời gian đo thật, video demo. Phần học không cắt, chỉ dồn sang tối |
+
+## Lệnh (Thắng, sáng CN)
+
+```bash
+# WSL: đưa patch lên GitHub và chép thiết kế sang money_h4
+cd ~/projects/lsi-design-contest-2027
+git am "/mnt/d/LSI DESIGN/reference/money_55_pullup_btc_2712.patch"
+git push origin main
+cp -r class2_money/rtl /mnt/d/LSI2027/money_h4/class2_money/
+cp -r vivado /mnt/d/LSI2027/money_h4/
+```
+
+```powershell
+# PowerShell: chạy lại Vivado (15–30 phút)
+cd D:\LSI2027\money_h4
+& "D:\fpga\2025.2\Vivado\bin\vivado.bat" -mode batch -source vivado/scripts/synth_xc7s25.tcl -log vivado_money_top.log -nojournal `
+    -tclargs money_top class2_money/rtl vivado/constraints/money_top.xdc impl
+Select-String -Path vivado_money_top.log -Pattern "WNS|Critical Warnings|write_bitstream completed" | Select-Object -Last 6
+```

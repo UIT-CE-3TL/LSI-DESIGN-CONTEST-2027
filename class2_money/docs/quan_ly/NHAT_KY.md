@@ -1000,3 +1000,15 @@ Nhóm đã có board ZERO7. Máy chưa có file `Zero7.xdc` mẫu, nên Claude �
   `python model/danh_gia/phan_tich.py --run M16_64c_ck3_s2_w4f8 --int --nguon single_b04 --hau-to b04` và
   `python model/danh_gia/phan_tich.py --run M16_64c_ck5_s2_w4f8 --int --nguon single_b04 --hau-to b04`.
 
+### 10:00 27/12 – Thông tin Slack của BTC, đối chiếu code mẫu camera + SPI, thêm PULLUP cho SPI
+
+- Ghi các trả lời liên quan của BTC vào `docs/quan_ly/THONG_TIN_BTC.md`: Class 2 chỉ có Level 3, điều kiện "ảnh của BTC" và "camera thời gian thực"
+  không áp cho Class 2 Level 3; báo cáo nên có tóm tắt kiểu abstract, không quá dài, không quá ngắn; ZERO7 chạm cổng USB của Pi 5 thì chèn
+  header cái 2×20 chồng chân dài; chân JTAG của bản board trắng "Q-SPARC ZERO7 / SMART NINJA" (VREF 9, GND 8, TCK 7, TMS 4, TDI 5, TDO 6).
+- Đối chiếu `camera-example.zip` của BTC (`top_camera_filter.xdc`, `fpga_filter.py`): cùng chân B13, A6, A7, A8, D9, LVCMOS33, SPI mode 0.
+  File mẫu có `PULLUP TRUE` cho MOSI, SCLK, CE0 → **thêm vào `money_top.xdc`** (khi Pi chưa bật SPI, CE0 không nổi lơ lửng). Phải chạy lại Vivado.
+- Code mẫu lấy mẫu SCLK bằng 100 MHz và ghi giới hạn SCLK ≤ clk/10; lõi của nhóm lấy mẫu bằng 20 MHz, chạy SPI 4 MHz (clk/5, mô phỏng còn khoảng 100 ns dư)
+  → khi lên board thử `--spi-mhz 1` trước rồi mới 4 MHz.
+- Sửa `vivado/constraints/README.md` (còn ghi LED R3/R2 và "giả định" từ 20/12).
+- Lịch dồn lại: bắt đầu CN 27/12, gặp thầy chiều T3 29/12 (`KE_HOACH_LEN_BOARD_0101.md`).
+
