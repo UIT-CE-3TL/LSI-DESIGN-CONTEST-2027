@@ -746,7 +746,7 @@ Quy ước: Verilog-2001, một module mỗi file, reset đồng bộ tích cự
 ### 11.4 Lõi tính chạy một tầng thế nào
 
 Thứ tự vòng lặp của `conv_engine`: nhóm 8 kênh ra → nạp trọng số và bias của nhóm → từng điểm ra (nếu pool: 4 điểm của ô 2×2) → từng
-kênh vào. Cửa sổ 3×3 đọc tuần tự 9 byte (khoảng 10 chu kỳ mỗi cửa sổ, bản H2a). Mỗi chu kỳ 8 làn nhân 9 cặp = 72 MAC.
+kênh vào. Cửa sổ 3×3 đọc tuần tự 9 byte (khoảng 13 chu kỳ mỗi cửa sổ: 1 chuẩn bị, 11 đọc, 1 tính; bản H2a). Mỗi chu kỳ 8 làn nhân 9 cặp = 72 MAC.
 
 ![Chu kỳ và MAC theo tầng](../figures/so_do/hd_chu_ky_tang.png)
 
@@ -887,7 +887,7 @@ cd D:\LSI2027\money_h4
 | Hạng mục | Kết quả |
 |---|---|
 | Timing ở 20 MHz | **WNS +32,0 ns**, WHS +0,03 ns, 0 điểm cuối vi phạm |
-| Đường dài nhất | mạng reset (fanout lớn) tới chân RSTP của DSP, gần như toàn là dây; theo slack chạy được tới khoảng 47 MHz |
+| Đường dài nhất | mạng reset (fanout lớn) tới chân RSTP của DSP, gần như toàn là dây; theo slack chạy được tới khoảng 55 MHz (1 / (50 − 32,0) ns), chưa thử |
 | Công suất | 0,108 W (động 0,045 W, tĩnh 0,063 W); **ước lượng** vì không có file hoạt động chuyển mạch |
 | DRC | 0 lỗi; 72 cảnh báo DPIP-1 (gợi ý thêm thanh ghi đầu vào DSP, không cần ở 20 MHz) |
 | Còn trống | 12 RAMB36, khoảng 10.600 LUT, 8 DSP |
@@ -1087,7 +1087,7 @@ gantt
 | Vì sao chỉ dùng được ở tường trơn? | Nền rối (ban công cây xanh) kéo dự đoán về 100.000: đọc sai khoảng 42 %. Ở tường trơn mô hình chưa học cảnh đó vẫn đúng 78 % từng khung |
 | Dữ liệu chia thế nào để không rò rỉ? | Theo tờ và theo buổi quay, không theo khung; tập test là tờ khác, buổi khác; `data.py` kiểm tra ảnh trùng |
 | Vì sao M16 chứ không phải mạng nhỏ hơn? | Sàng lọc 12 kiến trúc: M16 đúng nhất (77,3 % trên D2 so với 68,1 % của E8), vẫn vừa chip: 72/80 DSP, 33/45 RAMB36 |
-| Tốc độ còn tăng được không? | Hiệu suất mới 5,3 MAC/chu kỳ trên 72 bộ nhân do đọc cửa sổ tuần tự. Bản 9 bank (H2b) sẽ nhanh hơn nhiều lần; timing còn dư (chạy được tới khoảng 47 MHz) |
+| Tốc độ còn tăng được không? | Hiệu suất mới 5,3 MAC/chu kỳ trên 72 bộ nhân do đọc cửa sổ tuần tự. Bản 9 bank (H2b) sẽ nhanh hơn nhiều lần; timing còn dư (chạy được tới khoảng 55 MHz theo slack, chưa thử) |
 
 ---
 

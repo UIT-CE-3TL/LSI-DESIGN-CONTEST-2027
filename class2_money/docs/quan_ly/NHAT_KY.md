@@ -1021,3 +1021,11 @@ Nhóm đã có board ZERO7. Máy chưa có file `Zero7.xdc` mẫu, nên Claude �
   (chụp một ảnh, in % điểm cháy). Mới thử bằng camera giả lập trên máy ảo, **chưa chạy trên Pi thật**.
 - Chế độ một tờ chỉ cần 11 file âm thanh (không phải 28).
 
+
+### 10:10 29/12 – Slide rút gọn 14 trang cho buổi gặp thầy, ảnh chụp Vivado
+
+- Thêm `docs/bao_cao/BaoCao_TienDo_29-12-2026.pptx`, `.pdf` và kịch bản nói. Bản 36 slide ngày 25/12 giữ nguyên.
+- Ảnh chụp Vivado của bản bitstream 27/12 ở `figures/vivado/`: LUT 3.951, FF 2.288, BRAM 33/45, DSP 72/80, WNS +32,012 ns, WHS +0,029 ns, 0,108 W (ước tính).
+- `reports/vivado_money_top/` thay bằng báo cáo của lượt chạy 27/12 (trước đó là bản 21/12, WNS +28,9 ns). Mức 47 MHz tính từ bản cũ, theo slack mới là khoảng 55 MHz.
+- Kiểm chứng chạy lại: `chay_tb.sh` 20/20 ảnh (`money_core`) và 20/20 ảnh qua SPI (`money_top`); golden so với PyTorch 200/200 logit.
+- Phần cứng thật: dùng Raspberry Pi 4; ZERO7 cắm lên Pi 4 bị vướng (phía cổng mạng); không có JTAG-HS3 nên mua module FT232H, nạp bằng openFPGALoader (chưa thử).

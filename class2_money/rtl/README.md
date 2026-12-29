@@ -50,13 +50,13 @@ yosys -q -p "read_verilog rtl/mac9.v rtl/requant.v rtl/argmax_margin.v rtl/conv_
 
 | Tài nguyên | Dùng | XC7S25 có | Tỉ lệ |
 |---|---|---|---|
-| LUT (logic) | 3.950 | 14.600 | 27,1% |
+| LUT (logic) | 3.951 | 14.600 | 27,1% |
 | LUT làm bộ nhớ | 0 | 5.000 | 0% |
 | FF | 2.288 | 29.200 | 7,8% |
 | RAMB36 | 33 (bộ đệm 16, RAM trọng số các làn 8, ROM trọng số 9) | 45 | 73,3% |
 | DSP48E1 | 72 | 80 | 90,0% |
 | IOB | 7 | 150 | 4,7% |
-| Timing ở 20 MHz | WNS +28,946 ns, WHS +0,085 ns, mọi ràng buộc đạt | | |
+| Timing ở 20 MHz | WNS +32,012 ns, WHS +0,029 ns, mọi ràng buộc đạt | | |
 | Công suất (ước lượng) | 0,108 W (động 0,045 W, tĩnh 0,063 W) | | |
 
 Bảng cũ dưới đây là ước lượng bằng yosys (20/12), chỉ giữ để so sánh: yosys không bắt được lỗi LUTRAM của `buf_a` (xem nhật ký 21/12).

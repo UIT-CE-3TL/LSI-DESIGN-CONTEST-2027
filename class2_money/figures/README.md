@@ -6,5 +6,6 @@
 | `huan_luyen/` | `train_<run>.png`: loss và độ chính xác theo epoch | `model/huan_luyen/train.py` |
 | `rui_ro/` | `risk_coverage_<run>.png`: tỉ lệ đọc sai theo ngưỡng | `model/danh_gia/chon_nguong.py` |
 | `nham_lan/` | `nham_<run>_<nguồn>_<tập>.png`, `confusion_*.png`: ma trận nhầm lẫn | `model/danh_gia/phan_tich.py`, `model/chung/evaluate.py --write` |
+| `vivado/` | ảnh chụp Vivado của bản bitstream 27/12: chip tô màu, tài nguyên, từng khối, timing, công suất, sơ đồ khối | chụp tay từ `money_top_route.dcp` |
 
 Đường dẫn các thư mục đặt trong `model/chung/config.py` (`FIG_DIR`, `FIG_TRAIN`, `FIG_RISK`, `FIG_CONF`).
