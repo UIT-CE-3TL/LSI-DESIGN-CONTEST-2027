@@ -46,6 +46,9 @@ yosys -q -p "read_verilog rtl/mac9.v rtl/requant.v rtl/argmax_margin.v rtl/conv_
              synth_xilinx -family xc7 -top money_core; stat"
 ```
 
+> 29/12: `money_top` thêm mạch giữ clock 512 chu kỳ lúc khởi động (BUFGCE) để ROM trong BRAM không bị hỏng. Bản mới: LUT 3.960, FF 2.298,
+> BRAM 33, DSP 72, WNS +31,780 ns; trên board 10/10 lần nạp khớp 20/20 ảnh.
+
 **Số chính thức Vivado 2025.2 sau place & route (21/12, `money_top`, `reports/vivado_money_top/`):**
 
 | Tài nguyên | Dùng | XC7S25 có | Tỉ lệ |

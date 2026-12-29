@@ -1033,3 +1033,24 @@ Nhóm đã có board ZERO7. Máy chưa có file `Zero7.xdc` mẫu, nên Claude �
 ### 10:15 29/12 – Slide 29/12 đầy đủ hình, bảng, sơ đồ (29 slide)
 
 - Phần Class 2 thêm: ma trận nhầm lẫn, đúng theo mệnh giá, 5 phiên bản dữ liệu, tăng cường ảnh, sàng lọc 12 mạng, đường học, ví dụ requant, margin, bỏ phiếu, quét ngưỡng, SPI, thời gian từng tầng. Có phần A Class 1 ở đầu.
+
+## 29/12/2026: chạy trên board ZERO7 thật (H5)
+
+**Phần cứng:** Raspberry Pi 4 (Raspberry Pi OS Lite 64 bit), ZERO7 nối bằng 40 dây 1:1, nạp JTAG bằng module FT232H cắm vào USB của Pi với
+`openFPGALoader -c ft232 --freq 1000000 -m`. Chip nhận đúng `xc7s25`.
+
+**Kết quả:** `pi/kiem_tra_fpga.py --n 20` khớp golden 20/20 ảnh, đủ 10 logit, 2.584.200 chu kỳ. Thời gian một ảnh (gửi + tính + đọc): 227,8 ms ở
+SPI 1 MHz, 154,1 ms ở 4 MHz.
+
+**Sự cố: ROM hỏng lúc khởi động.** Lần nạp đầu đúng lớp 20/20 nhưng margin lệch ở mọi ảnh.
+- Chạy lại ở 1 và 0,25 MHz ra số sai giống hệt, nên không phải nhiễu dây. Mô phỏng netlist lấy từ `money_top_route.dcp` khớp golden (1 ảnh).
+- Gửi 395 ảnh dựng sẵn, so 10 logit: xác định 3 dòng ROM sai (bank 2 địa chỉ 505; bank 8 địa chỉ 353 và 481). Sửa golden theo đó thì khớp 395/395.
+- Nạp lại cùng bitstream: tính cả lần đầu, 3/6 lần khớp hoàn toàn. Lỗi ngẫu nhiên theo lần nạp.
+- Nguyên nhân nhiều khả năng nhất (suy từ địa chỉ các dòng hỏng, chưa đo trực tiếp): clock chạy tự do trong khi địa chỉ BRAM còn đang chuyển lúc FPGA
+  vừa cấu hình xong. AMD cảnh báo vi phạm setup/hold của địa chỉ có thể làm hỏng nội dung BRAM kể cả khi không ghi (AM007, viết cho Versal).
+- Sửa: `money_top` giữ `clk_g` 512 chu kỳ đầu bằng BUFGCE. Mô phỏng 20/20. Bitstream mới (LUT 3.960, WNS +31,780 ns): **10/10 lần nạp khớp 20/20 ảnh**.
+
+**Demo camera:** `pi/xem_truc_tiep.py` chạy với FPGA thật. Quan sát nhanh, chưa đếm: tờ 2.000 khó nhận và hay lẫn với 50.000, tờ 5.000 khó nhận và hay lẫn
+với 500.000. Nền phòng đôi khi bị nhận thành một mệnh giá.
+
+**Việc tiếp theo:** quay dữ liệu bằng chính camera Pi (nút "Lưu 40 khung"), huấn luyện lại, xuất ROM và bitstream mới; thử nhiều lần giơ có đếm; ghép âm thanh.

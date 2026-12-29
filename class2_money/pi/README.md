@@ -5,6 +5,7 @@ Pi lo phần quanh FPGA: lấy khung hình, phát hiện chuyển động ở tr
 | File | Nội dung |
 |---|---|
 | `money_reader.py` | Chương trình chính: máy trạng thái Tắt/Chờ/Đọc (chế độ 1; chế độ 2 chưa có), 3 backend `fake`/`golden`/`spi`, đo thời gian từng khâu |
+| `xem_truc_tiep.py` | Demo trên trình duyệt laptop (`http://money.local:8000`): hình camera, ảnh 64×64, kết quả FPGA; nút lưu khung có nhãn vào `~/anh_pi/` |
 | `spi_link.py` | Giao thức SPI Pi ↔ FPGA (`../docs/thiet_ke/PHAN_CUNG.md` mục 3) |
 | `chuyen_dong.py` | Phát hiện chuyển động rất nhẹ cho trạng thái Chờ |
 | `doc_so.py` | Đổi số tiền thành câu đọc tiếng Việt, có tự kiểm tra |

@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
 -------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version     : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025
-| Date             : Sun Dec 27 09:43:43 2026
+| Date             : Tue Dec 29 12:56:17 2026
 | Host             : LAPTOP-2RM30BH4 running 64-bit major release  (build 9200)
 | Command          : report_power -file reports/money_top_route_power.rpt
 | Design           : money_top
@@ -53,13 +53,13 @@ Table of Contents
 | On-Chip        | Power (W) | Used     | Available | Utilization (%) |
 +----------------+-----------+----------+-----------+-----------------+
 | Clocks         |     0.002 |        3 |       --- |             --- |
-| Slice Logic    |     0.006 |     8102 |       --- |             --- |
-|   LUT as Logic |     0.005 |     3951 |     14600 |           27.06 |
+| Slice Logic    |     0.006 |     8126 |       --- |             --- |
+|   LUT as Logic |     0.005 |     3960 |     14600 |           27.12 |
 |   CARRY4       |    <0.001 |      602 |      3650 |           16.49 |
-|   Register     |    <0.001 |     2288 |     29200 |            7.84 |
+|   Register     |    <0.001 |     2298 |     29200 |            7.87 |
 |   F7/F8 Muxes  |    <0.001 |       12 |     14600 |            0.08 |
-|   Others       |     0.000 |       60 |       --- |             --- |
-| Signals        |     0.007 |     8827 |       --- |             --- |
+|   Others       |     0.000 |       62 |       --- |             --- |
+| Signals        |     0.007 |     8839 |       --- |             --- |
 | Block RAM      |     0.018 |       33 |        45 |           73.33 |
 | DSPs           |     0.012 |       72 |        80 |           90.00 |
 | I/O            |    <0.001 |        7 |       150 |            4.67 |
@@ -74,7 +74,7 @@ Table of Contents
 +-----------+-------------+-----------+-------------+------------+-------------+-------------+------------+
 | Source    | Voltage (V) | Total (A) | Dynamic (A) | Static (A) | Powerup (A) | Budget (A)  | Margin (A) |
 +-----------+-------------+-----------+-------------+------------+-------------+-------------+------------+
-| Vccint    |       1.000 |     0.049 |       0.043 |      0.006 |       NA    | Unspecified | NA         |
+| Vccint    |       1.000 |     0.049 |       0.044 |      0.006 |       NA    | Unspecified | NA         |
 | Vccaux    |       1.800 |     0.009 |       0.000 |      0.009 |       NA    | Unspecified | NA         |
 | Vcco33    |       3.300 |     0.001 |       0.000 |      0.001 |       NA    | Unspecified | NA         |
 | Vcco25    |       2.500 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
@@ -150,7 +150,7 @@ Table of Contents
 |       lane[3].u_mac |     0.003 |
 |       lane[4].u_mac |     0.003 |
 |       lane[5].u_mac |     0.003 |
-|       lane[6].u_mac |     0.002 |
+|       lane[6].u_mac |     0.003 |
 |       lane[7].u_mac |     0.003 |
 |   u_wrom            |     0.010 |
 +---------------------+-----------+

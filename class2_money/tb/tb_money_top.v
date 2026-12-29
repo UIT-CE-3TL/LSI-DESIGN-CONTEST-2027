@@ -55,7 +55,7 @@ module tb_money_top;
     initial begin
         if (!$value$plusargs("n=%d", n_img)) n_img = 3;
         bad = 0;
-        #2000;                                       // chờ reset khi bật nguồn
+        #50000;                                      // chờ clock được mở (512 chu kỳ) và reset khi bật nguồn
         for (im = 0; im < n_img; im = im + 1) begin
             $sformat(fname, "%0stestvec/img%02d_input.mem", DIR, im);   $readmemh(fname, img);
             $sformat(fname, "%0stestvec/img%02d_fc.mem", DIR, im);      $readmemh(fname, lexp);
