@@ -52,6 +52,13 @@ module tb_money_top;
     endtask
 
     reg [7:0] dummy;
+    // 20 MHz, ~129 ms/ảnh. Dừng cả khi một giao dịch bị treo.
+    initial begin
+        #1;
+        if (n_img < 1 || n_img > 20) $fatal(1, "n outside 1..20");
+        repeat (n_img) #500000000;
+        $fatal(1, "money_top timeout");
+    end
     initial begin
         if (!$value$plusargs("n=%d", n_img)) n_img = 3;
         bad = 0;
@@ -69,7 +76,9 @@ module tb_money_top;
             // STATUS cho tới khi xong
             polls = 0;
             short_cmd(8'h02, 2);
-            while (!rxb[1][0]) begin #100000; short_cmd(8'h02, 2); polls = polls + 1; end
+            if (rxb[1] !== 8'h00) $fatal(1, "RUN did not clear STATUS");
+            while (rxb[1] === 8'h00) begin #100000; short_cmd(8'h02, 2); polls = polls + 1; end
+            if (rxb[1] !== 8'h01) $fatal(1, "Invalid STATUS");
             // RESULT
             short_cmd(8'h03, 11);
             cls    = rxb[2];
@@ -92,9 +101,20 @@ module tb_money_top;
             if (errors == 0) $display("PASS ảnh %0d qua SPI: lớp %0d, margin %0d, 10/10 logit khớp golden, FPGA báo %0d chu kỳ (%0d lần hỏi STATUS)",
                                       im, cls, margin, cyc, polls + 1);
             else begin bad = bad + 1; $display("FAIL ảnh %0d qua SPI", im); end
+            if (im == 0) begin
+                // Bitstream H4 giữ kết quả trước đến khi nhận đủ ảnh mới.
+                // Gửi RUN thiếu dữ liệu. Driver phải từ chối STATUS=1 ngay.
+                short_cmd(8'h10, 4);
+                short_cmd(8'h02, 2);
+                if (rxb[1] !== 8'h01) $fatal(1, "Unexpected H4 STATUS after partial RUN");
+                short_cmd(8'h03, 11);
+                if ({rxb[2],rxb[3],rxb[4],rxb[5],rxb[6]} !== {cls,margin})
+                    $fatal(1, "Unexpected H4 result after partial RUN");
+                $display("PASS H4 partial RUN exposes old result: host must reject immediate DONE");
+            end
         end
         if (bad == 0) $display("PASS money_top: %0d/%0d ảnh qua SPI khớp golden", n_img, n_img);
-        else $display("FAIL money_top: %0d/%0d ảnh sai", bad, n_img);
+        else $fatal(1, "FAIL money_top: %0d/%0d ảnh sai", bad, n_img);
         $finish;
     end
 endmodule
