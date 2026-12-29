@@ -1,24 +1,38 @@
 # Kịch bản nói: báo cáo thầy 29/12/2026
 
-Đi kèm `BaoCao_TienDo_29-12-2026.pptx` (14 slide, bản rút gọn). Bản đầy đủ 36 slide: `BaoCao_TienDo_25-12-2026.pptx`.
-Mỗi slide nói khoảng 1 phút.
+Đi kèm `BaoCao_TienDo_29-12-2026.pptx` (29 slide): A. Class 1 đã hoàn thành, B. Class 2, C. trạng thái và kế hoạch.
+Thiếu giờ thì lướt nhanh các slide có dấu (*). Bản 36 slide ngày 25/12 vẫn giữ trong thư mục này.
 
 | Slide | Nói gì | Câu hỏi dễ gặp → trả lời |
 |---|---|---|
-| 1. Bìa | Nhóm đổi từ Class 1 (phân loại động vật) sang Class 2 (đọc tiền cho người khiếm thị). | |
-| 2. Bài toán | Giơ tờ tiền thì đọc, không chắc thì nói "chưa rõ", không có tiền thì im. | Sao đổi đề tài? Có người dùng thật, và Class 2 mọi đội dùng chung một chip. |
-| 3. Hệ thống | Pi lo camera, bỏ phiếu, âm thanh. FPGA lo phép tính CNN. | 6,5 ảnh/giây đo chưa? Chưa, đó là số mô phỏng và tính toán. |
-| 4. Dữ liệu | Chia theo tờ tiền và buổi quay, không chia ngẫu nhiên theo khung. | Vì sao? Khung liền nhau gần giống hệt, chia ngẫu nhiên thì điểm cao giả. |
-| 5. Mạng CNN | 4 conv, 1 fc, 70.762 tham số, 13,58 triệu phép nhân. | Margin là gì? Điểm nhất trừ điểm nhì. |
-| 6. Lượng tử hóa | 32 bit xuống 8 và 4 bit, nhẹ gần 7 lần, mất 0,7 điểm. | Sao hai loại bit? Bộ tính luôn 8 bit, 4 bit chỉ để lưu gọn. Bản 8 bit hết cũng đã huấn luyện, đúng hơn một chút nhưng BRAM ước tính 42/45. |
-| 7. Độ chính xác | Cảnh chuẩn 83,3 %, nền rối 36,8 %. Nói thẳng nền rối còn kém. | Khắc phục? Trước mắt dùng ở cảnh chuẩn, sau đó thêm dữ liệu nền rối. |
-| 8. An toàn | Ngưỡng margin và 4/7 phiếu. 48 lần giơ sai 1 lần. | 2,1 % có tin được không? Mẫu ít, cận trên 95 % là 10,9 %. |
-| 9. Kiểm chứng | Cùng ảnh, cùng trọng số nguyên, Python và mạch phải ra giống từng số. Mở terminal cho thầy xem. | 20/20 là nhận đúng 20 tờ? Không, là mạch giống Python. Python đoán đúng 19/20. |
-| 10. Kiến trúc mạch | 8 làn × 9 bộ nhân. Bộ đệm A, B đổi vai sau mỗi tầng. | fc sao 0 DSP? Chỉ 10.240 phép nhân, dùng 1 bộ nhân bằng LUT. |
-| 11. Tài nguyên | Vừa chip: DSP 90 %, BRAM 73 %. | Mở rộng được không? Khó thêm làn, nên cải tiến cách đọc dữ liệu. |
-| 12. Timing | Dư 32 ns ở 20 MHz, đã có bitstream. | Chạy nhanh hơn? Lý thuyết khoảng 55 MHz, cần MMCM, chưa thử. |
-| 13. Trạng thái | Nói đúng đang ở bước nào. | Nạp bằng gì? FT232H và openFPGALoader; bitstream vẫn do Vivado tạo. |
-| 14. Hạn chế, kế hoạch | Kết bằng câu hỏi xin ý kiến thầy về số bit. | |
+| 1–2. Bìa, nội dung | Hai phần: Class 1 đã xong phần Python, Class 2 là đề tài mới. | |
+| 3. A. Bài toán Class 1 | Ảnh 32×32, 4 lớp động vật. Xong mô hình, lượng tử hóa, file xuất cho phần cứng. | CINIC có trùng test không? Đã loại ảnh trùng. |
+| 4. A. Chọn mô hình | B3c 87,60 %, kém E khoảng 3 điểm nhưng nhanh hơn khoảng 5 lần. | Sao không chọn E? Cuộc thi chấm cả tốc độ. |
+| 5. A. Lượng tử hóa, kết quả | Mất 0,07 điểm, nhẹ khoảng 4 lần. Chuyển ý sang đổi đề tài. | Sao conv1 16 bit? Sau khi gộp BatchNorm trọng số rất lớn. |
+| 6. Đổi đề tài | Giơ tờ tiền thì đọc, không chắc thì nói "chưa rõ". | Sao đổi? Có người dùng thật, Class 2 mọi đội dùng chung một chip. |
+| 7. Hệ thống | Pi lo camera, bỏ phiếu, âm thanh. FPGA lo CNN. | 6,5 ảnh/giây đo chưa? Chưa, là số mô phỏng và tính toán. |
+| 8. Dữ liệu D1 → D5 | Mỗi bản thêm một nguồn để so sánh công bằng. | Vì sao D5? Có cảnh chuẩn b04. |
+| 9. Video tự quay | Chia theo tờ và buổi quay. | Sao không chia ngẫu nhiên? Khung liền nhau gần giống hệt. |
+| 10. Tăng cường ảnh (*) | Tạo thêm tình huống lóa, che, nghiêng. | Test có tăng cường không? Không. |
+| 11. Chọn kiến trúc | So 12 mạng, M16 đúng nhất khi thêm dữ liệu. | M16 nhiều phép tính nhất? Đúng, nhưng vẫn vừa chip. |
+| 12. Mạng CNN | 70.762 tham số, 13,58 triệu phép nhân. | Margin là gì? Điểm nhất trừ điểm nhì. |
+| 13. Huấn luyện (*) | 40 epoch số thực, 12 epoch QAT. | QAT là gì? Giả lập làm tròn khi học. |
+| 14. Lượng tử hóa | 32 bit xuống 8 và 4 bit, mất 0,7 điểm. | Sao hai loại bit? Bộ tính luôn 8 bit, 4 bit chỉ để lưu gọn. Bản 8 bit hết đã huấn luyện, BRAM ước tính 42/45. |
+| 15. Một phép tính | Nhân, cộng dồn, dịch bit, kẹp 0..255. | Cộng 8 để làm gì? Để làm tròn khi chia 16. |
+| 16. Độ chính xác | 86,7 %, 83,3 %, nền rối 36,8 %. | Nền rối sao kém? Mạng dựa vào cảnh nền, trước mắt dùng cảnh chuẩn. |
+| 17. Ma trận nhầm lẫn | Nhầm nhiều nhất 500k→20k, 2k→1k. | Sao nhầm? Màu gần nhau, ảnh lại cháy sáng. |
+| 18. Lớp và margin | Margin nhỏ là mạng phân vân. | T = 2 là sao? Điểm nhất gấp nhì khoảng 7,4 lần. |
+| 19. Bỏ phiếu 4/7 | 4 trong 7 khung cùng lớp mới đọc. | Một khung sai thì sao? Chỉ 1 phiếu, không đủ để đọc. |
+| 20. Chọn T, K/N (*) | Đặt luật trước, chọn trên val. | Có nhìn test không? Không. |
+| 21. Kết quả an toàn | 48 lần giơ sai 1. | 2,1 % tin được không? Mẫu ít, cận trên 95 % là 10,9 %. |
+| 22. Kiểm chứng | Python và mạch phải ra giống từng số. Mở terminal cho thầy xem. | 20/20 là đúng 20 tờ? Không, là mạch giống Python. Python đoán đúng 19/20. |
+| 23. Kiến trúc mạch | 8 làn × 9 bộ nhân. Bộ đệm A, B đổi vai. | fc sao 0 DSP? Chỉ 10.240 phép nhân, 1 bộ nhân bằng LUT là đủ. |
+| 24. SPI (*) | Gửi ảnh, chờ, đọc lớp và margin. | Sao 4 MHz? FPGA lấy mẫu bằng 20 MHz. |
+| 25. Thời gian từng tầng | 129 ms, chậm vì đọc dữ liệu. | Tăng tốc sao? Đọc cả cửa sổ 3×3 trong 1 chu kỳ. |
+| 26. Vivado tài nguyên | DSP 90 %, BRAM 73 %. | Mở rộng được không? Khó thêm làn. |
+| 27. Vivado timing | Dư 32 ns ở 20 MHz, có bitstream. | Chạy nhanh hơn? Lý thuyết khoảng 55 MHz, chưa thử. |
+| 28. Trạng thái | Nói đúng đang ở bước nào. | Nạp bằng gì? FT232H và openFPGALoader; bitstream vẫn do Vivado tạo. |
+| 29. Hạn chế, kế hoạch | Kết bằng câu hỏi xin ý kiến thầy về số bit. | |
 
 ## Mở terminal khi thầy hỏi kiểm chứng (trong `class2_money/`)
 

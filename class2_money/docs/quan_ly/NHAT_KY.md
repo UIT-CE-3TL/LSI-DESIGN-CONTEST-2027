@@ -1029,3 +1029,7 @@ Nhóm đã có board ZERO7. Máy chưa có file `Zero7.xdc` mẫu, nên Claude �
 - `reports/vivado_money_top/` thay bằng báo cáo của lượt chạy 27/12 (trước đó là bản 21/12, WNS +28,9 ns). Mức 47 MHz tính từ bản cũ, theo slack mới là khoảng 55 MHz.
 - Kiểm chứng chạy lại: `chay_tb.sh` 20/20 ảnh (`money_core`) và 20/20 ảnh qua SPI (`money_top`); golden so với PyTorch 200/200 logit.
 - Phần cứng thật: dùng Raspberry Pi 4; ZERO7 cắm lên Pi 4 bị vướng (phía cổng mạng); không có JTAG-HS3 nên mua module FT232H, nạp bằng openFPGALoader (chưa thử).
+
+### 10:15 29/12 – Slide 29/12 đầy đủ hình, bảng, sơ đồ (29 slide)
+
+- Phần Class 2 thêm: ma trận nhầm lẫn, đúng theo mệnh giá, 5 phiên bản dữ liệu, tăng cường ảnh, sàng lọc 12 mạng, đường học, ví dụ requant, margin, bỏ phiếu, quét ngưỡng, SPI, thời gian từng tầng. Có phần A Class 1 ở đầu.
