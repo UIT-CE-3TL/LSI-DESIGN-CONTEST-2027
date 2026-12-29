@@ -2,6 +2,25 @@
 
 Ghi theo ngày các quyết định, kết quả thí nghiệm và sự cố. Kết quả chi tiết do script tự ghi sẽ nằm ở `../../model/results.md`.
 
+## Giọng đọc và kiểm chứng SPI trên nhánh `class2-giong-doc-ai`
+
+### 13:20 27/12 – Giọng đọc AI cho chế độ 1 (nhánh `class2-giong-doc-ai`)
+
+- 12 file trong `pi/giong_doc/`: 9 mệnh giá + "chưa rõ, đưa lại gần", "thiết bị đã bật", "thiết bị đã tắt". Tạo bằng Piper, giọng `vi_VN-vais1000-medium`.
+- **Đọc cả câu, không ghép từng từ:** đã thử tạo từng từ rồi ghép như `am_thanh.py` cũ, mô hình nhận dạng tiếng nói nghe sai cả 9/9 câu.
+  Vì vậy `am_thanh.py` ưu tiên file cả câu; cách ghép từng từ vẫn giữ cho giọng tự ghi và chế độ 2.
+- Kiểm tra bằng máy: kết quả trong `pi/giong_doc/README.md`. **Chưa có người nghe, chưa thử loa trên Pi.**
+
+### 29/12/2026 – Kiểm tra trên laptop trước khi ghép hệ thống
+
+- [Hướng dẫn chạy thử và đo trên Pi](../../pi/README.md). Xác nhận 12 câu WAV đọc được, đúng định dạng và có tín hiệu. Phát qua stdin của aplay thay cho việc tạo file tạm. Chưa đánh giá độ rõ qua loa thật.
+- `pi/test_reader.py` đạt 12/12 bài kiểm thử. CPU Windows chạy 20 ảnh mẫu, 2 lượt, khớp lớp và margin tham chiếu 40/40, đúng nhãn 19/20 ảnh mỗi lượt. Hai lượt dùng lại cùng ảnh.
+- Icarus Verilog chạy `tb/tb_spi_slave.v` đạt TC01–TC10 ở cả 4×4 và 64×64. Kiểm tra dữ liệu, địa chỉ, tần số 1/2/4 MHz, ngắt giao dịch, độ dài, lệnh lạ, hai ảnh liên tiếp, reset, đọc sớm và độ lệch pha.
+- `tb/tb_money_top.v` với H4 và ảnh 00 khớp cả 10 logit. Sau khi gửi RUN thiếu dữ liệu, cờ hoàn thành vẫn bằng 1 và thanh ghi vẫn trả kết quả cũ. Driver mới chỉ nhận kết quả khi đã quan sát STATUS chuyển từ 0 sang 1 sau RUN. Không thay đổi RTL.
+- `pi/benchmark.py` xuất CSV, Markdown và biểu đồ tùy chọn. `pi/analyze_log.py` chấm theo lần giơ tờ có nhãn. Cần chạy lại với driver mới trên Pi và ZERO7 để có số đo so sánh CPU/FPGA.
+
+## Nhật ký chung
+
 ## 10/12/2026
 
 ### Đã làm
@@ -1021,9 +1040,3 @@ Nhóm đã có board ZERO7. Máy chưa có file `Zero7.xdc` mẫu, nên Claude �
   (chụp một ảnh, in % điểm cháy). Mới thử bằng camera giả lập trên máy ảo, **chưa chạy trên Pi thật**.
 - Chế độ một tờ chỉ cần 11 file âm thanh (không phải 28).
 
-### 13:20 27/12 – Giọng đọc AI cho chế độ 1 (nhánh `class2-giong-doc-ai`)
-
-- 12 file trong `pi/giong_doc/`: 9 mệnh giá + "chưa rõ, đưa lại gần", "thiết bị đã bật", "thiết bị đã tắt". Tạo bằng Piper, giọng `vi_VN-vais1000-medium`.
-- **Đọc cả câu, không ghép từng từ:** đã thử tạo từng từ rồi ghép như `am_thanh.py` cũ, mô hình nhận dạng tiếng nói nghe sai cả 9/9 câu.
-  Vì vậy `am_thanh.py` ưu tiên file cả câu; cách ghép từng từ vẫn giữ cho giọng tự ghi và chế độ 2.
-- Kiểm tra bằng máy: kết quả trong `pi/giong_doc/README.md`. **Chưa có người nghe, chưa thử loa trên Pi.**
