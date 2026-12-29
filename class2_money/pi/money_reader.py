@@ -102,6 +102,7 @@ def make_backend(name, run, spi_mhz):
     def spi(x):
         c, m, cycles = link.infer(x)
         return c, m / scale, cycles
+    spi.close = link.close
     return spi, meta["img"], meta["gray"]
 
 
@@ -141,6 +142,7 @@ def main():
     ap.add_argument("--spi-mhz", type=float, default=4.0)
     ap.add_argument("--frames", type=int, default=0, help="dừng sau N khung (0 = không giới hạn)")
     ap.add_argument("--log", default=None, help="ghi từng khung vào file CSV")
+    ap.add_argument("--label", type=int, choices=config.DENOMS, help="đồng, 0 = nền, một nhãn cho cả lượt thử")
     ap.add_argument("--phoi-sang", type=int, default=None, help="camera: khóa phơi sáng (micro giây), xem pi/thu_camera.py")
     ap.add_argument("--gain", type=float, default=1.0, help="camera: gain đi kèm --phoi-sang")
     a = ap.parse_args()
@@ -161,7 +163,9 @@ def main():
     log_file = open(a.log, "w", newline="", encoding="utf-8") if a.log else None
     log = csv.writer(log_file) if log_file else None
     if log:
-        log.writerow(["khung", "giay", "trang_thai", "lop", "margin", "su_kien"])
+        log.writerow(["khung", "giay", "trang_thai", "lop", "margin", "su_kien",
+                      "backend", "label_vnd", "prep_ms", "infer_ms", "cycles", "core_ms",
+                      "decision_ms", "audio_ms", "audio_status", "spoken_vnd", "elapsed_ms"])
     state, t_last_money, t_last_check, bg_since = "CHO", 0.0, -1e9, None
     times = {"tien_xu_ly": [], "suy_luan": [], "fpga": []}
     n, n_infer, events, t_start = 0, 0, [], time.perf_counter()
@@ -170,9 +174,12 @@ def main():
             now = (time.perf_counter() - t_start) if live else n / a.fps
             n += 1
             lop, margin, ev = "", "", ""
+            prep = latency = cycles = core = decision = audio = status = spoken = ""
             if state in ("CHO", "CHO_CHAM"):
                 period = 1.0 if state == "CHO_CHAM" else 1.0 / a.cho_fps
                 if live and now - t_last_check < period:
+                    if a.frames and n >= a.frames:
+                        break
                     continue                                   # camera thật: bỏ bớt khung ở trạng thái chờ
                 t_last_check = now
                 moved, _ = motion.cap_nhat(frame)
@@ -187,19 +194,28 @@ def main():
                 t1 = time.perf_counter()
                 lop, margin, cycles = infer(x)
                 t2 = time.perf_counter()
+                prep, latency = (t1-t0)*1000, (t2-t1)*1000
+                if cycles is not None:
+                    core = cycles / 20000
                 times["tien_xu_ly"].append((t1 - t0) * 1e3)
                 times["suy_luan"].append((t2 - t1) * 1e3)
                 if cycles:
                     times["fpga"].append(cycles / 20e3)        # số chu kỳ / 20 MHz, ra ms
                 n_infer += 1
                 e = vote.cap_nhat(lop, margin)
+                if e:
+                    before_audio = time.perf_counter()
+                    decision = (before_audio - t_start)*1000
                 if e and e[0] == "doc":
+                    spoken = config.DENOMS[e[1]]
                     ev = f"doc {config.CLASS_VI[e[1]]}"
                     loa.noi(doc_so.cau_mot_to(config.DENOMS[e[1]]))
                 elif e:
                     ev = "chua ro"
                     loa.noi(["chưa rõ, đưa lại gần"])
                 if ev:
+                    audio = (time.perf_counter()-before_audio)*1000
+                    status = loa.last_status
                     events.append((round(now, 2), ev))
                 if lop != config.BG:
                     t_last_money, bg_since = now, None
@@ -209,18 +225,23 @@ def main():
                         state = "CHO"
                         motion.prev = None
             if log:
-                log.writerow([n, f"{now:.2f}", state, lop, f"{margin:.3f}" if margin != "" else "", ev])
+                log.writerow([n, f"{now:.2f}", state, lop, f"{margin:.3f}" if margin != "" else "", ev,
+                              a.backend, a.label, prep, latency, cycles, core, decision, audio, status,
+                              spoken, (time.perf_counter() - t_start)*1000])
             if a.frames and n >= a.frames:
                 break
     except KeyboardInterrupt:                               # Ctrl+C: dừng và vẫn in thống kê bên dưới
         pass
+    finally:
+        if log_file:
+            log_file.close()
+        if hasattr(infer, "close"):
+            infer.close()
     total = time.perf_counter() - t_start
     print(f"\n{n} khung, CNN chạy {n_infer} lần ({n_infer / max(n, 1):.0%} số khung); {len(events)} sự kiện; {total:.1f} s thực")
     for k, v in times.items():
         if v:
             print(f"  {k:10s} trung bình {np.mean(v):7.2f} ms")
-    if log_file:
-        log_file.close()
     loa.noi(["thiết bị tắt"])
 
 
