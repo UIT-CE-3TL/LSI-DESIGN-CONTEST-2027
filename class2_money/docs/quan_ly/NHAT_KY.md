@@ -1074,3 +1074,6 @@ AP, mAP, IoU, hai loại FPS, độ trễ; thử thêm tiền Yên; tìm bài b�
 
 **Chờ duyệt:** nhánh `class2-giong-doc-ai` của Tống Tuấn Thịnh (giọng đọc AI, 10 ca kiểm thử SPI, `benchmark.py`) chưa gộp vào `main`. Nhánh này phát hiện: nếu lệnh RUN bị ngắt giữa chừng,
 FPGA vẫn báo kết quả của ảnh trước.
+
+**Đọc bài ICERA 2024 (bản xem trước Google Books, 10/11 trang):** mạng 131.276 tham số trên Raspberry Pi 4, accuracy 0,99 trên test nhưng 91,25 % khi thử webcam thật (1.095/1.200). Mã nguồn công khai có mô hình,
+không có ảnh và không có giấy phép. Dữ liệu chia ngẫu nhiên từ các khung liên tiếp nên test có thể bị rò rỉ. Phân tích ở `docs/version2/TAI_LIEU_THAM_KHAO.md` mục 1.1; thư xin phép đã sửa theo.

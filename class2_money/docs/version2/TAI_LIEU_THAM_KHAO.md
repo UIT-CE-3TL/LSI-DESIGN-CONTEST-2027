@@ -6,11 +6,47 @@ Cột "Đã đọc" ghi trung thực mức độ đọc: **toàn văn / tóm t�
 
 | # | Tài liệu | Kết quả | Đã đọc | Dùng để |
 |---|---|---|---|---|
-| V1 | Nguyễn Phương Huy, Dương Thị Mai Thương, [*A Solution for Developing a Deep Learning Architecture to Recognize Vietnamese Currency in Smart Embedded Systems for the Blind*](https://link.springer.com/chapter/10.1007/978-3-032-03859-3_3), ICERA 2024, LNNS 1611, tr. 24–34, Springer 2025 | Cần toàn văn | Trang giới thiệu | Mốc gần nhất: cùng tiền Việt, cùng người khiếm thị, cùng hệ nhúng |
+| V1 | Nguyễn Phương Huy, Dương Thị Mai Thương, [*A Solution for Developing a Deep Learning Architecture to Recognize Vietnamese Currency in Smart Embedded Systems for the Blind*](https://link.springer.com/chapter/10.1007/978-3-032-03859-3_3), ICERA 2024, LNNS 1611, tr. 24–34, Springer 2025 | Accuracy 0,99 trên 1.211 ảnh test; **91,25 %** (1.095/1.200 lần) bằng webcam thật trên Raspberry Pi 4 | 10/11 trang (bản xem trước Google Books, thiếu tr. 33) | Mốc gần nhất: cùng tiền Việt, cùng người khiếm thị, cùng hệ nhúng. Phân tích ở mục 1.1 |
 | V2 | Lê Quốc Việt, Trịnh Đức Cường, Nguyễn Trường Thịnh, [*Thiết kế hệ thống nhận dạng và trả tiền giấy Việt Nam sử dụng trong máy bán hàng tự động*](https://text.123docz.net/document/3017904-proceedings-vcm-2012-86-thiet-ke-he-thong-nhan-dang-va-tra-tien-giay-viet-nam-su-dung.htm), VCM 2012, tr. 628–635 | 180/200 lần đúng, 0 lần sai mệnh giá, chỉ thử tờ 5.000 và 20.000; khoảng 3,2 giây | Bản trích | Cách làm bằng cảm biến, không dùng ảnh |
 | V3 | Nhóm TS. Đinh Thị Thu Hương, ĐH Quốc tế Sài Gòn, ứng dụng SgBE, [bài trên Tạp chí KH&CN Việt Nam 07/2026](https://vjst.vn/tri-tue-nhan-tao-mo-them-doi-mat-so-cho-nguoi-khiem-thi-87164.html) | 505 ảnh: đúng **92,67 %**, nhầm **3,76 %** | Bài báo chí | Mốc "đọc đúng / đọc nhầm" trên điện thoại. Chưa tìm thấy bài khoa học gốc |
 | V4 | [*Kính thông minh dành cho người khiếm thị*](https://vjst.vn/kinh-thong-minh-danh-cho-nguoi-khiem-thi-74378.html), Tạp chí KH&CN Việt Nam | Đọc được mọi tờ nếu không gấp; không có số đo | Bài giới thiệu | Sản phẩm cùng mục đích |
 | V5 | bao-vu, [*Vietnamese Banknote*](https://universe.roboflow.com/bao-vu/vietnamese-banknote), Roboflow 2026, CC BY 4.0 | 12.022 ảnh; mAP@50 99,5 % trên tập của chính họ | Trang giới thiệu | **Bộ dữ liệu có giấy phép, có thể thay hai bộ chưa có phép.** Phải lọc trùng với `hoang1910` trước |
+
+### 1.1. Phân tích bài V1 (đọc 01/01/2027)
+
+Nguồn: [bản xem trước trên Google Books](https://books.google.com.vn/books?id=TfqTEQAAQBAJ&pg=PA24) (thiếu trang 33: hết phần kết luận và tài liệu tham khảo 1–7) và
+[mã nguồn của tác giả](https://github.com/nguyenphuonghuy/VND_Recognition) (có mô hình `.h5`, `.tflite`; **không có bộ ảnh, không có file giấy phép**).
+
+| | Bài V1 (mạng trò) | Nhóm, version 1 |
+|---|---|---|
+| Lớp | 12 (11 mệnh giá 200 → 500.000 và "không có tiền") | 10 (9 mệnh giá 1.000 → 500.000 và nền) |
+| Ảnh vào | 128×128 màu | 64×64 màu |
+| Mạng | conv 32-64-128, GAP, fc 256, fc 12 | conv 16-32-64-64, fc 10 |
+| Tham số | 131.276 | 70.762 |
+| Phép nhân cộng một ảnh | 165.186.560 (nhóm tính từ bảng kiến trúc) | 13.576.192 |
+| Bộ nhớ tham số | 512,8 KB (float 32 bit) | khoảng 39,7 KB trọng số (4 và 8 bit) |
+| Dữ liệu | 9.683 ảnh, tự chụp và lấy trên Internet; chia 75 : 12,5 : 12,5 sau khi trộn ngẫu nhiên | 94.055 ảnh, 7 nguồn; test tách theo buổi quay |
+| Test trên ảnh có sẵn | accuracy 0,99; precision, recall, F1 trung bình 0,98 (1.211 ảnh) | b04: 83,3 %; 85,0 / 84,0 / 84,0 % |
+| Thử thật | 91,25 % (100 lần mỗi lớp) | Chưa đếm |
+| Phần cứng | Raspberry Pi 4, webcam 1080p | FPGA XC7S25 |
+| Độ trễ, FPS, công suất | Không thấy ở các trang đọc được | 154,1 ms (SPI 4 MHz), 0,108 W (ước tính) |
+| An toàn | Đọc khi độ tin cậy trên 80 %, xét từng khung | Ngưỡng margin và bỏ phiếu nhiều khung |
+
+**Phương pháp:** chưng cất tri thức, mạng thầy 73,5 triệu tham số, nhiệt độ T = 3.
+
+**Hạn chế và biến gây nhiễu:**
+
+- Tập test có thể bị rò rỉ. `make_data.py` lưu khoảng 1.000 khung webcam **liên tiếp** cho mỗi lớp, rồi dữ liệu được trộn ngẫu nhiên trước khi chia. Các khung gần giống nhau có thể rơi vào cả train và test.
+  Đây là suy luận từ mã nguồn, tác giả không nêu. Nó phù hợp với việc 0,99 trên test giảm còn 91,25 % khi thử thật.
+- Lớp nhỏ ít mẫu: 1.000 đồng có 25 ảnh test, 5.000 đồng có 21 ảnh.
+- Không tách "đọc nhầm" với "không đọc", trong khi với người khiếm thị đọc nhầm nguy hiểm hơn.
+- Không mô tả ánh sáng, nền, số tờ tiền khác nhau khi thử thật. Khoảng tin cậy 95 % của 1.095/1.200 là 89,5–92,7 % (Wilson, nhóm tính).
+
+**Rút ra cho version 2:**
+
+1. Thử thật theo đúng cách của bài (100 lần mỗi lớp) để có con số đặt cạnh 91,25 %; ghi thêm số lần đọc nhầm và không đọc.
+2. Chưng cất đã được dùng cho đúng bài toán này, có cơ sở để làm ý 7 trong kế hoạch. Bài không có kết quả mạng trò huấn luyện **không** chưng cất, nên chưa biết nó giúp bao nhiêu; nhóm cần đo cả hai.
+3. Nếu tác giả đồng ý, chạy `student_model.tflite` trên tập test b04 để so trên cùng ảnh.
 
 ## 2. Tiền Yên
 
@@ -31,7 +67,8 @@ Takeda, Nishikage, [紙幣用ニューロテンプレートマッチング識別
 | | Bài toán | Phần cứng | Chỉ số công bố | So trực tiếp được không |
 |---|---|---|---|---|
 | **Nhóm, version 1** | Phân loại 10 lớp VND | FPGA XC7S25, 0,108 W (ước tính) | Accuracy 83,3 % (b04), đọc nhầm 2,1 % sau bỏ phiếu | |
-| SgBE (V3) | Đọc tiền VND | Điện thoại | Đúng 92,67 %, nhầm 3,76 % | Gần nhất, nhưng khác tập ảnh |
+| ICERA 2024 (V1) | Phân loại 12 lớp VND | Raspberry Pi 4 | Accuracy 0,99 (test), 91,25 % (thử thật) | Gần nhất, nhưng khác tập ảnh và cách chia tập |
+| SgBE (V3) | Đọc tiền VND | Điện thoại | Đúng 92,67 %, nhầm 3,76 % | Khác tập ảnh |
 | Hosei (Bui 2022) | Phát hiện 9 lớp xu + tờ JPY | GPU | mAP 74,1 % (IoU 0,25) | Không, khác bài toán |
 | MBDM (M2) | Phát hiện nhiều loại tiền | GPU | F1 0,884 | Không, khác tiền |
 

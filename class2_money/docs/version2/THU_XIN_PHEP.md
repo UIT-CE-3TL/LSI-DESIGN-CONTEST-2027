@@ -4,27 +4,28 @@ Người gửi: Huỳnh Phạm Ngọc Thắng. Gửi xong thì ghi ngày gửi v
 
 | # | Gửi ai | Xin gì | Gửi qua | Ngày gửi | Trả lời |
 |---|---|---|---|---|---|
-| 1 | TS. Nguyễn Phương Huy (ĐH Kỹ thuật Công nghiệp Thái Nguyên), Cc Dương Thị Mai Thương (ĐH CNTT và Truyền thông Thái Nguyên) | Toàn văn bài ICERA 2024, bài CNN trên FPGA, và bộ ảnh | email trên [trang khoa](https://tsfee.tnut.edu.vn/chuyen-nganh-he-thong-dien-tu-thong-minh-va-iot/) | | |
+| 1 | TS. Nguyễn Phương Huy (ĐH Kỹ thuật Công nghiệp Thái Nguyên), Dương Thị Mai Thương (ĐH CNTT và Truyền thông Thái Nguyên) | Toàn văn bài ICERA 2024, bài CNN trên FPGA, bộ ảnh, và phép chạy mô hình của bài | email in trên bài báo (cô Thương) và trên [trang khoa](https://tsfee.tnut.edu.vn/chuyen-nganh-he-thong-dien-tu-thong-minh-va-iot/) | | |
 | 2 | Tác giả `anh10010` | Phép dùng bộ ảnh | tạo issue trên GitHub | | |
 | 3 | Tác giả `trongdat102` | Phép dùng bộ ảnh | tạo issue trên GitHub | | |
 | 4 | Nhóm GS. Jinjia Zhou, ĐH Hosei | Bộ ảnh tiền Yên JCB | email trên trang của lab | | |
 
 ## 1. Xin toàn văn bài báo và hỏi về dữ liệu (tiếng Việt)
 
-Gửi TS. Nguyễn Phương Huy (tác giả liên hệ trên trang Springer), đồng gửi (Cc) Dương Thị Mai Thương.
+Gửi cả hai tác giả trong ô To. Trên bài báo, dấu tác giả liên hệ đặt ở TS. Nguyễn Phương Huy, còn địa chỉ email được in là của cô Dương Thị Mai Thương.
 
-**Tiêu đề:** Xin toàn văn bài báo và hỏi về dữ liệu nhận dạng tiền Việt Nam (ICERA 2024)
+**Tiêu đề:** Xin toàn văn bài báo và bộ ảnh nhận dạng tiền Việt Nam (ICERA 2024)
 
 Kính gửi TS. Nguyễn Phương Huy và cô Dương Thị Mai Thương,
 
 Em là Huỳnh Phạm Ngọc Thắng, sinh viên Khoa Kỹ thuật Máy tính, Trường ĐH Công nghệ Thông tin, ĐHQG-HCM. Nhóm em đang làm thiết bị đọc tiền Việt Nam cho người khiếm thị trên FPGA để dự thi LSI Design Contest 2027 (https://www.lsi-contest.com/index_e.html), do PGS.TS. Lâm Đức Khải hướng dẫn.
 
-Bài "A Solution for Developing a Deep Learning Architecture to Recognize Vietnamese Currency in Smart Embedded Systems for the Blind" của thầy cô là công trình gần với đề tài của nhóm nhất mà em tìm được. Em chưa tải được toàn văn trên Springer, nên viết thư này xin thầy cô hai việc:
+Bài "A Solution for Developing a Deep Learning Architecture to Recognize Vietnamese Currency in Smart Embedded Systems for the Blind" của thầy cô là công trình gần với đề tài của nhóm nhất mà em tìm được. Em đã đọc phần xem trước trên Google Books và xem mã nguồn trên GitHub. Nhóm muốn lấy bài làm mốc so sánh, nên em xin thầy cô ba việc:
 
-1. Bản PDF toàn văn của bài, để nhóm tham khảo, so sánh kết quả và trích dẫn. Nếu được, em xin thêm bài "An Approach to Deploying Convolutional Neural Networks Based on FPGA Technology for Image Recognition", vì nhóm cũng đưa CNN lên FPGA.
-2. Bộ ảnh tiền Việt Nam dùng trong bài, nếu thầy cô chia sẻ được. Nhóm muốn dùng để huấn luyện và chạy thử trên cùng dữ liệu, như vậy so sánh mới công bằng. Nếu chỉ chia sẻ được một phần, hoặc chỉ cho biết nguồn ảnh, số ảnh và cách chia tập, thì cũng giúp nhóm rất nhiều.
+1. Bản PDF toàn văn của bài, để nhóm đọc đủ và trích dẫn đúng. Nếu được, em xin thêm bài "An Approach to Deploying Convolutional Neural Networks Based on FPGA Technology for Image Recognition", vì nhóm cũng đưa CNN lên FPGA.
+2. Bộ 9.683 ảnh tiền Việt Nam dùng trong bài, nếu thầy cô chia sẻ được. Nếu không tiện chia sẻ ảnh, thầy cô cho em biết nguồn ảnh và cách chia tập cũng giúp nhóm rất nhiều.
+3. Cho phép nhóm chạy mô hình student_model.tflite trên GitHub của thầy với ảnh test của nhóm, để hai bên được so trên cùng dữ liệu.
 
-Nhóm chỉ dùng cho học tập và cuộc thi, không đăng lại bài báo hay ảnh, ghi nguồn đầy đủ và làm theo điều kiện thầy cô đưa ra. Nhóm nộp báo cáo ngày 31/01/2027, nên nếu nhận được trước ngày 10/01 thì nhóm kịp đưa vào phần so sánh.
+Nhóm chỉ dùng cho học tập và cuộc thi, không đăng lại bài báo, ảnh hay mô hình, ghi nguồn đầy đủ và làm theo điều kiện thầy cô đưa ra. Nhóm nộp báo cáo ngày 31/01/2027, nên nếu nhận được trước ngày 10/01 thì nhóm kịp đưa vào phần so sánh.
 
 Em cảm ơn thầy cô đã dành thời gian đọc thư.
 
