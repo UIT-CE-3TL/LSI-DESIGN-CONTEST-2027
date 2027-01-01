@@ -201,7 +201,7 @@ python model/du_lieu/thong_ke_du_lieu.py --ten v1
 ```
 
 Ra `docs/ket_qua/thong_ke_du_lieu_v1.md` (đủ 7 nguồn, từng mệnh giá) và `model/ket_qua/thong_ke_video_v1.csv` (số khung từng video).
-Đã chạy trên laptop ngày 01/01/2027: tổng **94.055 ảnh**, khớp từng nguồn với lần đếm độc lập trên máy ảo và với nhật ký. Xem [`thong_ke_du_lieu_v1.md`](../ket_qua/thong_ke_du_lieu_v1.md) (mục 4 có số khung của từng video).
+Đã chạy trên laptop ngày 01/01/2027: tổng **94.055 ảnh**, khớp nhật ký. Sáu nguồn còn được đếm độc lập trên máy ảo và khớp; riêng b01/b02 chỉ đếm trên laptop. Xem [`thong_ke_du_lieu_v1.md`](../ket_qua/thong_ke_du_lieu_v1.md) (mục 4 có số khung của từng video).
 
 ## 8. Câu ghi nguồn dùng trong báo cáo
 
