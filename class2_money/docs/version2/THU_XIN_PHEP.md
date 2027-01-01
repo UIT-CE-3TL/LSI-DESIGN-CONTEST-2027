@@ -13,19 +13,23 @@ Người gửi: Huỳnh Phạm Ngọc Thắng. Gửi xong thì ghi ngày gửi v
 
 Gửi cả hai tác giả trong ô To. Trên bài báo, dấu tác giả liên hệ đặt ở TS. Nguyễn Phương Huy, còn địa chỉ email được in là của cô Dương Thị Mai Thương.
 
-**Tiêu đề:** Xin toàn văn bài báo và bộ ảnh nhận dạng tiền Việt Nam (ICERA 2024)
+**Tiêu đề:** Xin bộ ảnh và bản PDF bài nhận dạng tiền Việt Nam (ICERA 2024)
 
 Kính gửi TS. Nguyễn Phương Huy và cô Dương Thị Mai Thương,
 
-Em là Huỳnh Phạm Ngọc Thắng, sinh viên Khoa Kỹ thuật Máy tính, Trường ĐH Công nghệ Thông tin, ĐHQG-HCM. Nhóm em đang làm thiết bị đọc tiền Việt Nam cho người khiếm thị trên FPGA để dự thi LSI Design Contest 2027 (https://www.lsi-contest.com/index_e.html), do PGS.TS. Lâm Đức Khải hướng dẫn.
+Em là Huỳnh Phạm Ngọc Thắng, sinh viên Khoa Kỹ thuật Máy tính, Trường ĐH Công nghệ Thông tin, ĐHQG-HCM. Nhóm em đang làm thiết bị đọc tiền Việt Nam cho người khiếm thị trên FPGA để dự thi LSI Design Contest 2027, do PGS.TS. Lâm Đức Khải hướng dẫn.
 
-Bài "A Solution for Developing a Deep Learning Architecture to Recognize Vietnamese Currency in Smart Embedded Systems for the Blind" của thầy cô là công trình gần với đề tài của nhóm nhất mà em tìm được. Em đã đọc phần xem trước trên Google Books và xem mã nguồn trên GitHub. Nhóm muốn lấy bài làm mốc so sánh, nên em xin thầy cô ba việc:
+Em đã đọc bài "A Solution for Developing a Deep Learning Architecture to Recognize Vietnamese Currency in Smart Embedded Systems for the Blind" qua bản xem trước trên Google Books (thiếu trang 33) và xem mã nguồn trên GitHub. Nhóm muốn lấy kết quả 91,25 % khi thử thật của thầy cô làm mốc so sánh, nên em xin thầy cô giúp bốn việc:
 
-1. Bản PDF toàn văn của bài, để nhóm đọc đủ và trích dẫn đúng. Nếu được, em xin thêm bài "An Approach to Deploying Convolutional Neural Networks Based on FPGA Technology for Image Recognition", vì nhóm cũng đưa CNN lên FPGA.
-2. Bộ 9.683 ảnh tiền Việt Nam dùng trong bài, nếu thầy cô chia sẻ được. Nếu không tiện chia sẻ ảnh, thầy cô cho em biết nguồn ảnh và cách chia tập cũng giúp nhóm rất nhiều.
-3. Cho phép nhóm chạy mô hình student_model.tflite trên GitHub của thầy với ảnh test của nhóm, để hai bên được so trên cùng dữ liệu.
+1. Chia sẻ bộ 9.683 ảnh dùng trong bài, hoặc riêng 1.211 ảnh test, để nhóm đánh giá mô hình của mình trên cùng dữ liệu.
 
-Nhóm chỉ dùng cho học tập và cuộc thi, không đăng lại bài báo, ảnh hay mô hình, ghi nguồn đầy đủ và làm theo điều kiện thầy cô đưa ra. Nhóm nộp báo cáo ngày 31/01/2027, nên nếu nhận được trước ngày 10/01 thì nhóm kịp đưa vào phần so sánh.
+2. Cho phép nhóm chạy mô hình student_model.tflite với ảnh test của nhóm. Em hỏi vì trên GitHub chưa ghi giấy phép.
+
+3. Cho em biết thời gian xử lý một ảnh trên Raspberry Pi 4, và điều kiện ánh sáng, nền khi thử 1.200 lần. Em chưa thấy hai thông tin này trong phần đã đọc.
+
+4. Gửi em bản PDF của bài để trích dẫn cho đúng, và bài "An Approach to Deploying Convolutional Neural Networks Based on FPGA Technology for Image Recognition" nếu được, vì nhóm cũng đưa CNN lên FPGA.
+
+Nhóm chỉ dùng cho học tập và cuộc thi, không đăng lại ảnh, mô hình hay bài báo, và sẽ ghi nguồn đầy đủ. Nhóm nộp báo cáo ngày 31/01/2027, nên nếu nhận được trước ngày 10/01 thì nhóm kịp đưa vào phần so sánh. Thầy cô giúp được việc nào em cũng rất quý.
 
 Em cảm ơn thầy cô đã dành thời gian đọc thư.
 
