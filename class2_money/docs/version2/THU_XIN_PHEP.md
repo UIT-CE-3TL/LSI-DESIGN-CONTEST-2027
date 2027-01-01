@@ -15,26 +15,29 @@ Gửi cả hai tác giả trong ô To. Trên bài báo, dấu tác giả liên h
 
 **Tiêu đề:** Xin bộ ảnh và bản PDF bài nhận dạng tiền Việt Nam (ICERA 2024)
 
-Kính gửi TS. Nguyễn Phương Huy và cô Dương Thị Mai Thương,
+Kính gửi Thầy Nguyễn Phương Huy và Cô Dương Thị Mai Thương,
 
-Em là Huỳnh Phạm Ngọc Thắng, sinh viên Khoa Kỹ thuật Máy tính, Trường ĐH Công nghệ Thông tin, ĐHQG-HCM. Nhóm em đang làm thiết bị đọc tiền Việt Nam cho người khiếm thị trên FPGA để dự thi LSI Design Contest 2027, do PGS.TS. Lâm Đức Khải hướng dẫn.
+Em tên là Huỳnh Phạm Ngọc Thắng, hiện là sinh viên Khoa Kỹ thuật Máy tính, Trường Đại học Công nghệ Thông tin, ĐHQG-HCM. Nhóm em đang thực hiện thiết bị đọc tiền Việt Nam hỗ trợ người khiếm thị trên FPGA để tham dự cuộc thi LSI Design Contest 2027, dưới sự hướng dẫn của PGS.TS. Lâm Đức Khải.
 
-Em đã đọc bài "A Solution for Developing a Deep Learning Architecture to Recognize Vietnamese Currency in Smart Embedded Systems for the Blind" qua bản xem trước trên Google Books (thiếu trang 33) và xem mã nguồn trên GitHub. Nhóm muốn lấy kết quả 91,25 % khi thử thật của thầy cô làm mốc so sánh, nên em xin thầy cô giúp bốn việc:
+Trong quá trình tìm hiểu, em được đọc bài báo "A Solution for Developing a Deep Learning Architecture to Recognize Vietnamese Currency in Smart Embedded Systems for the Blind" của Thầy Cô qua bản xem trước trên Google Books (còn thiếu trang 33), đồng thời có tham khảo mã nguồn Thầy Cô chia sẻ trên GitHub. Bài báo rất gần với đề tài của nhóm, nên nhóm em mong được lấy kết quả thử nghiệm thực tế 91,25 % của Thầy Cô làm mốc so sánh.
 
-1. Chia sẻ bộ 9.683 ảnh dùng trong bài, hoặc riêng 1.211 ảnh test, để nhóm đánh giá mô hình của mình trên cùng dữ liệu.
+Vì vậy, em viết thư này kính mong Thầy Cô hỗ trợ nhóm một số nội dung sau ạ:
 
-2. Cho phép nhóm chạy mô hình student_model.tflite với ảnh test của nhóm. Em hỏi vì trên GitHub chưa ghi giấy phép.
+1. Nếu thuận tiện, em xin phép được sử dụng bộ 9.683 ảnh trong bài báo, hoặc chỉ riêng 1.211 ảnh kiểm tra, để nhóm đánh giá mô hình của mình trên cùng một tập dữ liệu.
 
-3. Cho em biết thời gian xử lý một ảnh trên Raspberry Pi 4, và điều kiện ánh sáng, nền khi thử 1.200 lần. Em chưa thấy hai thông tin này trong phần đã đọc.
+2. Em xin phép Thầy Cô cho nhóm chạy thử mô hình student_model.tflite trên tập ảnh kiểm tra của nhóm. Do trên GitHub chưa ghi giấy phép sử dụng nên em xin hỏi ý kiến Thầy Cô trước ạ.
 
-4. Gửi em bản PDF của bài để trích dẫn cho đúng, và bài "An Approach to Deploying Convolutional Neural Networks Based on FPGA Technology for Image Recognition" nếu được, vì nhóm cũng đưa CNN lên FPGA.
+3. Em mong Thầy Cô cho em biết thêm thời gian xử lý một ảnh trên Raspberry Pi 4, cùng điều kiện ánh sáng và nền khi thực hiện 1.200 lần thử, vì em chưa tìm thấy hai thông tin này trong phần đã đọc.
 
-Nhóm chỉ dùng cho học tập và cuộc thi, không đăng lại ảnh, mô hình hay bài báo, và sẽ ghi nguồn đầy đủ. Nhóm nộp báo cáo ngày 31/01/2027, nên nếu nhận được trước ngày 10/01 thì nhóm kịp đưa vào phần so sánh. Thầy cô giúp được việc nào em cũng rất quý.
+4. Em xin Thầy Cô bản PDF đầy đủ của bài báo để nhóm đọc trọn vẹn và trích dẫn chính xác. Nếu được, em xin thêm bài "An Approach to Deploying Convolutional Neural Networks Based on FPGA Technology for Image Recognition", vì nhóm em cũng đang triển khai CNN trên FPGA.
 
-Em cảm ơn thầy cô đã dành thời gian đọc thư.
+Nhóm em xin cam kết chỉ sử dụng cho mục đích học tập và dự thi, không đăng tải lại ảnh, mô hình hay bài báo, đồng thời ghi nguồn đầy đủ. Nhóm em phải nộp báo cáo vào ngày 31/01/2027, nên nếu có thể nhận được phản hồi của Thầy Cô trước ngày 10/01 thì nhóm em rất biết ơn ạ. Em hiểu Thầy Cô rất bận, nên Thầy Cô hỗ trợ được phần nào chúng em cũng vô cùng trân quý.
+
+Em xin chân thành cảm ơn Thầy Cô đã dành thời gian đọc thư. Kính chúc Thầy Cô năm mới nhiều sức khỏe và thành công trong công việc.
 
 Trân trọng,
 Huỳnh Phạm Ngọc Thắng
+Sinh viên Khoa Kỹ thuật Máy tính, Trường Đại học Công nghệ Thông tin, ĐHQG-HCM
 
 ## 2. Xin phép dùng bộ ảnh (issue GitHub, dùng cho `anh10010` và `trongdat102`)
 
