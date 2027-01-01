@@ -1080,3 +1080,5 @@ không có ảnh và không có giấy phép. Dữ liệu chia ngẫu nhiên t�
 
 **Chạy trên laptop (Thắng):** `thong_ke_du_lieu.py` ra đủ 94.055 ảnh, khớp nhật ký cũ. `chi_so_day_du.py` bổ sung b02 (20.140 ảnh): accuracy 36,8 %, precision 50,5 %, recall 37,3 %, F1 37,0 %, mAP phân loại 41,4 %.
 Trên nền rối mạng hay đoán thành 100.000 (precision 21,8 %).
+
+**Ma trận nhầm lẫn của mô hình chốt** cho b04 và `hoang1910` (`chi_so_day_du.py` nay tự vẽ). Đối chiếu từng hình, bảng của bài ICERA với kết quả nhóm: `docs/version2/BO_KET_QUA_THEO_BAI_BAO.md`; còn thiếu lớn nhất là thử thật có đếm.

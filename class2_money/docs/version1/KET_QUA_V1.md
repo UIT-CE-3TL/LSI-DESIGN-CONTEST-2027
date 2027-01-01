@@ -42,6 +42,8 @@ Từng mệnh giá, cảnh chuẩn b04:
 | 200.000 | 205 | 96,1 | 95,6 | 95,8 | 99,1 | |
 | **500.000** | 215 | 70,1 | **63,3** | 66,5 | 80,3 | 20.000 (54), 5.000 (25) |
 
+Ma trận nhầm lẫn: [b04](../../figures/nham_lan/nham_M16_64c_ck5_s2_w4f8_single_b04_test.png), [hoang1910](../../figures/nham_lan/nham_M16_64c_ck5_s2_w4f8_pub_hoang1910_test.png).
+
 Từng mệnh giá trên `hoang1910`: lớp yếu nhất là 10.000 (recall 58,6 %, bị đọc thành 200.000 ở 91/343 ảnh) và 500.000 (recall 73,2 %, thành 20.000 ở 68/351 ảnh).
 
 Từng mệnh giá trên b02 (bếp, ban công), tính trên laptop ngày 01/01/2027:

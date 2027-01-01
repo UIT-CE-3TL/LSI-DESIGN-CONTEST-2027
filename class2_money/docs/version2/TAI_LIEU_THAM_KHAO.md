@@ -14,7 +14,7 @@ Cột "Đã đọc" ghi trung thực mức độ đọc: **toàn văn / tóm t�
 
 ### 1.1. Phân tích bài V1 (đọc 01/01/2027)
 
-Nguồn: [bản xem trước trên Google Books](https://books.google.com.vn/books?id=TfqTEQAAQBAJ&pg=PA24) (thiếu trang 33: hết phần kết luận và tài liệu tham khảo 1–7) và
+Nguồn: [bản xem trước trên Google Books](https://books.google.com.vn/books?id=TfqTEQAAQBAJ&pg=PA24) (trang 33 bị ẩn: hết phần kết luận và tài liệu tham khảo 1–7; đoạn trích tìm được có nhắc tới CNN trên FPGA thử với 10.000 ảnh MNIST) và
 [mã nguồn của tác giả](https://github.com/nguyenphuonghuy/VND_Recognition) (có mô hình `.h5`, `.tflite`; **không có bộ ảnh, không có file giấy phép**).
 
 | | Bài V1 (mạng trò) | Nhóm, version 1 |
@@ -38,11 +38,14 @@ Nguồn: [bản xem trước trên Google Books](https://books.google.com.vn/boo
 
 - Tập test có thể bị rò rỉ. `make_data.py` lưu khoảng 1.000 khung webcam **liên tiếp** cho mỗi lớp, rồi dữ liệu được trộn ngẫu nhiên trước khi chia. Các khung gần giống nhau có thể rơi vào cả train và test.
   Đây là suy luận từ mã nguồn, tác giả không nêu. Nó phù hợp với việc 0,99 trên test giảm còn 91,25 % khi thử thật.
+- Hình 2 cho thấy nhiều lớp được chụp với cùng vài người và cùng một phông nền, nên chưa rõ mô hình đọc được ở nơi khác tới đâu.
 - Lớp nhỏ ít mẫu: 1.000 đồng có 25 ảnh test, 5.000 đồng có 21 ảnh.
 - Không tách "đọc nhầm" với "không đọc", trong khi với người khiếm thị đọc nhầm nguy hiểm hơn.
 - Không mô tả ánh sáng, nền, số tờ tiền khác nhau khi thử thật. Khoảng tin cậy 95 % của 1.095/1.200 là 89,5–92,7 % (Wilson, nhóm tính).
 
 **Rút ra cho version 2:**
+
+Đối chiếu từng hình, bảng của bài với những gì nhóm đã có: [`BO_KET_QUA_THEO_BAI_BAO.md`](BO_KET_QUA_THEO_BAI_BAO.md).
 
 1. Thử thật theo đúng cách của bài (100 lần mỗi lớp) để có con số đặt cạnh 91,25 %; ghi thêm số lần đọc nhầm và không đọc.
 2. Chưng cất đã được dùng cho đúng bài toán này, có cơ sở để làm ý 7 trong kế hoạch. Bài không có kết quả mạng trò huấn luyện **không** chưng cất, nên chưa biết nó giúp bao nhiêu; nhóm cần đo cả hai.
