@@ -1,7 +1,7 @@
 # Danh sách 125 video buổi b01 và b02 (13/12/2026)
 
-> Tên và dung lượng lấy từ Google Drive ngày 01/01/2027. Cột "cắt đầu/cuối" lấy từ `model/ket_qua/cat_dau_cuoi.csv`. Số khung từng video: chạy
-> `python model/du_lieu/thong_ke_du_lieu.py` trên laptop có dữ liệu (máy ảo không có các video này).
+> Tên và dung lượng lấy từ Google Drive ngày 01/01/2027. Cột "cắt đầu/cuối" lấy từ `model/ket_qua/cat_dau_cuoi.csv`. Số khung từng video:
+> [`thong_ke_du_lieu_v1.md`](../ket_qua/thong_ke_du_lieu_v1.md) mục 4.
 
 | # | Video | Tập | Cảnh | MB | Ghi chú |
 |---|---|---|---|---|---|

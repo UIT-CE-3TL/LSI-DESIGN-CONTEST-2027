@@ -1,7 +1,7 @@
 # Dữ liệu version 1: nguồn, số ảnh, cách chia, giấy phép
 
 Mô hình chốt của version 1 là `M16_64c_ck5_s2_w4f8`, học trên bộ **D5**. File này ghi D5 gồm những gì, từng nguồn một.
-Số liệu đếm lại ngày 01/01/2027 từ dữ liệu gốc (trừ b01/b02, xem mục 7), khớp với nhật ký lúc huấn luyện.
+Số liệu đếm lại ngày 01/01/2027 từ dữ liệu gốc, khớp với nhật ký lúc huấn luyện.
 
 ## 1. Tổng quan
 
@@ -71,10 +71,12 @@ Code: [`model/du_lieu/prepare_public.py`](../../model/du_lieu/prepare_public.py)
 | `blindtrix` | train | 1.479 | 1.209 | 1.320 | 1.269 | 1.345 | 1.362 | 1.306 | 1.298 | 1.439 | 1.347 | 13.374 |
 | `blindtrix` | val | 394 | 405 | 347 | 325 | 391 | 433 | 367 | 356 | 389 | 398 | 3.805 |
 | `hoang1910` | test | 847 | 362 | 329 | 340 | 343 | 336 | 339 | 349 | 343 | 351 | 3.939 |
+| `single` | train | 922 | 2.685 | 2.923 | 2.815 | 2.649 | 2.608 | 2.639 | 2.494 | 2.621 | 3.498 | 25.854 |
+| `single` | val | 388 | 715 | 720 | 745 | 755 | 744 | 796 | 760 | 758 | 1.243 | 7.624 |
+| `single` | test | 829 | 2.214 | 2.053 | 2.138 | 2.189 | 1.772 | 2.171 | 2.210 | 2.315 | 2.249 | 20.140 |
 | `single_b04` | train | 196 | 243 | 251 | **0** | 223 | 248 | 241 | 278 | 268 | 232 | 2.180 |
 | `single_b04` | test | 126 | 258 | 239 | 212 | 261 | 249 | 229 | 251 | 205 | 215 | 2.245 |
 
-Dòng của `single` (b01, b02) theo từng mệnh giá sẽ có sau khi chạy lệnh ở mục 7 trên laptop.
 Số ảnh các lớp không đều nhau; khi huấn luyện mỗi lô lấy khoảng 25 % ảnh nền, phần còn lại chia đều 9 mệnh giá.
 
 ## 5. Video tự quay
@@ -199,8 +201,7 @@ python model/du_lieu/thong_ke_du_lieu.py --ten v1
 ```
 
 Ra `docs/ket_qua/thong_ke_du_lieu_v1.md` (đủ 7 nguồn, từng mệnh giá) và `model/ket_qua/thong_ke_video_v1.csv` (số khung từng video).
-Máy ảo của Claude không có 125 video b01/b02 (29,9 GB), nên bảng hiện có
-[`thong_ke_du_lieu_v1_khong_b01b02.md`](../ket_qua/thong_ke_du_lieu_v1_khong_b01b02.md) mới gồm 6 nguồn còn lại; số tổng của b01/b02 lấy từ nhật ký 13/12 và 19/12.
+Đã chạy trên laptop ngày 01/01/2027: tổng **94.055 ảnh**, khớp từng nguồn với lần đếm độc lập trên máy ảo và với nhật ký. Xem [`thong_ke_du_lieu_v1.md`](../ket_qua/thong_ke_du_lieu_v1.md) (mục 4 có số khung của từng video).
 
 ## 8. Câu ghi nguồn dùng trong báo cáo
 

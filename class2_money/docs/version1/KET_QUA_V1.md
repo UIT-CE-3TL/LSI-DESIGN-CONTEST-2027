@@ -25,7 +25,7 @@ Mỗi ảnh một lần nhìn, chưa ngưỡng, chưa bỏ phiếu. Precision, R
 |---|---|---|---|---|---|---|
 | b04: tường + đèn cố định (cảnh chuẩn) | 2.245 | 83,3 | 85,0 | 84,0 | 84,0 | 93,3 |
 | `hoang1910`: ảnh của người khác | 3.939 | 86,7 | 87,0 | 86,0 | 85,6 | 95,6 |
-| b02: bếp, ban công (nền rối) | 20.140 | 36,8 | chưa tính | chưa tính | chưa tính | chưa tính |
+| b02: bếp, ban công (nền rối) | 20.140 | 36,8 | 50,5 | 37,3 | 37,0 | 41,4 |
 
 Từng mệnh giá, cảnh chuẩn b04:
 
@@ -43,6 +43,24 @@ Từng mệnh giá, cảnh chuẩn b04:
 | **500.000** | 215 | 70,1 | **63,3** | 66,5 | 80,3 | 20.000 (54), 5.000 (25) |
 
 Từng mệnh giá trên `hoang1910`: lớp yếu nhất là 10.000 (recall 58,6 %, bị đọc thành 200.000 ở 91/343 ảnh) và 500.000 (recall 73,2 %, thành 20.000 ở 68/351 ảnh).
+
+Từng mệnh giá trên b02 (bếp, ban công), tính trên laptop ngày 01/01/2027:
+
+| Lớp | Ảnh | Precision % | Recall % | F1 % | AP % |
+|---|---|---|---|---|---|
+| nền | 829 | 14,1 | 44,5 | 21,4 | 14,4 |
+| 1.000 | 2.214 | 56,6 | 34,4 | 42,8 | 47,8 |
+| 2.000 | 2.053 | 70,2 | 11,3 | 19,4 | 38,0 |
+| 5.000 | 2.138 | 63,9 | 41,9 | 50,6 | 57,4 |
+| 10.000 | 2.189 | 44,1 | 27,8 | 34,1 | 37,3 |
+| 20.000 | 1.772 | 70,9 | 43,3 | 53,7 | 57,2 |
+| 50.000 | 2.171 | 53,3 | 24,2 | 33,3 | 37,1 |
+| 100.000 | 2.210 | 21,8 | 82,4 | 34,5 | 39,5 |
+| 200.000 | 2.315 | 62,8 | 33,0 | 43,3 | 46,0 |
+| 500.000 | 2.249 | 47,4 | 29,9 | 36,7 | 38,9 |
+
+Lớp 100.000 có recall 82,4 % nhưng precision chỉ 21,8 %: gặp nền rối, mạng hay đoán thành 100.000. Lớp nền có precision 14,1 %: nhiều tờ tiền bị coi là nền.
+Đây là lý do version 1 yêu cầu nền trơn, và là chỗ version 2 cần thêm dữ liệu nền rối.
 
 Sau khi có ngưỡng và bỏ phiếu 4/7 (48 lần giơ tờ ở b04): đọc đúng **87,5 %**, đọc sai **2,1 %** (1 lần, cận trên 95 % là 10,9 %), còn lại là "chưa rõ" hoặc im lặng.
 
@@ -68,4 +86,4 @@ Sau khi có ngưỡng và bỏ phiếu 4/7 (48 lần giơ tờ ở b04): đọc 
 python model/danh_gia/chi_so_day_du.py --run M16_64c_ck5_s2_w4f8 --sources pub_hoang1910,single,single_b04
 ```
 
-Lệnh này bổ sung luôn dòng b02 còn trống ở mục 2. Hai dòng kia đã tính ngày 01/01/2027 bằng dữ liệu gốc tải lại, accuracy khớp bảng chung kết 19/12 (83,3 % và 86,7 %).
+Đã chạy trên laptop ngày 01/01/2027, kết quả ở [`chi_so_M16_64c_ck5_s2_w4f8.md`](../ket_qua/chi_so_M16_64c_ck5_s2_w4f8.md). Hai tập `hoang1910` và b04 được tính độc lập hai lần (laptop và máy ảo), ra cùng số; accuracy khớp bảng chung kết 19/12.

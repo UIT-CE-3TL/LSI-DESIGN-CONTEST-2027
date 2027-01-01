@@ -1077,3 +1077,6 @@ FPGA vẫn báo kết quả của ảnh trước.
 
 **Đọc bài ICERA 2024 (bản xem trước Google Books, 10/11 trang):** mạng 131.276 tham số trên Raspberry Pi 4, accuracy 0,99 trên test nhưng 91,25 % khi thử webcam thật (1.095/1.200). Mã nguồn công khai có mô hình,
 không có ảnh và không có giấy phép. Dữ liệu chia ngẫu nhiên từ các khung liên tiếp nên test có thể bị rò rỉ. Phân tích ở `docs/version2/TAI_LIEU_THAM_KHAO.md` mục 1.1; thư xin phép đã sửa theo.
+
+**Chạy trên laptop (Thắng):** `thong_ke_du_lieu.py` ra đủ 94.055 ảnh, khớp lần đếm độc lập. `chi_so_day_du.py` bổ sung b02 (20.140 ảnh): accuracy 36,8 %, precision 50,5 %, recall 37,3 %, F1 37,0 %, mAP phân loại 41,4 %.
+Trên nền rối mạng hay đoán thành 100.000 (precision 21,8 %).
