@@ -28,9 +28,9 @@ Quy ước trong file này: **đo** = đã đo thật, **ước tính** = tính 
 | 6 | Dùng **một cỡ 8 bit** cho mọi trọng số (ý của thầy) | | Đã có sẵn bản 8 bit `_q8` | Thiết kế gọn, bỏ khối giải nén. Accuracy b04 85,4 % so với 83,3 %; `hoang1910` 85,7 % so với 86,7 % (đo) | ROM 9 → 16 RAMB36 |
 | 7 | Học từ mạng lớn (distillation) | D | Mạng thầy lớn chạy trên laptop, M16 học theo; Class 1 đã có sẵn quy trình này | Chưa biết, phải đo | Chỉ tốn thời gian huấn luyện |
 | 8 | Phạt nặng hơn các cặp hay nhầm | D | Tăng trọng số loss cho cặp 500k–20k, 2k–1k, 50k–10k | Chưa biết, phải đo | 0 |
-| 9 | Vẽ hộp quanh tờ tiền rồi mới đọc | E, có IoU | Chạy mạng tìm tờ L8 trước, M16 sau, cùng một lõi | Có **IoU và mAP@0.5** như bài YOLO | Từng thử 14–15/12 và **kém hơn** (28 % so với 49 % ở bếp). Chỉ làm lại nếu thầy muốn có IoU |
+| 9 | Vẽ hộp quanh tờ tiền rồi mới đọc | E, có IoU | Chạy mạng tìm tờ L8 trước, M16 sau, cùng một lõi | Có **IoU và mAP@0.5** như bài YOLO | Từng thử 14–15/12 và **kém hơn** (28 % so với 49 % ở bếp). Thầy không bắt buộc IoU (01/01), nên để sau cùng |
 
-Ý 1, 2, 3, 4 là phần chính. Ý 5, 6 làm khi ý 1 xong. Ý 7, 8 chạy song song trên laptop. Ý 9 chờ thầy chốt.
+Ý 1, 2, 3, 4 là phần chính. Ý 5, 6 làm khi ý 1 xong. Ý 7, 8 chạy song song trên laptop. Ý 9 chỉ làm khi còn thời gian.
 
 ## 3. Tính tốc độ dự kiến (ước tính, chưa viết mạch)
 
@@ -101,6 +101,7 @@ Nếu tới 15/01 chưa có đủ tiền Yên thật để quay thì bỏ phần
 
 ## 7. Cần thầy chốt
 
-1. Thầy có cần **IoU và mAP@0.5** (phải thêm phần vẽ hộp, ý 9), hay mAP của bài phân loại là đủ?
-2. Dùng **một cỡ 8 bit** cho toàn bộ hay giữ 4 và 8 bit?
-3. Tiền Yên: 3 mệnh giá thông dụng (1.000, 5.000, 10.000), cả mẫu 2004 và mẫu 2024, có được không?
+Đã rõ (01/01): IoU không bắt buộc, nhưng phải báo **đủ và chi tiết** các chỉ số ở mục 5, kèm bảng từng mệnh giá như `../version1/KET_QUA_V1.md` mục 2.
+
+1. Dùng **một cỡ 8 bit** cho toàn bộ hay giữ 4 và 8 bit?
+2. Tiền Yên: 3 mệnh giá thông dụng (1.000, 5.000, 10.000), cả mẫu 2004 và mẫu 2024, có được không?

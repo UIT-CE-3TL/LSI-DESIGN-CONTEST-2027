@@ -4,25 +4,29 @@ Người gửi: Huỳnh Phạm Ngọc Thắng. Gửi xong thì ghi ngày gửi v
 
 | # | Gửi ai | Xin gì | Gửi qua | Ngày gửi | Trả lời |
 |---|---|---|---|---|---|
-| 1 | TS. Nguyễn Phương Huy, Trường ĐH Kỹ thuật Công nghiệp, ĐH Thái Nguyên | Toàn văn bài ICERA 2024 | email trên [trang khoa](https://tsfee.tnut.edu.vn/chuyen-nganh-he-thong-dien-tu-thong-minh-va-iot/) | | |
+| 1 | TS. Nguyễn Phương Huy (ĐH Kỹ thuật Công nghiệp Thái Nguyên), Cc Dương Thị Mai Thương (ĐH CNTT và Truyền thông Thái Nguyên) | Toàn văn bài ICERA 2024, bài CNN trên FPGA, và bộ ảnh | email trên [trang khoa](https://tsfee.tnut.edu.vn/chuyen-nganh-he-thong-dien-tu-thong-minh-va-iot/) | | |
 | 2 | Tác giả `anh10010` | Phép dùng bộ ảnh | tạo issue trên GitHub | | |
 | 3 | Tác giả `trongdat102` | Phép dùng bộ ảnh | tạo issue trên GitHub | | |
 | 4 | Nhóm GS. Jinjia Zhou, ĐH Hosei | Bộ ảnh tiền Yên JCB | email trên trang của lab | | |
-| 5 | Người quay b04 (bỏ qua nếu chính Gia Thịnh quay) | Đồng ý cho dùng video | tin nhắn | | |
 
-## 1. Xin toàn văn bài báo (tiếng Việt)
+## 1. Xin toàn văn bài báo và hỏi về dữ liệu (tiếng Việt)
 
-**Tiêu đề:** Xin toàn văn bài báo về nhận dạng tiền Việt Nam (ICERA 2024)
+Gửi TS. Nguyễn Phương Huy (tác giả liên hệ trên trang Springer), đồng gửi (Cc) Dương Thị Mai Thương.
 
-Kính gửi TS. Nguyễn Phương Huy,
+**Tiêu đề:** Xin toàn văn bài báo và hỏi về dữ liệu nhận dạng tiền Việt Nam (ICERA 2024)
+
+Kính gửi TS. Nguyễn Phương Huy và cô Dương Thị Mai Thương,
 
 Em là Huỳnh Phạm Ngọc Thắng, sinh viên Khoa Kỹ thuật Máy tính, Trường ĐH Công nghệ Thông tin, ĐHQG-HCM. Nhóm em đang làm thiết bị đọc tiền Việt Nam cho người khiếm thị trên FPGA để dự thi LSI Design Contest 2027 (https://www.lsi-contest.com/index_e.html), do PGS.TS. Lâm Đức Khải hướng dẫn.
 
-Bài "A Solution for Developing a Deep Learning Architecture to Recognize Vietnamese Currency in Smart Embedded Systems for the Blind" của Tiến sĩ và đồng tác giả Dương Thị Mai Thương là công trình gần với đề tài của nhóm nhất mà em tìm được. Em chưa tải được toàn văn trên Springer, nên viết thư này xin Tiến sĩ bản PDF toàn văn để nhóm tham khảo, so sánh kết quả và trích dẫn trong báo cáo.
+Bài "A Solution for Developing a Deep Learning Architecture to Recognize Vietnamese Currency in Smart Embedded Systems for the Blind" của thầy cô là công trình gần với đề tài của nhóm nhất mà em tìm được. Em chưa tải được toàn văn trên Springer, nên viết thư này xin thầy cô hai việc:
 
-Nhóm chỉ dùng cho học tập và cuộc thi, không chia sẻ lại file. Hạn nộp báo cáo của nhóm là 31/01/2027, nên nếu nhận được trước ngày 10/01 thì nhóm kịp đưa vào phần so sánh.
+1. Bản PDF toàn văn của bài, để nhóm tham khảo, so sánh kết quả và trích dẫn. Nếu được, em xin thêm bài "An Approach to Deploying Convolutional Neural Networks Based on FPGA Technology for Image Recognition", vì nhóm cũng đưa CNN lên FPGA.
+2. Bộ ảnh tiền Việt Nam dùng trong bài, nếu thầy cô chia sẻ được. Nhóm muốn dùng để huấn luyện và chạy thử trên cùng dữ liệu, như vậy so sánh mới công bằng. Nếu chỉ chia sẻ được một phần, hoặc chỉ cho biết nguồn ảnh, số ảnh và cách chia tập, thì cũng giúp nhóm rất nhiều.
 
-Em cảm ơn Tiến sĩ đã dành thời gian đọc thư.
+Nhóm chỉ dùng cho học tập và cuộc thi, không đăng lại bài báo hay ảnh, ghi nguồn đầy đủ và làm theo điều kiện thầy cô đưa ra. Nhóm nộp báo cáo ngày 31/01/2027, nên nếu nhận được trước ngày 10/01 thì nhóm kịp đưa vào phần so sánh.
+
+Em cảm ơn thầy cô đã dành thời gian đọc thư.
 
 Trân trọng,
 Huỳnh Phạm Ngọc Thắng
@@ -59,7 +63,3 @@ Thank you for your time.
 
 Sincerely,
 Huynh Pham Ngoc Thang
-
-## 4. Nhắn bạn quay b04
-
-Ê, nhóm mình đang viết phần nguồn dữ liệu cho báo cáo. 19 video tiền bạn quay hôm 19/12 giúp ích lắm. Bạn đồng ý cho nhóm dùng để huấn luyện và báo cáo cuộc thi LSI Design Contest 2027 nhé? Video không đăng công khai. Bạn muốn nhóm ghi tên bạn trong lời cảm ơn hay để ẩn danh?

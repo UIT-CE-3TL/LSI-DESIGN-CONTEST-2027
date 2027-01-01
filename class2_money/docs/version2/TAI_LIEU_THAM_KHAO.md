@@ -24,6 +24,7 @@ Takeda, Nishikage, [紙幣用ニューロテンプレートマッチング識別
 | M1 | Oviedo và cộng sự (Microsoft), [*BankNote-Net*](https://arxiv.org/abs/2204.03738), 2022 | 17 loại tiền, 112 mệnh giá, khoảng 24,8 nghìn ảnh; MobileNetV2 | Tóm tắt |
 | M2 | Park, Park, [*MBDM: Multinational Banknote Detecting Model*](https://doi.org/10.3390/math11061392), Mathematics 2023 (truy cập mở) | Won, USD, Euro, dinar: accuracy 0,8396, recall 0,9334, F1 0,8840 | Tóm tắt |
 | M3 | Pham và cộng sự, [*Deep Learning-Based Fake-Banknote Detection for the Visually Impaired*](https://doi.org/10.1109/ACCESS.2020.2984019), IEEE Access 2020 | USD, Euro, won, dinar. **Không có tiền Việt** (có bài tổng quan 2023 ghi nhầm) | Tóm tắt |
+| M4 | Nguyễn Phương Huy, Dương Thị Mai Thương, [*An Approach to Deploying Convolutional Neural Networks Based on FPGA Technology for Image Recognition*](https://link.springer.com/chapter/10.1007/978-3-031-80943-9_35), Springer 2025 | Cùng tác giả bài V1, đưa CNN lên FPGA. Cần toàn văn để biết có dùng ảnh tiền không | Trang giới thiệu |
 
 ## 4. Bảng so sánh để đưa vào báo cáo
 
