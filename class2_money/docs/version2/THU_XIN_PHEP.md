@@ -4,7 +4,7 @@ Người gửi: Huỳnh Phạm Ngọc Thắng. Gửi xong thì ghi ngày gửi v
 
 | # | Gửi ai | Xin gì | Gửi qua | Ngày gửi | Trả lời |
 |---|---|---|---|---|---|
-| 1 | TS. Nguyễn Phương Huy (ĐH Kỹ thuật Công nghiệp Thái Nguyên), Dương Thị Mai Thương (ĐH CNTT và Truyền thông Thái Nguyên) | Toàn văn bài ICERA 2024, bài CNN trên FPGA, bộ ảnh, và phép chạy mô hình của bài | email in trên bài báo (cô Thương) và trên [trang khoa](https://tsfee.tnut.edu.vn/chuyen-nganh-he-thong-dien-tu-thong-minh-va-iot/) | | |
+| 1 | TS. Nguyễn Phương Huy (ĐH Kỹ thuật Công nghiệp Thái Nguyên), Dương Thị Mai Thương (ĐH CNTT và Truyền thông Thái Nguyên) | Toàn văn bài ICERA 2024, bài CNN trên FPGA, bộ ảnh, và phép chạy mô hình của bài | email in trên bài báo (cô Thương) và trên [trang khoa](https://tsfee.tnut.edu.vn/chuyen-nganh-he-thong-dien-tu-thong-minh-va-iot/) | 01/01/2027 | Đang chờ |
 | 2 | Tác giả `anh10010` | Phép dùng bộ ảnh | tạo issue trên GitHub | | |
 | 3 | Tác giả `trongdat102` | Phép dùng bộ ảnh | tạo issue trên GitHub | | |
 | 4 | Nhóm GS. Jinjia Zhou, ĐH Hosei | Bộ ảnh tiền Yên JCB | email trên trang của lab | | |
@@ -40,6 +40,9 @@ Huỳnh Phạm Ngọc Thắng
 Sinh viên Khoa Kỹ thuật Máy tính, Trường Đại học Công nghệ Thông tin, ĐHQG-HCM
 
 ## 2. Xin phép dùng bộ ảnh (issue GitHub, dùng cho `anh10010` và `trongdat102`)
+
+**Vì sao vẫn phải xin dù repo để công khai:** công khai không có nghĩa là mã nguồn mở. Repo không có file LICENSE thì tác giả vẫn giữ toàn bộ bản quyền; điều khoản GitHub chỉ cho người khác xem và fork
+([choosealicense.com](https://choosealicense.com/no-permission/)). Trang này gợi ý đúng cách nhóm đang làm: mở issue nhờ tác giả thêm giấy phép.
 
 **Tiêu đề:** Xin phép sử dụng bộ ảnh tiền Việt Nam cho nghiên cứu sinh viên
 

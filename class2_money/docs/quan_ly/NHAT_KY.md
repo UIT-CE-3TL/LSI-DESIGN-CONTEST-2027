@@ -1082,3 +1082,5 @@ không có ảnh và không có giấy phép. Dữ liệu chia ngẫu nhiên t�
 Trên nền rối mạng hay đoán thành 100.000 (precision 21,8 %).
 
 **Ma trận nhầm lẫn của mô hình chốt** cho b04 và `hoang1910` (`chi_so_day_du.py` nay tự vẽ). Đối chiếu từng hình, bảng của bài ICERA với kết quả nhóm: `docs/version2/BO_KET_QUA_THEO_BAI_BAO.md`; còn thiếu lớn nhất là thử thật có đếm.
+
+**Thư xin phép:** tối 01/01 Thắng gửi email cho hai tác giả bài ICERA 2024 (bộ ảnh, phép chạy mô hình, thời gian xử lý, PDF). Hai bộ `anh10010`, `trongdat102` vẫn phải xin phép vì repo công khai nhưng không có giấy phép; hạn chờ 10/01.
