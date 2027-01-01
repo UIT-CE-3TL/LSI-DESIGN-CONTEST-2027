@@ -2,7 +2,14 @@
 
 Hardware CNN designs for the 30th LSI Design Contest in Hokkaido, targeting **AMD Spartan-7 XC7S25CSGA225-1** on the Gigafirm **ZERO7** board (Raspberry Pi 5 HAT).
 
-> Thiết kế phần cứng CNN cho LSI Design Contest 2027 trên board ZERO7. Hướng chính là **Class 2: thiết bị đọc tiền Việt Nam cho người khiếm thị** (`class2_money/`). Hướng dự phòng là **Class 1 Level 2: phân loại ảnh 32×32, 4 lớp động vật** (`class1_level2/`). Từ 23/12/2026 nhóm làm việc trực tiếp trên nhánh `main`.
+> Thiết kế phần cứng CNN cho LSI Design Contest 2027 trên board ZERO7. Hướng chính là **Class 2: thiết bị đọc tiền Việt Nam cho người khiếm thị** (`class2_money/`). Hướng dự phòng là **Class 1 Level 2: phân loại ảnh 32×32, 4 lớp động vật** (`class1_level2/`). Từ 01/01/2027 mọi thay đổi đi qua branch riêng và Pull Request có người khác duyệt: [`docs/QUY_TRINH_NHOM.md`](docs/QUY_TRINH_NHOM.md).
+
+## Version của đề tài đọc tiền
+
+| Version | Nội dung | Tài liệu |
+|---|---|---|
+| **1** (10/12/2026 → 29/12/2026) | Đọc 9 mệnh giá VND, chạy trên ZERO7 thật | [Dữ liệu](class2_money/docs/version1/DU_LIEU_V1.md), [kết quả](class2_money/docs/version1/KET_QUA_V1.md) |
+| **2** (từ 01/01/2027) | Nhanh hơn, chính xác hơn, thêm tiền Yên (đang làm) | [Kế hoạch](class2_money/docs/version2/KE_HOACH_V2.md), [tiền Yên](class2_money/docs/version2/TIEN_YEN.md), [tài liệu tham khảo](class2_money/docs/version2/TAI_LIEU_THAM_KHAO.md), [thư xin phép](class2_money/docs/version2/THU_XIN_PHEP.md) |
 
 ## Các hướng
 
@@ -10,7 +17,7 @@ Hardware CNN designs for the 30th LSI Design Contest in Hokkaido, targeting **AM
 |---|---|---|
 | Bài toán | Ảnh màu 64×64 cắt giữa khung camera → nền + 9 mệnh giá (1.000 → 500.000 đồng); Pi bỏ phiếu nhiều khung và đọc to bằng tiếng Việt | Ảnh 32×32 RGB → 4 lớp cat, dog, deer, horse |
 | Mạng | `M16_64c_ck5_s2_w4f8`: 4 conv 3×3 (16-32-64-64) + Linear 1024→10, 70.762 tham số, 13,6 triệu MAC; trọng số INT4 (conv2–4), INT8 (conv1, fc) | `B3c_c4x4_128+cinic_ft`: 4 conv + FC, 105.636 tham số, 4,0 triệu MAC |
-| Trạng thái | Python + an toàn xong; RTL khớp golden từng bit (20/20 ảnh, cả qua SPI); Vivado route đạt timing 20 MHz; có bitstream, **chưa nạp board** | Xong phần Python (số nguyên 87,60%) và báo cáo giai đoạn 1 |
+| Trạng thái | Python + an toàn xong; RTL khớp golden từng bit (20/20 ảnh, cả qua SPI); Vivado route đạt timing 20 MHz; chạy trên board thật 29/12: 20/20 ảnh khớp golden, 129,2 ms/ảnh | Xong phần Python (số nguyên 87,60%) và báo cáo giai đoạn 1 |
 | Bắt đầu | [`class2_money/documentation/00_HUONG_DAN_TOAN_BO.md`](class2_money/documentation/00_HUONG_DAN_TOAN_BO.md) | [`class1_level2/docs/GIAI_THICH_CODE_PYTHON.md`](class1_level2/docs/GIAI_THICH_CODE_PYTHON.md) |
 
 Báo cáo thầy ngày 25/12/2026: lộ trình chuẩn bị ở [`class2_money/docs/huong_dan/LO_TRINH_BAO_CAO_THAY_2512.md`](class2_money/docs/huong_dan/LO_TRINH_BAO_CAO_THAY_2512.md).

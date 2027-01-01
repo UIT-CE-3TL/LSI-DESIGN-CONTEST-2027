@@ -1054,3 +1054,23 @@ SPI 1 MHz, 154,1 ms ở 4 MHz.
 với 500.000. Nền phòng đôi khi bị nhận thành một mệnh giá.
 
 **Việc tiếp theo:** quay dữ liệu bằng chính camera Pi (nút "Lưu 40 khung"), huấn luyện lại, xuất ROM và bitstream mới; thử nhiều lần giơ có đếm; ghép âm thanh.
+
+## 01/01/2027: chốt version 1, mở version 2
+
+**Thầy dặn sau buổi gặp:** gọi những gì đã có là version 1 và trình bày thật rõ phần dữ liệu; làm version 2 có lý do và số liệu cải tiến; báo đủ accuracy, precision, recall,
+AP, mAP, IoU, hai loại FPS, độ trễ; thử thêm tiền Yên; tìm bài báo để so sánh; xin toàn văn bài ICERA 2024.
+
+**Nhóm chốt cách làm việc:** không push thẳng `main`, mỗi việc một branch và Pull Request (`docs/QUY_TRINH_NHOM.md`), theo dõi bằng Google Sheet.
+
+**Đã làm (Claude):**
+
+- Đếm lại dữ liệu D5 từ file gốc: tải lại 4 bộ GitHub, `blindtrix.zip` và 19 video b04, chạy lại `prepare_public.py` và các bước của `xu_ly_video.py`. Số ảnh từng bộ **khớp** nhật ký cũ
+  (D2 36.012; b04 4.425). Cộng 7 nguồn ra đúng 53.938 / 13.793 / 26.324. Chưa đếm lại được b01/b02 vì 29,9 GB video chỉ có trên Drive và laptop.
+- Phát hiện cần ghi vào báo cáo: `hoang1910` 3.086 ảnh là bản nhân lên từ 1.348 ảnh chụp; `blindtrix` 10.116 từ 4.030; 12,9 % ảnh train đến từ hai bộ chưa có giấy phép.
+- Script mới: `model/du_lieu/thong_ke_du_lieu.py` (bảng dữ liệu), `model/danh_gia/chi_so_day_du.py` (precision, recall, F1, AP, mAP), `model/danh_gia/thu_gop_khung.py`.
+- Chỉ số version 1: b04 accuracy 83,3 %, precision 85,0 %, recall 84,0 %, mAP phân loại 93,3 %; `hoang1910` 86,7 / 87,0 / 86,0 / 95,6 %.
+- Phép thử đầu tiên cho version 2: cộng logit 7 khung liên tiếp trên test b04 cho 89,2 % so với 83,3 % một khung (chưa có ngưỡng an toàn, N phải chọn lại trên val).
+- Tài liệu: `docs/version1/`, `docs/version2/`.
+
+**Chờ duyệt:** nhánh `class2-giong-doc-ai` của Tống Tuấn Thịnh (giọng đọc AI, 10 ca kiểm thử SPI, `benchmark.py`) chưa gộp vào `main`. Nhánh này phát hiện: nếu lệnh RUN bị ngắt giữa chừng,
+FPGA vẫn báo kết quả của ảnh trước.

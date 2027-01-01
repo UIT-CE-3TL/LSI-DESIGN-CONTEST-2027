@@ -1,0 +1,208 @@
+# Dữ liệu version 1: nguồn, số ảnh, cách chia, giấy phép
+
+Mô hình chốt của version 1 là `M16_64c_ck5_s2_w4f8`, học trên bộ **D5**. File này ghi D5 gồm những gì, từng nguồn một.
+Số liệu đếm lại ngày 01/01/2027 từ dữ liệu gốc (trừ b01/b02, xem mục 7), khớp với nhật ký lúc huấn luyện.
+
+## 1. Tổng quan
+
+D5 có 7 nguồn: 5 bộ ảnh công khai và 2 bộ video nhóm tự tổ chức quay. "Ảnh" ở đây là ảnh 96×96 đưa vào huấn luyện.
+
+| # | Nguồn | Loại | Train | Val | Test | Tổng |
+|---|---|---|---|---|---|---|
+| 1 | `anh10010` | công khai | 3.918 | 748 | 0 | 4.666 |
+| 2 | `trongdat102` | công khai | 3.065 | 605 | 0 | 3.670 |
+| 3 | `monhauvd` | công khai | 5.547 | 1.011 | 0 | 6.558 |
+| 4 | `blindtrix` | công khai | 13.374 | 3.805 | 0 | 17.179 |
+| 5 | `hoang1910` | công khai | 0 | 0 | 3.939 | 3.939 |
+| 6 | `single` (buổi b01, b02) | tự quay | 25.854 | 7.624 | 20.140 | 53.618 |
+| 7 | `single_b04` (buổi b04) | tự quay | 2.180 | 0 | 2.245 | 4.425 |
+| | **Cộng (D5)** | | **53.938** | **13.793** | **26.324** | **94.055** |
+
+- **Train** để mạng học trọng số. **Val** để chọn bản tốt nhất và chọn ngưỡng. **Test** chỉ để chấm điểm.
+- Tập test gồm ba nguồn rất khác nhau, nên luôn báo điểm **riêng từng nguồn**, không dùng một con số gộp.
+
+## 2. Năm bộ công khai: lấy ở đâu, có được dùng không
+
+| Bộ | Link gốc | Tác giả | Giấy phép | Được dùng? | Cần xin phép? |
+|---|---|---|---|---|---|
+| `anh10010` | [GitHub](https://github.com/anh10010/VND_banknotes_classification_streamlit_app) (commit `7a4434c`, 17/01/2022) | Nguyen Duc Anh (theo README) | **Không ghi** | Chưa rõ: không ghi giấy phép thì mặc định tác giả giữ mọi quyền | **Cần** |
+| `trongdat102` | [GitHub](https://github.com/trongdat102/Vietnamese-currency-recognition) (commit `dc4c8e8`, 27/08/2024) | tài khoản `trongdat102` | **Không ghi** | Như trên | **Cần** |
+| `monhauvd` | [GitHub](https://github.com/MonHauVD/nhan_dang_tien_Viet_Nam) (commit `990c366`), bản xuất [Roboflow](https://app.roboflow.com/vnm-money-currency/vietnamese-currency-lgi9i-4z7kn/1) v1, 25/10/2026 | Nhóm 08, lớp M26CQKH02-B (theo README) | CC BY 4.0 (ghi trong `data.yaml`) | Được | Không, phải ghi nguồn |
+| `blindtrix` | [Roboflow](https://universe.roboflow.com/blindtrix/money_vn_regconization-2-cumhs) "Money_VN_Regconization 2" v2, 16/10/2025 | workspace `blindtrix` | CC BY 4.0 (ghi trong `README.dataset.txt`) | Được | Không, phải ghi nguồn |
+| `hoang1910` | [GitHub](https://github.com/Hoang-1910/yolo_vietnamese_currency) (commit `f1e7a3d`), bản xuất [Roboflow](https://universe.roboflow.com/computer-vision-dnzsz/money-detection-p9q1b) "Money Detection" v1, 25/10/2025 | workspace `computer-vision-dnzsz` | CC BY 4.0 (ghi trong `README.dataset.txt`) | Được | Không, phải ghi nguồn |
+
+Điều cần nói thẳng khi bị hỏi:
+
+- **6.983 ảnh train (12,9 % của D5) đến từ hai bộ chưa có giấy phép.** Nhóm chỉ dùng để thí nghiệm nội bộ, không đăng lại ảnh. Cách xử lý ở
+  version 2: gửi thư xin phép (`docs/version2/THU_XIN_PHEP.md`); tới 10/01 chưa có trả lời thì huấn luyện lại không dùng hai bộ này.
+- Giấy phép CC BY 4.0 do người đăng tự khai. README của `monhauvd` ghi họ gom thêm từ bốn nguồn khác (Roboflow `first-qkz37`, GitHub `vietanhdev/tien-giay-vn`,
+  Kaggle `huyphmnguyenthanh`, Roboflow `bao-vu`), nên có khả năng ảnh trùng nguồn với bộ khác.
+- CC BY 4.0 cho dùng, kể cả sửa đổi, với điều kiện ghi tên tác giả, link, giấy phép và nói rõ đã chỉnh sửa. Câu ghi nguồn soạn sẵn ở mục 8.
+
+## 3. Từ ảnh gốc tới ảnh huấn luyện của từng bộ công khai
+
+| Bộ | File ảnh gốc | Ảnh gốc giữ lại | Nhóm gần trùng | Ảnh 96×96 | Vì sao số cuối khác số đầu |
+|---|---|---|---|---|---|
+| `anh10010` | 5.210 | 4.666 | 89 khối | 4.666 | Bỏ 544 khung nằm sát ranh giới train/val (khung liền nhau gần giống hệt) |
+| `trongdat102` | 4.102 | 3.670 | 70 khối | 3.670 | Bỏ 432 khung sát ranh giới |
+| `monhauvd` | 2.194 | 2.192 | 971 | 6.558 | Bỏ 2 ảnh trùng tập test; một ảnh có nhiều tờ, mỗi tờ cắt thành một ảnh, thêm ảnh nền |
+| `blindtrix` | 10.116 | 10.116 | 2.867 | 17.179 | 10.116 file là bản Roboflow đã nhân lên từ 4.030 ảnh chụp; cắt từng tờ + ảnh nền |
+| `hoang1910` | 3.086 | 3.086 | 770 | 3.939 | 3.086 file là bản Roboflow đã nhân lên từ 1.348 ảnh chụp; cắt từng tờ + ảnh nền |
+
+- **Cách cắt.** Bộ webcam (`anh10010`, `trongdat102`): lấy ô vuông giữa khung. Bộ Roboflow: lấy ô vuông quanh khung bao, cạnh bằng 1,15 lần cạnh dài của tờ.
+- **Ảnh nền** của bộ Roboflow: một ô vuông ngẫu nhiên không đè lên tờ nào (phần đè tối đa 5 %).
+- **Cách chia.** Chia theo **nhóm**, không chia từng ảnh. Bộ webcam: mỗi khối 60 khung liền nhau là một nhóm, cứ 5 khối thì khối thứ 3 vào val.
+  Bộ Roboflow: các bản nhân lên của cùng một ảnh và các ảnh gần trùng (mã băm lệch ≤ 4/64 bit) vào cùng một nhóm, khoảng 20 % số nhóm vào val.
+- **`hoang1910` để riêng hoàn toàn làm test**, mô hình chưa từng học.
+- **Hạn chế của tập test này:** 3.939 ảnh test chỉ xuất phát từ 1.348 ảnh chụp thật, và có bản bị lật ngang. Cỡ mẫu độc lập vì vậy nhỏ hơn con số 3.939.
+
+Code: [`model/du_lieu/prepare_public.py`](../../model/du_lieu/prepare_public.py).
+
+## 4. Từng nguồn có bao nhiêu ảnh mỗi mệnh giá
+
+| Nguồn | Tập | nền | 1.000 | 2.000 | 5.000 | 10.000 | 20.000 | 50.000 | 100.000 | 200.000 | 500.000 | Tổng |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `anh10010` | train | 0 | 505 | 224 | 363 | 557 | 409 | 434 | 375 | 485 | 566 | 3.918 |
+| `anh10010` | val | 0 | 88 | 44 | 88 | 88 | 88 | 88 | 88 | 88 | 88 | 748 |
+| `trongdat102` | train | 784 | 0 | 0 | 0 | 784 | 713 | 784 | 0 | 0 | 0 | 3.065 |
+| `trongdat102` | val | 144 | 0 | 0 | 0 | 176 | 132 | 153 | 0 | 0 | 0 | 605 |
+| `monhauvd` | train | 930 | 530 | 525 | 530 | 522 | 502 | 511 | 505 | 504 | 488 | 5.547 |
+| `monhauvd` | val | 174 | 70 | 80 | 77 | 87 | 101 | 109 | 104 | 98 | 111 | 1.011 |
+| `blindtrix` | train | 1.479 | 1.209 | 1.320 | 1.269 | 1.345 | 1.362 | 1.306 | 1.298 | 1.439 | 1.347 | 13.374 |
+| `blindtrix` | val | 394 | 405 | 347 | 325 | 391 | 433 | 367 | 356 | 389 | 398 | 3.805 |
+| `hoang1910` | test | 847 | 362 | 329 | 340 | 343 | 336 | 339 | 349 | 343 | 351 | 3.939 |
+| `single_b04` | train | 196 | 243 | 251 | **0** | 223 | 248 | 241 | 278 | 268 | 232 | 2.180 |
+| `single_b04` | test | 126 | 258 | 239 | 212 | 261 | 249 | 229 | 251 | 205 | 215 | 2.245 |
+
+Dòng của `single` (b01, b02) theo từng mệnh giá sẽ có sau khi chạy lệnh ở mục 7 trên laptop.
+Số ảnh các lớp không đều nhau; khi huấn luyện mỗi lô lấy khoảng 25 % ảnh nền, phần còn lại chia đều 9 mệnh giá.
+
+## 5. Video tự quay
+
+**Tổng cộng 144 video** (125 video b01/b02 + 19 video b04), dùng **143** video vì có một video bị trùng.
+
+### 5.1 Quay như thế nào
+
+| | b01 | b02 | b04 |
+|---|---|---|---|
+| Ngày | 13/12/2026 | 13/12/2026 | 19/12/2026 |
+| Người quay | Thắng | Thắng | do Dương Gia Thịnh đưa lên Drive (**xác nhận người quay**) |
+| Nơi quay | nhà: tường hơi tối, ghế, chỗ tối | nhà: bếp, ban công | tường trơn một màu + đèn cố định |
+| Máy quay | điện thoại đặt cố định ngang ngực (**nhóm điền tên máy**) | như b01 | iPhone 14 Plus (đọc từ file video), đặt cố định |
+| Định dạng | video MOV; một số video 60 khung/giây | như b01 | 1920×1080, 30 khung/giây, HEVC |
+| Cách đưa tờ | cầm tay, lật khá nhanh, 30–40 giây | như b01 | cách camera 25–30 cm, giữ yên 3 giây mỗi mặt, 21–30 giây |
+| Số tờ | `t01`–`t04`, mỗi mã đủ 9 mệnh giá | `t05`, `t06`, đủ 9 mệnh giá | `t07` đủ 9 mệnh giá, `t08` thiếu 5.000 |
+| Dung lượng | 125 video b01 + b02: 29,9 GB | | 0,49 GB |
+
+Mỗi video chỉ có **một tờ**, nên nhãn lấy thẳng từ tên file, ví dụ `20000_t03_b01_thang_ghe` = tờ 20.000 số 3, buổi b01, người quay Thắng, cảnh ghế.
+Hướng dẫn đã gửi người quay b04: [`HUONG_DAN_QUAY_TIEN_cho_ban.txt`](../huong_dan/HUONG_DAN_QUAY_TIEN_cho_ban.txt).
+
+### 5.2 Mỗi buổi bao nhiêu video, vào tập nào
+
+| Buổi | Tờ / loại | Cảnh | Số video | Tập |
+|---|---|---|---|---|
+| b01 | `t01` | tường 9, chỗ tối 9, ghế 9 | 27 | train |
+| b01 | `t02` | tường 9, ghế 9, chỗ tối 1 | 19 | train |
+| b01 | `t03` | tường 9, ghế 9, chỗ tối 1 | 19 | train |
+| b01 | `t04` | tường 9, ghế 9, chỗ tối 1 | 19 | **val** |
+| b01 | nền (không có tiền) | tường 1, chỗ tối 1 | 2 | train |
+| b01 | nền | ghế 1 | 1 | **val** |
+| b02 | `t05` | bếp 9, ban công 9 | 18 (dùng 17) | **test** |
+| b02 | `t06` | bếp 9, ban công 9 | 18 | **test** |
+| b02 | nền | bếp 1, ban công 1 | 2 | **test** |
+| b04 | `t07` (trừ 5.000) | tường + đèn cố định | 8 | train |
+| b04 | `t08` và tờ 5.000 `t07` | tường + đèn cố định | 9 | **test** |
+| b04 | nền | tường trống | 1 | train |
+| b04 | nền | bàn tay không cầm gì | 1 | **test** |
+| | | **Cộng** | **144 (dùng 143)** | |
+
+Chia theo **tờ tiền** và theo **buổi quay**: một tờ chỉ nằm trong một tập. Khung liền nhau của một video gần giống hệt nhau, nên nếu chia ngẫu nhiên
+từng khung thì mô hình "nhìn thấy" ảnh test lúc học và điểm sẽ cao ảo.
+
+Danh sách đủ 125 video b01/b02: [`DANH_SACH_VIDEO_B01_B02.md`](DANH_SACH_VIDEO_B01_B02.md).
+
+### 5.3 Từ video ra ảnh
+
+| Bước | Làm gì | Code |
+|---|---|---|
+| 1 | Cứ 3 khung lấy 1 khung (30 khung/giây → 10 ảnh/giây) | `xu_ly_video.py --step 3` |
+| 2 | Cắt ô vuông ở giữa khung, thu về 256×256 | như trên |
+| 3 | Bỏ khung mờ: độ nét (phương sai Laplacian) < max(8; 25 % trung vị của chính video đó) | như trên |
+| 4 | Người soát 12 ô đầu và 12 ô cuối mỗi video; đoạn không thấy tờ đổi thành nền, khung chuyển tiếp thì bỏ | `soat_dau_cuoi.py` |
+| 5 | Chia tập theo tờ và buổi, thu về 96×96, đóng gói `.npz` | `tao_danh_sach.py`, `prepare_single.py` |
+| 6 | Lúc đưa vào mạng thu về 64×64 | `preprocess.py` |
+
+| | b01 + b02 | b04 |
+|---|---|---|
+| Khung lấy (1 trong 3) | 54.210 | 4.686 |
+| Bỏ vì mờ | 42 (0,1 %) | 261 (5,6 %) |
+| Còn lại | 54.168 | 4.425 |
+| Bỏ video trùng `20000_t05_b02_thang_bep` | 370 | 0 |
+| Bỏ khung chuyển tiếp | 180 | 0 |
+| Đổi nhãn thành nền (vẫn giữ) | 320 | 0 |
+| **Ảnh dùng** | **53.618** | **4.425** |
+
+### 5.4 Số ảnh theo cảnh
+
+| Buổi | Cảnh | Tập | Ảnh (gồm cả nền) |
+|---|---|---|---|
+| b01 | tường, ghế, chỗ tối (`t01`–`t03`) | train | 25.854 |
+| b01 | ghế (`t04` + video nền) | val | 3.858 |
+| b01 | tường (`t04`) | val | 3.341 |
+| b01 | chỗ tối (`t04`) | val | 425 |
+| b02 | ban công | test | 13.407 |
+| b02 | bếp | test | 6.733 |
+| b04 | tường + đèn cố định | train / test | 1.984 / 2.119 |
+| b04 | tường trống / bàn tay | train / test | 196 / 126 |
+
+### 5.5 Từng video của buổi b04
+
+| Video | Tập | Giây | Khung gốc | Lấy 1/3 | Bỏ vì mờ | Ảnh dùng |
+|---|---|---|---|---|---|---|
+| `nen_x_b04_ban_trong` | train | 20,6 | 618 | 206 | 10 | 196 |
+| `nen_x_b04_ban_trongtay` | test | 19,9 | 597 | 199 | 73 | 126 |
+| `1000_t07_b04_ban_codinh` | train | 24,3 | 731 | 244 | 1 | 243 |
+| `1000_t08_b04_ban_codinh` | test | 25,8 | 776 | 259 | 1 | 258 |
+| `2000_t07_b04_ban_codinh` | train | 26,0 | 782 | 261 | 10 | 251 |
+| `2000_t08_b04_ban_codinh` | test | 24,8 | 746 | 249 | 10 | 239 |
+| `5000_t07_b04_ban_codinh` | test | 21,5 | 647 | 216 | 4 | 212 |
+| `10000_t07_b04_ban_codinh` | train | 23,7 | 711 | 237 | 14 | 223 |
+| `10000_t08_b04_ban_codinh` | test | 26,5 | 797 | 266 | 5 | 261 |
+| `20000_t07_b04_ban_codinh` | train | 26,0 | 781 | 261 | 13 | 248 |
+| `20000_t08_b04_ban_codinh` | test | 25,9 | 778 | 260 | 11 | 249 |
+| `50000_t07_b04_ban_codinh` | train | 25,4 | 763 | 255 | 14 | 241 |
+| `50000_t08_b04_ban_codinh` | test | 23,6 | 709 | 237 | 8 | 229 |
+| `100000_t07_b04_ban_codinh` | train | 29,5 | 885 | 295 | 17 | 278 |
+| `100000_t08_b04_ban_codinh` | test | 26,3 | 789 | 263 | 12 | 251 |
+| `200000_t07_b04_ban_codinh` | train | 28,0 | 842 | 281 | 13 | 268 |
+| `200000_t08_b04_ban_codinh` | test | 22,0 | 662 | 221 | 16 | 205 |
+| `500000_t07_b04_ban_codinh` | train | 23,6 | 708 | 236 | 4 | 232 |
+| `500000_t08_b04_ban_codinh` | test | 23,9 | 718 | 240 | 25 | 215 |
+| **Cộng 19 video** | | | **14.040** | **4.686** | **261** | **4.425** |
+
+## 6. Hạn chế của dữ liệu version 1
+
+| Hạn chế | Ảnh hưởng | Version 2 sửa thế nào |
+|---|---|---|
+| Không có ảnh nào chụp bằng **camera Pi**, trong khi demo dùng camera Pi | Demo 29/12: tờ 2.000 và 5.000 khó đọc, hay nhầm | Quay buổi b05 bằng chính camera Pi |
+| b04 cháy sáng: 46,7 % điểm ảnh ≥ 250 (b01/b02: 15,6 %) | Màu nhạt, dễ nhầm cặp cùng tông | Khóa phơi sáng |
+| b01/b02 cùng một nhà, một người, một ngày | Điểm val lạc quan | Thêm người quay, thêm nơi quay |
+| Cảnh chuẩn b04 mỗi mệnh giá chỉ 1 tờ test, không có val riêng | Cỡ mẫu nhỏ (48 lần giơ tờ) | Thêm tờ, thêm val |
+| 5.000 không có trong train của b04 | Kết quả 5.000 trên b04 là phép thử khó hơn | Mượn thêm tờ 5.000 |
+| Hai bộ không ghi giấy phép | Rủi ro bản quyền | Xin phép hoặc bỏ |
+
+## 7. Chạy lại để tự kiểm tra
+
+```bash
+# trên laptop (WSL), trong class2_money/
+python model/du_lieu/thong_ke_du_lieu.py --ten v1
+```
+
+Ra `docs/ket_qua/thong_ke_du_lieu_v1.md` (đủ 7 nguồn, từng mệnh giá) và `model/ket_qua/thong_ke_video_v1.csv` (số khung từng video).
+Máy ảo của Claude không có 125 video b01/b02 (29,9 GB), nên bảng hiện có
+[`thong_ke_du_lieu_v1_khong_b01b02.md`](../ket_qua/thong_ke_du_lieu_v1_khong_b01b02.md) mới gồm 6 nguồn còn lại; số tổng của b01/b02 lấy từ nhật ký 13/12 và 19/12.
+
+## 8. Câu ghi nguồn dùng trong báo cáo
+
+> This work uses the following datasets under CC BY 4.0, cropped and resized by the authors: "Money_VN_Regconization 2" (v2) by blindtrix,
+> "Money Detection" (v1) by computer-vision-dnzsz, and "Vietnamese Currency" (v1) by vnm-money-currency, all via Roboflow.

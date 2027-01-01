@@ -1,10 +1,10 @@
 # CLAUDE.md
 
-Dự án thi LSI Design Contest in Hokkaido 2027 trên board ZERO7 (FPGA Spartan-7 XC7S25). Repo có hai hướng; làm việc trực tiếp trên nhánh `main` (từ 23/12/2026):
+Dự án thi LSI Design Contest in Hokkaido 2027 trên board ZERO7 (FPGA Spartan-7 XC7S25). Repo có hai hướng. **Từ 01/01/2027: không push thẳng `main`; mỗi việc một branch `v2/<việc>`, mở Pull Request, người khác duyệt rồi mới gộp (`docs/QUY_TRINH_NHOM.md`).**
 
 | Thư mục | Hướng | Trạng thái |
 |---|---|---|
-| `class2_money/` | **Hướng chính (từ 10/12/2026).** Class 2: thiết bị đọc tiền Việt Nam cho người khiếm thị | Mô hình chốt `M16_64c_ck5_s2_w4f8` (dữ liệu D5); RTL `money_top` (lõi + SPI) bit-exact 20/20; Vivado route đạt timing 20 MHz, có bitstream, chưa nạp board; nhật ký `class2_money/docs/quan_ly/NHAT_KY.md` |
+| `class2_money/` | **Hướng chính (từ 10/12/2026).** Class 2: thiết bị đọc tiền Việt Nam cho người khiếm thị | Mô hình chốt `M16_64c_ck5_s2_w4f8` (dữ liệu D5); RTL `money_top` (lõi + SPI) bit-exact 20/20; Vivado route đạt timing 20 MHz, đã chạy trên board thật 29/12 (20/20 khớp golden). Đây là **version 1** (`docs/version1/`); đang làm **version 2** (`docs/version2/KE_HOACH_V2.md`); nhật ký `class2_money/docs/quan_ly/NHAT_KY.md` |
 | `class1_level2/` | **Dự phòng.** Class 1 Level 2: CNN phân loại ảnh 32×32, 4 lớp (B3c) | Xong phần Python và báo cáo giai đoạn 1 |
 
 ## Ràng buộc cứng (chung)

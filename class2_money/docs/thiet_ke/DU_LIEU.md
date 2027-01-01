@@ -1,5 +1,7 @@
 # Dữ liệu – Thiết bị đọc tiền Việt Nam
 
+> Bảng kiểm kê cuối cùng của version 1 (từng nguồn bao nhiêu ảnh, giấy phép, từng video): [`../version1/DU_LIEU_V1.md`](../version1/DU_LIEU_V1.md). File này là bản thiết kế viết từ 10/12.
+
 Dữ liệu nằm ở `data/class2_money/` của gốc repo. Thư mục `data/` đã có trong `.gitignore`. **Không commit video, ảnh, checkpoint, file âm thanh ghi âm.** Repo công khai, và ảnh tiền chụp gần có số sê-ri của tờ tiền thật.
 
 Nguồn dữ liệu chính là **video nhóm tự quay bằng điện thoại**. Không có bộ dữ liệu công khai nào được chọn sẵn; nếu sau này dùng bộ có sẵn trên mạng thì phải ghi rõ tên, link, giấy phép, số ảnh (tự kiểm tra), và **không dùng nó làm tập test**.
