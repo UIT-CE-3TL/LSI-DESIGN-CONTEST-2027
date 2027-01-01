@@ -88,7 +88,7 @@ Số ảnh các lớp không đều nhau; khi huấn luyện mỗi lô lấy kho
 | Ngày | 13/12/2026 | 13/12/2026 | 19/12/2026 |
 | Người quay | Thắng | Thắng | Dương Gia Thịnh |
 | Nơi quay | nhà: tường hơi tối, ghế, chỗ tối | nhà: bếp, ban công | tường trơn một màu + đèn cố định |
-| Máy quay | điện thoại của Thắng, đặt cố định ngang ngực (**điền tên máy**); bản gốc nay chỉ còn trên Google Drive | như b01 | iPhone 14 Plus (đọc từ file video), đặt cố định |
+| Máy quay | iPhone của Thắng, đặt cố định ngang ngực; bản gốc nay chỉ còn trên Google Drive | như b01 | iPhone 14 Plus (đọc từ file video), đặt cố định |
 | Định dạng | video MOV; một số video 60 khung/giây | như b01 | 1920×1080, 30 khung/giây, HEVC |
 | Cách đưa tờ | cầm tay, lật khá nhanh, 30–40 giây | như b01 | cách camera 25–30 cm, giữ yên 3 giây mỗi mặt, 21–30 giây |
 | Số tờ | `t01`–`t04`, mỗi mã đủ 9 mệnh giá | `t05`, `t06`, đủ 9 mệnh giá | `t07` đủ 9 mệnh giá, `t08` thiếu 5.000 |
