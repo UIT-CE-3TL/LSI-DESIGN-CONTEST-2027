@@ -16,6 +16,7 @@ Quy ước trong file này: **đo** = đã đo thật, **ước tính** = tính 
 | F | Chỉ đọc tiền Việt | Thi ở Hokkaido, giám khảo cầm tiền Yên |
 | G | Hai bộ dữ liệu chưa có giấy phép | 12,9 % ảnh train |
 | H | Ảnh nền của bộ `monhauvd` lẫn tờ tiền nhỏ | 75/930 ảnh train, 20/174 ảnh val; sửa khi làm D6 |
+| I | Chỉ đọc từng tờ, không cho biết tổng | Mạng trả lời một mệnh giá cho cả khung hình |
 
 ## 2. Các ý tưởng, xếp theo thứ tự nên làm
 
@@ -30,8 +31,33 @@ Quy ước trong file này: **đo** = đã đo thật, **ước tính** = tính 
 | 7 | Học từ mạng lớn (distillation) | D | Mạng thầy lớn chạy trên laptop, M16 học theo; Class 1 đã có sẵn quy trình này | Chưa biết, phải đo | Chỉ tốn thời gian huấn luyện |
 | 8 | Phạt nặng hơn các cặp hay nhầm | D | Tăng trọng số loss cho cặp 500k–20k, 2k–1k, 50k–10k | Chưa biết, phải đo | 0 |
 | 9 | Vẽ hộp quanh tờ tiền rồi mới đọc | E, có IoU | Chạy mạng tìm tờ L8 trước, M16 sau, cùng một lõi | Có **IoU và mAP@0.5** như bài YOLO | Từng thử 14–15/12 và **kém hơn** (28 % so với 49 % ở bếp). Thầy không bắt buộc IoU (01/01), nên để sau cùng |
+| **10** | **Cộng dồn từng tờ** (Thắng chốt 02/01) | I | Nút bật/tắt tính tổng; giơ lần lượt từng tờ, Pi cộng dồn. Chi tiết: mục 2.1 | Người dùng biết tổng số tiền mà không cần mạng tìm nhiều tờ | 0 tài nguyên FPGA; thêm code Pi và file âm thanh |
 
-Ý 1, 2, 3, 4 là phần chính. Ý 5, 6 làm khi ý 1 xong. Ý 7, 8 chạy song song trên laptop. Ý 9 chỉ làm khi còn thời gian.
+Ý 1, 2, 3, 4 và 10 là phần chính. Ý 5, 6 làm khi ý 1 xong. Ý 7, 8 chạy song song trên laptop. Ý 9 chỉ làm khi còn thời gian.
+
+### 2.1. Ý 10: cộng dồn từng tờ
+
+| Chế độ | Máy làm gì |
+|---|---|
+| **OFF** (mặc định khi bật máy) | Đọc từng tờ như version 1: "năm mươi nghìn đồng" |
+| **ON** | Đọc tờ vừa giơ rồi đọc tổng: "hai mươi nghìn, tổng bảy mươi nghìn đồng" |
+| Bấm OFF → ON | Nói "bật tính tổng", tổng bắt đầu từ 0 |
+| Bấm ON → OFF | Đọc tổng cuối một lần, nói "tắt tính tổng", rồi **xóa tổng** |
+
+**Nút:** SW5 trên ZERO7, nối GPIO20 của Pi (`docs/hardware.md`). Pi đọc nút, không sửa RTL. Phải thử trên board: mức điện khi bấm, chống dội phím, và FPGA có để yên chân này không.
+
+**Luật cộng, để không sai tổng:**
+
+1. Một lần giơ chỉ cộng **một lần**. Tờ phải rời khung (thấy nền liên tiếp) thì tờ sau mới được cộng, kể cả khi hai tờ cùng mệnh giá.
+2. Chưa rời khung mà máy đổi ý (đọc 20.000 rồi đổi thành 500.000) thì **thay** số vừa cộng, không cộng thêm. `bo_phieu.py` hiện báo "đọc" lần nữa trong trường hợp này, nên phần cộng phải phân biệt được.
+3. "Chưa rõ" thì không cộng.
+4. Không trộn VND và Yên trong cùng một tổng.
+
+**Rủi ro:** đang cầm tờ mà máy thấy "nền" 3 lần liên tiếp (khoảng 0,5 giây) thì coi như tờ đã rời khung và sẽ cộng lần hai. Cần đo trên video thật, có thể tăng số lần khi ở chế độ ON.
+
+**Cần thêm âm thanh:** từng từ số, "tổng", "bật tính tổng", "tắt tính tổng". Bộ giọng AI hiện chỉ có 9 câu mệnh giá và 3 câu trạng thái. Hàm đọc số (`doc_so.py`) đã có.
+
+**Kiểm tra:** mô phỏng chuỗi kết quả (hai tờ giống nhau, máy đổi ý, chưa rõ, tắt giữa chừng), rồi thử thật 20 lượt, mỗi lượt 5 tờ; ghi số lượt tổng đúng, số lần cộng thừa và thiếu.
 
 ## 3. Tính tốc độ dự kiến (ước tính, chưa viết mạch)
 
@@ -82,6 +108,7 @@ Cả bốn đều vừa chip. Bản 8 bit chỉ còn dư 3 RAMB36, nên nếu l�
 | Từ lúc thấy hình tới lúc có kết quả | chưa đo | ≤ 0,5 s | |
 | LUT / RAMB36 / DSP | 3.960 / 33 / 72 | vừa chip | |
 | Dữ liệu chưa có giấy phép | 12,9 % train | **0 %** | |
+| Cộng dồn: số lượt tổng đúng (20 lượt × 5 tờ) | không có | đo, kèm số lần cộng thừa/thiếu | |
 
 Cách so sánh công bằng:
 
