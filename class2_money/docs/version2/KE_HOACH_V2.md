@@ -25,7 +25,7 @@ Quy ước trong file này: **đo** = đã đo thật, **ước tính** = tính 
 | **1** | **Đọc cả cửa sổ 3×3 trong 1 chu kỳ** | A | Chia mỗi bộ đệm ảnh thành 9 khối BRAM, mỗi khối giữ 1 trong 9 điểm của cửa sổ | 2.584.200 → khoảng 323.000 chu kỳ, **nhanh 8 lần** (ước tính, mục 3) | +2 RAMB36, thêm LUT để xoay dữ liệu, 0 DSP |
 | **2** | **Cộng điểm nhiều lần nhìn** thay vì bỏ phiếu từng lần | D | Pi cộng logit của N khung rồi mới chọn mệnh giá | Trên test b04: 1 khung 83,3 % → 7 khung **89,2 %** (đo, chưa có ngưỡng an toàn) | 0 tài nguyên FPGA |
 | **3** | **Dữ liệu từ chính camera Pi**, khóa phơi sáng | C, D | Quay buổi b05: 9 mệnh giá × ≥ 3 tờ, 2 người, 2 nơi | Chưa biết trước, phải đo | Khoảng 2 buổi quay |
-| **4** | **Thêm tiền Yên** (ý của thầy) | F | Một mạng, 13 lớp: nền + 9 mệnh giá VND + 1.000/5.000/10.000 yên | Đề tài thành "đọc tiền đa quốc gia", hợp nơi thi | +1 RAMB36 (ước tính); phải có dữ liệu. Chi tiết: [`TIEN_YEN.md`](TIEN_YEN.md) |
+| **4** | **Thêm tiền Yên** (ý của thầy), **có điều kiện** | F | Một mạng, 13 lớp: nền + 9 mệnh giá VND + 1.000/5.000/10.000 yên. Chỉ dùng ảnh có sẵn, nhóm không có tờ thật để quay | Đề tài thành "đọc tiền đa quốc gia", hợp nơi thi | +1 RAMB36 (ước tính). Chỉ đưa vào bản nộp nếu xin được bộ JCB trước 12/01 và không làm tiền Việt kém đi. Chi tiết: [`TIEN_YEN.md`](TIEN_YEN.md) |
 | 5 | Tăng xung 20 → 50 MHz và SPI 4 → 10 MHz | B | Khối MMCM có sẵn trong chip | Thêm 2,5 lần (ước tính) | Phải đạt lại timing và thử lại trên board |
 | 6 | Dùng **một cỡ 8 bit** cho mọi trọng số (ý của thầy) | | Đã có sẵn bản 8 bit `_q8` | Thiết kế gọn, bỏ khối giải nén. Accuracy b04 85,4 % so với 83,3 %; `hoang1910` 85,7 % so với 86,7 % (đo) | ROM 9 → 16 RAMB36 |
 | 7 | Học từ mạng lớn (distillation) | D | Mạng thầy lớn chạy trên laptop, M16 học theo; Class 1 đã có sẵn quy trình này | Chưa biết, phải đo | Chỉ tốn thời gian huấn luyện |
@@ -33,7 +33,7 @@ Quy ước trong file này: **đo** = đã đo thật, **ước tính** = tính 
 | 9 | Vẽ hộp quanh tờ tiền rồi mới đọc | E, có IoU | Chạy mạng tìm tờ L8 trước, M16 sau, cùng một lõi | Có **IoU và mAP@0.5** như bài YOLO | Từng thử 14–15/12 và **kém hơn** (28 % so với 49 % ở bếp). Thầy không bắt buộc IoU (01/01), nên để sau cùng |
 | **10** | **Cộng dồn từng tờ** (Thắng chốt 02/01) | I | Nút bật/tắt tính tổng; giơ lần lượt từng tờ, Pi cộng dồn. Chi tiết: mục 2.1 | Người dùng biết tổng số tiền mà không cần mạng tìm nhiều tờ | 0 tài nguyên FPGA; thêm code Pi và file âm thanh |
 
-Ý 1, 2, 3, 4 và 10 là phần chính. Ý 5, 6 làm khi ý 1 xong. Ý 7, 8 chạy song song trên laptop. Ý 9 chỉ làm khi còn thời gian.
+Ý 1, 2, 3 và 10 là phần chính. Ý 4 tùy thuộc việc xin được dữ liệu. Ý 5, 6 làm khi ý 1 xong. Ý 7, 8 chạy song song trên laptop. Ý 9 chỉ làm khi còn thời gian.
 
 ### 2.1. Ý 10: cộng dồn từng tờ
 
@@ -100,7 +100,7 @@ Cả bốn đều vừa chip. Bản 8 bit chỉ còn dư 3 RAMB36, nên nếu l�
 | Precision / Recall b04 | 85,0 / 84,0 % | ≥ 90 / 90 % | |
 | mAP phân loại b04 | 93,3 % | ≥ 96 % | |
 | Accuracy với ảnh camera Pi (b05 test) | chưa có | đo cả V1 và V2 trên cùng tập | |
-| Accuracy tiền Yên | không đọc được | đo | |
+| Accuracy tiền Yên (trên ảnh có sẵn, không phải tờ thật) | không đọc được | đo nếu có dữ liệu | |
 | Đọc sai sau khi gộp khung, b04 | 2,1 % (1/48) | ≤ 2,1 % với cỡ mẫu lớn hơn | |
 | Thời gian FPGA mỗi ảnh | 129,2 ms | ≤ 20 ms | |
 | FPS của máy | 7,7 | ≥ 50 | |
@@ -120,16 +120,16 @@ Cách so sánh công bằng:
 
 | Tuần | Việc | Xong khi |
 |---|---|---|
-| 1: 01–08/01 | Gửi thư xin phép. Ý 1: viết và mô phỏng mạch. Quay b05 bằng camera Pi. Tìm tờ tiền Yên | Mô phỏng 20/20 ảnh khớp golden; b05 có đủ train/val/test |
-| 2: 09–15/01 | Ý 1 lên board, đo FPS thật. Ý 2 chọn N trên val. Quay tiền Yên. Huấn luyện D6 (bỏ bộ chưa có phép nếu chưa được trả lời) | Có bảng V1/V2 về tốc độ |
-| 3: 16–22/01 | Huấn luyện bản 13 lớp, xuất ROM, bitstream mới. Ý 5, 6 nếu kịp | **22/01 chốt version 2** |
+| 1: 01–08/01 | Gửi thư xin phép. Ý 1: viết và mô phỏng mạch. Quay b05 bằng camera Pi. Tải và lọc ảnh tiền Yên có sẵn | Mô phỏng 20/20 ảnh khớp golden; b05 có đủ train/val/test |
+| 2: 09–15/01 | Ý 1 lên board, đo FPS thật. Ý 2 chọn N trên val. **12/01: chốt có làm Yên hay không.** Huấn luyện D6 (bỏ bộ chưa có phép nếu chưa được trả lời) | Có bảng V1/V2 về tốc độ |
+| 3: 16–22/01 | Huấn luyện bản cuối (13 lớp nếu có dữ liệu Yên, không thì 10 lớp), xuất ROM, bitstream mới. Ý 5, 6 nếu kịp | **22/01 chốt version 2** |
 | 4: 23–31/01 | Đo đủ bảng mục 5, viết báo cáo | **Nộp 31/01** |
 
-Nếu tới 15/01 chưa có đủ tiền Yên thật để quay thì bỏ phần Yên khỏi bản nộp, chỉ trình bày như hướng mở rộng.
+Nếu tới 12/01 chưa xin được bộ JCB thì bỏ phần Yên khỏi bản nộp, chỉ trình bày như thí nghiệm và hướng mở rộng.
 
 ## 7. Cần thầy chốt
 
 Đã rõ (01/01): IoU không bắt buộc, nhưng phải báo **đủ và chi tiết** các chỉ số ở mục 5, kèm bảng từng mệnh giá như `../version1/KET_QUA_V1.md` mục 2.
 
 1. Dùng **một cỡ 8 bit** cho toàn bộ hay giữ 4 và 8 bit?
-2. Tiền Yên: 3 mệnh giá thông dụng (1.000, 5.000, 10.000), cả mẫu 2004 và mẫu 2024, có được không?
+2. Tiền Yên: nhóm không có tờ thật, chỉ dùng ảnh có sẵn (nhiều khả năng mẫu 2004) và không demo trực tiếp, thầy thấy có đủ không? Thầy có thể cho mượn vài tờ không?

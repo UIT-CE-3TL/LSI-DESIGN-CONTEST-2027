@@ -25,19 +25,31 @@
 | [yen](https://universe.roboflow.com/yens-room/yen-xan3t) (Roboflow, yens room) | 94 ảnh, lớp 1.000, 10.000 và `yen`, 10/2024 | CC BY 4.0 | Được, ghi nguồn |
 | [money](https://universe.roboflow.com/yolov5-lktrd/money-ntlqm) (Roboflow, YOLOv5) | 205 ảnh, có lớp 1.000 yên | CC BY 4.0 | Được, phải xem ảnh trước |
 | [BankNote-Net](https://github.com/microsoft/banknote-net) (Microsoft) | 17 loại tiền, **có JPY**, không có VND. Chỉ phát hành vector 256 số, **không có ảnh** | CDLA-Permissive-2.0 | Được, nhưng không huấn luyện mạng nhìn ảnh được; chỉ để trích dẫn |
-| Bộ JCB, ĐH Hosei (Nhật) | 7.097 ảnh, 6 loại xu + tờ 1.000, 5.000, 10.000, chụp bằng kính camera rẻ tiền. Mẫu cũ | Không thấy công bố | **Phải xin**: thư ở [`THU_XIN_PHEP.md`](THU_XIN_PHEP.md) |
+| Bộ JCB, ĐH Hosei (Nhật) | 7.097 ảnh, 6 loại xu + tờ 1.000, 5.000, 10.000, chụp bằng kính camera rẻ tiền. Mẫu cũ | Không thấy công bố | **Đã gửi thư xin 02/01/2027**, chờ trả lời ([`THU_XIN_PHEP.md`](THU_XIN_PHEP.md)) |
 | Ảnh trên trang Ngân hàng Nhật Bản | Ảnh 50 dpi cả hai mẫu | Muốn dùng ảnh phải hỏi trước | Không dùng để huấn luyện |
-| **Nhóm tự quay** | Tự kiểm soát được mẫu tờ, ánh sáng, camera | Của nhóm | **Nguồn chính** |
+| Nhóm tự quay | | | **Không làm được**: nhóm không có tờ Yên |
 
-Nhận xét: các bộ tải được cộng lại chưa tới 900 ảnh, chưa thấy bộ nào ghi rõ **có mẫu 2024**, và chưa tìm thấy bộ nào cho tờ 5.000. Vì vậy **phải có tờ thật để tự quay**.
+Nhận xét: các bộ tải được cộng lại chưa tới 900 ảnh, chưa thấy bộ nào ghi rõ **có mẫu 2024**, và chưa tìm thấy bộ nào cho tờ 5.000. Vì vậy kết quả phần Yên phụ thuộc nhiều vào việc có xin được bộ JCB hay không.
 Chưa mở từng ảnh của các bộ trên để kiểm tra; số ảnh và giấy phép lấy từ trang giới thiệu ngày 01/01/2027.
 
-## 3. Kế hoạch tự quay
+## 3. Kế hoạch: chỉ dùng ảnh có sẵn (sửa 02/01/2027)
 
-- **Tờ cần có:** mỗi mệnh giá × mỗi mẫu ít nhất **3 tờ** (2 train, 1 test), tức 18 tờ. Tối thiểu để làm demo: 2 tờ mỗi loại, 12 tờ. Tờ 10.000 yên giá trị lớn nên mượn hoặc đổi rồi đổi lại.
-- **Kiếm ở đâu:** đổi ở ngân hàng hoặc tiệm được phép thu đổi ngoại tệ; hỏi thầy, thầy cô dạy tiếng Nhật, người quen ở Nhật, các đội Nhật trên Slack cuộc thi.
-- **Quay bằng chính camera Pi**, cùng chỗ và cùng đèn với buổi b05 tiền Việt, khóa phơi sáng, mỗi tờ hai mặt. Chia train/val/test theo tờ như tiền Việt.
-- Đặt tên: `jpy1000m24_t01_b06_thang_codinh` (m24 = mẫu 2024, m04 = mẫu 2004).
+**Nhóm không có tờ tiền Yên nào nên không tự quay được.** Phần Yên chỉ dùng ảnh tải về, và bộ JCB nếu được phép.
+
+| Tình huống | Làm gì |
+|---|---|
+| Hosei cho dùng bộ JCB trước **12/01** | Huấn luyện mạng 13 lớp (nền + 9 VND + 1.000, 5.000, 10.000 yên) bằng JCB và các bộ Roboflow. Chấm điểm trên phần ảnh JCB để riêng |
+| Không trả lời hoặc từ chối | Chỉ có ảnh 1.000 và 10.000 yên từ Roboflow. Làm thí nghiệm trên laptop với hai mệnh giá này, **không đưa vào bitstream nộp** |
+
+**Giới hạn phải ghi rõ trong báo cáo, dù ở tình huống nào:**
+
+- Chưa thử với tờ Yên thật trước camera Pi, nên điểm chỉ là điểm trên ảnh có sẵn.
+- Ảnh tìm được nhiều khả năng đều là mẫu 2004. Tờ mẫu 2024, mẫu giám khảo dễ có trong ví nhất, có thể không đọc được.
+- Không demo đọc tiền Yên trực tiếp nếu chưa từng thử tờ thật.
+
+**Điều kiện để giữ lớp Yên trong bản cuối:** độ chính xác và tỉ lệ đọc nhầm của tiền Việt không được xấu đi so với mạng 10 lớp, chấm trên cùng tập test.
+
+Nếu sau này mượn được tờ thật thì quay bằng camera Pi, cùng cách với buổi b05, đặt tên `jpy1000m24_t01_b06_thang_codinh` (m24 = mẫu 2024, m04 = mẫu 2004).
 
 ## 4. Mốc so sánh từ Nhật
 

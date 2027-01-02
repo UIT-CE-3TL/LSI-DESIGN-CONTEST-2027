@@ -1092,3 +1092,5 @@ Trên nền rối mạng hay đoán thành 100.000 (precision 21,8 %).
 - Phát hiện: ảnh nền của bộ `monhauvd` lẫn tờ tiền nhỏ (75/930 train, 20/174 val). Chưa đổi dữ liệu version 1; cắt lại khi làm D6.
 - Thêm ý 10 vào version 2: **cộng dồn từng tờ**, có nút bật/tắt; tắt thì xóa tổng (`docs/version2/KE_HOACH_V2.md` mục 2.1). Chưa viết code; làm sau khi gộp nhánh giọng đọc AI vì cùng sửa `pi/money_reader.py`.
 - Thêm `docs/version1/DU_LIEU_V1.md` mục 1.1: sơ đồ dữ liệu đi từ đầu đến cuối, lúc huấn luyện và lúc dùng thật với camera.
+- Thắng đã gửi thư xin bộ tiền Yên JCB (ĐH Hosei).
+- **Nhóm không có tờ tiền Yên nên bỏ kế hoạch tự quay (V2-10, V2-12).** Phần Yên chỉ dùng ảnh có sẵn; mốc quyết định 12/01 (`docs/version2/TIEN_YEN.md` mục 3).

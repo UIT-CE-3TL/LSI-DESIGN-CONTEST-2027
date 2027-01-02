@@ -7,7 +7,7 @@ Người gửi: Huỳnh Phạm Ngọc Thắng. Gửi xong thì ghi ngày gửi v
 | 1 | TS. Nguyễn Phương Huy (ĐH Kỹ thuật Công nghiệp Thái Nguyên), Dương Thị Mai Thương (ĐH CNTT và Truyền thông Thái Nguyên) | Toàn văn bài ICERA 2024, bài CNN trên FPGA, bộ ảnh, và phép chạy mô hình của bài | email in trên bài báo (cô Thương) và trên [trang khoa](https://tsfee.tnut.edu.vn/chuyen-nganh-he-thong-dien-tu-thong-minh-va-iot/) | 01/01/2027 | Đang chờ |
 | 2 | Tác giả `anh10010` | Phép dùng bộ ảnh | email tác giả tự công khai trên GitHub | 01/01/2027 | Đang chờ |
 | 3 | Tác giả `trongdat102` | Phép dùng bộ ảnh | email tác giả tự công khai trên GitHub | 01/01/2027 | Đang chờ |
-| 4 | Nhóm GS. Jinjia Zhou, ĐH Hosei | Bộ ảnh tiền Yên JCB | email trên trang của lab | | |
+| 4 | Nhóm GS. Jinjia Zhou, ĐH Hosei | Bộ ảnh tiền Yên JCB | email trên trang của lab | 02/01/2027 | Đang chờ |
 
 ## 1. Xin toàn văn bài báo và hỏi về dữ liệu (tiếng Việt)
 
