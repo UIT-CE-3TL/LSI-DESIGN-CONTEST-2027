@@ -8,7 +8,7 @@ Người gửi: Huỳnh Phạm Ngọc Thắng. Gửi xong thì ghi ngày gửi v
 | 2 | Tác giả `anh10010` | Phép dùng bộ ảnh | email tác giả tự công khai trên GitHub | 01/01/2027 | Đang chờ |
 | 3 | Tác giả `trongdat102` | Phép dùng bộ ảnh | email tác giả tự công khai trên GitHub | 01/01/2027 | Đang chờ |
 | 4 | Nhóm GS. Jinjia Zhou, ĐH Hosei | Bộ ảnh tiền Yên JCB | email trên trang của lab | 02/01/2027 | Đang chờ |
-| 5 | GS. Kang Ryoung Park, ĐH Dongguk (Hàn Quốc) | Phần tiền Yên của bộ DMC-DB1 | email liên hệ in trên bài báo | Chưa gửi | |
+| 5 | GS. Kang Ryoung Park, ĐH Dongguk (Hàn Quốc) | Phần tiền Yên của bộ DMC-DB1 | email liên hệ in trên bài báo | 02/01/2027 | Đang chờ |
 
 ## 1. Xin toàn văn bài báo và hỏi về dữ liệu (tiếng Việt)
 
