@@ -21,6 +21,93 @@ D5 có 7 nguồn: 5 bộ ảnh công khai và 2 bộ video nhóm tự tổ chứ
 - **Train** để mạng học trọng số. **Val** để chọn bản tốt nhất và chọn ngưỡng. **Test** chỉ để chấm điểm.
 - Tập test gồm ba nguồn rất khác nhau, nên luôn báo điểm **riêng từng nguồn**, không dùng một con số gộp.
 
+### 1.1 Dữ liệu đi như thế nào, từ đầu đến cuối
+
+Có hai quy trình. **Quy trình A** chạy trên laptop, làm một lần để có mô hình. **Quy trình B** chạy mỗi khi người dùng giơ tờ tiền trước camera.
+
+#### A. Lúc huấn luyện (laptop)
+
+```mermaid
+flowchart TD
+    V["143 video tự quay"] --> V1["Lấy 1 trong 3 khung<br/>cắt ô vuông giữa → 256×256"]
+    V1 --> V2["Bỏ khung mờ<br/>soát đoạn không có tiền"]
+    P["5 bộ ảnh công khai"] --> P1["Webcam: cắt ô vuông giữa<br/>Roboflow: cắt quanh từng tờ + cắt ảnh nền"]
+    V2 --> S["Thu về 96×96 màu, gắn nhãn 0–9<br/>94.055 ảnh, lưu file .npz"]
+    P1 --> S
+    S --> C{"Chia theo tờ, buổi quay,<br/>nhóm ảnh gần trùng"}
+    C -->|"Train 53.938"| T["Biến đổi ngẫu nhiên<br/>rồi thu về 64×64"]
+    C -->|"Val 13.793"| W["Chỉ thu về 64×64"]
+    C -->|"Test 26.324"| X["Chỉ thu về 64×64"]
+    T --> H["Học số thực, 40 epoch"]
+    H --> Q["Học tiếp với trọng số 4 và 8 bit, 12 epoch"]
+    W -->|"chọn epoch tốt nhất"| H
+    Q --> G["Xuất số nguyên (golden)"]
+    W -->|"chọn ngưỡng an toàn"| N["Ngưỡng T, bỏ phiếu 4/7"]
+    G --> N
+    N --> E["Chấm điểm trên test"]
+    X --> E
+    G --> R["Ghi trọng số vào ROM<br/>→ bitstream cho FPGA"]
+```
+
+| Bước | Vào | Làm gì | Ra | Code |
+|---|---|---|---|---|
+| A1 | Video (b04: 1920×1080) | Lấy 1 trong 3 khung, cắt ô vuông giữa, thu nhỏ, bỏ khung mờ | ảnh 256×256 | `xu_ly_video.py` |
+| A2 | ảnh 256×256 | Soát đầu, cuối video: đoạn trống đổi nhãn thành nền, khung không chắc thì bỏ | danh sách khung | `soat_dau_cuoi.py` |
+| A3 | ảnh công khai | Cắt ô vuông giữa, hoặc cắt quanh từng tờ; lọc ảnh trùng | ảnh vuông | `prepare_public.py` |
+| A4 | ảnh vuông | Thu về 96×96, gắn nhãn, gắn tập train/val/test | `.npz` | `prepare_single.py`, `prepare_public.py` |
+| A5 | 96×96 | Train: biến đổi ngẫu nhiên rồi thu về 64×64. Val, test: chỉ thu về 64×64 | 64×64×3 | `data.py` |
+| A6 | 64×64×3 | Học bằng số thực, giữ epoch tốt nhất trên val | mô hình số thực | `train.py` |
+| A7 | mô hình số thực | Dùng 1.000 ảnh train để chọn thang số, rồi học tiếp 12 epoch với trọng số đã làm tròn | mô hình 4/8 bit | `train.py --qat` |
+| A8 | mô hình 4/8 bit | Xuất toàn số nguyên. Bản này gọi là **golden**, FPGA phải ra giống từng bit | `qparams.npz` | `quantize.py` |
+| A9 | golden + val | Chọn ngưỡng margin T và luật bỏ phiếu | `nguong_theo_lop.json` | `chon_nguong.py`, `kiem_tra_an_toan.py` |
+| A10 | golden + test | Chấm điểm | [`KET_QUA_V1.md`](KET_QUA_V1.md) | `chi_so_day_du.py` |
+| A11 | golden | Ghi trọng số vào ROM, tổng hợp bằng Vivado | bitstream | `export.py`, Vivado |
+
+**Vì sao lưu 96×96 mà mạng chỉ dùng 64×64:** để train còn chỗ cắt và dịch ngẫu nhiên mà ảnh không bị vỡ.
+
+#### B. Lúc dùng thật (camera → Pi → FPGA → loa)
+
+```mermaid
+flowchart TD
+    A["Camera Pi<br/>khung 640×480 màu"] --> B{"Pi: có chuyển động?"}
+    B -->|"không"| A
+    B -->|"có"| C["Pi: cắt ô vuông giữa 480×480"]
+    C --> D["Pi: thu về 96×96 → 64×64"]
+    D -->|"SPI: 12.288 byte"| E["FPGA: 4 tầng conv + pool, 1 tầng fc"]
+    E -->|"SPI: lớp đoán, margin"| F{"Pi: margin ≥ ngưỡng T?"}
+    F -->|"không"| G["Ghi là 'không chắc'"]
+    F -->|"có"| H["Thêm 1 phiếu cho mệnh giá đó"]
+    G --> I{"Pi: đủ 4 trong 7 lần nhìn<br/>cùng một mệnh giá?"}
+    H --> I
+    I -->|"chưa"| A
+    I -->|"đủ"| J["Loa đọc mệnh giá"]
+```
+
+| Bước | Ở đâu | Làm gì | Cỡ dữ liệu | Thời gian |
+|---|---|---|---|---|
+| B1 | Camera | Chụp khung màu | 640×480×3 | |
+| B2 | Pi | Lúc chờ chỉ so khung liên tiếp; thấy chuyển động mới chạy mạng | | chưa đo |
+| B3 | Pi | Cắt ô vuông giữa | 480×480×3 | chưa đo |
+| B4 | Pi | Thu về 96×96 rồi 64×64, cùng hàm với lúc huấn luyện (`preprocess.py`) | 64×64×3 = 12.288 byte | chưa đo |
+| B5 | Pi → FPGA | Gửi ảnh qua SPI 4 MHz | 12.288 byte + 1 byte lệnh | khoảng 25 ms, gồm cả nhận kết quả |
+| B6 | FPGA | conv1 + pool | 64×64×3 → 32×32×16 | |
+| | FPGA | conv2 + pool | → 16×16×32 | |
+| | FPGA | conv3 + pool | → 8×8×64 | |
+| | FPGA | conv4 + pool | → 4×4×64 = 1.024 số | |
+| | FPGA | fc | → 10 điểm, mỗi lớp một điểm | cả B6: **129,2 ms** |
+| B7 | FPGA → Pi | Trả lớp điểm cao nhất và margin (điểm nhất trừ điểm nhì) | 9 byte | |
+| B8 | Pi | So margin với ngưỡng: T = 2; riêng 1.000 là 2,75, 5.000 là 3,25, 10.000 là 2,5 | | |
+| B9 | Pi | Đủ 4 trong 7 lần nhìn gần nhất cùng mệnh giá thì mới đọc; tờ rời khung mới đọc lại | | ít nhất 4 lần nhìn |
+| B10 | Loa | Đọc mệnh giá. Là nền thì im lặng; nhìn lâu không quyết được thì nói "chưa rõ, đưa lại gần". Giọng đọc đang ở nhánh `class2-giong-doc-ai`, **chưa gộp, chưa thử trên board** | | |
+
+B5 + B6 + B7 đo trên board là **154,1 ms** mỗi ảnh. Thời gian cả chuỗi từ camera tới loa chưa đo.
+
+#### C. Hai quy trình phải khớp nhau ở đâu
+
+- **Cắt và thu nhỏ:** Pi dùng đúng file `preprocess.py` của lúc huấn luyện, nên ảnh vào mạng cùng kiểu với val và test.
+- **Phép tính:** FPGA khớp golden từng bit (20/20 ảnh trên board).
+- **Chưa khớp:** dữ liệu quay bằng iPhone, còn máy thật dùng camera Pi, nên màu và độ sáng khác nhau. Ngoài ra ảnh video đi qua thêm một bước 256×256, còn Pi thu thẳng từ 480×480. Version 2 quay bằng chính camera Pi để bớt khác biệt này.
+
 ## 2. Năm bộ công khai: lấy ở đâu, có được dùng không
 
 | Bộ | Link gốc | Tác giả | Giấy phép | Được dùng? | Cần xin phép? |

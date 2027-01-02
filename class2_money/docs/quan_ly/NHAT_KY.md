@@ -1091,3 +1091,4 @@ Trên nền rối mạng hay đoán thành 100.000 (precision 21,8 %).
 - Bổ sung `docs/version1/DU_LIEU_V1.md`: cách xử lý đoạn không có tiền trong video, mục 5.6 (train có tăng cường, val/test giữ nguyên), hình minh họa bằng ảnh thật. Sửa hai tài liệu cũ còn ghi "lật" và "lệch màu ±3 %" cho khớp code.
 - Phát hiện: ảnh nền của bộ `monhauvd` lẫn tờ tiền nhỏ (75/930 train, 20/174 val). Chưa đổi dữ liệu version 1; cắt lại khi làm D6.
 - Thêm ý 10 vào version 2: **cộng dồn từng tờ**, có nút bật/tắt; tắt thì xóa tổng (`docs/version2/KE_HOACH_V2.md` mục 2.1). Chưa viết code; làm sau khi gộp nhánh giọng đọc AI vì cùng sửa `pi/money_reader.py`.
+- Thêm `docs/version1/DU_LIEU_V1.md` mục 1.1: sơ đồ dữ liệu đi từ đầu đến cuối, lúc huấn luyện và lúc dùng thật với camera.
