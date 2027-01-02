@@ -84,7 +84,7 @@ Gửi tác giả liên hệ của bài [Sensors 2017, 17(7), 1595](https://pmc.n
 
 Dear Professor Park,
 
-I am Huynh Pham Ngoc Thang, an undergraduate student in Computer Engineering at the University of Information Technology, VNU-HCM, Vietnam. Under the supervision of Assoc. Prof. Lam Duc Khai, our team is building a small FPGA device that reads banknotes aloud for blind people. We will present it at the LSI Design Contest in Japan, so we would like it to read Japanese yen as well as Vietnamese dong.
+I am Huynh Pham Ngoc Thang, an undergraduate student in Computer Engineering at the University of Information Technology, VNU-HCM, Vietnam. Under the supervision of Assoc. Prof. Lam Duc Khai, our team is building a small FPGA device that reads banknotes aloud for blind people. We are entering it in the LSI Design Contest in Japan, so we would like it to read Japanese yen as well as Vietnamese dong.
 
 We have been reading your paper "Multi-National Banknote Classification Based on Visible-light Line Sensor and Convolutional Neural Network" (Sensors, 2017), which says that DMC-DB1 was made available to other researchers. When we tried the download page (http://dm.dgu.edu/link.html) on 2 January 2027, it did not open for us.
 
