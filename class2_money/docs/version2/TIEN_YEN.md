@@ -41,8 +41,9 @@ Mạng đầy đủ có **19 lớp**: nền, 9 VND, 3 tờ Yên, 6 xu Yên. Mã 
 | **japan** (Roboflow), 1,38k ảnh | Lớp 1, 5, 10, 50, 100, 500 và tờ 1.000, 2.000, 5.000, 10.000 | Chưa xem được | **Ưu tiên 1**, chờ link |
 | [**japanese-yen-test-3**](https://universe.roboflow.com/test-e1k2n/japanese-yen-test-3) (Roboflow, Test), 1.489 ảnh | **Chỉ có xu**: 6 loại × 2 mặt = 12 lớp (`_u` là mặt sau). Có xu 500 hai màu (mẫu mới) | **CC BY 4.0** (Thắng xem 02/01) | **Được**, ghi nguồn. Ảnh có vẻ là xu cắt ra dán lên nền xám rồi làm méo, nên số xu gốc có thể ít hơn nhiều |
 | [japanese-yen-test-2](https://universe.roboflow.com/test-e1k2n/japanese-yen-test-2) (cùng tác giả), 1.489 ảnh | 12 lớp như trên | CC BY 4.0 | Nhiều khả năng trùng `test-3`. Chỉ lấy `test-3`, kiểm trùng khi tải |
-| **jpdtwd** (Roboflow), 3,34k ảnh | Đủ 6 xu và tờ 1.000, 5.000, 10.000 yên, lẫn tiền Đài Loan | Chưa xem được | Ưu tiên 2, chưa rõ bao nhiêu ảnh là tiền Yên |
-| **Japan cash detection** (Roboflow), 393 ảnh | Đủ 6 xu và tờ 1.000, 2.000, 5.000, 10.000 | Chưa xem được | Ưu tiên 2 |
+| **jpdtwd** (Roboflow, twdjpd2406), 3.338 ảnh | Đủ 6 xu và tờ 1.000, 5.000, 10.000 yên, lẫn tiền Đài Loan | Chưa xem được | Ưu tiên 2, chưa rõ bao nhiêu ảnh là tiền Yên |
+| [doller](https://universe.roboflow.com/ive-fxcgp/doller-ikrdw) (Roboflow, ive) | Lẫn HKD và USD, có lớp **5.000 yên** và 10.000 yên | Chưa xem được | Chờ xem, chưa rõ số ảnh Yên |
+| **Japan cash detection** (Roboflow, aasda), 393 ảnh | Đủ 6 xu và tờ 1.000, 2.000, 5.000, 10.000 | Chưa xem được | Ưu tiên 2 |
 | [CV Japanese Coins](https://universe.roboflow.com/cv-final-project/cv-japanese-coins) (Roboflow, CV Final Project), 245 ảnh | 6 loại xu, nhiều xu trong một ảnh | Chưa xem được | Ưu tiên 1: ảnh chụp nền thật, hợp làm tập test xu |
 | [COIN](https://universe.roboflow.com/yolov5-lktrd/coin-k1mo2) (Roboflow, YOLOv5), 3,31k ảnh | Xu nhiều nước, có xu 10 yên | Chưa xem được | Chưa rõ số ảnh Yên |
 | [japan 100 yen](https://universe.roboflow.com/yolov5-lktrd/japan-100-yen) (Roboflow, YOLOv5), 100 ảnh | Xu 100 yên | Chưa xem được | Nhỏ |
