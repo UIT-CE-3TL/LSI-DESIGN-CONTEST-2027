@@ -13,12 +13,42 @@
 
 - Mẫu 2004 vẫn còn giá trị sau khi có mẫu 2024 ([Bộ Tài chính Nhật](https://www.mof.go.jp/english/policy/currency/banknotes/20231212.html)), nên thiết bị phải đọc được cả hai.
 - Cỡ và ngày phát hành: [Ngân hàng Nhật Bản](https://www.boj.or.jp/en/note_tfjgs/note/valid/issue.htm).
-- Hai mẫu của cùng mệnh giá dùng **chung một lớp**. Mạng có 13 lớp: nền, 9 mệnh giá VND, 3 mệnh giá JPY.
+- Hai mẫu của cùng mệnh giá dùng **chung một lớp**.
+
+**Tiền xu** (thêm 02/01/2027, Thắng yêu cầu đủ các mệnh giá thông dụng):
+
+| Xu | Đặc điểm dễ nhận | Chỗ dễ nhầm |
+|---|---|---|
+| 1 yên | Nhôm, trắng xám, nhỏ nhất | |
+| 5 yên | Vàng, **có lỗ** | 50 yên (cũng có lỗ) |
+| 10 yên | Màu đồng nâu | |
+| 50 yên | Trắng bạc, **có lỗ** | 5 yên |
+| 100 yên | Trắng bạc, không lỗ | 500 yên |
+| 500 yên | To nhất; mẫu mới từ 2021 có hai màu | 100 yên |
+
+Mạng đầy đủ có **19 lớp**: nền, 9 VND, 3 tờ Yên, 6 xu Yên. Mã lớp đề xuất: 10–12 là tờ 1.000, 5.000, 10.000; 13–18 là xu 1, 5, 10, 50, 100, 500.
+
+**Làm tờ trước, xu sau**, vì xu khó hơn với máy này:
+
+- Ảnh vào mạng chỉ 64×64 điểm, xu nhỏ nên phải đưa sát camera mới đủ chi tiết.
+- Mất kích thước thật: nhìn một ảnh không biết xu to hay nhỏ, nên 100 và 500 yên dễ lẫn.
+- Dự án mở [YenYOLO](https://github.com/ch40xx/YenYOLO) (YOLOv8) tự ghi: mặt hoa hay bị đọc sai, 5 yên lẫn với 50 yên, dù mAP50 trên tập của họ là 0,995.
 
 ## 2. Nguồn dữ liệu đã tìm được
 
 | Nguồn | Có gì | Giấy phép | Dùng được? |
 |---|---|---|---|
+| **japan** (Roboflow), 1,38k ảnh | Lớp 1, 5, 10, 50, 100, 500 và tờ 1.000, 2.000, 5.000, 10.000 | Chưa xem được | **Ưu tiên 1**, chờ link |
+| [**japanese-yen-test-3**](https://universe.roboflow.com/test-e1k2n/japanese-yen-test-3) (Roboflow, Test), 1.489 ảnh | **Chỉ có xu**: 6 loại × 2 mặt = 12 lớp (`_u` là mặt sau). Có xu 500 hai màu (mẫu mới) | **CC BY 4.0** (Thắng xem 02/01) | **Được**, ghi nguồn. Ảnh có vẻ là xu cắt ra dán lên nền xám rồi làm méo, nên số xu gốc có thể ít hơn nhiều |
+| [japanese-yen-test-2](https://universe.roboflow.com/test-e1k2n/japanese-yen-test-2) (cùng tác giả), 1.489 ảnh | 12 lớp như trên | CC BY 4.0 | Nhiều khả năng trùng `test-3`. Chỉ lấy `test-3`, kiểm trùng khi tải |
+| **jpdtwd** (Roboflow), 3,34k ảnh | Đủ 6 xu và tờ 1.000, 5.000, 10.000 yên, lẫn tiền Đài Loan | Chưa xem được | Ưu tiên 2, chưa rõ bao nhiêu ảnh là tiền Yên |
+| **Japan cash detection** (Roboflow), 393 ảnh | Đủ 6 xu và tờ 1.000, 2.000, 5.000, 10.000 | Chưa xem được | Ưu tiên 2 |
+| [CV Japanese Coins](https://universe.roboflow.com/cv-final-project/cv-japanese-coins) (Roboflow, CV Final Project), 245 ảnh | 6 loại xu, nhiều xu trong một ảnh | Chưa xem được | Ưu tiên 1: ảnh chụp nền thật, hợp làm tập test xu |
+| [COIN](https://universe.roboflow.com/yolov5-lktrd/coin-k1mo2) (Roboflow, YOLOv5), 3,31k ảnh | Xu nhiều nước, có xu 10 yên | Chưa xem được | Chưa rõ số ảnh Yên |
+| [japan 100 yen](https://universe.roboflow.com/yolov5-lktrd/japan-100-yen) (Roboflow, YOLOv5), 100 ảnh | Xu 100 yên | Chưa xem được | Nhỏ |
+| [Currency Detector](https://universe.roboflow.com/machine-learning-b9zv0/currency-detector-cb86z) (Roboflow), 1,16k ảnh | Nhiều nước, có tờ 1.000 và 10.000 yên | Chưa xem được | Chưa rõ số ảnh Yên |
+| [Pendeteksi Uang Koin](https://universe.roboflow.com/diaz-usna/pendeteksi-uang-koin) (Roboflow), 75 ảnh | 6 loại xu Yên, lẫn xu nước khác | Chưa xem được | Quá nhỏ |
+| [Japanese-Coin-Classifier](https://github.com/a-mohsen/Japanese-Coin-Classifier) (GitHub), 1.737 ảnh trong danh sách | 6 xu, mỗi loại khoảng 290 ảnh **đã nhân lên** từ ảnh Google Images | Không ghi giấy phép, ảnh gốc của nhiều chủ | **Không dùng** |
 | [Japon Yen - 1000](https://universe.roboflow.com/divisas/japon-yen-1000) (Roboflow, Divisas) | 200 ảnh, 1.000 yên, đăng 11/2022 nên là mẫu cũ | CC BY 4.0 | Được, ghi nguồn |
 | [Japon Yen - 10000](https://universe.roboflow.com/divisas/japon-yen-10000) (Roboflow, Divisas) | 200 ảnh, 10.000 yên, khoảng 2022, mẫu cũ | CC BY 4.0 | Được, ghi nguồn |
 | [Japon Yen - 1000](https://universe.roboflow.com/segunda-revision-2/japon-yen-1000-siuxg) (Roboflow, Segunda Revision 2) | 200 ảnh 1.000 yên, **có thể trùng** bộ Divisas | CC BY 4.0 | Phải lọc trùng trước |
@@ -29,25 +59,40 @@
 | Ảnh trên trang Ngân hàng Nhật Bản | Ảnh 50 dpi cả hai mẫu | Muốn dùng ảnh phải hỏi trước | Không dùng để huấn luyện |
 | Nhóm tự quay | | | **Không làm được**: nhóm không có tờ Yên |
 
-Nhận xét: các bộ tải được cộng lại chưa tới 900 ảnh, chưa thấy bộ nào ghi rõ **có mẫu 2024**, và chưa tìm thấy bộ nào cho tờ 5.000. Vì vậy kết quả phần Yên phụ thuộc nhiều vào việc có xin được bộ JCB hay không.
-Chưa mở từng ảnh của các bộ trên để kiểm tra; số ảnh và giấy phép lấy từ trang giới thiệu ngày 01/01/2027.
+### Đã đủ chưa? (đánh giá 02/01/2027)
+
+**Chưa thể nói là đủ.** Các bộ mới tìm ra có vẻ phủ hết mệnh giá thông dụng, nhưng giấy phép, số ảnh từng lớp và mẫu tờ tiền chưa xem được. Số ảnh và tên lớp ở trên lấy từ trang tìm kiếm và ảnh chụp màn hình.
+
+| Nhóm | Trước 02/01 | Sau khi tìm thêm | Còn thiếu để gọi là đủ |
+|---|---|---|---|
+| Tờ 1.000, 10.000 | Dưới 900 ảnh | Thêm 3 bộ có hai lớp này | Xác nhận có **mẫu 2024** |
+| Tờ 5.000 | **0 ảnh** | 3 bộ có lớp 5.000 | Đếm số ảnh thật |
+| Tờ 2.000 | 0 | 2 bộ có lớp này | Không làm, ít gặp |
+| 6 loại xu | Chỉ có JCB, chưa được phép | Ít nhất 4 bộ có đủ 6 loại | Đếm số ảnh, lọc trùng, xem đủ hai mặt |
+
+**Ngưỡng đủ (đề xuất):** mỗi lớp ≥ 300 ảnh gốc khác nhau sau khi lọc trùng, từ ≥ 2 nguồn; trong đó một nguồn để riêng làm tập test. Tờ tiền phải có cả mẫu 2004 và 2024.
+
+Bộ của Roboflow hay có ảnh đã nhân lên (xoay, đổi sáng), nên phải đếm **ảnh gốc** chứ không đếm số file.
 
 ## 3. Kế hoạch: chỉ dùng ảnh có sẵn (sửa 02/01/2027)
 
-**Nhóm không có tờ tiền Yên nào nên không tự quay được.** Phần Yên chỉ dùng ảnh tải về, và bộ JCB nếu được phép.
+**Nhóm không có tờ tiền hay xu Yên nào nên không tự quay được.**
 
-| Tình huống | Làm gì |
+| Tình huống ngày **12/01** | Làm gì |
 |---|---|
-| Hosei cho dùng bộ JCB trước **12/01** | Huấn luyện mạng 13 lớp (nền + 9 VND + 1.000, 5.000, 10.000 yên) bằng JCB và các bộ Roboflow. Chấm điểm trên phần ảnh JCB để riêng |
-| Không trả lời hoặc từ chối | Chỉ có ảnh 1.000 và 10.000 yên từ Roboflow. Làm thí nghiệm trên laptop với hai mệnh giá này, **không đưa vào bitstream nộp** |
+| Tờ và xu đều đạt ngưỡng đủ | Huấn luyện mạng 19 lớp |
+| Chỉ tờ đạt | Mạng 13 lớp (nền, 9 VND, 3 tờ Yên) |
+| Cả hai không đạt | Giữ 10 lớp. Phần Yên chỉ là thí nghiệm trên laptop, **không đưa vào bitstream nộp** |
+
+Bộ JCB của ĐH Hosei nếu được phép thì dùng thêm, nhưng kế hoạch không còn phụ thuộc hoàn toàn vào nó.
 
 **Giới hạn phải ghi rõ trong báo cáo, dù ở tình huống nào:**
 
-- Chưa thử với tờ Yên thật trước camera Pi, nên điểm chỉ là điểm trên ảnh có sẵn.
-- Ảnh tìm được nhiều khả năng đều là mẫu 2004. Tờ mẫu 2024, mẫu giám khảo dễ có trong ví nhất, có thể không đọc được.
-- Không demo đọc tiền Yên trực tiếp nếu chưa từng thử tờ thật.
+- Chưa thử với tiền Yên thật trước camera Pi, nên điểm chỉ là điểm trên ảnh có sẵn.
+- Nếu không tìm được ảnh mẫu 2024 thì phải nói rõ là chỉ đọc mẫu 2004. Tờ mẫu 2024 là tờ giám khảo dễ có trong ví nhất.
+- Không demo đọc tiền Yên trực tiếp nếu chưa từng thử tiền thật.
 
-**Điều kiện để giữ lớp Yên trong bản cuối:** độ chính xác và tỉ lệ đọc nhầm của tiền Việt không được xấu đi so với mạng 10 lớp, chấm trên cùng tập test.
+**Điều kiện để giữ lớp Yên trong bản cuối:** độ chính xác và tỉ lệ đọc nhầm của tiền Việt không được xấu đi so với mạng 10 lớp, chấm trên cùng tập test; tờ Yên đạt ≥ 90 %, xu đạt ≥ 85 % trên nguồn để riêng.
 
 Nếu sau này mượn được tờ thật thì quay bằng camera Pi, cùng cách với buổi b05, đặt tên `jpy1000m24_t01_b06_thang_codinh` (m24 = mẫu 2024, m04 = mẫu 2004).
 

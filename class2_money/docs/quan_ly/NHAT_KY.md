@@ -1094,3 +1094,9 @@ Trên nền rối mạng hay đoán thành 100.000 (precision 21,8 %).
 - Thêm `docs/version1/DU_LIEU_V1.md` mục 1.1: sơ đồ dữ liệu đi từ đầu đến cuối, lúc huấn luyện và lúc dùng thật với camera.
 - Thắng đã gửi thư xin bộ tiền Yên JCB (ĐH Hosei).
 - **Nhóm không có tờ tiền Yên nên bỏ kế hoạch tự quay (V2-10, V2-12).** Phần Yên chỉ dùng ảnh có sẵn; mốc quyết định 12/01 (`docs/version2/TIEN_YEN.md` mục 3).
+- **Chốt giữ trọng số 4 và 8 bit** để tiết kiệm ROM (9 thay vì 16 RAMB36), không chờ thầy. Bỏ ý 6. Lý do: `docs/version2/KE_HOACH_V2.md` mục 2.2.
+- **Viết lại mục tiêu version 2** theo năm nhóm (chính xác, an toàn, tốc độ, tài nguyên, chức năng), mỗi chỉ số có mức "phải đạt" và "phấn đấu"; bản cuối không được kém version 1 ở chỉ số chính nào.
+- Thêm ý 11 (ghép hai phép nhân vào một DSP, 72 → 36 DSP, ước tính) và ý 12 (vừa nhận ảnh vừa tính). Ý 11 mới kiểm tra số học bằng `model/danh_gia/kiem_tra_ghep_dsp.py`, chưa có RTL.
+- Tiền Yên: mở rộng thành 3 tờ + 6 xu (19 lớp). Tìm thêm nhiều bộ trên Roboflow. Đã xác nhận `japanese-yen-test-3`: 1.489 ảnh xu, CC BY 4.0. Các bộ có **tờ 5.000 yên** chưa xem được giấy phép, số ảnh, mẫu 2004 hay 2024. Kết luận: chưa đủ.
+- Tiền Việt: tìm được bộ CS231 (GitHub, 15.611 ảnh, 4 nguồn CC BY 4.0), 10.683 ảnh nhóm chưa có, chỉ 6 mệnh giá từ 10.000. `docs/version2/DU_LIEU_TIEN_VIET_THEM.md`.
+- Thêm 10 bài báo 2025–2026 vào `docs/version2/TAI_LIEU_THAM_KHAO.md` (mục 3.1, 3.2).

@@ -65,6 +65,28 @@ Takeda, Nishikage, [紙幣用ニューロテンプレートマッチング識別
 | M3 | Pham và cộng sự, [*Deep Learning-Based Fake-Banknote Detection for the Visually Impaired*](https://doi.org/10.1109/ACCESS.2020.2984019), IEEE Access 2020 | USD, Euro, won, dinar. **Không có tiền Việt** (có bài tổng quan 2023 ghi nhầm) | Tóm tắt |
 | M4 | Nguyễn Phương Huy, Dương Thị Mai Thương, [*An Approach to Deploying Convolutional Neural Networks Based on FPGA Technology for Image Recognition*](https://link.springer.com/chapter/10.1007/978-3-031-80943-9_35), Springer 2025 | Cùng tác giả bài V1, đưa CNN lên FPGA. Cần toàn văn để biết có dùng ảnh tiền không | Trang giới thiệu |
 
+### 3.1. Bài gần đây 2025–2026 (tìm thêm 02/01/2027)
+
+| # | Tài liệu | Dữ liệu và kết quả | Hạn chế, điểm cần để ý | Đã đọc | Nhóm dùng để |
+|---|---|---|---|---|---|
+| R1 | Caytuiro-Silva và cộng sự, [*A Low-cost Ergonomic Device for Banknote Recognition Using Computer Vision and IoT*](https://www.jait.us/articles/2026/JAIT-V17N8-1544.pdf), J. Adv. Inf. Technol. 17(8), 2026 | Tiền Peru, 9.054 ảnh, 16 lớp; Xception 99,8 %; Raspberry Pi 4; **3,82 giây** mỗi lần đọc, riêng mạng 2,45 giây; **44 người khiếm thị** dùng thử | Chậm, pin khoảng 3,2 giờ, không đọc tờ hỏng nặng | Trích đoạn toàn văn | **Mốc thiết bị cầm tay gần nhất**: cùng người dùng, cùng Pi. So độ trễ |
+| R2 | Mai Quốc Thái và cộng sự, [*Polymer Banknote Recognition and Tear Detection under Adverse Illumination*](https://www.researchsquare.com/article/rs-11662897/v1), bản thảo đang phản biện, 11/2026 | **Tiền Việt**, 1.812 ảnh, 6 mệnh giá; IR-YOLOv8n 3,02 triệu tham số, mAP@50 98,76 % | Mỗi mô hình chỉ huấn luyện một lần; không nêu cách chia tập | Trang giới thiệu | Cơ sở để nói lóa đèn là vấn đề thật của tiền polymer |
+| R3 | Subreena và cộng sự, [*Robust and Real-Time Bangladeshi Currency Recognition*](https://arxiv.org/abs/2602.07015), arXiv 2026 | 8.100 ảnh, 9 lớp; nền trơn 97,95 %, **nền phức tạp 92,84 %** | Hai mạng ghép, nặng hơn mạng của nhóm nhiều | Một phần toàn văn | Cho thấy nền rối làm giảm điểm, giống b02 |
+| R4 | Lamichhane và cộng sự, [*Nepali Currency Denomination Classification*](https://arxiv.org/abs/2611.33713), arXiv 11/2026 | 16.249 ảnh, 7 lớp, 128×128; bản tinh chỉnh 95 % trên val nhưng **84 % trên test** | Nhầm mệnh giá giống nhau, lớp không đều | Một phần toàn văn | Cơ sở cho việc không tin điểm val, và điểm 83–90 % là bình thường khi test tách riêng |
+| R5 | Shreya và cộng sự, [*Real-Time Currency Detection and Voice Feedback*](https://arxiv.org/abs/2510.20267), arXiv 10/2025 | USD, Euro, taka, **cả tờ và xu**, 30 lớp; YOLOv8n sửa, mAP50 97,21 %, 3,1 ms/ảnh | Bài ghi 3,1 ms là trên điện thoại nhưng ở các trang đã đọc không thấy nêu máy nào. Cần kiểm chứng | Một phần toàn văn | Cơ sở cho việc gộp tờ và xu, nhiều nước vào một mạng |
+| R6 | Fanzury, Hwang, [*Real-Time Identification of Mixed and Partly Covered Foreign Currency Using YOLOv11*](https://www.mdpi.com/2673-2688/6/10/241), AI 6(10), 241, 2025 | 4 nước (không có Yên, VND), 46 lớp; mAP@0.5 0,965; thử thật **93,7 %** trên 400 lần; **640 ms** trên điện thoại | Giảm khi lóa, gấp nhiều | Gần hết toàn văn | Mốc "thử thật" và tốc độ trên thiết bị |
+| R7 | Ovi, Hossain, Biswas, [*Quantitative Currency Evaluation in Low-Resource Settings*](https://arxiv.org/abs/2509.06331), arXiv 2025 | Hơn 82.000 ảnh; CNN tự xây **287 nghìn tham số** | Chia ngẫu nhiên 80:10:10 | Một phần toàn văn | So số tham số: mạng của nhóm 70.762 |
+
+### 3.2. Bài về phần cứng: lượng tử hóa và FPGA
+
+| # | Tài liệu | Ý chính | Đã đọc | Nhóm dùng để |
+|---|---|---|---|---|
+| F1 | Schroeder, [*Why Sub-4-Bit Vision CNNs Collapse—and Where Mixed-Precision Recovery Stops*](https://arxiv.org/abs/2611.23445), arXiv 11/2026 | EfficientNet-B0: 8 bit gần như không mất điểm; 4 bit đều hết thì tụt còn 23 %; giữ 8 bit cho 0,34 % trọng số ở vài lớp đầu thì lên lại 66 % | 4 trang đầu | **Cơ sở cho 4/8 bit, conv1 giữ 8 bit.** Khác biệt: bài dùng conv tách kênh, lượng tử hóa sau huấn luyện |
+| F2 | Borntraeger và cộng sự (FAU, AMD), [*Arithmetic Packing on Wide Integer Datapaths in DSP Primitives*](https://arxiv.org/abs/2606.11065), arXiv 06/2026 | Ghép nhiều phép nhân ít bit vào một DSP; giảm 21 % LUT, tăng 36 % FPS/DSP trên UltraNet so với FINN | 2 trang đầu | **Cơ sở cho ý 11** |
+| F3 | Habermann và cộng sự, [*Data-Rate-Aware High-Speed CNN Inference on FPGAs*](https://arxiv.org/abs/2603.08726), arXiv 2026 | Chia phần cứng theo đúng tốc độ dữ liệu tới từng tầng, tránh bộ nhân ngồi chơi | Một phần toàn văn | Cùng vấn đề với ý 1 (bộ nhân chỉ dùng 7 % công suất) |
+
+**Khoảng trống (theo tìm hiểu của nhóm tới 02/01/2027):** các bài nhận dạng tiền ở trên chạy trên điện thoại, GPU hoặc Raspberry Pi. Chưa thấy bài nào làm tiền Việt hoặc Yên bằng CNN trên FPGA cỡ nhỏ.
+
 ## 4. Bảng so sánh để đưa vào báo cáo
 
 | | Bài toán | Phần cứng | Chỉ số công bố | So trực tiếp được không |
@@ -73,6 +95,8 @@ Takeda, Nishikage, [紙幣用ニューロテンプレートマッチング識別
 | ICERA 2024 (V1) | Phân loại 12 lớp VND | Raspberry Pi 4 | Accuracy 0,99 (test), 91,25 % (thử thật) | Gần nhất, nhưng khác tập ảnh và cách chia tập |
 | SgBE (V3) | Đọc tiền VND | Điện thoại | Đúng 92,67 %, nhầm 3,76 % | Khác tập ảnh |
 | Hosei (Bui 2022) | Phát hiện 9 lớp xu + tờ JPY | GPU | mAP 74,1 % (IoU 0,25) | Không, khác bài toán |
+| Peru (R1, 2026) | Phân loại 16 lớp | Raspberry Pi 4 | 99,8 % (test), 3,82 s mỗi lần đọc | Không, khác tiền. So được độ trễ |
+| Fanzury (R6, 2025) | Phát hiện 46 lớp tờ và xu | Điện thoại | Thử thật 93,7 % (400 lần), 640 ms/ảnh | Không, khác tiền. So được tốc độ |
 | MBDM (M2) | Phát hiện nhiều loại tiền | GPU | F1 0,884 | Không, khác tiền |
 
 Hai kết quả trên hai tập ảnh khác nhau thì không nói được bên nào tốt hơn. Muốn so công bằng phải chạy trên cùng tập test.
