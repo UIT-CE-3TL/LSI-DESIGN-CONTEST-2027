@@ -140,7 +140,9 @@ Danh sách 124 video b01/b02 (và 1 file thừa): [`DANH_SACH_VIDEO_B01_B02.md`]
 
 **Đoạn không có tờ tiền trong video có tiền.** Nhãn lấy theo tên video, nên nếu để nguyên thì cảnh trống cũng mang nhãn "20.000" và dạy mạng đọc ra tiền khi không có tiền. Cách xử lý:
 
-- Với mỗi video b01/b02, vẽ 12 ô đầu và 12 ô cuối (cách nhau 5 khung), xem bằng mắt rồi ghi vị trí vào `model/ket_qua/cat_dau_cuoi.csv`.
+- Với mỗi video, `soat_dau_cuoi.py --ve` ghép 12 ô đầu và 12 ô cuối (cách nhau 5 khung, có in số thứ tự) thành một hàng ảnh. Claude xem từng hàng, ghi vị trí đầu tiên và cuối cùng còn thấy tờ vào `model/ket_qua/cat_dau_cuoi.csv`; `--ghi` đổi nhãn theo bảng đó. Nhóm chưa soát lại độc lập.
+- Ví dụ `100000_t01_b01_thang_ghe` có 418 khung, ô cuối cùng còn thấy tờ là 407, ô sau đó (412) đã trống: khung 0–407 giữ nhãn 100.000, khung 408–411 bỏ, khung 412–417 đổi thành nền.
+- Trước đó có thử cho mạng tự đánh dấu nhưng không dùng: mạng lúc ấy chỉ đọc đúng khoảng 40 % khung của camera nhóm, nên vừa bỏ sót vừa đánh dấu nhầm.
 - Đoạn chắc chắn trống: **đổi nhãn thành "nền"**, vẫn giữ (320 ảnh, từ 43 video).
 - Vài khung chuyển tiếp, không chắc có tờ hay không: **bỏ** (180 khung).
 - Ngoài ra có 7 video chỉ quay nền (b01, b02: 5; b04: 2).
