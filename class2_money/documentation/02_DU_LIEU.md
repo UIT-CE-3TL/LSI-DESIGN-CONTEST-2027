@@ -140,7 +140,7 @@ Chỉ dùng khi huấn luyện. Mỗi lần bốc một khung, ảnh 96×96 đư
 |---|---|---|
 | 1. Phối cảnh | xoay góc bất kỳ, cắt 55–100% cạnh, dịch ±12%, nghiêng 4 góc ±10% | người khiếm thị không biết giơ tờ thẳng |
 | 2. Ánh sáng | độ sáng ×0,45..1,4 ±25, tương phản ×0,7..1,3, gamma 0,7..1,4 | trong nhà/ngoài trời |
-| 2b. Màu | mỗi kênh ×0,97..1,03 (chỉ **±3%**) | màu là đặc trưng chính của tiền Việt; đổi màu mạnh sẽ biến 20.000 thành 500.000 |
+| 2b. Màu | mỗi kênh ×0,78..1,28, độ bão hòa ×0,6..1,3 (từ 12/12; trước đó chỉ ±3%) | đèn và camera khác nhau làm lệch màu, mạng không được chỉ dựa vào màu tuyệt đối |
 | 3. Vệt chói | 25% số ảnh, đốm sáng hình elip | tiền polymer phản sáng |
 | 4. Che | 30% số ảnh, elip màu da hoặc màu tối | ngón tay |
 | 5. Mờ, nhiễu, JPEG | 30% mờ (Gauss hoặc chuyển động), 50% nhiễu, 30% nén JPEG chất lượng 30–80 | tay rung, camera rẻ |

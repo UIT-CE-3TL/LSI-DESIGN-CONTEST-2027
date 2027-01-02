@@ -1054,3 +1054,51 @@ SPI 1 MHz, 154,1 ms ở 4 MHz.
 với 500.000. Nền phòng đôi khi bị nhận thành một mệnh giá.
 
 **Việc tiếp theo:** quay dữ liệu bằng chính camera Pi (nút "Lưu 40 khung"), huấn luyện lại, xuất ROM và bitstream mới; thử nhiều lần giơ có đếm; ghép âm thanh.
+
+## 01/01/2027: chốt version 1, mở version 2
+
+**Thầy dặn sau buổi gặp:** gọi những gì đã có là version 1 và trình bày thật rõ phần dữ liệu; làm version 2 có lý do và số liệu cải tiến; báo đủ accuracy, precision, recall,
+AP, mAP, IoU, hai loại FPS, độ trễ; thử thêm tiền Yên; tìm bài báo để so sánh; xin toàn văn bài ICERA 2024.
+
+**Nhóm chốt cách làm việc:** không push thẳng `main`, mỗi việc một branch và Pull Request (`docs/QUY_TRINH_NHOM.md`), theo dõi bằng Google Sheet.
+
+**Đã làm (Claude):**
+
+- Đếm lại dữ liệu D5 từ file gốc: tải lại 4 bộ GitHub, `blindtrix.zip` và 19 video b04, chạy lại `prepare_public.py` và các bước của `xu_ly_video.py`. Số ảnh từng bộ **khớp** nhật ký cũ
+  (D2 36.012; b04 4.425). Cộng 7 nguồn ra đúng 53.938 / 13.793 / 26.324. Chưa đếm lại được b01/b02 vì 29,9 GB video chỉ có trên Drive và laptop.
+- Phát hiện cần ghi vào báo cáo: `hoang1910` 3.086 ảnh là bản nhân lên từ 1.348 ảnh chụp; `blindtrix` 10.116 từ 4.030; 12,9 % ảnh train đến từ hai bộ chưa có giấy phép.
+- Script mới: `model/du_lieu/thong_ke_du_lieu.py` (bảng dữ liệu), `model/danh_gia/chi_so_day_du.py` (precision, recall, F1, AP, mAP), `model/danh_gia/thu_gop_khung.py`.
+- Chỉ số version 1: b04 accuracy 83,3 %, precision 85,0 %, recall 84,0 %, mAP phân loại 93,3 %; `hoang1910` 86,7 / 87,0 / 86,0 / 95,6 %.
+- Phép thử đầu tiên cho version 2: cộng logit 7 khung liên tiếp trên test b04 cho 89,2 % so với 83,3 % một khung (chưa có ngưỡng an toàn, N phải chọn lại trên val).
+- Tài liệu: `docs/version1/`, `docs/version2/`.
+
+**Chờ duyệt:** nhánh `class2-giong-doc-ai` của Tống Tuấn Thịnh (giọng đọc AI, 10 ca kiểm thử SPI, `benchmark.py`) chưa gộp vào `main`. Nhánh này phát hiện: nếu lệnh RUN bị ngắt giữa chừng,
+FPGA vẫn báo kết quả của ảnh trước.
+
+**Đọc bài ICERA 2024 (bản xem trước Google Books, 10/11 trang):** mạng 131.276 tham số trên Raspberry Pi 4, accuracy 0,99 trên test nhưng 91,25 % khi thử webcam thật (1.095/1.200). Mã nguồn công khai có mô hình,
+không có ảnh và không có giấy phép. Dữ liệu chia ngẫu nhiên từ các khung liên tiếp nên test có thể bị rò rỉ. Phân tích ở `docs/version2/TAI_LIEU_THAM_KHAO.md` mục 1.1; thư xin phép đã sửa theo.
+
+**Chạy trên laptop (Thắng):** `thong_ke_du_lieu.py` ra đủ 94.055 ảnh, khớp nhật ký cũ. `chi_so_day_du.py` bổ sung b02 (20.140 ảnh): accuracy 36,8 %, precision 50,5 %, recall 37,3 %, F1 37,0 %, mAP phân loại 41,4 %.
+Trên nền rối mạng hay đoán thành 100.000 (precision 21,8 %).
+
+**Ma trận nhầm lẫn của mô hình chốt** cho b04 và `hoang1910` (`chi_so_day_du.py` nay tự vẽ). Đối chiếu từng hình, bảng của bài ICERA với kết quả nhóm: `docs/version2/BO_KET_QUA_THEO_BAI_BAO.md`; còn thiếu lớn nhất là thử thật có đếm.
+
+**Thư xin phép:** tối 01/01 Thắng gửi email cho hai tác giả bài ICERA 2024 (bộ ảnh, phép chạy mô hình, thời gian xử lý, PDF). Hai bộ `anh10010`, `trongdat102` vẫn phải xin phép vì repo công khai nhưng không có giấy phép; Thắng đã gửi email cho cả hai tác giả cùng tối, hạn chờ 10/01. Còn bộ tiền Yên JCB chưa gửi.
+
+## 02/01/2027
+
+- Thống nhất cách ghi số video tự quay: **143 video** (124 buổi b01/b02 + 19 buổi b04). File thứ 144 là bản tải lên trùng, không tính. Số ảnh không đổi (94.055).
+- Bổ sung `docs/version1/DU_LIEU_V1.md`: cách xử lý đoạn không có tiền trong video, mục 5.6 (train có tăng cường, val/test giữ nguyên), hình minh họa bằng ảnh thật. Sửa hai tài liệu cũ còn ghi "lật" và "lệch màu ±3 %" cho khớp code.
+- Phát hiện: ảnh nền của bộ `monhauvd` lẫn tờ tiền nhỏ (75/930 train, 20/174 val). Chưa đổi dữ liệu version 1; cắt lại khi làm D6.
+- Thêm ý 10 vào version 2: **cộng dồn từng tờ**, có nút bật/tắt; tắt thì xóa tổng (`docs/version2/KE_HOACH_V2.md` mục 2.1). Chưa viết code; làm sau khi gộp nhánh giọng đọc AI vì cùng sửa `pi/money_reader.py`.
+- Thêm `docs/version1/DU_LIEU_V1.md` mục 1.1: sơ đồ dữ liệu đi từ đầu đến cuối, lúc huấn luyện và lúc dùng thật với camera.
+- Thắng đã gửi thư xin bộ tiền Yên JCB (ĐH Hosei).
+- **Nhóm không có tờ tiền Yên nên bỏ kế hoạch tự quay (V2-10, V2-12).** Phần Yên chỉ dùng ảnh có sẵn; mốc quyết định 12/01 (`docs/version2/TIEN_YEN.md` mục 3).
+- **Chốt giữ trọng số 4 và 8 bit** để tiết kiệm ROM (9 thay vì 16 RAMB36), không chờ thầy. Bỏ ý 6. Lý do: `docs/version2/KE_HOACH_V2.md` mục 2.2.
+- **Viết lại mục tiêu version 2** theo năm nhóm (chính xác, an toàn, tốc độ, tài nguyên, chức năng), mỗi chỉ số có mức "phải đạt" và "phấn đấu"; bản cuối không được kém version 1 ở chỉ số chính nào.
+- Thêm ý 11 (ghép hai phép nhân vào một DSP, 72 → 36 DSP, ước tính) và ý 12 (vừa nhận ảnh vừa tính). Ý 11 mới kiểm tra số học bằng `model/danh_gia/kiem_tra_ghep_dsp.py`, chưa có RTL.
+- Tiền Yên: mở rộng thành 3 tờ + 6 xu (19 lớp). Tìm thêm nhiều bộ trên Roboflow. Đã xác nhận `japanese-yen-test-3`: 1.489 ảnh xu, CC BY 4.0. Các bộ có **tờ 5.000 yên** chưa xem được giấy phép, số ảnh, mẫu 2004 hay 2024. Kết luận: chưa đủ.
+- Tiền Việt: tìm được bộ CS231 (GitHub, 15.611 ảnh, 4 nguồn CC BY 4.0), 10.683 ảnh nhóm chưa có, chỉ 6 mệnh giá từ 10.000. `docs/version2/DU_LIEU_TIEN_VIET_THEM.md`.
+- Thêm 10 bài báo 2025–2026 vào `docs/version2/TAI_LIEU_THAM_KHAO.md` (mục 3.1, 3.2).
+- Tìm tờ Yên ngoài Roboflow: bộ DMC-DB1 (ĐH Dongguk, 1.462 ảnh Yên quét bằng máy đếm tiền) có nhắc trong bài Sensors 2017 nhưng trang của lab không còn liệt kê, đã soạn thư xin. SNRdataset chỉ có dòng số sê-ri, không dùng được. Chưa có ảnh tờ 5.000 yên nào tải được ngay.
+- Thắng đã gửi thư xin phần tiền Yên của bộ DMC-DB1 (GS. Kang Ryoung Park, ĐH Dongguk) tối 02/01. Chờ trả lời tới 12/01.
