@@ -59,8 +59,12 @@ Mạng đầy đủ có **19 lớp**: nền, 9 VND, 3 tờ Yên, 6 xu Yên. Mã 
 | [money](https://universe.roboflow.com/yolov5-lktrd/money-ntlqm) (Roboflow, YOLOv5) | 205 ảnh, có lớp 1.000 yên | CC BY 4.0 | Được, phải xem ảnh trước |
 | [BankNote-Net](https://github.com/microsoft/banknote-net) (Microsoft) | 17 loại tiền, **có JPY**, không có VND. Chỉ phát hành vector 256 số, **không có ảnh** | CDLA-Permissive-2.0 | Được, nhưng không huấn luyện mạng nhìn ảnh được; chỉ để trích dẫn |
 | Bộ JCB, ĐH Hosei (Nhật) | 7.097 ảnh, 6 loại xu + tờ 1.000, 5.000, 10.000, chụp bằng kính camera rẻ tiền. Mẫu cũ | Không thấy công bố | **Đã gửi thư xin 02/01/2027**, chờ trả lời ([`THU_XIN_PHEP.md`](THU_XIN_PHEP.md)) |
+| **DMC-DB1**, ĐH Dongguk (Hàn Quốc), [bài Sensors 17(7), 1595, 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5539635/) | **1.462 ảnh tờ Yên**, 28 lớp; mỗi mệnh giá tách 4 chiều, nên khoảng 7 mệnh giá hoặc mẫu (suy ra, bài không liệt kê). Quét bằng máy đếm tiền, trước 2017 nên không có mẫu 2024 | Bài ghi là công khai, trang tải [dm.dgu.edu](http://dm.dgu.edu/link.html) không mở được ngày 02/01/2027 | **Nên viết thư xin**, mẫu thư ở [`THU_XIN_PHEP.md`](THU_XIN_PHEP.md) mục 4. Ảnh quét phẳng, không phải ảnh camera |
+| [SNRdataset](https://github.com/ejeong93/SNRdataset) (GitHub) | 20.135 ảnh tờ 1.000, 2.000, 5.000, 10.000 yên | MIT | **Không dùng được**: ảnh xám 160×45, chỉ cắt dòng số sê-ri, không thấy mặt tờ tiền |
 | Ảnh trên trang Ngân hàng Nhật Bản | Ảnh 50 dpi cả hai mẫu | Muốn dùng ảnh phải hỏi trước | Không dùng để huấn luyện |
 | Nhóm tự quay | | | **Không làm được**: nhóm không có tờ Yên |
+
+Lượt tìm 02/01 trên GitHub, Kaggle, Hugging Face, trang tiếng Nhật: không thấy bộ ảnh tờ Yên nào khác có đủ 1.000, 5.000, 10.000 chụp bằng camera và tải được ngay.
 
 ### Đã đủ chưa? (đánh giá 02/01/2027)
 
@@ -69,7 +73,7 @@ Mạng đầy đủ có **19 lớp**: nền, 9 VND, 3 tờ Yên, 6 xu Yên. Mã 
 | Nhóm | Trước 02/01 | Sau khi tìm thêm | Còn thiếu để gọi là đủ |
 |---|---|---|---|
 | Tờ 1.000, 10.000 | Dưới 900 ảnh | Thêm 3 bộ có hai lớp này | Xác nhận có **mẫu 2024** |
-| Tờ 5.000 | **0 ảnh** | **Vẫn 0 ảnh tải được**: 2 bộ không mở được, `jpdtwd` chưa xem | Bộ JCB, hoặc có tờ thật để quay |
+| Tờ 5.000 | **0 ảnh** | **Vẫn 0 ảnh tải được**: 2 bộ không mở được, `jpdtwd` chưa xem | Bộ JCB, bộ DMC-DB1, hoặc có tờ thật để quay |
 | Tờ 2.000 | 0 | 2 bộ có lớp này | Không làm, ít gặp |
 | 6 loại xu | Chỉ có JCB, chưa được phép | Ít nhất 4 bộ có đủ 6 loại | Đếm số ảnh, lọc trùng, xem đủ hai mặt |
 
