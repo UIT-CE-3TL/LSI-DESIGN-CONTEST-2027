@@ -38,12 +38,14 @@ Mạng đầy đủ có **19 lớp**: nền, 9 VND, 3 tờ Yên, 6 xu Yên. Mã 
 
 | Nguồn | Có gì | Giấy phép | Dùng được? |
 |---|---|---|---|
-| **japan** (Roboflow), 1,38k ảnh | Lớp 1, 5, 10, 50, 100, 500 và tờ 1.000, 2.000, 5.000, 10.000 | Chưa xem được | **Ưu tiên 1**, chờ link |
+| **japan** (Roboflow), 1,38k ảnh | Lớp 1, 5, 10, 50, 100, 500 và tờ 1.000, 2.000, 5.000, 10.000 | Chưa xem được | Thắng tìm 02/01 **không thấy** trên Roboflow |
 | [**japanese-yen-test-3**](https://universe.roboflow.com/test-e1k2n/japanese-yen-test-3) (Roboflow, Test), 1.489 ảnh | **Chỉ có xu**: 6 loại × 2 mặt = 12 lớp (`_u` là mặt sau). Có xu 500 hai màu (mẫu mới) | **CC BY 4.0** (Thắng xem 02/01) | **Được**, ghi nguồn. Ảnh có vẻ là xu cắt ra dán lên nền xám rồi làm méo, nên số xu gốc có thể ít hơn nhiều |
 | [japanese-yen-test-2](https://universe.roboflow.com/test-e1k2n/japanese-yen-test-2) (cùng tác giả), 1.489 ảnh | 12 lớp như trên | CC BY 4.0 | Nhiều khả năng trùng `test-3`. Chỉ lấy `test-3`, kiểm trùng khi tải |
 | **jpdtwd** (Roboflow, twdjpd2406), 3.338 ảnh | Đủ 6 xu và tờ 1.000, 5.000, 10.000 yên, lẫn tiền Đài Loan | Chưa xem được | Ưu tiên 2, chưa rõ bao nhiêu ảnh là tiền Yên |
-| [doller](https://universe.roboflow.com/ive-fxcgp/doller-ikrdw) (Roboflow, ive) | Lẫn HKD và USD, có lớp **5.000 yên** và 10.000 yên | Chưa xem được | Chờ xem, chưa rõ số ảnh Yên |
-| **Japan cash detection** (Roboflow, aasda), 393 ảnh | Đủ 6 xu và tờ 1.000, 2.000, 5.000, 10.000 | Chưa xem được | Ưu tiên 2 |
+| [doller](https://universe.roboflow.com/ive-fxcgp/doller-ikrdw) (Roboflow, IVE), 102 ảnh | Trang hiện ghi 6 lớp, 4 lớp nhìn thấy đều là đô la Hồng Kông | Public Domain | **Bỏ**: quá ít ảnh, không thấy lớp Yên |
+| Japan Yen - 1000 (Roboflow, Ampliaciones), 200 ảnh | Tờ 1.000 yên, ảnh bìa là mẫu 2004 | Chưa xem | Nhiều khả năng là bản chép của bộ Divisas (cùng tên, cùng 200 ảnh) |
+| Japan-Coin-Money (Roboflow, Bui Van Thu), 108 ảnh; coin(Japan), 53 ảnh | Lớp chỉ ghi `coin`, `500` | Chưa xem | **Bỏ**: không có nhãn mệnh giá |
+| **Japan cash detection** (Roboflow, aasda), 393 ảnh | Đủ 6 xu và tờ 1.000, 2.000, 5.000, 10.000 | Chưa xem được | Thắng tìm 02/01 **không thấy** trên Roboflow |
 | [CV Japanese Coins](https://universe.roboflow.com/cv-final-project/cv-japanese-coins) (Roboflow, CV Final Project), 245 ảnh | 6 loại xu, nhiều xu trong một ảnh | Chưa xem được | Ưu tiên 1: ảnh chụp nền thật, hợp làm tập test xu |
 | [COIN](https://universe.roboflow.com/yolov5-lktrd/coin-k1mo2) (Roboflow, YOLOv5), 3,31k ảnh | Xu nhiều nước, có xu 10 yên | Chưa xem được | Chưa rõ số ảnh Yên |
 | [japan 100 yen](https://universe.roboflow.com/yolov5-lktrd/japan-100-yen) (Roboflow, YOLOv5), 100 ảnh | Xu 100 yên | Chưa xem được | Nhỏ |
@@ -67,7 +69,7 @@ Mạng đầy đủ có **19 lớp**: nền, 9 VND, 3 tờ Yên, 6 xu Yên. Mã 
 | Nhóm | Trước 02/01 | Sau khi tìm thêm | Còn thiếu để gọi là đủ |
 |---|---|---|---|
 | Tờ 1.000, 10.000 | Dưới 900 ảnh | Thêm 3 bộ có hai lớp này | Xác nhận có **mẫu 2024** |
-| Tờ 5.000 | **0 ảnh** | 3 bộ có lớp 5.000 | Đếm số ảnh thật |
+| Tờ 5.000 | **0 ảnh** | **Vẫn 0 ảnh tải được**: 2 bộ không mở được, `jpdtwd` chưa xem | Bộ JCB, hoặc có tờ thật để quay |
 | Tờ 2.000 | 0 | 2 bộ có lớp này | Không làm, ít gặp |
 | 6 loại xu | Chỉ có JCB, chưa được phép | Ít nhất 4 bộ có đủ 6 loại | Đếm số ảnh, lọc trùng, xem đủ hai mặt |
 
