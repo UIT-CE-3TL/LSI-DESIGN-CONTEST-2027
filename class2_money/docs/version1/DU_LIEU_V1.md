@@ -129,12 +129,15 @@ Danh sách 124 video b01/b02 (và 1 file thừa): [`DANH_SACH_VIDEO_B01_B02.md`]
 
 | Bước | Làm gì | Code |
 |---|---|---|
-| 1 | Cứ 3 khung lấy 1 khung (30 khung/giây → 10 ảnh/giây) | `xu_ly_video.py --step 3` |
+| 1 | Cứ 3 khung lấy 1 khung (video 30 khung/giây → 10 ảnh/giây; video 60 khung/giây → 20 ảnh/giây) | `xu_ly_video.py --step 3` |
 | 2 | Cắt ô vuông ở giữa khung, thu về 256×256 | như trên |
 | 3 | Bỏ khung mờ: độ nét (phương sai Laplacian) < max(8; 25 % trung vị của chính video đó) | như trên |
 | 4 | Người soát 12 ô đầu và 12 ô cuối mỗi video; đoạn không thấy tờ đổi thành nền, khung chuyển tiếp thì bỏ | `soat_dau_cuoi.py` |
 | 5 | Chia tập theo tờ và buổi, thu về 96×96, đóng gói `.npz` | `tao_danh_sach.py`, `prepare_single.py` |
 | 6 | Lúc đưa vào mạng thu về 64×64 | `preprocess.py` |
+
+**Vì sao không lấy hết khung.** Hai khung liền nhau chỉ cách 1/30 giây nên gần như giống hệt; lấy cả ba thì số ảnh tăng khoảng 3 lần nhưng thông tin mới rất ít, trong khi huấn luyện lâu hơn khoảng 3 lần.
+Lấy thưa quá thì mất các góc nghiêng khi tờ tiền đang lật. Mức 3 là lựa chọn ban đầu, nhóm chưa so sánh với mức khác.
 
 | | b01 + b02 | b04 |
 |---|---|---|
