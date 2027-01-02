@@ -78,7 +78,7 @@ Huynh Pham Ngoc Thang
 
 ## 4. Xin phần tiền Yên của bộ DMC-DB1 (tiếng Anh)
 
-Gửi tác giả liên hệ của bài [Sensors 2017, 17(7), 1595](https://pmc.ncbi.nlm.nih.gov/articles/PMC5539635/). Lý do viết: bài ghi bộ ảnh đã công khai, nhưng trang tải không mở được.
+Gửi tác giả liên hệ của bài [Sensors 2017, 17(7), 1595](https://pmc.ncbi.nlm.nih.gov/articles/PMC5539635/). Lý do viết: bài ghi bộ ảnh đã công khai, trang tải vẫn mở được (kiểm tra 02/01/2027) nhưng chỉ còn liệt kê mục 106 đến 40, không còn DMC-DB1. Các bộ khác trên trang đều yêu cầu gửi mẫu đơn có chữ ký và không dùng cho thương mại, nên thư kèm sẵn mẫu đơn theo đúng các mục của họ.
 
 **Subject:** Request for access to the Japanese yen images in DMC-DB1
 
@@ -86,14 +86,21 @@ Dear Professor Park,
 
 I am Huynh Pham Ngoc Thang, an undergraduate student in Computer Engineering at the University of Information Technology, VNU-HCM, Vietnam. Under the supervision of Assoc. Prof. Lam Duc Khai, our team is building a small FPGA device that reads banknotes aloud for blind people. We are entering it in the LSI Design Contest in Japan, so we would like it to read Japanese yen as well as Vietnamese dong.
 
-We have been reading your paper "Multi-National Banknote Classification Based on Visible-light Line Sensor and Convolutional Neural Network" (Sensors, 2017), which says that DMC-DB1 was made available to other researchers. When we tried the download page (http://dm.dgu.edu/link.html) on 2 January 2027, it did not open for us.
+We have been reading your paper "Multi-National Banknote Classification Based on Visible-light Line Sensor and Convolutional Neural Network" (Sensors, 2017), which says that DMC-DB1 was made available to other researchers. Your laboratory's page (http://dm.dgu.edu/link.html) now lists databases 40 to 106, and we could not find DMC-DB1 there.
 
 Could you please let us know whether we may still obtain the Japanese yen part of DMC-DB1 (1,462 images)? We have no yen notes of our own, and we have not found a public set that includes the 5,000 yen note. If your laboratory also has yen images taken with a smartphone camera, those would be especially helpful.
 
-We would use the images only for this student project, would not redistribute them, and would cite your paper in our report. We are glad to sign a license agreement if you have one. Our report is due on 31 January 2027, so a reply by 12 January would help us greatly, though we understand you are busy.
+We would use the images only for this student project, would not redistribute them, and would cite your paper in our report. The details your request forms usually ask for are below, and we are glad to sign the official form if you send it. Our report is due on 31 January 2027, so a reply by 12 January would help us greatly, though we understand you are busy.
 
 Thank you very much for your time and for sharing your work.
 
 Sincerely,
 Huynh Pham Ngoc Thang
-University of Information Technology, VNU-HCM
+
+Request for DMC-DB1 (Japanese yen images)
+Name: Huynh Pham Ngoc Thang
+Contact (Email): [email của bạn]
+Organization Name: University of Information Technology, VNU-HCM
+Organization Address: [địa chỉ trường]
+Purpose: Training and testing a banknote reader for blind people, student project, non-commercial use only
+Date: [ngày gửi]

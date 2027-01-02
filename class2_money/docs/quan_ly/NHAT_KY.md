@@ -1100,4 +1100,4 @@ Trên nền rối mạng hay đoán thành 100.000 (precision 21,8 %).
 - Tiền Yên: mở rộng thành 3 tờ + 6 xu (19 lớp). Tìm thêm nhiều bộ trên Roboflow. Đã xác nhận `japanese-yen-test-3`: 1.489 ảnh xu, CC BY 4.0. Các bộ có **tờ 5.000 yên** chưa xem được giấy phép, số ảnh, mẫu 2004 hay 2024. Kết luận: chưa đủ.
 - Tiền Việt: tìm được bộ CS231 (GitHub, 15.611 ảnh, 4 nguồn CC BY 4.0), 10.683 ảnh nhóm chưa có, chỉ 6 mệnh giá từ 10.000. `docs/version2/DU_LIEU_TIEN_VIET_THEM.md`.
 - Thêm 10 bài báo 2025–2026 vào `docs/version2/TAI_LIEU_THAM_KHAO.md` (mục 3.1, 3.2).
-- Tìm tờ Yên ngoài Roboflow: bộ DMC-DB1 (ĐH Dongguk, 1.462 ảnh Yên quét bằng máy đếm tiền) có nhắc trong bài Sensors 2017 nhưng trang tải không mở được, đã soạn thư xin. SNRdataset chỉ có dòng số sê-ri, không dùng được. Chưa có ảnh tờ 5.000 yên nào tải được ngay.
+- Tìm tờ Yên ngoài Roboflow: bộ DMC-DB1 (ĐH Dongguk, 1.462 ảnh Yên quét bằng máy đếm tiền) có nhắc trong bài Sensors 2017 nhưng trang của lab không còn liệt kê, đã soạn thư xin. SNRdataset chỉ có dòng số sê-ri, không dùng được. Chưa có ảnh tờ 5.000 yên nào tải được ngay.
