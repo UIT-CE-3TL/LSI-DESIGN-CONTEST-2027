@@ -93,7 +93,7 @@ Ghi chú: trên Drive có 144 file, vì một video bị tải lên hai lần d�
 | Người quay | Thắng | Thắng | Dương Gia Thịnh |
 | Nơi quay | nhà: tường hơi tối, ghế, chỗ tối | nhà: bếp, ban công | tường trơn một màu + đèn cố định |
 | Máy quay | iPhone của Thắng, đặt cố định ngang ngực; bản gốc nay chỉ còn trên Google Drive | như b01 | iPhone 14 Plus (đọc từ file video), đặt cố định |
-| Định dạng | video MOV; một số video 60 khung/giây | như b01 | 1920×1080, 30 khung/giây, HEVC |
+| Định dạng | video MOV, 30 khung/giây (suy ra như b02) | video MOV; bếp 30 khung/giây, **ban công nhiều khả năng 60 khung/giây** (19 video, suy từ số khung và dung lượng, chưa đọc trực tiếp từ file) | 1920×1080, 30 khung/giây, HEVC |
 | Cách đưa tờ | cầm tay, lật khá nhanh, 30–40 giây | như b01 | cách camera 25–30 cm, giữ yên 3 giây mỗi mặt, 21–30 giây |
 | Số tờ | `t01`–`t04`, mỗi mã đủ 9 mệnh giá | `t05`, `t06`, đủ 9 mệnh giá | `t07` đủ 9 mệnh giá, `t08` thiếu 5.000 |
 | Dung lượng | b01 + b02: 29,9 GB (tính cả file thừa) | | 0,49 GB |
@@ -132,9 +132,19 @@ Danh sách 124 video b01/b02 (và 1 file thừa): [`DANH_SACH_VIDEO_B01_B02.md`]
 | 1 | Cứ 3 khung lấy 1 khung (video 30 khung/giây → 10 ảnh/giây; video 60 khung/giây → 20 ảnh/giây) | `xu_ly_video.py --step 3` |
 | 2 | Cắt ô vuông ở giữa khung, thu về 256×256 | như trên |
 | 3 | Bỏ khung mờ: độ nét (phương sai Laplacian) < max(8; 25 % trung vị của chính video đó) | như trên |
-| 4 | Người soát 12 ô đầu và 12 ô cuối mỗi video; đoạn không thấy tờ đổi thành nền, khung chuyển tiếp thì bỏ | `soat_dau_cuoi.py` |
+| 4 | Xử lý đoạn không có tờ tiền: xem ngay dưới bảng | `soat_dau_cuoi.py` |
 | 5 | Chia tập theo tờ và buổi, thu về 96×96, đóng gói `.npz` | `tao_danh_sach.py`, `prepare_single.py` |
 | 6 | Lúc đưa vào mạng thu về 64×64 | `preprocess.py` |
+
+**Ví dụ một video 30 giây, 30 khung/giây:** 900 khung → lấy 1 trong 3 → 300 khung → bỏ khung mờ → soát đầu, cuối → khoảng 300 ảnh, nhãn lấy từ tên file.
+
+**Đoạn không có tờ tiền trong video có tiền.** Nhãn lấy theo tên video, nên nếu để nguyên thì cảnh trống cũng mang nhãn "20.000" và dạy mạng đọc ra tiền khi không có tiền. Cách xử lý:
+
+- Với mỗi video b01/b02, vẽ 12 ô đầu và 12 ô cuối (cách nhau 5 khung), xem bằng mắt rồi ghi vị trí vào `model/ket_qua/cat_dau_cuoi.csv`.
+- Đoạn chắc chắn trống: **đổi nhãn thành "nền"**, vẫn giữ (320 ảnh, từ 43 video).
+- Vài khung chuyển tiếp, không chắc có tờ hay không: **bỏ** (180 khung).
+- Ngoài ra có 7 video chỉ quay nền (b01, b02: 5; b04: 2).
+- **Hạn chế:** chỉ soát đầu và cuối, không soát từng khung ở giữa. Nếu giữa video tờ tiền bị che hoặc ra khỏi khung thì ảnh đó vẫn mang nhãn tiền.
 
 **Vì sao không lấy hết khung.** Hai khung liền nhau chỉ cách 1/30 giây nên gần như giống hệt; lấy cả ba thì số ảnh tăng khoảng 3 lần nhưng thông tin mới rất ít, trong khi huấn luyện lâu hơn khoảng 3 lần.
 Lấy thưa quá thì mất các góc nghiêng khi tờ tiền đang lật. Mức 3 là lựa chọn ban đầu, nhóm chưa so sánh với mức khác.
@@ -187,6 +197,37 @@ Lấy thưa quá thì mất các góc nghiêng khi tờ tiền đang lật. Mứ
 | `500000_t08_b04_ban_codinh` | test | 23,9 | 718 | 240 | 25 | 215 |
 | **Cộng 19 video** | | | **14.040** | **4.686** | **261** | **4.425** |
 
+### 5.6 Lúc huấn luyện: train làm khó, val và test giữ nguyên
+
+Áp dụng cho cả ảnh công khai và ảnh tự quay. Code: `augment` trong [`model/chung/data.py`](../../model/chung/data.py).
+
+| | Train | Val, test |
+|---|---|---|
+| Biến đổi ngẫu nhiên | Có, mỗi lần đưa vào mạng một kiểu khác | **Không** |
+| Xử lý | biến đổi rồi thu về 64×64 | chỉ thu 96×96 về 64×64, đúng như Pi làm lúc chạy thật |
+| Lấy mẫu | mỗi lô khoảng 25 % nền, còn lại chia đều 9 mệnh giá | mỗi ảnh đúng một lần |
+
+| Phép biến đổi trên train | Mức | Mô phỏng điều gì |
+|---|---|---|
+| Xoay | góc bất kỳ 0–360° | giơ tờ không thẳng, lộn ngược |
+| Cắt, dịch | giữ 55–100 % cạnh, dịch ±12 % | tờ gần, xa, lệch khung |
+| Nghiêng phối cảnh | 4 góc lệch ±10 % | tờ không song song với camera |
+| Độ sáng, tương phản, gamma | sáng ×0,45–1,4; tương phản ×0,7–1,3; gamma 0,7–1,4 | chỗ tối, chỗ nắng |
+| Lệch màu, bão hòa | mỗi kênh màu ×0,78–1,28; bão hòa ×0,6–1,3 | đèn vàng, đèn trắng, camera khác nhau |
+| Vệt lóa | 25 % số lần | tiền polymer phản sáng |
+| Che một phần | 30 % số lần | ngón tay |
+| Mờ | 30 % số lần | tay rung |
+| Nhiễu hạt | 50 % số lần | camera rẻ, thiếu sáng |
+| Nén JPEG | 30 % số lần | ảnh từ camera bị nén |
+
+- **Không lật ngang (lật gương):** camera thật không bao giờ thấy chữ bị ngược gương. Riêng một số ảnh trong các bộ Roboflow đã bị người đăng lật hoặc đổi màu sẵn.
+- **Không sinh thêm file.** Phép biến đổi làm trực tiếp lúc huấn luyện, nên số 94.055 là ảnh trước khi biến đổi. Mô hình chốt học 40 epoch rồi tinh chỉnh 12 epoch, mỗi epoch thấy một phiên bản khác của ảnh.
+- **Vì sao val, test giữ nguyên:** để điểm phản ánh ảnh camera thật và lần nào chấm cũng ra cùng kết quả.
+
+![Ảnh gốc và 6 lần biến đổi](../../figures/so_do/tang_cuong_that.png)
+
+*Cột đầu: ảnh gốc 64×64. Các cột sau: cùng ảnh đó sau biến đổi. Ảnh từ bộ "Vietnamese Currency" (vnm-money-currency, CC BY 4.0), đã cắt và thu nhỏ.*
+
 ## 6. Hạn chế của dữ liệu version 1
 
 | Hạn chế | Ảnh hưởng | Version 2 sửa thế nào |
@@ -197,6 +238,7 @@ Lấy thưa quá thì mất các góc nghiêng khi tờ tiền đang lật. Mứ
 | Cảnh chuẩn b04 mỗi mệnh giá chỉ 1 tờ test, không có val riêng | Cỡ mẫu nhỏ (48 lần giơ tờ) | Thêm tờ, thêm val |
 | 5.000 không có trong train của b04 | Kết quả 5.000 trên b04 là phép thử khó hơn | Mượn thêm tờ 5.000 |
 | Hai bộ không ghi giấy phép | Rủi ro bản quyền | Xin phép hoặc bỏ |
+| Ảnh nền cắt từ bộ `monhauvd` còn lẫn tờ tiền nhỏ: 75/930 ảnh train và 20/174 ảnh val thấy hơn nửa một tờ (phát hiện 02/01/2027) | Dạy mạng rằng tờ nhỏ ở xa là nền. Do `bg_square` chỉ giới hạn phần đè ≤ 5 % diện tích ô. Tập test `hoang1910` không bị (0/847); `blindtrix` chưa đếm | Cắt lại ảnh nền, không cho dính tờ nào |
 
 ## 7. Chạy lại để tự kiểm tra
 

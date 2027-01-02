@@ -15,6 +15,7 @@ Quy ước trong file này: **đo** = đã đo thật, **ước tính** = tính 
 | E | Nền rối thì đọc kém | Bếp, ban công: đúng 36,8 % từng ảnh |
 | F | Chỉ đọc tiền Việt | Thi ở Hokkaido, giám khảo cầm tiền Yên |
 | G | Hai bộ dữ liệu chưa có giấy phép | 12,9 % ảnh train |
+| H | Ảnh nền của bộ `monhauvd` lẫn tờ tiền nhỏ | 75/930 ảnh train, 20/174 ảnh val; sửa khi làm D6 |
 
 ## 2. Các ý tưởng, xếp theo thứ tự nên làm
 

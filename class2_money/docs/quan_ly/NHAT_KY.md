@@ -1088,3 +1088,5 @@ Trên nền rối mạng hay đoán thành 100.000 (precision 21,8 %).
 ## 02/01/2027
 
 - Thống nhất cách ghi số video tự quay: **143 video** (124 buổi b01/b02 + 19 buổi b04). File thứ 144 là bản tải lên trùng, không tính. Số ảnh không đổi (94.055).
+- Bổ sung `docs/version1/DU_LIEU_V1.md`: cách xử lý đoạn không có tiền trong video, mục 5.6 (train có tăng cường, val/test giữ nguyên), hình minh họa bằng ảnh thật. Sửa hai tài liệu cũ còn ghi "lật" và "lệch màu ±3 %" cho khớp code.
+- Phát hiện: ảnh nền của bộ `monhauvd` lẫn tờ tiền nhỏ (75/930 train, 20/174 val). Chưa đổi dữ liệu version 1; cắt lại khi làm D6.

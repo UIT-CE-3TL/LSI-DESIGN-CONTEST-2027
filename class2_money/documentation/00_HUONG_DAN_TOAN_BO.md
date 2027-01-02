@@ -288,7 +288,7 @@ def prepare_input(frame_rgb, img_size, gray, roi=None):
     return to_net(resize(sq, config.STORE_SIZE), img_size, gray), roi   # 96 rồi 64, bilinear của Pillow
 ```
 
-Lúc huấn luyện, bước cuối thay bằng tăng cường ngẫu nhiên (`model/chung/data.py`): cắt ngẫu nhiên, xoay, lật, đổi sáng, **lệch cân bằng trắng
+Lúc huấn luyện, bước cuối thay bằng tăng cường ngẫu nhiên (`model/chung/data.py`): cắt ngẫu nhiên, xoay (không lật gương), đổi sáng, **lệch cân bằng trắng
 từng kênh** (`WB_JITTER = 0.25`) và đổi độ bão hòa. Lý do: bộ test `hoang1910` ám hồng tím. Thí nghiệm 12/12 trên `M8_32c`: tắt lệch màu
 được 41,9 % trên test khác nguồn, bật được 51,1 %.
 
@@ -394,7 +394,7 @@ Chi tiết: [`12_SO_SANH_KIEN_TRUC.md`](12_SO_SANH_KIEN_TRUC.md), [`docs/thiet_k
 | Epoch | 40 (float) + 12 (QAT, lr 2e-4) |
 | Batch | 128, khoảng 1/4 là nền |
 | Seed | 2027 (seed thứ 2: tag `_s2`) |
-| Tăng cường | cắt, xoay, lật, sáng, lệch cân bằng trắng ±0,25, bão hòa 0,6–1,3 |
+| Tăng cường | cắt, xoay (không lật gương), sáng, lệch cân bằng trắng ±0,25, bão hòa 0,6–1,3 |
 
 ```bash
 # trong class2_money/ (WSL, venv ~/eda-venv)

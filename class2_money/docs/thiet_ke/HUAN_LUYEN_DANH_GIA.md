@@ -22,7 +22,7 @@ Tài liệu này mô tả cách huấn luyện `M8` (chế độ 1) và `L8` (ch
 | Xoay | Bất kỳ góc nào (0–360°) | Người mù không giơ thẳng được |
 | Nghiêng phối cảnh nhẹ | Biến dạng 4 góc ±10% | Tờ nghiêng so với camera |
 | Độ sáng, tương phản, gamma | Mạnh | Chỗ tối, ngoài nắng |
-| Sắc độ (hue) | **Rất nhẹ** (±3%) | Đổi màu mạnh có thể biến 20.000 thành giống 500.000: nhãn sai |
+| Cân bằng trắng, bão hòa | mỗi kênh ×0,78–1,28; bão hòa ×0,6–1,3 (từ 12/12; trước đó ±3%) | Đèn, camera khác nhau; mạng không được chỉ dựa vào màu tuyệt đối |
 | Vệt chói | Vùng elip trắng ngẫu nhiên | Tiền polymer phản sáng |
 | Che một phần | Khối màu da / màu tối, 10–40% | Ngón tay |
 | Mờ chuyển động, nhiễu, nén JPEG | Vừa | Tay rung, camera rẻ |
