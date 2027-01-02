@@ -81,7 +81,9 @@ Số ảnh các lớp không đều nhau; khi huấn luyện mỗi lô lấy kho
 
 ## 5. Video tự quay
 
-**Tổng cộng 144 video** (125 video b01/b02 + 19 video b04), dùng **143** video vì có một video bị trùng.
+**Tổng cộng 143 video** (124 video b01/b02 + 19 video b04).
+
+Ghi chú: trên Drive có 144 file, vì một video bị tải lên hai lần dưới hai tên (`20000_t05_b02_thang_bep` giống hệt `20000_t06_b02_thang_bep`). Bản thừa không dùng và không tính.
 
 ### 5.1 Quay như thế nào
 
@@ -94,7 +96,7 @@ Số ảnh các lớp không đều nhau; khi huấn luyện mỗi lô lấy kho
 | Định dạng | video MOV; một số video 60 khung/giây | như b01 | 1920×1080, 30 khung/giây, HEVC |
 | Cách đưa tờ | cầm tay, lật khá nhanh, 30–40 giây | như b01 | cách camera 25–30 cm, giữ yên 3 giây mỗi mặt, 21–30 giây |
 | Số tờ | `t01`–`t04`, mỗi mã đủ 9 mệnh giá | `t05`, `t06`, đủ 9 mệnh giá | `t07` đủ 9 mệnh giá, `t08` thiếu 5.000 |
-| Dung lượng | 125 video b01 + b02: 29,9 GB | | 0,49 GB |
+| Dung lượng | b01 + b02: 29,9 GB (tính cả file thừa) | | 0,49 GB |
 
 Mỗi video chỉ có **một tờ**, nên nhãn lấy thẳng từ tên file, ví dụ `20000_t03_b01_thang_ghe` = tờ 20.000 số 3, buổi b01, người quay Thắng, cảnh ghế.
 Hướng dẫn đã gửi người quay b04: [`HUONG_DAN_QUAY_TIEN_cho_ban.txt`](../huong_dan/HUONG_DAN_QUAY_TIEN_cho_ban.txt).
@@ -109,19 +111,19 @@ Hướng dẫn đã gửi người quay b04: [`HUONG_DAN_QUAY_TIEN_cho_ban.txt`]
 | b01 | `t04` | tường 9, ghế 9, chỗ tối 1 | 19 | **val** |
 | b01 | nền (không có tiền) | tường 1, chỗ tối 1 | 2 | train |
 | b01 | nền | ghế 1 | 1 | **val** |
-| b02 | `t05` | bếp 9, ban công 9 | 18 (dùng 17) | **test** |
+| b02 | `t05` | bếp 8 (thiếu 20.000), ban công 9 | 17 | **test** |
 | b02 | `t06` | bếp 9, ban công 9 | 18 | **test** |
 | b02 | nền | bếp 1, ban công 1 | 2 | **test** |
 | b04 | `t07` (trừ 5.000) | tường + đèn cố định | 8 | train |
 | b04 | `t08` và tờ 5.000 `t07` | tường + đèn cố định | 9 | **test** |
 | b04 | nền | tường trống | 1 | train |
 | b04 | nền | bàn tay không cầm gì | 1 | **test** |
-| | | **Cộng** | **144 (dùng 143)** | |
+| | | **Cộng** | **143** | |
 
 Chia theo **tờ tiền** và theo **buổi quay**: một tờ chỉ nằm trong một tập. Khung liền nhau của một video gần giống hệt nhau, nên nếu chia ngẫu nhiên
 từng khung thì mô hình "nhìn thấy" ảnh test lúc học và điểm sẽ cao ảo.
 
-Danh sách đủ 125 video b01/b02: [`DANH_SACH_VIDEO_B01_B02.md`](DANH_SACH_VIDEO_B01_B02.md).
+Danh sách 124 video b01/b02 (và 1 file thừa): [`DANH_SACH_VIDEO_B01_B02.md`](DANH_SACH_VIDEO_B01_B02.md).
 
 ### 5.3 Từ video ra ảnh
 

@@ -1,4 +1,6 @@
-# Danh sách 125 video buổi b01 và b02 (13/12/2026)
+# Danh sách 124 video buổi b01 và b02 (13/12/2026)
+
+> Bảng có 125 dòng, trong đó dòng 97 là file thừa (bản sao của `20000_t06_b02_thang_bep`), không dùng và không tính.
 
 > Tên và dung lượng lấy từ Google Drive ngày 01/01/2027. Cột "cắt đầu/cuối" lấy từ `model/ket_qua/cat_dau_cuoi.csv`. Số khung từng video:
 > [`thong_ke_du_lieu_v1.md`](../ket_qua/thong_ke_du_lieu_v1.md) mục 4.

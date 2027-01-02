@@ -1084,3 +1084,7 @@ Trên nền rối mạng hay đoán thành 100.000 (precision 21,8 %).
 **Ma trận nhầm lẫn của mô hình chốt** cho b04 và `hoang1910` (`chi_so_day_du.py` nay tự vẽ). Đối chiếu từng hình, bảng của bài ICERA với kết quả nhóm: `docs/version2/BO_KET_QUA_THEO_BAI_BAO.md`; còn thiếu lớn nhất là thử thật có đếm.
 
 **Thư xin phép:** tối 01/01 Thắng gửi email cho hai tác giả bài ICERA 2024 (bộ ảnh, phép chạy mô hình, thời gian xử lý, PDF). Hai bộ `anh10010`, `trongdat102` vẫn phải xin phép vì repo công khai nhưng không có giấy phép; Thắng đã gửi email cho cả hai tác giả cùng tối, hạn chờ 10/01. Còn bộ tiền Yên JCB chưa gửi.
+
+## 02/01/2027
+
+- Thống nhất cách ghi số video tự quay: **143 video** (124 buổi b01/b02 + 19 buổi b04). File thứ 144 là bản tải lên trùng, không tính. Số ảnh không đổi (94.055).
